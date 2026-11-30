@@ -12,11 +12,14 @@ export const UNDO_MS = 10_000;
 /** A fortnight of a calendar job's run times, for the week and the agenda. */
 const UPCOMING = 14;
 
-/** The definition a job was saved with, ready to send back changed. @param {Automation["job"]} job @returns {AgentJobBody} */
+const DEFINED = /** @satisfies {Record<Exclude<keyof AgentJobBody, "schedule">, true>} */ ({ kind: true, name: true, description: true,
+  chat: true, prompt: true, agent: true, model: true, effort: true, every_seconds: true, first_run_at: true, enabled: true, persona: true,
+  icon: true, notify: true, on_failure: true });
+
+/** The definition a job was read with, every field kept, to send back changed. @param {Automation["job"]} job @returns {AgentJobBody} */
 const definitionOf = (job) => ({
-  kind: "agent", name: job.name, description: job.description, chat: job.chat, prompt: job.prompt, agent: job.agent,
-  model: job.model, effort: job.effort, every_seconds: job.every_seconds, first_run_at: job.first_run_at ?? null, enabled: job.enabled,
-  ...calendarOf(job.schedule), persona: job.persona ?? null, icon: job.icon ?? null,
+  .../** @type {AgentJobBody} */ (Object.fromEntries(Object.entries(job).filter(([k]) => k in DEFINED))), kind: "agent",
+  first_run_at: job.first_run_at ?? null, persona: job.persona ?? null, icon: job.icon ?? null, ...calendarOf(job.schedule),
 });
 
 /** A calendar rule says when it runs by itself, without an interval or a start. @param {ScheduleRule | null | undefined} rule */

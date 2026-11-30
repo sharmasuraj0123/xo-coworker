@@ -76,6 +76,17 @@ await t("turning one off sends its whole definition back, only enabled changed",
   assert.equal(store.find("j1")?.offReason, "Turned off by you");
 });
 
+await t("turning one off or on keeps how it tells you and what a failure does", async () => {
+  const { store, calls } = await setup([job({ notify: "always", on_failure: "silent" })]);
+  for (const on of [false, true]) {
+    const a = store.find("j1");
+    assert.ok(a);
+    await store.setOn(a, on);
+    const put = /** @type {Record<string, unknown>} */ (calls.filter((c) => c.name === "updateSchedule").at(-1)?.args[1]);
+    assert.deepEqual([put.enabled, put.notify, put.on_failure], [on, "always", "silent"]);
+  }
+});
+
 await t("a calendar job keeps its rule, without an interval or a start, and the list asks for a fortnight", async () => {
   const rule = { days: "weekdays", time: "09:00", tz: "Asia/Kolkata" };
   const { store, calls } = await setup([job({ every_seconds: null, first_run_at: null, schedule: rule, persona: { name: "triage", level: "project" },
