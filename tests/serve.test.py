@@ -441,6 +441,27 @@ class SignIn(unittest.TestCase):
         self.assertEqual(SEEN, [])
 
 
+# Routes xo-space answers only with X-XO-UI-Writer (require_ui_writer), each with its {params} as "x".
+SPACE_WRITER_ROUTES = [
+    ("PUT", "/api/xo-projects/x/file"), ("POST", "/api/xo-projects/x/edits/x/undo"),
+    ("POST", "/api/xo-projects/x/files/rename"), ("POST", "/api/xo-projects/x/files/delete"),
+    ("POST", "/api/xo-projects/x/files/mkdir"), ("DELETE", "/api/chat/chats/x/threads/x"),
+    ("POST", "/api/chat/chats/x/threads/x/restore"), ("POST", "/api/personas/import"),
+]
+
+
+def space_writer_routes(space: Path) -> set[tuple[str, str]]:
+    """The routes an xo-space checkout locks to the UI's writer key, read from its routers."""
+    found = set()
+    for file in (space / "routers").rglob("*.py"):
+        parts = re.split(r"(?=@router\.)", file.read_text())
+        for part in parts:
+            route = re.match(r'@router\.(get|post|put|delete|patch)\(\s*"([^"]+)"', part)
+            if route and re.search(r"require_ui_writer|_require_writer\(|check_ui_writer\(", part):
+                found.add((route[1].upper(), re.sub(r"\{[^}]+\}", "x", route[2])))
+    return found
+
+
 class WriterKey(unittest.TestCase):
     """Saving a project file and undoing a save carry the UI's writer key (serve.writer_key), added here
     after the same-origin check; no other request does, and a page can never send its own."""
@@ -482,6 +503,19 @@ class WriterKey(unittest.TestCase):
         # spelled otherwise, the same route
         self.assertEqual(ask("PUT", "/api/xo-projects/demo//file/?x=1", self.page(), b"{}")[0], 200)
         self.assertEqual(self.writer(), self.KEY)
+
+    def test_every_route_xo_space_locks_carries_it(self):
+        for method, path in SPACE_WRITER_ROUTES:
+            self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+
+    @unittest.skipUnless(os.environ.get("XO_SPACE_DIR"), "set XO_SPACE_DIR to an xo-space checkout to read its locked routes")
+    def test_the_list_matches_xo_space(self):
+        found = space_writer_routes(Path(os.environ["XO_SPACE_DIR"]))
+        self.assertTrue(found, "xo-space locks no route: wrong checkout?")
+        self.assertEqual(sorted(found - set(SPACE_WRITER_ROUTES)), [], "xo-space locks routes this list misses")
+        for method, path in found:
+            self.assertTrue(serve.writer_route(method, path), f"{method} {path}")
 
     def test_nothing_else_carries_it(self):
         for method, path in [("GET", "/api/xo-projects/demo/file?relative_path=a"), ("POST", "/api/xo-projects/demo/file"),

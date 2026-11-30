@@ -77,6 +77,8 @@ WRITER_ROUTES = [
     # deleting a thread and taking it back (xo-space asks for the key)
     ("DELETE", re.compile(r"^/api/chat/chats/[^/]+/threads/[^/]+$")),
     ("POST", re.compile(r"^/api/chat/chats/[^/]+/threads/[^/]+/restore$")),
+    # bringing in Claude Code's agents
+    ("POST", re.compile(r"^/api/personas/import$")),
     # installing, granting, updating and removing apps; an agent's curl may read the list, never change it
     ("POST", re.compile(r"^/api/apps/installs(?:/[^/]+/confirm)?$")),
     ("POST", re.compile(r"^/api/apps/[^/]+/(?:update|rollback|stop|start)$")),
