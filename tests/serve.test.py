@@ -591,6 +591,114 @@ class WriterKey(unittest.TestCase):
         self.assertEqual(SEEN, [])
 
 
+class WriterKeyFound(unittest.TestCase):
+    """With no QUIRQ_STATE_ROOT, the key is found where XO Space's install pointer says the Space at XO_API keeps it."""
+    KEY = "ab" * 32
+    STALE = "cd" * 32
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = os.path.join(self.tmp.name, "home")
+        self.launch_root = os.path.join(self.tmp.name, "launch", ".quirq")
+        os.makedirs(self.home)
+        self.was = {k: os.environ.get(k) for k in ("HOME", "XDG_CONFIG_HOME", "QUIRQ_STATE_ROOT")}
+        os.environ["HOME"] = self.home
+        os.environ.pop("XDG_CONFIG_HOME", None)
+        os.environ.pop("QUIRQ_STATE_ROOT", None)
+        self.key_at(self.launch_root, self.KEY)
+        SEEN.clear()
+
+    def tearDown(self):
+        for k, v in self.was.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.tmp.cleanup()
+
+    def key_at(self, root: str, key: str):
+        os.makedirs(os.path.join(root, "secrets"), exist_ok=True)
+        with open(os.path.join(root, "secrets", "ui-writer.key"), "w") as fh:
+            fh.write(key + "\n")
+
+    def pointer(self, text: str | None = None, config: str | None = None, **fields):
+        """Write the install pointer XO Space writes at boot; by default it names this test's backend."""
+        folder = os.path.join(config or os.path.join(self.home, ".config"), "quirq")
+        os.makedirs(folder, exist_ok=True)
+        if text is None:
+            text = json.dumps({"state_root": self.launch_root, "port": serve._UP.port, "host": "127.0.0.1", **fields})
+        with open(os.path.join(folder, "install.json"), "w") as fh:
+            fh.write(text)
+
+    def save(self) -> tuple[int, str | None]:
+        """A save from the UI's own page: (status, the key the backend got)."""
+        SEEN.clear()
+        page = {**local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin"}
+        status, _ = ask("PUT", "/api/xo-projects/demo/file", page, b"{}")
+        got = {k.lower(): v for k, v in SEEN[-1]["headers"].items()}.get("x-xo-ui-writer") if SEEN else None
+        return status, got
+
+    def test_the_installers_state_root_is_found(self):
+        self.pointer()
+        self.assertEqual(self.save(), (200, self.KEY))
+        # deleting a thread, the case the UI reported as "hasn't given this UI its key"
+        page = {**local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin"}
+        self.assertEqual(ask("DELETE", "/api/chat/chats/c_1/threads/t_1", page)[0], 200)
+        self.assertEqual({k.lower(): v for k, v in SEEN[-1]["headers"].items()}.get("x-xo-ui-writer"), self.KEY)
+
+    def test_xdg_config_home_is_honoured(self):
+        config = os.path.join(self.tmp.name, "xdg")
+        os.environ["XDG_CONFIG_HOME"] = config
+        self.pointer(config=config)
+        self.assertEqual(self.save(), (200, self.KEY))
+
+    def test_a_space_that_boots_later_is_picked_up(self):
+        self.key_at(os.path.join(self.home, ".quirq"), self.STALE)
+        self.assertEqual(self.save(), (200, self.STALE))
+        self.pointer()
+        self.assertEqual(self.save(), (200, self.KEY))
+
+    def test_quirq_state_root_still_wins(self):
+        self.pointer()
+        named = os.path.join(self.tmp.name, "named")
+        self.key_at(named, "ef" * 32)
+        os.environ["QUIRQ_STATE_ROOT"] = named
+        self.assertEqual(self.save(), (200, "ef" * 32))
+
+    def test_a_pointer_for_another_space_is_ignored(self):
+        self.pointer(port=serve._UP.port + 1)
+        self.assertEqual(self.save(), (503, None))
+        self.key_at(os.path.join(self.home, ".quirq"), self.STALE)
+        self.assertEqual(self.save(), (200, self.STALE))
+
+    def test_unusable_pointers_are_ignored(self):
+        for text in ["{", "[]", json.dumps({"state_root": "launch/.quirq", "port": serve._UP.port}),
+                     json.dumps({"state_root": os.path.join(self.tmp.name, "gone"), "port": serve._UP.port}),
+                     json.dumps({"state_root": self.launch_root, "port": str(serve._UP.port)}),
+                     json.dumps({"state_root": self.launch_root}), json.dumps({"port": serve._UP.port})]:
+            self.pointer(text)
+            self.assertEqual(self.save(), (503, None), text)
+            self.assertEqual(serve.state_root()[1], "the default", text)
+
+    def test_a_remote_xo_api_never_uses_the_pointer(self):
+        from unittest import mock
+        from urllib.parse import urlsplit
+        self.pointer()
+        self.assertEqual(serve.state_root(), (self.launch_root, serve.install_pointer_path()))
+        with mock.patch.object(serve, "_UP", urlsplit(f"http://space.example:{serve._UP.port}")):
+            self.assertEqual(serve.state_root()[1], "the default")
+
+    def test_the_startup_line_names_the_key_or_the_fix(self):
+        self.pointer()
+        note = serve.writer_key_note()
+        self.assertIn(os.path.join(self.launch_root, "secrets", "ui-writer.key"), note)
+        self.assertIn("install.json", note)
+        self.assertNotIn(self.KEY, note)
+        os.remove(os.path.join(self.home, ".config", "quirq", "install.json"))
+        note = serve.writer_key_note()
+        self.assertIn(os.path.join(self.home, ".quirq", "secrets", "ui-writer.key"), note)
+        self.assertIn("QUIRQ_STATE_ROOT", note)
 
 
 def fetch(path: str, headers: dict | None = None) -> tuple[int, dict, bytes]:
