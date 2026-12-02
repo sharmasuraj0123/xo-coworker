@@ -131,7 +131,12 @@ export function usageHtml(state) {
   const lead = "<p class=\"set-lead\">What each runtime on this machine used, read from its own records: "
     + "XO's threads and anything you ran yourself.</p>";
   const failed = state.failed.map((f) => `<p class="set-err">Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}</p>`).join("");
-  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>`;
+  const signInNotes = state.signInNotes.map(({ name, signedIn }) => {
+    const runtime = esc(rtName(name));
+    const note = signedIn === null ? `Checking whether ${runtime} is signed in…` : `${runtime} is not signed in.`;
+    return `<p class="set-note">${note}</p>`;
+  }).join("");
+  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>${failed}${signInNotes}`;
   const reading = `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading each runtime's usage…</p>`;
   if (!state.parts) return `${head}${reading}`;
   const parts = usedParts(state.parts);
@@ -139,14 +144,14 @@ export function usageHtml(state) {
     + `${esc(andList(state.waiting.map(rtName)))}…</p>` : "";
   const stale = state.stale.length ? `<p class="set-note">Couldn't read ${esc(andList(state.stale.map(rtName)))} just now, `
     + "so the last count is shown.</p>" : "";
-  if (!parts.length && state.waiting.length) return `${head}${failed}${reading}`;
-  if (!parts.length && state.failed.length) return `${head}${failed}`;
+  if (!parts.length && state.waiting.length) return `${head}${reading}`;
+  if (!parts.length && (state.failed.length || state.signInNotes.length)) return head;
   if (!parts.length) {
-    return `${head}${failed}<p class="set-empty"><b>No usage in the last ${state.days} days.</b> `
+    return `${head}<p class="set-empty"><b>No usage in the last ${state.days} days.</b> `
       + "Tokens show here once a runtime has worked.</p>";
   }
   const total = sumTokens(parts);
-  return `${head}${failed}${still}${stale}<div class="us-board">${heroHtml(parts, total, state.days)}`
+  return `${head}${still}${stale}<div class="us-board">${heroHtml(parts, total, state.days)}`
     + `${tilesHtml(parts, total)}${chartBlock(parts)}</div>`
     + modelsHtml(parts, total) + costNote(parts);
 }

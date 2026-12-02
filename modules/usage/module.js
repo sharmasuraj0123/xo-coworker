@@ -7,7 +7,9 @@ import { createUsagePage } from "./page.js";
 
 /** @type {import("./types").UsageSource} */
 const source = {
-  runtimes: async (signal) => (await api.runtimes({ signal })).runtimes.filter(isInstalled).map((rt) => rt.name),
+  runtimes: async (signal) => (await api.runtimes({ signal })).runtimes
+    .filter((rt) => rt.lifecycle?.installed ?? isInstalled(rt))
+    .map(({ name, lifecycle, health }) => ({ name, signedIn: lifecycle ? lifecycle.signed_in : health?.logged_in })),
   usage: (name, days, signal) => usageApi.runtime(name, days, signal),
 };
 

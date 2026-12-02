@@ -16,7 +16,7 @@ const aborted = (error) => error instanceof Error && error.name === "AbortError"
 export function createUsagePage(host, source) {
   const scope = createScope();
   /** @type {UsageState} */
-  const state = { days: 30, parts: null, failed: [], waiting: [], stale: [] };
+  const state = { days: 30, parts: null, failed: [], signInNotes: [], waiting: [], stale: [] };
 
   const render = () => { if (!scope.signal.aborted) host.paint(PAGE, usageHtml(state)); };
 
@@ -27,7 +27,7 @@ export function createUsagePage(host, source) {
 
   /** @param {string} name @param {unknown} error */
   function noteFailure(name, error) {
-    if (aborted(error) || (error instanceof ApiError && error.code === "unsupported")) return;
+    if (error instanceof ApiError && error.code === "unsupported") return;
     state.failed.push({ name, message: requestFailureMessage(error, "It didn't answer.") });
   }
 
@@ -35,11 +35,11 @@ export function createUsagePage(host, source) {
   async function load() {
     reading?.abort();
     const ctl = reading = new AbortController(), signal = AbortSignal.any([scope.signal, ctl.signal]);
-    Object.assign(state, { parts: null, failed: [], waiting: [], stale: [] });
+    Object.assign(state, { parts: null, failed: [], signInNotes: [], waiting: [], stale: [] });
     render();
-    /** @type {string[]} */
-    let names;
-    try { names = await source.runtimes(signal); } catch (error) {
+    /** @type {Awaited<ReturnType<UsageSource["runtimes"]>>} */
+    let runtimes;
+    try { runtimes = await source.runtimes(signal); } catch (error) {
       if (signal.aborted || aborted(error)) return;
       state.parts = [];
       state.failed = [{ name: "XO", message: requestFailureMessage(error, "Couldn't read the runtimes.") }];
@@ -47,14 +47,23 @@ export function createUsagePage(host, source) {
       return;
     }
     if (signal.aborted) return;
-    state.waiting = [...names];
+    if (!runtimes.length) {
+      state.parts = [];
+      render();
+      return;
+    }
+    state.waiting = runtimes.map(({ name }) => name);
     /** @type {UsagePart[]} */
     const parts = [];
     const days = state.days;
-    await Promise.all(names.map((name) => source.usage(name, days, signal).then(
+    await Promise.all(runtimes.map(({ name, signedIn }) => source.usage(name, days, signal).then(
       (usage) => { last.set(`${name}:${days}`, usage); parts.push({ name, usage }); },
       (error) => {
-        if (signal.aborted) return;
+        if (signal.aborted || aborted(error)) return;
+        if (signedIn === false || signedIn === null) {
+          state.signInNotes.push({ name, signedIn });
+          return;
+        }
         const kept = error instanceof ApiError && error.code === "timeout" ? last.get(`${name}:${days}`) : undefined;
         if (kept) { parts.push({ name, usage: kept }); state.stale.push(name); } else noteFailure(name, error);
       },

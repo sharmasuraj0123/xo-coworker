@@ -7,7 +7,7 @@ const tokens = (input) => ({ input, output: 0, cache_read: 0, cache_write: 0, re
 const usage = (n) => ({ total_cost: 0, total_tokens: tokens(n), daily: [{ date: "2026-11-27", tokens: n }], by_model: [] });
 let slow = false;
 const source = {
-  runtimes: async () => ["claude_code", "codex"],
+  runtimes: async () => [{ name: "claude_code" }, { name: "codex" }],
   async usage(name) {
     if (name === "claude_code" && slow) throw new ApiError(0, "timeout", "XO didn't answer in 15 s.");
     return usage(name === "codex" ? 100 : 900);

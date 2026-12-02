@@ -9,6 +9,7 @@ export interface UsageState {
   days: number;
   parts: UsagePart[] | null;
   failed: { name: string; message: string }[];
+  signInNotes: { name: string; signedIn: false | null }[];
   waiting: string[];
   stale: string[];
 }
@@ -18,6 +19,6 @@ export interface UsageHost {
 }
 
 export interface UsageSource {
-  runtimes(signal: AbortSignal): Promise<string[]>;
+  runtimes(signal: AbortSignal): Promise<{ name: string; signedIn?: boolean | null }[]>;
   usage(name: string, days: number, signal: AbortSignal): Promise<RuntimeUsage>;
 }

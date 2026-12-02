@@ -7,7 +7,7 @@ const usage = (n) => ({ total_cost: 0, total_tokens: tokens(n, 0), daily: [{ dat
 let release = () => {};
 const slow = new Promise((resolve) => { release = () => resolve(usage(900)); });
 const source = {
-  runtimes: async () => ["claude_code", "codex"],
+  runtimes: async () => [{ name: "claude_code" }, { name: "codex" }],
   usage: async (name) => (name === "codex" ? usage(100) : slow),
 };
 let painted = "";

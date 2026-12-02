@@ -16,7 +16,7 @@ const USAGE = {
 const asked = [];
 let painted = "";
 const source = {
-  runtimes: async () => ["codex", "claude_code", "cursor", "antigravity", "grok_build"],
+  runtimes: async () => ["codex", "claude_code", "cursor", "antigravity", "grok_build"].map((name) => ({ name })),
   async usage(name, days) {
     asked.push(`${name}:${days}`);
     if (name === "cursor") throw new ApiError(501, "unsupported", "cursor has no usage.");
