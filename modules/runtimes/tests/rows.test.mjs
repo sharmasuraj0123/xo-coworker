@@ -50,6 +50,7 @@ test("sign-in: paste runtimes get a code field; device runtimes show the code to
   const paste = rowHtml(rt("claude_code", { signed_in: false, actions: ["sign_in"] }),
     { flow: { phase: "paste", ctl: new AbortController(), lines: [], url: "https://x.test/a" } });
   assert.match(paste, /data-rt-form="claude_code"/);
+  assert.equal([...paste.matchAll(/class="btn btn-lg\b/g)].length, 3, "the link, cancel and submit share the field's large control size");
   assert.match(words(paste), /Closing or reloading this tab stops it/);
   const code = rowHtml(rt("codex", { signed_in: false, actions: ["sign_in"] }),
     { flow: { phase: "code", ctl: new AbortController(), lines: [], url: "https://x.test/d", code: "ABCD-1234" } });

@@ -145,7 +145,7 @@ function menuOf(rt, shown) {
 
 /** @param {string} name @param {RowAction} a */
 function buttonHtml(name, a) {
-  const cls = `btn${a.pri ? " btn-pri" : ""}`, hooks = `data-rt-act="${a.id}" data-rt="${esc(name)}"`;
+  const cls = `btn btn-lg${a.pri ? " btn-pri" : ""}`, hooks = `data-rt-act="${a.id}" data-rt="${esc(name)}"`;
   if (a.id === "open") return `<a class="${cls}" href="${esc(a.href || "")}" target="_blank" rel="noopener" ${hooks}>${esc(a.label)}</a>`;
   const expanded = a.id === "log" ? ` aria-expanded="${a.label === "Hide log"}"` : "";
   return `<button type="button" class="${cls}" ${hooks}${expanded}>${esc(a.label)}</button>`;
@@ -158,7 +158,7 @@ function moreHtml(name, menu, open) {
   const item = (/** @type {RowAction} */ a) => `<button type="button" role="menuitem" data-rt-act="${a.id}" ${hooks}` +
     `${a.danger ? ' class="is-danger"' : ""}>${esc(a.label)}</button>`;
   const list = open ? `<span class="rt-menu" role="menu" tabindex="-1">${menu.map(item).join("")}</span>` : "";
-  return `<span class="rt-more"><button type="button" class="btn rt-mb" data-rt-act="menu" ${hooks} aria-haspopup="menu" ` +
+  return `<span class="rt-more"><button type="button" class="btn btn-lg rt-mb" data-rt-act="menu" ${hooks} aria-haspopup="menu" ` +
     `aria-expanded="${open}" aria-label="${label}" title="More">···</button>${list}</span>`;
 }
 
@@ -171,7 +171,7 @@ function remoteHtml(rt, rc) {
   const link = on && rc.url ? ` <a href="${esc(rc.url)}" target="_blank" rel="noopener">Open its session</a>` : "";
   const hooks = `data-rt-act="${on ? "rc_off" : "rc_on"}" data-rt="${esc(rt.name)}"`;
   return `${head}<span class="rt-rcs">${on ? "On." : "Off."}${link}</span>` +
-    `<button type="button" class="btn" ${hooks}${busy}>${on ? "Stop" : "Start"}</button></p>`;
+    `<button type="button" class="btn btn-lg" ${hooks}${busy}>${on ? "Stop" : "Start"}</button></p>`;
 }
 
 /** @param {string} name @param {RowView} v @param {Flow | null} flow */
@@ -187,7 +187,7 @@ function signInHtml(name, v, flow) {
   return `<form class="rt-paste" data-rt-form="${esc(name)}" autocomplete="off">` +
     `<label class="field"><span>Code from the sign-in page</span><input name="code" required spellcheck="false" ` +
     `autocomplete="off" placeholder="Paste the code"${sending ? " readonly" : ""}></label><div class="set-fa">` +
-    `<button type="submit" class="btn btn-pri"${busy}>${sending ? "Signing in…" : "Sign in"}</button></div></form>${leave}`;
+    `<button type="submit" class="btn btn-lg btn-pri"${busy}>${sending ? "Signing in…" : "Sign in"}</button></div></form>${leave}`;
 }
 
 /** One usage window's meter. @param {ReturnType<typeof windowsOf>[number]} w */

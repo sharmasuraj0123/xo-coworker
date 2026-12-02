@@ -82,7 +82,8 @@
 .btn-pri:active:where(:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){background:var(--pri-fill-press);border-color:var(--pri-fill-press)}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.55;cursor:default;transform:none}
 .btn[aria-busy="true"]{cursor:progress}
-.dlg .btn{height:var(--h-lg);padding:0 18px;border-radius:var(--r);font-size:var(--fs-ui)}
+.dlg .btn,.btn-lg{height:var(--h-lg);border-radius:var(--r)}
+.dlg .btn{padding:0 18px}
 .btn .spin{width:12px;height:12px}
 
 .sheet{position:fixed;inset:0;z-index:var(--z-popover);display:flex;justify-content:center;align-items:flex-start;
