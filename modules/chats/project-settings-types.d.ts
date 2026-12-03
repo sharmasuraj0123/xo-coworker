@@ -2,7 +2,7 @@ import type { IntelModel, IntelWorld } from "./intel-types.js";
 import type { createIntel } from "./intel.js";
 
 export type PsNote = { saving?: boolean; err?: string } | undefined;
-export type PsPage = "coord" | "threads";
+export type PsPage = "coord" | "threads" | "usage";
 export type PsRuntimeOption = { id: string; label: string; usable: boolean; why: string };
 export type PsRoute = { id: string; label: string; on: boolean };
 

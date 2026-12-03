@@ -1,0 +1,45 @@
+// Project usage preserves cached readings, rejects late responses and never mixes projects or periods.
+import assert from "node:assert/strict";
+import { createProjectUsage } from "../project-usage.js";
+
+const replies = [];
+globalThis.fetch = (url, options) => new Promise((resolve) => replies.push({ url: String(url), options, resolve }));
+const summary = (n) => ({ input: n, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: n, sessionCount: 1,
+  dailyBreakdown: [{ date: "2026-12-03", tokens: n }], sessions: [{ sessionId: "codex:work:storm:s1", totalTokens: n }] });
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+let draws = 0;
+const view = createProjectUsage(() => draws++);
+view.select("one", 7);
+assert.match(view.html(), /Reading project usage/);
+assert.match(replies[0].url, /xo-projects\/one\/usage\/summary\?days=7/);
+view.select("two", 30);
+assert.ok(replies[0].options.signal.aborted);
+replies[1].resolve(Response.json(summary(200)));
+await settle();
+assert.match(view.html(), /200/);
+assert.match(view.html(), /Tokens each day/);
+replies[0].resolve(Response.json(summary(999)));
+await settle();
+assert.doesNotMatch(view.html(), /999/);
+view.select("two", 30);
+assert.match(view.html(), /200/, "cached values remain during refresh");
+replies[2].resolve(new Response("offline", { status: 503 }));
+await settle();
+assert.match(view.html(), /last reading/);
+assert.match(view.html(), /200/);
+view.select("two", 7);
+assert.doesNotMatch(view.html(), /200/, "another period never inherits a count");
+replies[3].resolve(Response.json({}));
+await settle();
+assert.match(view.html(), /unavailable/);
+assert.doesNotMatch(view.html(), />0</);
+view.select("empty", 7);
+replies[4].resolve(Response.json({ ...summary(0), sessionCount: 0, sessions: [], dailyBreakdown: [] }));
+await settle();
+assert.match(view.html(), /No recorded usage/);
+view.select("closing", 7);
+view.stop();
+const before = draws;
+replies[5].resolve(Response.json(summary(99)));
+await settle();
+assert.equal(draws, before, "closing prevents late redraws");

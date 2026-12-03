@@ -32,6 +32,9 @@ const world = {
 const patches = [];
 let holdModels = false;
 g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} */ options) => {
+  if (String(url).includes("/usage/summary")) return Response.json({ input: 10, output: 20, cacheRead: 70, cacheWrite: 0,
+    totalTokens: 100, sessionCount: 1, dailyBreakdown: [{ date: "2026-12-03", tokens: 100 }],
+    sessions: [{ sessionId: "codex:work:storm:s1", totalTokens: 100 }] });
   if (options?.method === "PATCH") { patches.push(JSON.parse(String(options.body))); return Response.json({}); }
   if (String(url).includes("/router/models")) return Response.json({ models: [] });
   if (holdModels) return new Promise(() => {});
@@ -90,6 +93,14 @@ try {
   assert.equal(policyWrites.length, writes, "the last runtime can't be turned off");
   assert.match(box.querySelector(".rt-ferr")?.textContent || "", /at least one/);
 
+  click('[data-ps-page="usage"]');
+  await settle();
+  assert.equal(box.querySelector("#ps-title")?.textContent, "Usage");
+  assert.ok(box.querySelector('.pu-chart [data-chart="bar"]'), "the daily graph is visible without expanding details");
+  click('[data-ps-days="30"]');
+  await settle();
+  assert.equal(box.querySelector('[data-ps-days="30"]')?.getAttribute("aria-checked"), "true");
+  assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 30, "the graph includes all days in the selected window");
   settings.close();
   assert.equal(settings.isOpen, false, "it closes");
 } finally {

@@ -1,4 +1,17 @@
 /* Project settings: a window beside Deploy, its pages in a side list, each page Settings' rows */
+.pu{display:flex;flex-direction:column;gap:var(--s-4);font-variant-numeric:tabular-nums}
+.pu-head,.pu-total{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.pu-head h2{font:var(--fw-strong) var(--fs-title)/var(--lh-title) var(--sans)}
+.pu-total b{font:var(--fw-medium) var(--fs-display)/var(--lh-display) var(--sans)}
+.pu-muted,.pu-split dt{color:var(--ink-4);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
+.pu-split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
+.pu-split dd{font-weight:var(--fw-medium);margin-top:var(--s-1)}
+.pu-chart{--mc-h:calc(3 * var(--h-ctl));--viz-1:var(--accent-fill)}
+.pu-chart .md-chart{margin:0;padding:0;border:0;background:none;--mc-bg:var(--canvas)}
+.pu-runtimes>div{display:grid;grid-template-columns:minmax(0,1fr) auto var(--h-ctl);align-items:center;gap:var(--s-3);
+  min-height:var(--h-ctl);border-bottom:var(--hair) solid var(--line-faint)}
+.pu-runtimes dd{text-align:right}
+@media(max-width:760px){.pu-head{align-items:flex-start;flex-direction:column}.pu-split{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dlg.ps{width:min(var(--win-w),calc(100vw - 2 * var(--s-12)));max-width:none;height:min(var(--win-h),calc(100dvh - 2 * var(--s-12)));
   max-height:none;overflow:hidden;border-radius:var(--r-xl);background:var(--canvas)}
 .dlg.ps[open]{display:grid;grid-template-columns:var(--win-side) minmax(0,1fr)}
