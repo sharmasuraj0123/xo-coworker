@@ -6,8 +6,8 @@ const runtime = (name, signed_in, installed = true) => ({
   name, lifecycle: { name, state: "ready", installed, signed_in, actions: [] },
 });
 const runtimes = [
-  runtime("claude_code", false), runtime("cursor", null), runtime("antigravity", true),
-  runtime("codex", true), runtime("grok_build", false, false),
+  runtime("claude_code", false), runtime("grok_build", null), runtime("antigravity", true),
+  runtime("codex", true), runtime("something_new", false, false),
 ];
 const failed = { detail: { code: "usage_unavailable", message: "Usage records could not be read." } };
 const usage = { total_cost: 0, total_tokens: { input: 55, output: 0, cache_read: 0, cache_write: 0 }, daily: [], by_model: [] };
@@ -25,11 +25,11 @@ const settings = { bindPage: (_, value) => { page = value; }, paint: (_, html) =
 usageModule.activate({ use: () => settings, effect: (run) => run() });
 await page.open();
 assert.match(painted, /class="set-note">Claude Code is not signed in\./);
-assert.match(painted, /class="set-note">Checking whether Cursor is signed in…/);
-assert.doesNotMatch(painted, /class="set-err">[^<]*(Claude Code|Cursor)/);
+assert.match(painted, /class="set-note">Checking whether Grok Build is signed in…/);
+assert.doesNotMatch(painted, /class="set-err">[^<]*(Claude Code|Grok Build)/);
 assert.match(painted, /class="set-err">Couldn't read Antigravity's usage\. Usage records could not be read\./);
 assert.match(painted, /class="us-total">55<\/b>/);
-assert.ok(!asked.some((path) => path.endsWith("/grok_build/usage")));
+assert.ok(!asked.some((path) => path.endsWith("/something_new/usage")));
 
 runtimes.splice(0, runtimes.length, runtime("claude_code", false));
 await page.open();

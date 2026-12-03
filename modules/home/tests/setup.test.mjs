@@ -13,7 +13,7 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log("  ok  "
 
 /** @param {string} name @param {boolean} signed_in @param {boolean} [installed] */
 const rt = (name, signed_in, installed = true) => ({ name, lifecycle: { name, state: "", installed, signed_in, actions: [] }, health: {} });
-const OUT = ["claude_code", "codex", "antigravity", "cursor", "grok_build"].map((n) => rt(n, false));
+const OUT = ["claude_code", "codex", "antigravity", "something_new", "grok_build"].map((n) => rt(n, false));
 /** @param {string} name */
 const signIn = (name) => OUT.map((r) => (r.name === name ? rt(name, true) : r));
 const keys = (/** @type {{ key: string }[] | null} */ items) => (items || []).map((i) => i.key);
@@ -22,7 +22,7 @@ await t("nothing is decided until both the runtimes and GitHub's status have lan
   assert.equal(setupNeeds(null, { status: "needs_auth" }), null);
   assert.equal(setupNeeds(OUT, undefined), null);
 });
-await t("a fresh Space suggests Claude Code, Codex, Antigravity, Grok and GitHub, never Cursor", () => {
+await t("a fresh Space suggests Claude Code, Codex, Antigravity, Grok and GitHub, never a runtime it does not list", () => {
   assert.deepEqual(keys(setupNeeds(OUT, { status: "needs_auth" })), ["rt:claude_code", "rt:codex", "rt:antigravity", "rt:grok_build", "acct:github"]);
 });
 await t("once a runtime is in, only GitHub is left; GitHub connected first leaves the runtimes", () => {

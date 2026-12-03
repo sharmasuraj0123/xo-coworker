@@ -22,9 +22,9 @@ test("a row offers its next step as a button and never an action the runtime lac
   assert.match(words(out), /Not signed in/);
   const open = rowHtml(rt("codex", { actions: ["update", "sign_in", "sign_out"] }), { menuOpen: true });
   assert.deepEqual(acts(open), ["menu", "update", "sign_in", "sign_out"], "Codex has no Uninstall, so its menu has none");
-  const none = rowHtml(rt("cursor", { installed: false, signed_in: false, actions: [] }));
+  const none = rowHtml(rt("grok_build", { installed: false, signed_in: false, actions: [] }));
   assert.deepEqual(acts(none), []);
-  assert.match(words(none), /Install Cursor&#39;s CLI on this machine/);
+  assert.match(words(none), /Install Grok Build&#39;s CLI on this machine/);
 });
 
 test("an update on offer reads with its version; a running one shows its time and log", () => {
@@ -65,7 +65,7 @@ test("a device code needs both the link and the code", () => {
 });
 
 test("a login still being checked reads Checking…, never Not signed in, and lands no sign-in or sign-out", () => {
-  const checking = rt("cursor", { state: "checking", signed_in: null, actions: ["update", "sign_in"] });
+  const checking = rt("grok_build", { state: "checking", signed_in: null, actions: ["update", "sign_in"] });
   const html = rowHtml(checking, { menuOpen: true });
   assert.match(words(html), /Checking…/);
   assert.doesNotMatch(words(html), /not signed in/i);
