@@ -1,14 +1,13 @@
 // Settings only checks on request, confirms the selected branches and follows a run across restarts.
 import assert from "node:assert/strict";
 import { createScope } from "../../../core/kernel/scope.js";
-import { dom, settle } from "../../../tests/lib/dom.mjs";
+import { deferred, dom, settle } from "../../../tests/lib/dom.mjs";
 import { mountUpdates } from "../updates.js";
 
 const base = "/api/coworker/updates/";
 const main = { space_branch: "main", coworker_branch: "main" };
-const repo = (branch, latest) => ({
-  branch, installed: { branch: "main", commit: "111111111111" }, latest,
-  update_available: latest !== "111111111111", branches: ["main", "release/test"],
+const repo = (branch, latest, changed_files = 0) => ({
+  branch, latest, changed_files, update_available: latest !== null && changed_files > 0, branches: ["main", "release/test"],
 });
 const progress = (phase, message, run_id = "run-1") => ({ phase, message, run_id, at: null });
 const error = (status, code) => Response.json({ detail: { code, message: code } }, { status });
@@ -33,7 +32,7 @@ async function setup({ running = false, available = true } = {}) {
     calls.push([pathname, options?.method, options?.body, Object.fromEntries(searchParams)]);
     if (pathname === base + "status") {
       if (next.status) return next.status();
-      return Response.json({ space: repo(searchParams.get("space_branch"), available ? "abcdef123456" : "111111111111"),
+      return Response.json({ space: repo(searchParams.get("space_branch"), "abcdef123456", available ? 2 : 0),
         coworker: repo(searchParams.get("coworker_branch"), "111111111111"), update_available: available, running });
     }
     if (pathname === "/api/chat/active") return next.active ? next.active() : Response.json({ turns: [
@@ -79,13 +78,15 @@ async function setup({ running = false, available = true } = {}) {
   assert.deepEqual(s.calls, []);
   await s.click("check");
   assert.deepEqual(s.calls[0][3], main);
-  assert.match(s.root.textContent, /abcdef1/);
+  assert.match(s.root.textContent, /2 files differ from main \(abcdef1\)/);
+  assert.match(s.root.textContent, /Up to date with main/);
   assert.deepEqual([...s.by("space").querySelectorAll("option")].map((o) => o.value), ["main", "release/test"]);
   await s.choose("space", "release/test");
   assert.equal(s.calls.length, 1);
   assert.equal(s.by("apply").getAttribute("aria-disabled"), "true");
   await s.click("check");
   assert.equal(s.calls[1][3].space_branch, "release/test");
+  assert.match(s.root.textContent, /2 files differ from release\/test \(abcdef1\)/);
   await s.click("apply");
   assert.match(document.querySelector("dialog[open]").textContent, /2 running agent turns/);
   assert.match(document.querySelector("dialog[open]").textContent, /release\/test/);
@@ -122,6 +123,27 @@ async function setup({ running = false, available = true } = {}) {
   assert.match(s.root.textContent, /The backend could not start/);
   assert.equal(s.reloads(), 0);
   assert.equal(s.timers.size, 0);
+  s.scope.dispose();
+}
+
+{
+  const s = await setup();
+  const response = deferred();
+  s.next.status = () => response.promise;
+  await s.click("check");
+  assert.equal(s.by("check").getAttribute("aria-busy"), "true");
+  assert.equal(s.by("check").querySelector(".spin").hidden, false);
+  await s.click("check");
+  assert.equal(s.calls.length, 1, "a pending check cannot start another request");
+  response.resolve(Response.json({ space: repo("main", null), coworker: repo("main", "111111111111", 1),
+    update_available: true, running: false }));
+  await settle();
+  assert.equal(s.by("check").getAttribute("aria-busy"), "false");
+  assert.equal(s.by("check").querySelector(".spin").hidden, true);
+  assert.match(s.root.textContent, /No such branch/);
+  assert.match(s.root.textContent, /1 file differs from main \(1111111\)/);
+  assert.equal(s.by("apply").getAttribute("aria-disabled"), "true", "both branches must exist");
+  assert.equal(s.timers.size, 0, "checking does not start polling");
   s.scope.dispose();
 }
 

@@ -5,9 +5,7 @@ import { requestChecked } from "./response.js";
 
 /** @typedef {{ space_branch: string, coworker_branch: string }} UpdateBranches */
 
-/** @typedef {{ branch: string | null, commit: string | null }} InstalledVersion */
-
-/** @typedef {{ branch: string, installed: InstalledVersion, latest: string | null, branches: string[] }} RepoUpdate */
+/** @typedef {{ branch: string, latest: string | null, changed_files: number, branches: string[] }} RepoUpdate */
 
 /** @typedef {{ space: RepoUpdate, coworker: RepoUpdate, update_available: boolean, running: boolean }} UpdateStatus */
 
@@ -24,8 +22,8 @@ const text = (value) => typeof value === "string";
 const textOrNull = (value) => value === null || text(value);
 
 /** @param {unknown} v @returns {v is RepoUpdate} */
-const isRepo = (v) => isResponseObject(v) && text(v.branch) && isResponseObject(v.installed)
-  && textOrNull(v.installed.branch) && textOrNull(v.installed.commit) && textOrNull(v.latest)
+const isRepo = (v) => isResponseObject(v) && text(v.branch) && textOrNull(v.latest)
+  && typeof v.changed_files === "number" && Number.isSafeInteger(v.changed_files) && v.changed_files >= 0
   && typeof v.update_available === "boolean" && Array.isArray(v.branches) && v.branches.every(text);
 /** @param {unknown} v @returns {v is UpdateStatus} */
 const isStatus = (v) => isResponseObject(v) && isRepo(v.space) && isRepo(v.coworker)

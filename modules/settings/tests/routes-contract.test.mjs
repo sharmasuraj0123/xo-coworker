@@ -12,7 +12,7 @@ const code = { user_code: "ABCD-EFGH", verification_uri: "https://github.com/log
 const github = "/api/connectors/github";
 const updates = "/api/coworker/updates";
 const branches = { space_branch: "main", coworker_branch: "main" };
-const repo = { branch: "main", installed: { branch: null, commit: null }, latest: "abcdef", update_available: true, branches: ["main"] };
+const repo = { branch: "main", latest: "abcdef", changed_files: 2, update_available: true, branches: ["main"] };
 const replies = new Map([
   [github + "/status", { status: "needs_auth" }],
   [github + "/cli/start", { session_id: session, ...code, expires_in: 900 }],
