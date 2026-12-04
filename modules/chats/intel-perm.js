@@ -45,7 +45,7 @@ export function permOf(world, s) {
 /** What the root row shows: the mode in effect, "(project default)" when a thread follows its project. @param {PermOf} pm */
 export function permWords(pm) {
   const m = permMode(pm.on);
-  const inherited = pm.kind === "thread" && !pm.own ? ` <span class="iq-pv">(project default)</span>` : "";
+  const inherited = pm.kind === "thread" && !pm.own ? `<span class="iq-pv"> (project default)</span>` : "";
   return `<span${m.warn ? ' class="is-warn"' : ""}>${esc(m.name)}</span>${inherited}`;
 }
 
