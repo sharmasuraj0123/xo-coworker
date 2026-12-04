@@ -60,5 +60,6 @@ type RuntimeSettings = ReturnType<typeof import("./settings.js").createRuntimeSe
 declare module "../../core/kernel/types" {
   interface Services {
     mountRuntimeSettings(host: Pick<RuntimeSettingsDeps, "root" | "scope">): RuntimeSettings;
+    installRuntime(name: string): void;
   }
 }

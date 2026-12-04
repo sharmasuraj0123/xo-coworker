@@ -88,23 +88,26 @@ export function createMessageDetails({
 
   /** @param {Message} m @param {MessageThread | null} here */
   function moveBannerHtml(m, here) {
-    /** @param {string | undefined} text */
-    const reasonOf = (text) => { const i = String(text || "").indexOf(": "); return i > 0 ? (/** @type {string} */ (text)).slice(i + 2).trim() : ""; };
+    const move = /^(?:Continuing (?:“.*?”|".*?")|Continued in \[.*?\]\(#[^)]+\)) on ([\w-]+):\s*([\s\S]*)$/.exec(m.text || "");
+    const reason = move?.[2]?.split(". This thread is frozen;")[0]?.trim();
     /** @param {string} ts @param {string} fallback */
     const link = (ts, fallback) => { const o = world.thread(ts); return o ? `<button type="button" class="rt-go" data-go="t:${esc(ts)}" title="Open “${esc(o.title)}”"><b>${esc(o.title)}</b></button>` : `<b>${esc(fallback)}</b>`; };
     if (m.continuedIn) {
       const to = world.thread(m.continuedIn), mv = (here && here.movedTo) || {};
       const after = setupOfThread(to) || { agent: mv.agent || null };
-      if (!after.agent) after.agent = mv.agent || null;
-      const why = mv.reason || reasonOf(m.text);
+      if (!after.agent) after.agent = mv.agent || move?.[1] || null;
+      const why = mv.reason || reason;
       const frozen = !!(here && here.frozen);
       return handoffHtml({ from: setupOfThread(here), to: after, at: m.at,
         words: `Continued in ${link(m.continuedIn, "a new thread")}${why ? `: ${esc(why)}` : ""}`,
         after: frozen ? unfreezeHtml(/** @type {MessageThread} */ (here)) : "" });
     }
     const from = world.thread(/** @type {string} */ (m.continuedFrom));
-    const why = reasonOf(m.text);
-    return handoffHtml({ from: setupOfThread(from), to: setupOfThread(here) || {}, at: m.at,
+    const mv = from?.movedTo?.to === here?.id ? from?.movedTo : null;
+    const setup = setupOfThread(here);
+    const after = { ...setup, agent: setup?.agent || mv?.agent || move?.[1] || null };
+    const why = mv?.reason || reason;
+    return handoffHtml({ from: setupOfThread(from), to: after, at: m.at,
       words: `Continued from ${link(/** @type {string} */ (m.continuedFrom), "an earlier thread")}${why ? `: ${esc(why)}` : ""}` });
   }
 

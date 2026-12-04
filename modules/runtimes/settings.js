@@ -229,6 +229,12 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
       case "retry": life.retry(name); return;
       case "uninstall": uninstall(name, menuButton(name)); return;
       case "log": life.toggleLog(name); return;
+      case "rc_retry": {
+        const on = life.remote(name)?.retryOn;
+        if (on === undefined) void life.readRemotes(rts().filter((r) => r.name === name));
+        else void life.setRemote(name, on);
+        return;
+      }
       case "rc_on": case "rc_off": void life.setRemote(name, id === "rc_on");
     }
   }

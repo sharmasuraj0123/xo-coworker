@@ -35,7 +35,7 @@ export interface WorldThread {
   card: { title?: string; happened?: string; needs_you?: string; updated_at?: string };
   git: import("../../platform/record-response-types.d.ts").BranchReceipt | null;
   canDelete: boolean;
-  movedTo: { to?: string; at?: string; text?: string } | null;
+  movedTo: { to?: string; at?: string; text?: string; agent?: string; reason?: string } | null;
   movedFrom: { from: string; text?: string } | null;
   limits: (ReturnType<typeof import("../runtimes.js").limitItem> & { id: string })[];
   id: string;
@@ -144,7 +144,7 @@ export interface WorldState {
   conn: string;
   connInfo: unknown;
   threadMsgs: Record<string, MessageRow[] | undefined>;
-  moves: Record<string, { to?: string; at: string; text?: string } | undefined>;
+  moves: Record<string, NonNullable<WorldThread["movedTo"]> | undefined>;
   awaiting: Record<string, { id: string; at: number } | undefined>;
   failed: Record<string, { id: string; at: number; error: string } | undefined>;
   liveRuns: Record<string, { running: number; waiting: number; tokens: number; at: number; seq: number | null }>;

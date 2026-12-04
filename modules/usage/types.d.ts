@@ -12,8 +12,9 @@ export interface UsageState {
   shown: number;
   /** A new read is under way while the last board stays on screen. */
   refreshing: boolean;
+  codexRetrying?: boolean;
   parts: UsagePart[] | null;
-  failed: { name: string; message: string }[];
+  failed: { name: string; message: string; action?: "install" | "retry" }[];
   signInNotes: { name: string; signedIn: false | null }[];
   waiting: string[];
   stale: string[];
@@ -24,7 +25,7 @@ export interface UsageHost {
 }
 
 export interface UsageSource {
-  runtimes(signal: AbortSignal): Promise<{ name: string; signedIn?: boolean | null }[]>;
+  runtimes(signal: AbortSignal): Promise<{ name: string; signedIn?: boolean | null; installed?: boolean }[]>;
   usage(name: string, days: number, signal: AbortSignal): Promise<RuntimeUsage>;
 }
 

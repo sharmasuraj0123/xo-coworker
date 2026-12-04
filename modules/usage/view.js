@@ -130,13 +130,19 @@ function costNote(parts) {
 export function usageHtml(state) {
   const lead = "<p class=\"set-lead\">What each runtime on this machine used, read from its own records: "
     + "XO's threads and anything you ran yourself.</p>";
-  const failed = state.failed.map((f) => `<p class="set-err">Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}</p>`).join("");
+  const failed = state.failed.map((f) => {
+    const message = f.name === "codex" ? esc(f.message) : `Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}`;
+    const label = f.action === "install" ? "Install" : "Try again";
+    const action = f.action ? ` <button type="button" class="btn" data-us-${f.action}>${label}</button>` : "";
+    return `<p class="set-err">${message}${action}</p>`;
+  }).join("");
   const signInNotes = state.signInNotes.map(({ name, signedIn }) => {
     const runtime = esc(rtName(name));
     const note = signedIn === null ? `Checking whether ${runtime} is signed in…` : `${runtime} is not signed in.`;
     return `<p class="set-note">${note}</p>`;
   }).join("");
-  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>${failed}${signInNotes}`;
+  const retrying = state.codexRetrying ? `<p class="set-note" role="status">Can't check Codex's usage right now. Trying again…</p>` : "";
+  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>${retrying}${failed}${signInNotes}`;
   const reading = `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading each runtime's usage…</p>`;
   if (!state.parts) return `${head}${reading}`;
   const parts = usedParts(state.parts);

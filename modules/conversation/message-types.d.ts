@@ -13,7 +13,7 @@ type Reactions = Parameters<typeof reactionGroups>[0];
 export type History = { loaded?: boolean; loading?: boolean; all?: boolean; older?: boolean; paged?: boolean; capped?: boolean; error?: string | null; olderError?: string | null; before?: number | null };
 export type Control = { at: string; seq?: number | null; action: string; by?: string; reason?: string };
 export type Limit = import("../../core/services/world/state-types.d.ts").WorldThread["limits"][number];
-type Move = { to?: string; from?: string; at?: string; agent?: string; reason?: string };
+type Move = { to?: string; from?: string; at?: string; agent?: string; reason?: string; text?: string };
 type Speaker = "you" | "agent" | "coord" | "system";
 type SpaceNotice = { percent: number | null; total: number | null; users: { name: string; gb: number; threads: number | null }[] };
 

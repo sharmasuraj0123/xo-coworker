@@ -14,6 +14,14 @@ const acts = (html) => [...html.matchAll(/data-rt-act="(\w+)"/g)].map((m) => m[1
 /** @param {string} html */
 const words = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
+test("a runtime held over possible charges shows Paused and explains why", () => {
+  const codex = rt("codex", {});
+  codex.health = { limit: "paid", why_not: "its usage limit is paid" };
+  const html = words(rowHtml(codex));
+  assert.match(html, /Paused.*XO paused this runtime because it can&#39;t tell whether more usage would cost money/);
+  assert.doesNotMatch(html, /Paid usage|usage limit is paid/);
+});
+
 test("a row offers its next step as a button and never an action the runtime lacks", () => {
   const absent = rowHtml(rt("codex", { installed: false, signed_in: false, actions: ["install"] }));
   assert.deepEqual(acts(absent), ["install"]);

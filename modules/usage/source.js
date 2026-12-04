@@ -4,10 +4,12 @@ import { isInstalled } from "../../core/services/runtimes.js";
 
 /** @import {Runtime} from "../../core/platform/runtime-response-types" @import {UsageSource, UsageSourceDeps} from "./types" */
 
-/** @param {Runtime[]} runtimes */
-const installed = (runtimes) => runtimes
-  .filter((rt) => rt.lifecycle?.installed ?? isInstalled(rt))
-  .map(({ name, lifecycle, health }) => ({ name, signedIn: lifecycle ? lifecycle.signed_in : health?.logged_in }));
+/** @param {Runtime[]} runtimes @returns {Awaited<ReturnType<UsageSource["runtimes"]>>} */
+const installed = (runtimes) => runtimes.flatMap((rt) => {
+  const { name, lifecycle, health } = rt;
+  if (isInstalled(rt) && lifecycle?.installed !== false) return [{ name, signedIn: lifecycle ? lifecycle.signed_in : health?.logged_in }];
+  return name === "codex" ? [{ name, signedIn: undefined, installed: false }] : [];
+});
 
 /** The app's own runtimes list, read here only before the app has it. @param {UsageSourceDeps} deps @returns {UsageSource} */
 export function createUsageSource({ world, fetchRuntimes, readUsage }) {

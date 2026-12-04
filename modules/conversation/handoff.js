@@ -48,9 +48,10 @@ const setupWords = (s) => [s.agent ? rtName(s.agent) : "", s.model ? modelWord(s
 
 /** The old setup faded, an arrow, the new one, and a line in words. @param {Hand} h */
 export function handoffHtml({ from = null, to, words, at, after = "", strong = null }) {
-  const label = from ? `From ${setupWords(from)} to ${setupWords(to)}` : `Now ${setupWords(to)}`;
-  const pair = `${from ? chipHtml(from, true, null) + ARROW : ""}${chipHtml(to, false, strong)}`;
-  return `<div class="ho-card" role="group" aria-label="${esc(label)}"><span class="ho-pair">${pair}</span>` +
+  const before = from ? setupWords(from) : "", next = setupWords(to);
+  const label = before && next ? `From ${before} to ${next}` : before ? `From ${before}` : next ? `Now ${next}` : "Thread handoff";
+  const pair = [from && before ? chipHtml(from, true, null) : "", next ? chipHtml(to, false, strong) : ""].filter(Boolean).join(ARROW);
+  return `<div class="ho-card" role="group" aria-label="${esc(label)}">${pair ? `<span class="ho-pair">${pair}</span>` : ""}` +
     `<p class="ho-words"><span class="ho-t">${words}</span>${after}<time>${esc(clock(at))}</time></p></div>`;
 }
 

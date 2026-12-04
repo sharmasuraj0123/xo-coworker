@@ -166,7 +166,11 @@ function moreHtml(name, menu, open) {
 function remoteHtml(rt, rc) {
   if (!REMOTE.has(rt.name) || !rt.lifecycle?.signed_in || !rc) return "";
   const head = `<p class="rt-rc"><span class="rt-rcn">Remote control</span>`;
-  if (rc.error && !rc.busy) return `${head}<span class="rt-rcs">${esc(rc.error)}</span></p>`;
+  if (rc.error) {
+    const label = rc.action === "install" ? "Install" : "Try again";
+    const action = rc.action && !rc.busy ? buttonHtml(rt.name, { id: rc.action, label }) : "";
+    return `${head}<span class="rt-rcs">${esc(rc.error)}</span>${action}</p>`;
+  }
   const on = !!rc.running, busy = rc.busy ? ' aria-busy="true" aria-disabled="true"' : "";
   const link = on && rc.url ? ` <a href="${esc(rc.url)}" target="_blank" rel="noopener">Open its session</a>` : "";
   const hooks = `data-rt-act="${on ? "rc_off" : "rc_on"}" data-rt="${esc(rt.name)}"`;
@@ -194,7 +198,7 @@ function signInHtml(name, v, flow) {
 function meterHtml(w) {
   const tone = w.state === "closed" ? "bad" : w.state === "warn" || w.state === "paid" ? "warn" : "ok";
   const used = w.utilization != null ? `${Math.round(w.utilization * 100)}% used` : w.state === "warn" ? "Near limit" : "Open";
-  const word = w.state === "closed" ? "At limit" : w.state === "paid" ? "Paid usage" : used;
+  const word = w.state === "closed" ? "At limit" : w.state === "paid" ? "Paused" : used;
   const reset = w.resetsAt ? `${w.state === "closed" ? "Opens" : "Resets"} ${resetWords(w.resetsAt)}` : "";
   const u = w.utilization ?? 1;
   const bar = w.utilization != null || w.state === "closed"

@@ -137,6 +137,14 @@ draw();
 assert.equal(box.querySelector(".ev-handback")?.querySelectorAll(".agm").length, 0, "no receiver session, no mark");
 
 const card = () => { box.innerHTML = details.threadCardHtml("t1", []); return box; };
+box.innerHTML = details.moveBannerHtml({
+  continuedFrom: "t1", text: 'Continuing “Codex: build permission modes” on claude_code: Owner asked: move this.', at,
+}, { id: "t2" });
+assert.equal(box.querySelector(".ho-chip:not(.is-was) .agm-claude")?.getAttribute("aria-label"), "Claude Code");
+assert.equal(box.querySelector(".ho-t")?.textContent, "Continued from Fix the login: Owner asked: move this.");
+box.innerHTML = handoffHtml({ from: { agent: "codex" }, to: {}, words: "Continued", at });
+assert.equal(box.querySelectorAll(".ho-chip").length, 1);
+assert.equal(box.querySelector(".ho-arrow"), null);
 card();
 assert.match(box.querySelector(".tc-st")?.textContent || "", /^Handed back · /);
 assert.equal(box.querySelector(".tc-next span")?.textContent, "Open its result");

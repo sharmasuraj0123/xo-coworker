@@ -27,7 +27,8 @@ export const threads = {
     const { state, rawThreads } = ctx;
     const old = text(d.from) || env.thread_ts;
     const to = text(d.to);
-    if (old) { state.moves[old] = { to, text: text(d.text), at: env.ts ?? "" }; ctx.event({ kind: "moved", thread: old, project: ctx.projectOf(env.chat_id), to, agent: text(d.agent), by: text(d.by) || null }); }
+    const agent = text(d.agent), reason = text(d.reason);
+    if (old) { state.moves[old] = { to, agent, reason, text: text(d.text), at: env.ts ?? "" }; ctx.event({ kind: "moved", thread: old, project: ctx.projectOf(env.chat_id), to, agent, by: text(d.by) || null }); }
     if (env.chat_id && old) ctx.refetchThread(env.chat_id, old);
     if (env.chat_id && to && !rawThreads.has(to)) ctx.refetchThread(env.chat_id, to);
     ctx.soon();
