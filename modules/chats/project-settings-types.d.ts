@@ -7,7 +7,7 @@ export interface SkillInventoryView {
   data: ProjectSkills | null;
   error: string;
   loading: boolean;
-  builtInOpen: boolean;
+  openDetails: ReadonlySet<string>;
   busy: boolean;
   result: CatalogInstall | GithubInstall | null;
 }
@@ -31,7 +31,7 @@ export interface SkillFormEvents {
   current(): SkillInstallView | null;
   preview(view: SkillInstallView): void;
   changed(): void;
-  builtIn(open: boolean): void;
+  detail(key: string, open: boolean): void;
 }
 
 export type PsNote = { saving?: boolean; err?: string } | undefined;

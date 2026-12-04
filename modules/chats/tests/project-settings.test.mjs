@@ -148,6 +148,8 @@ try {
   assert.equal(box.querySelector("details")?.hasAttribute("open"), false);
   assert.match(box.textContent || "", /Grok Build/);
   assert.match(box.textContent || "", /Some skills weren't listed/);
+  assert.ok(box.querySelector('.pss-entry .agm-openai[aria-label="Codex"]'), "the list identifies Codex with its existing logo");
+  assert.doesNotMatch(box.querySelector(".pss-entry")?.textContent || "", /Codex/, "runtime names stay in accessible labels");
   settings.sync();
   assert.equal(skillCalls.length, 1, "drawing does not fetch");
   click('[data-skill-action="refresh"]');
@@ -191,8 +193,14 @@ try {
   await settle();
   assert.equal(skillCalls.at(-1)?.path, "api/xo-projects/work/skills");
   assert.match(box.textContent || "", /Project ship/);
-  assert.ok([...box.querySelectorAll(".pss-inventory h4")].some((heading) => heading.textContent === "Project ship"));
-  assert.match(box.textContent || "", /Loaded by/);
+  const listed = [...box.querySelectorAll(".pss-entry-name")].find((name) => name.textContent === "Project ship");
+  const disclosure = listed?.closest("details");
+  assert.ok(disclosure, "each skill has a disclosure for details");
+  disclosure.setAttribute("open", "");
+  disclosure.dispatchEvent(new window.Event("toggle", { bubbles: true }));
+  settings.sync();
+  assert.ok(disclosure.hasAttribute("open"), "open skill details survive Settings redraws");
+  assert.match(disclosure.textContent || "", /From xo\/tools/);
   assert.match(box.textContent || "", /Installed ship/);
   settings.close();
   assert.equal(settings.isOpen, false, "it closes");

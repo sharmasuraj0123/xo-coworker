@@ -38,14 +38,15 @@ export function createProjectSkills(scope, root, changed) {
 
   const reads = /** @type {{list: AbortController | null, form: AbortController | null}} */ ({ list: null, form: null });
   const focus = focusSkill.bind(null, root);
-  let error = "", loading = false, busy = false, builtInOpen = false;
+  const openDetails = new Set();
+  let error = "", loading = false, busy = false;
 
   const stopFormRead = () => { reads.form?.abort(); reads.form = null; };
   function stop() {
     reads.list?.abort(); reads.list = null;
     stopFormRead();
     project = null; data = null; form = null; result = null;
-    error = ""; loading = false; builtInOpen = false;
+    error = ""; loading = false; openDetails.clear();
   }
   scope.effect(() => stop);
 
@@ -167,17 +168,18 @@ export function createProjectSkills(scope, root, changed) {
     }
   });
 
-  bindSkillForm(scope, root, { current: () => form, preview, changed, builtIn: (open) => { if (project) builtInOpen = open; } });
+  bindSkillForm(scope, root, { current: () => form, preview, changed,
+    detail: (key, open) => { if (project) { if (open) openDetails.add(key); else openDetails.delete(key); } } });
   return {
     /** @param {string} next */
     open(next) { stop(); project = next; root.scrollTop = 0; void refresh(); },
     stop,
-    html: () => form ? skillInstallHtml(form) : projectSkillsHtml({ data, error, loading, builtInOpen, busy, result }),
+    html: () => form ? skillInstallHtml(form) : projectSkillsHtml({ data, error, loading, openDetails, busy, result }),
   };
 }
 
 /** @param {Scope} scope @param {HTMLElement} root @param {SkillFormEvents} handlers */
-function bindSkillForm(scope, root, { current, preview, changed, builtIn }) {
+function bindSkillForm(scope, root, { current, preview, changed, detail }) {
   scope.listen(root, "input", ({ target }) => {
     const form = current();
     if (!form || !(target instanceof HTMLInputElement)) return;
@@ -202,6 +204,7 @@ function bindSkillForm(scope, root, { current, preview, changed, builtIn }) {
     event.preventDefault(); preview(form);
   });
   scope.listen(root, "toggle", ({ target }) => {
-    if (target instanceof Element && target.hasAttribute("data-skill-built-in")) builtIn(target.hasAttribute("open"));
+    const key = target instanceof Element ? target.getAttribute("data-skill-detail") : null;
+    if (key && target instanceof Element) detail(key, target.hasAttribute("open"));
   }, { capture: true });
 }
