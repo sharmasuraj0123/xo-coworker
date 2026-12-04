@@ -25,6 +25,19 @@ C.models.set("grok_build", [{ id: "grok", name: "Grok", is_default: true }]);
 setup.renderSetup();
 assert.equal(document.querySelector('[data-cs-model=""] .iq-n').textContent, "Grok");
 assert.equal(document.querySelectorAll('[data-cs-model]').length, 1, "the named default appears once");
+C.models.set("grok_build", [
+  { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
+  { id: "opus", name: "Opus 5.5" },
+  { id: "sonnet", name: "Sonnet 5.5" },
+]);
+setup.renderSetup();
+assert.deepEqual([...document.querySelectorAll('[data-cs-model] .iq-n')].map((n) => n.textContent), ["Opus 5.5", "Sonnet 5.5"]);
+assert.equal(document.querySelector('[data-cs-model="opus"]').getAttribute("aria-checked"), "true");
+C.prefs.model = "opus";
+setup.renderSetup();
+assert.equal(document.querySelectorAll('[data-cs-model][aria-checked="true"]').length, 1);
+assert.equal(document.querySelector('[data-cs-model="opus"]').getAttribute("tabindex"), "0");
+C.prefs.model = null;
 const agentLink = document.querySelector('[data-cs-page="agent"]');
 assert.ok(agentLink, "the current agent has a dedicated disclosure row");
 assert.match(agentLink.textContent, /Grok Build/);
