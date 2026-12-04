@@ -7,7 +7,7 @@ import { xi } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { rovingTab } from "../../core/ui/a11y/keynav.js";
-import { rtMark } from "../../core/services/runtimes.js";
+import { rtMark, rtName } from "../../core/services/runtimes.js";
 import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
 
 /** @typedef {import("./setup-types").SetupState} SetupState @typedef {import("./setup-types").SetupDependencies} SetupDependencies @typedef {import("./setup-types").Model} Model @typedef {import("./setup-types").Runtime} Runtime */
@@ -94,9 +94,9 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const modes = st.modes;
     /** @param {string} attr @param {string} id @param {string} name @param {string} desc @param {boolean} on @param {boolean} first */
     const row = (attr, id, name, desc, on, first) => `<div class="iq-row${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, first)} ${attr}="${esc(id)}"${desc ? ` title="${esc(desc)}"` : ""}><span class="iq-n">${esc(name)}</span>${desc ? `<span class="iq-tr">${esc(desc)}</span>` : ""}${CHECK}</div>`;
-    const agents = rts.length > 1 ? `<div class="iq-sec"><p class="iq-lab" id="cs-agent-l">Agent</p><div class="iq-route" role="radiogroup" aria-labelledby="cs-agent-l">${rts.map((r, i) => {
+    const agents = rts.length > 1 ? `<div class="iq-sec"><p class="iq-lab" id="cs-agent-l">Agent</p><div class="iq-opts" role="radiogroup" aria-labelledby="cs-agent-l">${rts.map((r, i) => {
       const on = r.name === st.agent;
-      return `<button type="button" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !rts.some((x) => x.name === st.agent))} data-cs-agent="${esc(r.name)}">${rtMark(r.name, { withName: true }) || esc(cliName(r.name))}</button>`;
+      return `<button type="button" class="iq-opt${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !rts.some((x) => x.name === st.agent))} data-cs-agent="${esc(r.name)}"><span class="iq-mk">${rtMark(r.name) || ""}</span><span class="iq-n">${esc(rtName(r.name))}</span>${CHECK}</button>`;
     }).join("")}</div></div>` : "";
     // why the list holds only the default, whenever it does: gone, unread (with the reason), or still checking
     const why = st.gone ? `“${esc(st.gone)}” isn't offered by ${esc(cliName(st.agent))} any more, so a new chat uses its default model.`
