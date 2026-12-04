@@ -112,10 +112,56 @@ def writer_route(method: str, path: str) -> bool:
     return any(m in (method, "*") and rx.match(p) for m, rx in WRITER_ROUTES)
 
 
+def install_pointer_path() -> str:
+    """Where XO Space records its state root and port at boot; the one-line installer's root is `<launch dir>/.quirq`."""
+    config = (os.environ.get("XDG_CONFIG_HOME") or "").strip() or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.join(config, "quirq", "install.json")
+
+
+def pointer_state_root() -> str | None:
+    """The install pointer's state root, only when it names XO_API's port on this machine: never another Space's key."""
+    host = _UP.hostname or ""
+    if host != "localhost" and not is_loopback(host):
+        return None
+    try:
+        with open(install_pointer_path(), encoding="utf-8") as fh:
+            pointer = json.load(fh)
+    except (OSError, ValueError):
+        return None  # no Space has booted here, or it is mid-write: the default applies
+    if not isinstance(pointer, dict):
+        return None
+    root, port = pointer.get("state_root"), pointer.get("port")
+    if type(port) is not int or port != (_UP.port or (443 if _UP.scheme == "https" else 80)):
+        return None
+    if not isinstance(root, str) or not os.path.isabs(root) or not os.path.isdir(root):
+        return None
+    return root
+
+
+def state_root() -> tuple[str, str]:
+    """The Space state directory and what named it: QUIRQ_STATE_ROOT, then the install pointer, then `~/.quirq`."""
+    named = (os.environ.get("QUIRQ_STATE_ROOT") or "").strip()
+    if named:
+        return os.path.expanduser(named), "QUIRQ_STATE_ROOT"
+    found = pointer_state_root()
+    if found:
+        return found, install_pointer_path()
+    return os.path.join(os.path.expanduser("~"), ".quirq"), "the default"
+
+
 def writer_key_path() -> str:
     """Find the UI writer key in the Space state directory."""
-    root = (os.environ.get("QUIRQ_STATE_ROOT") or "").strip() or os.path.join(os.path.expanduser("~"), ".quirq")
-    return os.path.join(os.path.expanduser(root), "secrets", "ui-writer.key")
+    return os.path.join(state_root()[0], "secrets", "ui-writer.key")
+
+
+def writer_key_note() -> str:
+    """The startup line saying which writer key saves use, or how to point this server at it."""
+    root, named_by = state_root()
+    path = os.path.join(root, "secrets", "ui-writer.key")
+    if writer_key():
+        return f"UI writer key: {path} (from {named_by})"
+    return (f"UI writer key: none at {path} (from {named_by}). Saving files and deleting threads wait for it: "
+            "start XO Space, or set QUIRQ_STATE_ROOT to its state folder (the installer's is <launch dir>/.quirq).")
 
 
 def writer_key() -> str | None:
@@ -125,7 +171,7 @@ def writer_key() -> str | None:
         st = os.stat(path)
     except OSError:
         return None
-    stamp = (st.st_ino, st.st_mtime_ns, st.st_size)
+    stamp = (path, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size)  # the path moves when a Space boots elsewhere
     if _WRITER["stamp"] != stamp:
         try:
             with open(path, encoding="ascii") as fh:
@@ -743,6 +789,7 @@ def main():
     httpd = Server((HOST, PORT), Handler)
     mode = "release" if BUILD_VERSION else "source"
     print(f"XO chat UI on http://{HOST}:{httpd.server_port} serving {mode} {STARTUP_VERSION}; proxying /api/* to {XO_API}", flush=True)
+    print(writer_key_note(), flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
