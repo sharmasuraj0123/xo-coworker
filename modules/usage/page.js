@@ -12,8 +12,8 @@ const PAGE = "usage";
 /** @param {unknown} error */
 const aborted = (error) => error instanceof Error && error.name === "AbortError";
 
-/** @param {UsageHost} host @param {UsageSource} source @param {() => void} [install] */
-export function createUsagePage(host, source, install) {
+/** @param {UsageHost} host @param {UsageSource} source */
+export function createUsagePage(host, source) {
   const scope = createScope();
   /** @type {UsageState} */
   const state = { days: 30, shown: 30, refreshing: false, parts: null, failed: [], signInNotes: [], waiting: [], stale: [] };
@@ -31,9 +31,7 @@ export function createUsagePage(host, source, install) {
   function noteFailure(notes, name, error) {
     if (error instanceof ApiError && error.code === "unsupported") return;
     if (name === "codex") {
-      const absent = missing(error);
-      notes.failed.push({ name, message: absent ? "Codex isn't installed." : "Codex isn't responding.",
-        action: absent ? (install ? "install" : undefined) : "retry" });
+      notes.failed.push({ name, message: "Codex isn't responding.", action: "retry" });
       return;
     }
     notes.failed.push({ name, message: requestFailureMessage(error, "It didn't answer.") });
@@ -68,8 +66,7 @@ export function createUsagePage(host, source, install) {
     state.waiting = runtimes.map(({ name }) => name);
     /** @type {UsagePart[]} */
     const parts = [];
-    await Promise.all(runtimes.map(({ name, signedIn, installed }) => (installed === false
-      ? Promise.reject(new ApiError(409, "not_installed", "")) : source.usage(name, days, signal)).catch(async (error) => {
+    await Promise.all(runtimes.map(({ name, signedIn }) => source.usage(name, days, signal).catch(async (error) => {
       const code = error instanceof ApiError ? error.code : "";
       const cached = code === "timeout" && last.has(`${name}:${days}`);
       if (name !== "codex" || signal.aborted || aborted(error) || missing(error)
@@ -86,7 +83,7 @@ export function createUsagePage(host, source, install) {
       (error) => {
         if (signal.aborted || aborted(error)) return;
         if (name === "codex" && missing(error)) {
-          noteFailure(notes, name, error);
+          for (const period of RANGES) last.delete(`${name}:${period}`);
           return;
         }
         if (signedIn === false || signedIn === null) {
@@ -112,7 +109,6 @@ export function createUsagePage(host, source, install) {
     dispose: scope.dispose,
     /** @param {Element} target */
     click(target) {
-      if (target.closest("[data-us-install]")) { install?.(); return true; }
       if (target.closest("[data-us-retry]")) { void load(); return true; }
       const days = Number(target.closest("[data-us-days]")?.getAttribute("data-us-days"));
       if (!RANGES.includes(days)) return false;

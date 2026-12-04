@@ -22,6 +22,11 @@ assert.deepEqual(await source.runtimes(signal), [{ name: "claude_code", signedIn
 await source.runtimes(signal);
 assert.equal(fetches, 0, "the app's list is used: no request of its own");
 
+world.state.runtimes = [{ name: "codex", lifecycle: { installed: false } }];
+assert.deepEqual(await source.runtimes(signal), [], "a missing Codex is omitted from Usage");
+world.state.runtimes = [{ name: "codex", lifecycle: { installed: true }, health: { error: { code: "cli_missing" } } }];
+assert.deepEqual(await source.runtimes(signal), [], "a missing CLI overrides a stale installed flag");
+
 world.state.runtimes = [grok];
 assert.deepEqual(await source.runtimes(signal), [{ name: "grok_build", signedIn: true }], "the list is read when asked, not kept");
 assert.equal(fetches, 0);

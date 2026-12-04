@@ -14,7 +14,7 @@ export interface UsageState {
   refreshing: boolean;
   codexRetrying?: boolean;
   parts: UsagePart[] | null;
-  failed: { name: string; message: string; action?: "install" | "retry" }[];
+  failed: { name: string; message: string; action?: "retry" }[];
   signInNotes: { name: string; signedIn: false | null }[];
   waiting: string[];
   stale: string[];
@@ -25,7 +25,7 @@ export interface UsageHost {
 }
 
 export interface UsageSource {
-  runtimes(signal: AbortSignal): Promise<{ name: string; signedIn?: boolean | null; installed?: boolean }[]>;
+  runtimes(signal: AbortSignal): Promise<{ name: string; signedIn?: boolean | null }[]>;
   usage(name: string, days: number, signal: AbortSignal): Promise<RuntimeUsage>;
 }
 

@@ -132,8 +132,7 @@ export function usageHtml(state) {
     + "XO's threads and anything you ran yourself.</p>";
   const failed = state.failed.map((f) => {
     const message = f.name === "codex" ? esc(f.message) : `Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}`;
-    const label = f.action === "install" ? "Install" : "Try again";
-    const action = f.action ? ` <button type="button" class="btn" data-us-${f.action}>${label}</button>` : "";
+    const action = f.action ? ` <button type="button" class="btn" data-us-retry>Try again</button>` : "";
     return `<p class="set-err">${message}${action}</p>`;
   }).join("");
   const signInNotes = state.signInNotes.map(({ name, signedIn }) => {

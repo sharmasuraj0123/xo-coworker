@@ -7,14 +7,13 @@ import { createUsageSource } from "./source.js";
 
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const usageModule = {
-  manifest: { id: "xo.usage", version: "1.0.0", kernel: "^1.1.0", needs: ["settings", "world", "installRuntime"] },
+  manifest: { id: "xo.usage", version: "1.0.0", kernel: "^1.1.0", needs: ["settings", "world"] },
   activate(ctx) {
     const settings = ctx.use("settings");
     const source = createUsageSource({
       world: ctx.use("world"), fetchRuntimes: (signal) => api.runtimes({ signal }), readUsage: usageApi.runtime,
     });
-    const install = ctx.use("installRuntime");
-    const page = createUsagePage(settings, source, () => install("codex"));
+    const page = createUsagePage(settings, source);
     ctx.effect(() => page.dispose);
     ctx.effect(() => settings.bindPage("usage", page));
   },
