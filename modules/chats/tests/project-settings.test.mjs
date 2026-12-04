@@ -137,9 +137,14 @@ try {
   assert.equal(box.querySelector('[data-ps-days="30"]')?.getAttribute("aria-checked"), "true");
   assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 30, "the graph includes all days in the selected window");
   assert.equal(skillCalls.length, 0, "visiting other pages does not fetch skills");
+  const settingsPane = /** @type {HTMLElement} */ (box.querySelector(".ps-body"));
+  settingsPane.scrollTop = 120;
   click('[data-ps-page="skills"]');
   await settle();
   assert.equal(box.querySelector("#ps-title")?.textContent, "Skills");
+  assert.equal(settingsPane.scrollTop, 0, "Skills opens at its title when the previous page was scrolled");
+  assert.match(box.querySelector("#ps-title + p")?.textContent || "", /reusable instructions for agents/i);
+  assert.equal(box.querySelector(".pss-inventory h3")?.textContent, "This project");
   assert.equal(box.querySelector("details")?.hasAttribute("open"), false);
   assert.match(box.textContent || "", /Grok Build/);
   assert.match(box.textContent || "", /Some skills weren't listed/);
@@ -186,6 +191,8 @@ try {
   await settle();
   assert.equal(skillCalls.at(-1)?.path, "api/xo-projects/work/skills");
   assert.match(box.textContent || "", /Project ship/);
+  assert.ok([...box.querySelectorAll(".pss-inventory h4")].some((heading) => heading.textContent === "Project ship"));
+  assert.match(box.textContent || "", /Loaded by/);
   assert.match(box.textContent || "", /Installed ship/);
   settings.close();
   assert.equal(settings.isOpen, false, "it closes");

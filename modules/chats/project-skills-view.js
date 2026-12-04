@@ -1,5 +1,6 @@
 // @ts-check
 import { esc } from "../../core/platform/index.js";
+import { xi } from "../../core/ui/icons/icon.js";
 
 /** @import { CatalogInstall, GithubInstall, ListedSkill, ProjectSkills, SkillLevel } from "../../core/platform/skills-types.js" */
 
@@ -13,9 +14,10 @@ export function skillButton(action, label, { primary = false, disabled = false }
     `${disabled ? " disabled" : ""}>${label}</button>`;
 }
 
-/** @param {string} title @param {string} actions */
-export const skillsHead = (title, actions) => `<header class="set-ph pss-head"><h2 id="ps-title" tabindex="-1">${title}</h2>` +
-  `<div class="pss-actions">${actions}</div></header>`;
+/** @param {string} title @param {string} actions @param {string} [intro] */
+export const skillsHead = (title, actions, intro) => `<header class="set-ph pss-head"><div class="pss-lead">` +
+  `<h2 id="ps-title" tabindex="-1">${title}</h2>` + (intro ? `<p>${intro}</p>` : "") +
+  `</div><div class="pss-actions">${actions}</div></header>`;
 
 /** @param {SkillProblem[]} problems */
 const skillProblems = (problems) => problems.map(({ message }) => `<p class="rt-ferr">${esc(message)}</p>`).join("");
@@ -23,24 +25,27 @@ const skillProblems = (problems) => problems.map(({ message }) => `<p class="rt-
 /** @param {string} content */
 export const skillRows = (content) => `<div class="pss-rows">${content}</div>`;
 
+const SKILL_MARK = `<span class="pss-entry-icon" aria-hidden="true">${xi("book")}</span>`;
+
 /** @param {ListedSkill} skill @param {SkillRuntime[]} runtimes */
 function row(skill, runtimes) {
   const labels = new Map(runtimes.map(({ id, label }) => [id, label]));
   const seen = new Set(skill.seen_by.map(({ runtime }) => runtime));
   const chips = [...seen].map((id) => `<span>${esc(labels.get(id) || id)}</span>`).join("");
   const missing = runtimes.filter(({ id, project_skills }) => !seen.has(id) && (skill.level !== "project" || project_skills));
-  return `<div class="set-row ps-row"><div class="set-l pss-text"><b>${esc(skill.name)}</b>` +
-    (skill.description ? `<span class="pss-description">${esc(skill.description)}</span>` : "") +
-    (skill.source ? `<span>From ${esc(skill.source.repo)} · ${esc(skill.source.commit.slice(0, 7))}</span>` : "") +
+  return `<li class="pss-entry">${SKILL_MARK}<div class="pss-entry-text"><h4>${esc(skill.name)}</h4>` +
+    (skill.description ? `<p class="pss-description">${esc(skill.description)}</p>` : "") +
+    (skill.source ? `<p class="pss-meta">From ${esc(skill.source.repo)} · ${esc(skill.source.commit.slice(0, 7))}</p>` : "") +
     skillProblems(skill.problems) +
-    (missing.length ? `<span>Not loaded by ${esc(missing.map(({ label }) => label).join(", "))}.</span>` : "") +
-    `</div>${chips ? `<div class="pss-chips" role="group" aria-label="Runtimes that load this skill">${chips}</div>` : ""}</div>`;
+    (missing.length ? `<p class="pss-meta">Not loaded by ${esc(missing.map(({ label }) => label).join(", "))}.</p>` : "") +
+    `</div>` + (chips ? `<div class="pss-availability"><span class="pss-meta">Loaded by</span>` +
+    `<div class="pss-chips">${chips}</div></div>` : "") + `</li>`;
 }
 
 /** @param {ProjectSkills} data @param {SkillLevel} level @param {string} empty */
 function rows(data, level, empty) {
   const items = data.skills.filter((skill) => skill.level === level).map((skill) => row(skill, data.runtimes)).join("");
-  return items ? `<div class="pss-list">${items}</div>` : `<p class="set-intro">${empty}</p>`;
+  return items ? `<ul class="pss-list" role="list">${items}</ul>` : `<p class="set-intro">${empty}</p>`;
 }
 
 /** @param {ProjectSkills} data @param {boolean} builtInOpen */
@@ -53,7 +58,7 @@ function inventory(data, builtInOpen) {
     rows(data, "project", "No project skills found.") + `</section>` +
     `<section class="set-sec"><h3>This machine</h3>${rows(data, "user", "No machine skills found.")}</section>` +
     `<details class="set-sec pss-built-in" data-skill-built-in${builtInOpen ? " open" : ""}>` +
-    `<summary>Built into the runtime</summary>${rows(data, "system", "No built-in skills found.")}</details></div>`;
+    `<summary><h3>Built into the runtime</h3></summary>${rows(data, "system", "No built-in skills found.")}</details></div>`;
 }
 
 const OUTCOMES = { linked: "Linked", already_installed: "Already installed", no_home: "Runtime home unavailable",
@@ -80,7 +85,8 @@ function resultHtml(result, runtimes) {
 /** @param {SkillInventoryView} view */
 export function projectSkillsHtml({ data, error, loading, builtInOpen, busy, result }) {
   return skillsHead("Skills", skillButton("refresh", "Refresh", { disabled: loading }) +
-    skillButton("add", "Add skill", { primary: true, disabled: busy })) +
+    skillButton("add", "Add skill", { primary: true, disabled: busy }),
+    "Skills are reusable instructions for agents. See what’s available in this project and which runtimes load each skill.") +
     (busy ? `<p role="status" class="set-intro">Installing skill…</p>` : "") +
     (result ? resultHtml(result, data?.runtimes || []) : "") +
     (loading ? `<p role="status" class="set-intro">${data ? "Refreshing skills…" : "Reading skills…"}</p>` : "") +

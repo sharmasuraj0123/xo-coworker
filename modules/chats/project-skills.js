@@ -170,7 +170,7 @@ export function createProjectSkills(scope, root, changed) {
   bindSkillForm(scope, root, { current: () => form, preview, changed, builtIn: (open) => { if (project) builtInOpen = open; } });
   return {
     /** @param {string} next */
-    open(next) { stop(); project = next; void refresh(); },
+    open(next) { stop(); project = next; root.scrollTop = 0; void refresh(); },
     stop,
     html: () => form ? skillInstallHtml(form) : projectSkillsHtml({ data, error, loading, builtInOpen, busy, result }),
   };
