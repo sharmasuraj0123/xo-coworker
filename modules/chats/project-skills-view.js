@@ -18,7 +18,10 @@ export const skillsHead = (title, actions) => `<header class="set-ph pss-head"><
   `<div class="pss-actions">${actions}</div></header>`;
 
 /** @param {SkillProblem[]} problems */
-export const skillProblems = (problems) => problems.map(({ message }) => `<p class="rt-ferr">${esc(message)}</p>`).join("");
+const skillProblems = (problems) => problems.map(({ message }) => `<p class="rt-ferr">${esc(message)}</p>`).join("");
+
+/** @param {string} content */
+export const skillRows = (content) => `<div class="pss-rows">${content}</div>`;
 
 /** @param {ListedSkill} skill @param {SkillRuntime[]} runtimes */
 function row(skill, runtimes) {
@@ -36,8 +39,8 @@ function row(skill, runtimes) {
 
 /** @param {ProjectSkills} data @param {SkillLevel} level @param {string} empty */
 function rows(data, level, empty) {
-  return data.skills.filter((skill) => skill.level === level).map((skill) => row(skill, data.runtimes)).join("") ||
-    `<p class="set-intro">${empty}</p>`;
+  const items = data.skills.filter((skill) => skill.level === level).map((skill) => row(skill, data.runtimes)).join("");
+  return items ? `<div class="pss-list">${items}</div>` : `<p class="set-intro">${empty}</p>`;
 }
 
 /** @param {ProjectSkills} data @param {boolean} builtInOpen */
@@ -46,10 +49,11 @@ function inventory(data, builtInOpen) {
   const problems = data.problems.map(({ root, message }) => `<p class="rt-ferr">${esc(root)} · ${esc(message)}</p>`).join("");
   return (unavailable.length ? `<p class="set-intro">Project skills aren’t listed for ${esc(unavailable.join(", "))}.</p>` : "") +
     (data.truncated ? `<p class="set-intro">Some skills weren't listed.</p>` : "") + problems +
-    `<section class="set-sec"><h3>This project</h3>${rows(data, "project", "No project skills found.")}</section>` +
+    `<div class="pss-inventory"><section class="set-sec"><h3>This project</h3>` +
+    rows(data, "project", "No project skills found.") + `</section>` +
     `<section class="set-sec"><h3>This machine</h3>${rows(data, "user", "No machine skills found.")}</section>` +
     `<details class="set-sec pss-built-in" data-skill-built-in${builtInOpen ? " open" : ""}>` +
-    `<summary>Built into the runtime</summary>${rows(data, "system", "No built-in skills found.")}</details>`;
+    `<summary>Built into the runtime</summary>${rows(data, "system", "No built-in skills found.")}</details></div>`;
 }
 
 const OUTCOMES = { linked: "Linked", already_installed: "Already installed", no_home: "Runtime home unavailable",
