@@ -46,7 +46,7 @@ await flush();
 assert.match(pop.querySelector('[data-lpage="perm"]')?.textContent || "", /Auto \+ XO \(project default\)/);
 pop.querySelector('[data-lpage="perm"]')?.click();
 assert.equal(pop.querySelector('[data-lperm=""]')?.getAttribute("aria-checked"), "true", "Use project setting is the choice");
-assert.match(pop.querySelector('[data-lperm="skip"] .iq-n')?.className || "", /is-warn/);
+assert.match(pop.querySelector('[data-lperm="skip"] .iq-n')?.className || "", /is-danger/);
 
 // its own setting, then back to the project's: null
 pop.querySelector('[data-lperm="skip"]')?.click();
@@ -69,12 +69,12 @@ assert.equal(thread.permissionMode, null);
 assert.deepEqual(records.at(-1), { text: "Nothing changed: Not a permission mode", refused: true });
 picker.close({ apply: false });
 
-// a project's Auto clears its setting; its page says its coordinator only reads
+// a project's Auto clears its setting; its page has just the three modes
 refuse = null;
 await picker.open("p:demo", anchor);
 await flush();
 pop.querySelector('[data-lpage="perm"]')?.click();
-assert.match(pop.textContent || "", /Coordinator: read-only\. Writes are handed to a thread\./);
+assert.equal(pop.querySelectorAll("[data-lperm]").length, 3, "just the three modes");
 assert.equal(pop.querySelector('[data-lperm=""]'), null, "a project has nothing to follow");
 pop.querySelector('[data-lperm="auto"]')?.click();
 await flush();
