@@ -10,17 +10,18 @@ export { clockWords, untilWords };
 /** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy */
 
 /** How people say a runtime's name (shown only, never branched on); one not listed shows as the server names it. @type {Record<string, string>} */
-const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", cursor: "Cursor", grok_build: "Grok Build" };
+const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build" };
 /** The login command a runtime's CLI takes, where we know it (shown as a fix, never run). @type {Record<string, string>} */
 const LOGIN = { codex: "codex login" };
 /** A usage window's name as people say it. @type {Record<string, string>} */
 const WINDOW = { five_hour: "5-hour window", seven_day: "Weekly window", weekly: "Weekly window", daily: "Daily window", monthly: "Monthly window" };
+const PAUSED = "XO paused this runtime because it can't tell whether more usage would cost money.";
 
 /** @param {string | null | undefined} name */
 export const rtName = (name) => NAME[/** @type {string} */ (name)] || String(name || "The agent");
 
 /** @type {Record<string, string>} */
-const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", cursor: "cursor", grok_build: "grok" };
+const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok" };
 /** The mark's own name, for a list that draws it ("claude"), or "". @param {string | null | undefined} name */
 export const rtMarkName = (name) => (name && MARK[name]) || "";
 /** The mark as HTML, its name on hover and for screen readers, or null; withName writes the name beside it. @param {string} name @param {{ withName?: boolean, lead?: boolean }} [o] */
@@ -87,7 +88,7 @@ export function healthOf(rt, now = Date.now()) {
     return { key: "logged_out", word: "Not logged in", tone: "off", why, fix: cmd ? `Run \`${cmd}\` on this machine.` : said ? "" : "Log in with its CLI on this machine." };
   }
   if (h.limit === "closed") return { key: "closed", word: h.resets_at ? `At limit until ${clockWords(h.resets_at, now)}` : "At its limit", tone: "bad", why, fix: h.resets_at ? `It opens again ${untilWords(h.resets_at, now) || "soon"}.` : "" };
-  if (h.limit === "paid") return { key: "paid", word: "Paid usage", tone: "warn", why, fix: "" };
+  if (h.limit === "paid") return { key: "paid", word: "Paused", tone: "warn", why: PAUSED, fix: "" };
   if (h.usable === false) return { key: "down", word: "Not usable", tone: "bad", why, fix: h.error && h.error.message && !why.includes(h.error.message) ? h.error.message : "" };
   if (h.limit === "warn") return { key: "warn", word: "Near limit", tone: "warn", why: "", fix: "" };
   return { key: "usable", word: "Usable", tone: "ok", why: "", fix: "" };
@@ -102,7 +103,7 @@ function withPool(rt, pools) {
   const same = h.limit === p.state && (h.resets_at ?? null) === (p.resets_at ?? null);
   if (same && JSON.stringify(windows) === JSON.stringify(h.windows)) return rt;
   const admits = ADMITTING.has(p.state), works = h.installed !== false && h.logged_in !== false && !h.error;
-  const why = admits ? null : `its usage limit is ${p.state}${p.resets_at ? ` until ${p.resets_at}` : ""}`;
+  const why = admits ? null : p.state === "paid" ? PAUSED : `its usage limit is ${p.state}${p.resets_at ? ` until ${p.resets_at}` : ""}`;
   const gate = works ? { usable: admits, why_not: why } : {};
   return { ...rt, health: { ...h, limit: p.state, resets_at: p.resets_at ?? null, windows, ...gate } };
 }

@@ -75,21 +75,40 @@ const words = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(
 /** @param {ReturnType<typeof createLifecycle>} life @param {Runtime} r */
 const row = (life, r) => words(rowHtml(r, { flow: life.flow(r.name), job: life.job(r.name), settling: life.settling(r.name) }));
 
+test("Codex remote control retries a failed read and offers Install when its CLI is missing", async (t) => {
+  let attempts = 0, code = "not_installed";
+  const { scope, life } = setup({
+    remoteControl: async () => {
+      attempts++;
+      throw new ApiError(409, code, "POST /api/chat/runtimes/codex/install");
+    },
+  });
+  t.after(() => scope.dispose());
+  const codex = rt("codex", {});
+  await life.readRemotes([codex]);
+  assert.match(rowHtml(codex, { remote: life.remote("codex") }), /Codex isn&#39;t installed\.[\s\S]*data-rt-act="install"/);
+  assert.equal(attempts, 1);
+  code = "remote_unavailable";
+  await life.readRemotes([codex]);
+  assert.match(rowHtml(codex, { remote: life.remote("codex") }), /Codex isn&#39;t responding\.[\s\S]*data-rt-act="rc_retry"/);
+  assert.equal(attempts, 3);
+});
+
 test("a sign-in that ends holds the row until the Space's runtimes show it signed in", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   /** @type {SignInEvent[]} */
-  const frames = [{ type: "auth_url", url: "https://cursor.com/login" }, { type: "done", returncode: 0 }];
+  const frames = [{ type: "auth_url", url: "https://x.test/login" }, { type: "done", returncode: 0 }];
   const { scope, life, said } = setup({ signInStream: async (_n, o) => { for (const ev of frames) o.on(ev); } });
   t.after(() => scope.dispose());
-  await life.signIn("cursor");
-  assert.deepEqual(said, ["Cursor signed in."]);
-  const stale = rt("cursor", { signed_in: false, actions: ["sign_in"] });
+  await life.signIn("grok_build");
+  assert.deepEqual(said, ["Grok Build signed in."]);
+  const stale = rt("grok_build", { signed_in: false, actions: ["sign_in"] });
   life.sync([stale]);
   assert.doesNotMatch(row(life, stale), /Not signed in/, "the read taken before the Space recorded the sign-in");
   assert.match(row(life, stale), /Finishing the sign-in…/);
-  const now = rt("cursor", { actions: ["sign_in", "sign_out"] });
+  const now = rt("grok_build", { actions: ["sign_in", "sign_out"] });
   life.sync([now]);
-  assert.equal(life.settling("cursor"), "");
+  assert.equal(life.settling("grok_build"), "");
   assert.match(row(life, now), /Signed in\./);
 });
 

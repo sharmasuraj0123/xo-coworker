@@ -16,10 +16,10 @@ const USAGE = {
 const asked = [];
 let painted = "";
 const source = {
-  runtimes: async () => ["codex", "claude_code", "cursor", "antigravity", "grok_build"],
+  runtimes: async () => ["codex", "claude_code", "something_new", "antigravity", "grok_build"].map((name) => ({ name })),
   async usage(name, days) {
     asked.push(`${name}:${days}`);
-    if (name === "cursor") throw new ApiError(501, "unsupported", "cursor has no usage.");
+    if (name === "something_new") throw new ApiError(501, "unsupported", "something_new has no usage.");
     if (name === "antigravity") throw new ApiError(0, "timeout", "XO didn't answer in 30 s.");
     return structuredClone(USAGE[name]);
   },
@@ -29,11 +29,11 @@ const page = createUsagePage({ paint: (id, html) => { assert.equal(id, "usage");
 const opening = page.open();
 assert.match(painted, /Reading each runtime/, "it says it is reading until the answers come");
 await opening;
-assert.deepEqual(asked, ["codex:30", "claude_code:30", "cursor:30", "antigravity:30", "grok_build:30"]);
+assert.deepEqual(asked, ["codex:30", "claude_code:30", "something_new:30", "antigravity:30", "grok_build:30"]);
 assert.match(painted, /<b class="us-total">11K<\/b>/, "the headline counts every token, cache included (11,010)");
 assert.ok(painted.indexOf("Claude Code") < painted.indexOf("Codex"), "the runtime that used most comes first");
 assert.match(painted, /Couldn't read Antigravity's usage\. XO didn&#39;t answer in 30 s\./, "a runtime that failed says so");
-assert.doesNotMatch(painted, /Cursor/, "a runtime with no usage records is left out, not shown as failed");
+assert.doesNotMatch(painted, /something_new/, "a runtime with no usage records is left out, not shown as failed");
 assert.match(painted, /data-chart="bar"/, "the days are drawn as bars");
 assert.match(painted, /Grok Build<\/dt><dd>10<\/dd><dd class="us-note">&lt;1%<\/dd>/, "a sliver of a share reads as under one percent");
 assert.match(painted, /GPT-6\.2 Sol/, "a model row it can read is listed");

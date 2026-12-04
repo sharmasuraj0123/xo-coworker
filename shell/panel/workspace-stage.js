@@ -12,7 +12,7 @@ import { wireHeaderActions } from "../header.js";
 export const stageModule = {
   manifest: { id: "xo.stage", version: "1.0.0", kernel: "^1.1.0", core: true,
     needs: ["placeContext", "shape", "world", "currentView", "navigation", "mapAgents", "threadGroups",
-      "shellDock", "announce", "launchpad", "conversationSession"],
+      "shellDock", "announce", "conversationSession"],
     optional: ["files", "shellPanel", "mapControls", "chats"], provides: ["stage"], contributes: ["panel.page", "workspace.paint:stage"] },
   activate(ctx) {
     const place = ctx.use("placeContext"), shape = ctx.use("shape"), view = ctx.use("currentView");
@@ -33,7 +33,7 @@ export const stageModule = {
     stage.names = place.panelName;
     ctx.effect(() => stage.disposeLayout);
     wireHeaderActions(ctx, ctx.places, at);
-    bindPanelHeaderControls(ctx, stage, ctx.use("launchpad").LW, view);
+    bindPanelHeaderControls(ctx, stage);
     ctx.on("app:view-preparing", (change) => prepareStageNavigation(stage, !!PHONE?.matches, change));
     ctx.contribute("workspace.paint", { id: "stage", order: 70, paint: () => stage.sync() });
     ownLayer(ctx, { id: "panel-sheet", open: () => stage.isOpen && !!PHONE?.matches, close: () => { stage.close(); } });

@@ -27,8 +27,8 @@ let jumps = 0;
 const deps = { shape, keys: { hint: () => "" }, announce() {}, render() {}, toggleJump() { jumps++; } };
 const SIDE = createSide({ ...deps, scope });
 
-const ids = ["home", "chats", "arts", "automations", "launchpad", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
-assert.deepEqual(SIDE.bar(), { order: ids, shown: ["home", "chats", "arts", "automations"] }, "the default: Home, Chats, Artifacts, Automations; Launchpad and Settings' pages in More");
+const ids = ["home", "chats", "arts", "automations", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
+assert.deepEqual(SIDE.bar(), { order: ids, shown: ["home", "chats", "arts", "automations"] }, "the default: Home, Chats, Artifacts, Automations; Runtimes and other Settings pages in More");
 assert.ok(SIDE.isDefault());
 
 // More's pins from before carry over
@@ -59,8 +59,8 @@ try {
 }
 
 // keep and leave: a place in the bar or in More
-SIDE.pin("launchpad", true); SIDE.pin("chats", false); SIDE.pin("worktrees", true);
-assert.deepEqual(SIDE.bar().shown, ["home", "arts", "automations", "launchpad", "worktrees"], "Launchpad pinned back from More");
+SIDE.pin("runtimes", true); SIDE.pin("chats", false); SIDE.pin("worktrees", true);
+assert.deepEqual(SIDE.bar().shown, ["home", "arts", "automations", "runtimes", "worktrees"], "Runtimes pinned back from More");
 assert.ok(!SIDE.isDefault());
 
 // reorder: one step (the grip's ↑ ↓), at the ends it stays; before another (a drop), or to the end
@@ -71,7 +71,7 @@ SIDE.move("worktrees", 0, "home"); assert.equal(SIDE.bar().order[0], "worktrees"
 SIDE.move("home", 0, ""); assert.equal(SIDE.bar().order.at(-1), "home");
 
 // kept in your shape, not this browser
-assert.deepEqual(mine.layout.side.shown, ["home", "arts", "automations", "launchpad", "worktrees"]);
+assert.deepEqual(mine.layout.side.shown, ["home", "arts", "automations", "runtimes", "worktrees"]);
 assert.ok(!store.has("xo-side-bar"));
 
 // what's saved is made whole: an unknown place is dropped, a new one joins at the end, hidden
@@ -91,9 +91,8 @@ await synced.promise;
 assert.deepEqual(mine.layout.side.shown, ["home", "rules"]);
 assert.ok(!store.has("xo-side-bar"));
 assert.equal(Boolean(document.querySelector('#side .nav > [data-set-open="rules"]')), true);
-mine.layout.side = { order: ids, shown: ["launchpad"] };
+mine.layout.side = { order: ids, shown: ["runtimes"] };
 shapeChanged();
-assert.equal(document.querySelector("#nv-lp").hidden, false);
 assert.equal(document.querySelector("#nv-home").hidden, true);
 
 const more = document.querySelector("#nv-more");
@@ -106,21 +105,21 @@ assert.equal(edit.textContent, "Edit the sidebar…");
 click(edit);
 assert.equal(pop.getAttribute("role"), "dialog");
 assert.equal(pop.getAttribute("aria-label"), "Edit the sidebar");
-const grip = pop.querySelector('[data-se-grip="launchpad"]');
-assert.equal(grip.getAttribute("aria-label"), "Move Launchpad: up or down arrow");
+const grip = pop.querySelector('[data-se-grip="runtimes"]');
+assert.equal(grip.getAttribute("aria-label"), "Move Runtimes: up or down arrow");
 assert.equal(Boolean(grip.querySelector("svg")), true);
 grip.dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
-pop.querySelector('[data-se-grip="launchpad"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
-pop.querySelector('[data-se-grip="launchpad"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
-assert.deepEqual(SIDE.bar().order.slice(0, 4), ["home", "launchpad", "chats", "arts"]);
-same(document.activeElement, pop.querySelector('[data-se-grip="launchpad"]'));
+pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
+pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
+assert.deepEqual(SIDE.bar().order.slice(0, 4), ["home", "runtimes", "chats", "arts"]);
+same(document.activeElement, pop.querySelector('[data-se-grip="runtimes"]'));
 const target = pop.querySelector('[data-se="arts"]');
 target.getBoundingClientRect = () => ({ top: 20 });
 Object.defineProperty(target, "offsetHeight", { value: 40 });
 target.dispatchEvent(Object.assign(new window.Event("drop", { bubbles: true, cancelable: true }), {
-  clientY: 21, dataTransfer: { getData: (type) => type === "text/x-xo-place" ? "launchpad" : "" },
+  clientY: 21, dataTransfer: { getData: (type) => type === "text/x-xo-place" ? "runtimes" : "" },
 }));
-assert.deepEqual(SIDE.bar().order.slice(0, 4), ["home", "chats", "launchpad", "arts"]);
+assert.deepEqual(SIDE.bar().order.slice(0, 4), ["home", "chats", "runtimes", "arts"]);
 const home = pop.querySelector('[data-se-sw="home"]');
 assert.equal(home.getAttribute("role"), "switch");
 assert.equal(home.getAttribute("aria-label"), "Keep Home in the sidebar");
@@ -132,9 +131,8 @@ click(pop.querySelector("[data-se-reset]"));
 assert.equal(pop.querySelector("[data-se-reset]").hasAttribute("disabled"), true);
 click(pop.querySelector("[data-se-done]"));
 assert.equal(pop.getAttribute("role"), "menu");
-assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Launchpad", "Runtimes", "Edit the sidebar…"], "by default More holds Launchpad; the Workspace lives in Chats");
+assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Runtimes", "Edit the sidebar…"], "by default More holds Runtimes; the Workspace lives in Chats");
 assert.equal(document.querySelector("#nv-ws"), null);
-assert.equal(document.querySelector("#nv-lp").hidden, true);
 assert.equal(Boolean(document.querySelector("#nv-pins")), false);
 
 pop.querySelector('[role="menuitem"]').focus();

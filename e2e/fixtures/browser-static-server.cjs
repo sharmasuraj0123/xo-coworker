@@ -7,7 +7,7 @@ const TYPES = {
   ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".woff2": "font/woff2",
   ".wasm": "application/wasm", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json",
 };
-// a stream the test writes to as it goes (Launchpad's /watch, routed here): SSE.push(event, end)
+// a stream the test writes to as it goes: SSE.push(event, end)
 const SSE = {
   /** @type {import("node:http").ServerResponse[]} */
   clients: [],

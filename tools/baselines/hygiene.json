@@ -189,7 +189,7 @@
  "e2e/tests/store.test.mjs": {
   "commentLines": 1
  },
- "e2e/worlds/lp-shell.cjs": {
+ "e2e/worlds/shells.cjs": {
   "commentLines": 2
  },
  "modules/artifacts/cards.js": {
@@ -378,29 +378,6 @@
  "modules/home/skeleton.js": {
   "commentLines": 3
  },
- "modules/launchpad/actions.js": {
-  "commentLines": 10
- },
- "modules/launchpad/client.js": {
-  "commentLines": 1
- },
- "modules/launchpad/model.js": {
-  "commentLines": 5,
-  "explicitAny": 15
- },
- "modules/launchpad/store.js": {
-  "commentLines": 6
- },
- "modules/launchpad/tests/lp-stop-notice.test.mjs": {
-  "commentLines": 1
- },
- "modules/launchpad/views.js": {
-  "commentLines": 2
- },
- "modules/launchpad/words.js": {
-  "commentLines": 7,
-  "explicitAny": 12
- },
  "modules/map/diagram.js": {
   "commentLines": 1
  },
@@ -531,7 +508,7 @@
   "changelogComment": 4,
   "commentLines": 10
  },
- "tests/browser/lpshell.test.cjs": {
+ "tests/browser/shells.test.cjs": {
   "commentLines": 17
  },
  "tests/browser/settings.test.cjs": {

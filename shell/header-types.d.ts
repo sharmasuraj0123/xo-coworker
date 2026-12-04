@@ -15,7 +15,5 @@ export interface HeaderDeps<T extends HeaderThread, N extends HeaderNeed> {
   places: ModuleContext["places"];
   emit: ModuleContext["emit"];
   atOf: (view: string) => At;
-  LP: { button: (view: string, isOpen: boolean) => string; ensure: (view: string) => void };
-  LW: { isOpen: boolean };
   tdelRender: (thread: T | null | undefined) => void;
 }

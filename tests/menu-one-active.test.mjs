@@ -22,7 +22,6 @@ function paintedStates(menu, item) {
 
 for (const [name, menu, item] of [
   ["file, folder and thread menus", "[role=menu]", "[role=menuitem]"],
-  ["Launchpad’s menu", ".lp-mn", "button"],
   ["long-press menu", ".lp-menu", "button"],
 ]) {
   test(`${name} paint the focused item after moving from mouse to keyboard`, () => {

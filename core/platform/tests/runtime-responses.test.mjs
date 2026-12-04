@@ -12,8 +12,8 @@ const unavailableRuntime = {
   },
 };
 const checkingRuntime = {
-  name: "cursor", default: false, cli: null, error: { code: "slow", message: "Still checking." },
-  lifecycle: { name: "cursor", state: "checking", installed: true, signed_in: null, actions: ["install", "update", "sign_in"] },
+  name: "grok_build", default: false, cli: null, error: { code: "slow", message: "Still checking." },
+  lifecycle: { name: "grok_build", state: "checking", installed: true, signed_in: null, actions: ["install", "update", "sign_in"] },
 };
 const nullableModel = {
   id: "catalog-id", name: null, description: null, family: null, family_default: false, efforts: [],

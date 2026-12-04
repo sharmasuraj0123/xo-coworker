@@ -9,7 +9,7 @@ import { context, px, spec, cmp, covers } from "./lib/cascade.mjs";
 import { declarationsFor, publishedRules, resolveValue, tokenValuesFor } from "./lib/css-snapshot.mjs";
 import { resolveTokens } from "./lib/tokens.mjs";
 
-const textLinkClasses = [".lk", ".lp-ln", ".cp-link"];
+const textLinkClasses = [".lk", ".cp-link"];
 const controls = new Set(), labels = new Set(), links = new Set(), textLinks = new Set();
 const inputs = [];
 const elements = templateElements(fileURLToPath(new URL("../", import.meta.url)));
@@ -128,7 +128,7 @@ test("boxed links share the floor and links in sentences are excluded", () => {
     assert.ok(excluded.includes(selector), selector);
     assert.ok(textLinks.has(selector), selector);
   }
-  for (const selector of [".lp-b", ".lq-host", ".lp-go", ".lbx-btn"]) {
+  for (const selector of [".lbx-btn"]) {
     assert.ok(links.has(selector), selector);
     assert.ok(!excluded.includes(selector), selector);
   }

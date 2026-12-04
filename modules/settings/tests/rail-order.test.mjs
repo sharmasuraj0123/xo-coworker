@@ -50,5 +50,15 @@ await t("a rail already in order moves nothing", async () => {
   P.view.apply();
   assert.deepEqual(moved, []);
 });
+
+await t("Updates stays under Advanced even without a Shape preference", async () => {
+  const P = await shapePage();
+  const updates = document.createElement("button");
+  updates.dataset.set = "updates";
+  updates.setAttribute("data-set-advanced", "");
+  P.nav().append(updates);
+  P.view.apply();
+  assert.deepEqual(order(P.nav()), [...RAIL, "shp-navh", "updates"]);
+});
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
 process.exit();

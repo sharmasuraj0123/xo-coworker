@@ -54,7 +54,6 @@ assert.equal(mounted.map, "fr-body-map", "the Map's entry mounts into the Map fr
 assert.deepEqual(mounted.changes, ["cx-host", "function", "function"], "Changes' entry mounts into its host, with the panel's openFile and view");
 S.theme("light");
 assert.deepEqual(themes, ["light"], "the theme goes to the Changes entry");
-assert.equal(document.querySelector('[data-fr="launch"]'), null, "no Launchpad entry leaves no frame");
 
 const opener = document.querySelector("#opener");
 const independent = document.querySelector("#independent");

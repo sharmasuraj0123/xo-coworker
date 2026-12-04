@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { api } from "../../../core/platform/api.js";
+import { installCatalogSkill, installGithubSkills, previewSkills, readProjectSkills,
+  readSkillCatalog } from "../../../core/platform/skills-response.js";
 
 /** @type {{ paths: Record<string, string[]> }} */
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
@@ -13,6 +15,9 @@ const chat = "sample-chat";
 const thread = "sample-thread";
 const model = { model: "sample-model" };
 const agent = "codex";
+const signal = new AbortController().signal;
+/** @type {import("../../../core/platform/skills-types.js").CatalogSkill} */
+const skill = { name: "sample-skill", description: null, steps_total: 1, timeout_seconds: 300, scopes: ["global"], skills: [] };
 
 /** @type {[method: string, template: string, path: string, call: () => Promise<unknown>][]} */
 const routes = [
@@ -25,6 +30,11 @@ const routes = [
   ["PATCH", "/api/chat/chats/{chat_id}", `/api/chat/chats/${chat}`, () => api.patchChat(chat, model)],
   ["PATCH", "/api/chat/chats/{chat_id}/threads/{ts}", `/api/chat/chats/${chat}/threads/${thread}`, () => api.patchThread(chat, thread, { intelligence: model })],
   ["POST", "/api/chat/chats/{chat_id}/threads/{ts}/continue", `/api/chat/chats/${chat}/threads/${thread}/continue`, () => api.continueThread(chat, thread, { agent })],
+  ["GET", "/api/skills/catalog", "/api/skills/catalog", () => readSkillCatalog(signal)],
+  ["POST", "/api/skills/install", "/api/skills/install", () => installCatalogSkill(skill, undefined, signal)],
+  ["POST", "/api/skills/install", "/api/skills/install", () => installGithubSkills({ preview_id: "preview", skills: ["sample-skill"] }, signal)],
+  ["GET", "/api/xo-projects/{project_id}/skills", "/api/xo-projects/sample%2Fproject/skills", () => readProjectSkills("sample/project", signal)],
+  ["POST", "/api/skills/sources/preview", "/api/skills/sources/preview", () => previewSkills({ repo: "xo/example", ref: "main" }, signal)],
 ];
 
 for (const [method, template, path, request] of routes) {

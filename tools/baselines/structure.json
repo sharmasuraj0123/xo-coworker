@@ -742,58 +742,6 @@
  "modules/home/view.js": {
   "lineLength": 8
  },
- "modules/launchpad/actions.js": {
-  "functionLines": 1,
-  "lineLength": 29
- },
- "modules/launchpad/client.js": {
-  "lineLength": 1,
-  "unusedExport": 1
- },
- "modules/launchpad/launchpad.css": {
-  "lineLength": 37
- },
- "modules/launchpad/launchpad.js": {
-  "functionLines": 1,
-  "lineLength": 21,
-  "unusedExport": 1
- },
- "modules/launchpad/model.js": {
-  "lineLength": 24
- },
- "modules/launchpad/notices.js": {
-  "lineLength": 4,
-  "sharedStateParameter": 1
- },
- "modules/launchpad/page.css": {
-  "lineLength": 5
- },
- "modules/launchpad/page.js": {
-  "lineLength": 12
- },
- "modules/launchpad/store.js": {
-  "functionLines": 1,
-  "lineLength": 18
- },
- "modules/launchpad/system.js": {
-  "lineLength": 9
- },
- "modules/launchpad/tests/mockspace-scenarios.test.mjs": {
-  "sourceRead": 1
- },
- "modules/launchpad/views.js": {
-  "functionLines": 1,
-  "lineLength": 70
- },
- "modules/launchpad/window.css": {
-  "lineLength": 3
- },
- "modules/launchpad/window.js": {
-  "lineLength": 2
- },
- "modules/launchpad/words.js": {
-  "lineLength": 14
- },
  "modules/map/agents.js": {
   "lineLength": 6
  },

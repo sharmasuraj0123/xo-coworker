@@ -11,8 +11,8 @@ const ids = (v) => v.actions.map((a) => a.id).join(",");
 
 t("scopes: what XO needs and the connection lacks", () => {
   assert.deepEqual(missingScopes("repo, workflow, read:org"), []);
-  assert.deepEqual(missingScopes("repo"), ["workflow"]);
-  assert.deepEqual(missingScopes("read:org"), ["repo", "workflow"]);
+  assert.deepEqual(missingScopes("repo"), []);
+  assert.deepEqual(missingScopes("read:org"), ["repo"]);
   assert.deepEqual(missingScopes(""), [], "no header (a fine-grained token): nothing claimed missing");
 });
 
@@ -24,11 +24,11 @@ t("signed in: who, and Sign in again / Sign out", () => {
   assert.ok(!v.actions[0].pri, "nothing to fix: no primary button");
 });
 
-t("signed in without workflow: says Launchpad can't deploy, Sign in again leads", () => {
+t("repository access is enough to show GitHub as signed in", () => {
   const v = ghView({ status: "connected", username: "a", scopes: "repo" });
-  assert.equal(v.key, "partial");
-  assert.match(v.line, /Launchpad can't deploy/);
-  assert.ok(v.actions[0].id === "again" && v.actions[0].pri);
+  assert.equal(v.key, "in");
+  assert.equal(ids(v), "again,out");
+  assert.ok(!v.actions[0].pri);
 });
 
 t("a revoked token: says GitHub no longer accepts it, one Sign in", () => {

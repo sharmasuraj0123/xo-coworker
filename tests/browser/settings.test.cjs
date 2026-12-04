@@ -629,6 +629,24 @@ t("S108 the only removable row left: removed → focus on Worktrees' tab, never 
 });
 
 // ── Runtimes ─────────────────────────────────────────────────────────────────────────────
+t("Runtimes: the signed-out status pill matches the adjacent action heights", async (ctx) => {
+  const name = "claude_code";
+  const W = world({ runtimes: [{
+    name, health: { installed: true, logged_in: false },
+    lifecycle: { name, state: "ready", installed: true, signed_in: false, actions: ["sign_in", "update"] },
+  }] });
+  const page = await open(W, ctx);
+  await settings(page, "runtimes");
+  const row = page.locator(".rt-card").filter({ hasText: "Not signed in" });
+  const pill = await row.getByText("Not signed in", { exact: true }).boundingBox();
+  const signIn = await row.getByRole("button", { name: "Sign in", exact: true }).boundingBox();
+  const more = await row.locator(".rt-mb").boundingBox();
+  assert.ok(pill && signIn && more);
+  assert.equal(pill.height, signIn.height);
+  assert.equal(pill.height, more.height);
+  await done(page);
+});
+
 t("C114 S097 C115 Runtimes: focus stays on the default, the switch and a box through each save; one PUT for two presses", async (ctx) => {
   const W = world({ delay: 400 });
   const page = await open(W, ctx);

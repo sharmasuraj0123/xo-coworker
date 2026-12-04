@@ -28,7 +28,7 @@ const andList = (names) => (names.length < 2 ? names.join("") : `${names.slice(0
 const dollars = (usd) => usd.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: usd < 100 ? 2 : 0 });
 
 /** Runtimes that used anything in the window, most first: the first is drawn in the flavour's full accent. @param {UsagePart[]} parts */
-const usedParts = (parts) => parts.filter((p) => allTokens(p.usage.total_tokens) > 0)
+export const usedParts = (parts) => parts.filter((p) => allTokens(p.usage.total_tokens) > 0)
   .sort((a, b) => allTokens(b.usage.total_tokens) - allTokens(a.usage.total_tokens));
 
 /** Every day row splits its tokens; a day without it is unknown, so days then count new tokens only. @param {UsagePart[]} parts */
@@ -130,23 +130,34 @@ function costNote(parts) {
 export function usageHtml(state) {
   const lead = "<p class=\"set-lead\">What each runtime on this machine used, read from its own records: "
     + "XO's threads and anything you ran yourself.</p>";
-  const failed = state.failed.map((f) => `<p class="set-err">Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}</p>`).join("");
-  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>`;
+  const failed = state.failed.map((f) => {
+    const message = f.name === "codex" ? esc(f.message) : `Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}`;
+    const action = f.action ? ` <button type="button" class="btn" data-us-retry>Try again</button>` : "";
+    return `<p class="set-err">${message}${action}</p>`;
+  }).join("");
+  const signInNotes = state.signInNotes.map(({ name, signedIn }) => {
+    const runtime = esc(rtName(name));
+    const note = signedIn === null ? `Checking whether ${runtime} is signed in…` : `${runtime} is not signed in.`;
+    return `<p class="set-note">${note}</p>`;
+  }).join("");
+  const retrying = state.codexRetrying ? `<p class="set-note" role="status">Can't check Codex's usage right now. Trying again…</p>` : "";
+  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>${retrying}${failed}${signInNotes}`;
   const reading = `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading each runtime's usage…</p>`;
   if (!state.parts) return `${head}${reading}`;
   const parts = usedParts(state.parts);
-  const still = state.waiting.length ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Still reading `
+  const still = state.refreshing ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading the last ${state.days} days…</p>`
+    : state.waiting.length ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Still reading `
     + `${esc(andList(state.waiting.map(rtName)))}…</p>` : "";
   const stale = state.stale.length ? `<p class="set-note">Couldn't read ${esc(andList(state.stale.map(rtName)))} just now, `
     + "so the last count is shown.</p>" : "";
-  if (!parts.length && state.waiting.length) return `${head}${failed}${reading}`;
-  if (!parts.length && state.failed.length) return `${head}${failed}`;
+  if (!parts.length && state.waiting.length) return `${head}${reading}`;
+  if (!parts.length && (state.failed.length || state.signInNotes.length)) return head;
   if (!parts.length) {
-    return `${head}${failed}<p class="set-empty"><b>No usage in the last ${state.days} days.</b> `
+    return `${head}<p class="set-empty"><b>No usage in the last ${state.shown} days.</b> `
       + "Tokens show here once a runtime has worked.</p>";
   }
   const total = sumTokens(parts);
-  return `${head}${failed}${still}${stale}<div class="us-board">${heroHtml(parts, total, state.days)}`
+  return `${head}${still}${stale}<div class="us-board"${state.refreshing ? ' aria-busy="true"' : ""}>${heroHtml(parts, total, state.shown)}`
     + `${tilesHtml(parts, total)}${chartBlock(parts)}</div>`
     + modelsHtml(parts, total) + costNote(parts);
 }

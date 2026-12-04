@@ -9,8 +9,8 @@ export type Setting = { agent?: string | null; model?: string | null; effort?: s
 export type Routing = WorldRouter;
 export type Draft = { auto: boolean; model?: string | null; effort?: string | null };
 export type Policy = RuntimePolicy;
-export type IntelChat = { chatId: string; pin?: Setting | null; routing?: Routing | null };
-export type IntelThread = { id: string; chatId: string; project: string; state?: string; busy?: boolean; session?: Setting | null; pin?: Setting; movedTo?: object | null };
+export type IntelChat = { chatId: string; pin?: Setting | null; routing?: Routing | null; permissionMode?: string | null };
+export type IntelThread = { id: string; chatId: string; project: string; state?: string; busy?: boolean; session?: Setting | null; pin?: Setting; movedTo?: object | null; permissionMode?: string | null };
 export type IntelError = Error & { status?: number; code?: string };
 
 export interface IntelWorld {
@@ -66,7 +66,9 @@ export interface IntelState {
   mv: IntelMove | null;
   full: boolean;
   draft: Draft | null;
-  page: "root" | "rt" | "route";
+  page: "root" | "rt" | "route" | "perm";
+  /** A permission mode was saved while open: it says when that applies. */
+  permSaved?: boolean;
   saving?: boolean;
   saveErr?: string | null;
   dms?: RouterModel[];
@@ -115,6 +117,7 @@ export interface InputOptions {
   moveGo: () => Promise<void>;
   pickMove: (id: string) => void;
   route: (session: string, id: string) => void;
+  setPermission: (session: string, mode: string | null) => Promise<void>;
   done: () => Promise<void>;
   pickModel: (id: string) => void;
   pickEffort: (effort: string) => void;

@@ -14,6 +14,14 @@ const acts = (html) => [...html.matchAll(/data-rt-act="(\w+)"/g)].map((m) => m[1
 /** @param {string} html */
 const words = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
+test("a runtime held over possible charges shows Paused and explains why", () => {
+  const codex = rt("codex", {});
+  codex.health = { limit: "paid", why_not: "its usage limit is paid" };
+  const html = words(rowHtml(codex));
+  assert.match(html, /Paused.*XO paused this runtime because it can&#39;t tell whether more usage would cost money/);
+  assert.doesNotMatch(html, /Paid usage|usage limit is paid/);
+});
+
 test("a row offers its next step as a button and never an action the runtime lacks", () => {
   const absent = rowHtml(rt("codex", { installed: false, signed_in: false, actions: ["install"] }));
   assert.deepEqual(acts(absent), ["install"]);
@@ -22,9 +30,9 @@ test("a row offers its next step as a button and never an action the runtime lac
   assert.match(words(out), /Not signed in/);
   const open = rowHtml(rt("codex", { actions: ["update", "sign_in", "sign_out"] }), { menuOpen: true });
   assert.deepEqual(acts(open), ["menu", "update", "sign_in", "sign_out"], "Codex has no Uninstall, so its menu has none");
-  const none = rowHtml(rt("cursor", { installed: false, signed_in: false, actions: [] }));
+  const none = rowHtml(rt("grok_build", { installed: false, signed_in: false, actions: [] }));
   assert.deepEqual(acts(none), []);
-  assert.match(words(none), /Install Cursor&#39;s CLI on this machine/);
+  assert.match(words(none), /Install Grok Build&#39;s CLI on this machine/);
 });
 
 test("an update on offer reads with its version; a running one shows its time and log", () => {
@@ -50,6 +58,7 @@ test("sign-in: paste runtimes get a code field; device runtimes show the code to
   const paste = rowHtml(rt("claude_code", { signed_in: false, actions: ["sign_in"] }),
     { flow: { phase: "paste", ctl: new AbortController(), lines: [], url: "https://x.test/a" } });
   assert.match(paste, /data-rt-form="claude_code"/);
+  assert.equal([...paste.matchAll(/class="btn btn-lg\b/g)].length, 3, "the link, cancel and submit share the field's large control size");
   assert.match(words(paste), /Closing or reloading this tab stops it/);
   const code = rowHtml(rt("codex", { signed_in: false, actions: ["sign_in"] }),
     { flow: { phase: "code", ctl: new AbortController(), lines: [], url: "https://x.test/d", code: "ABCD-1234" } });
@@ -64,7 +73,7 @@ test("a device code needs both the link and the code", () => {
 });
 
 test("a login still being checked reads Checking…, never Not signed in, and lands no sign-in or sign-out", () => {
-  const checking = rt("cursor", { state: "checking", signed_in: null, actions: ["update", "sign_in"] });
+  const checking = rt("grok_build", { state: "checking", signed_in: null, actions: ["update", "sign_in"] });
   const html = rowHtml(checking, { menuOpen: true });
   assert.match(words(html), /Checking…/);
   assert.doesNotMatch(words(html), /not signed in/i);

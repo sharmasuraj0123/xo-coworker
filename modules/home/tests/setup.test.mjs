@@ -13,7 +13,7 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log("  ok  "
 
 /** @param {string} name @param {boolean} signed_in @param {boolean} [installed] */
 const rt = (name, signed_in, installed = true) => ({ name, lifecycle: { name, state: "", installed, signed_in, actions: [] }, health: {} });
-const OUT = ["claude_code", "codex", "antigravity", "cursor", "grok_build"].map((n) => rt(n, false));
+const OUT = ["claude_code", "codex", "antigravity", "something_new", "grok_build"].map((n) => rt(n, false));
 /** @param {string} name */
 const signIn = (name) => OUT.map((r) => (r.name === name ? rt(name, true) : r));
 const keys = (/** @type {{ key: string }[] | null} */ items) => (items || []).map((i) => i.key);
@@ -22,7 +22,7 @@ await t("nothing is decided until both the runtimes and GitHub's status have lan
   assert.equal(setupNeeds(null, { status: "needs_auth" }), null);
   assert.equal(setupNeeds(OUT, undefined), null);
 });
-await t("a fresh Space suggests Claude Code, Codex, Antigravity, Grok and GitHub, never Cursor", () => {
+await t("a fresh Space suggests Claude Code, Codex, Antigravity, Grok and GitHub, never a runtime it does not list", () => {
   assert.deepEqual(keys(setupNeeds(OUT, { status: "needs_auth" })), ["rt:claude_code", "rt:codex", "rt:antigravity", "rt:grok_build", "acct:github"]);
 });
 await t("once a runtime is in, only GitHub is left; GitHub connected first leaves the runtimes", () => {
@@ -52,7 +52,7 @@ await t("an uninstalled runtime offers Install; each row opens Settings at its o
   assert.match(done, /Signed in/);
   assert.match(headHtml({ allSet: false, ready: "" }), /Get started/);
   assert.match(headHtml({ allSet: false, ready: "Codex" }), /Codex is ready\. You can add more runtimes anytime in Settings\./);
-  assert.match(headHtml({ allSet: true, ready: "Codex" }), /You're ready to launch.*Launchpad in one click/);
+  assert.match(headHtml({ allSet: true, ready: "Codex" }), /You're ready to go.*bring your repositories into this Space/);
 });
 
 /** @param {{ runtimes: ReturnType<typeof rt>[] | null, done?: boolean }} o */
@@ -123,14 +123,14 @@ await t("a runtime that leaves without signing in just goes, no check", async ()
   assert.deepEqual(rows(h.el), ["rt:claude_code", "rt:codex", "rt:grok_build", "acct:github"]);
   h.scope.dispose();
 });
-await t("once a runtime and GitHub are in: the Launchpad line holds, then the section ends and never shows again", async () => {
+await t("once a runtime and GitHub are in: the setup confirmation holds, then the section ends and never shows again", async () => {
   const h = harness({ runtimes: OUT });
   await h.answer("connected");
   h.render();
   h.world.state.runtimes = signIn("claude_code");
   h.render();
   h.render();
-  assert.match(h.el.innerHTML, /You're ready to launch/);
+  assert.match(h.el.innerHTML, /You're ready to go/);
   assert.deepEqual(rows(h.el), ["rt:claude_code"]);
   assert.match(h.el.innerHTML, /Signed in/);
   assert.equal(h.state.finished, 0, "the moment holds before the section goes");
@@ -143,7 +143,7 @@ await t("once a runtime and GitHub are in: the Launchpad line holds, then the se
   assert.equal(h.el.innerHTML, "", "signing out later doesn't bring it back");
   h.scope.dispose();
 });
-await t("GitHub connecting last checks off under the Launchpad line", async () => {
+await t("GitHub connecting last checks off under the setup confirmation", async () => {
   const h = harness({ runtimes: signIn("claude_code") });
   await h.answer("needs_auth");
   h.render();
@@ -153,8 +153,8 @@ await t("GitHub connecting last checks off under the Launchpad line", async () =
   try { h.again(); } finally { Date.now = now; }
   await h.answer("connected");
   h.render();
-  assert.match(h.el.innerHTML, /You're ready to launch/);
-  assert.match(h.el.innerHTML, /One-click deploys are on/);
+  assert.match(h.el.innerHTML, /You're ready to go/);
+  assert.match(h.el.innerHTML, /You can now bring in your GitHub repositories/);
   h.flush();
   h.render();
   assert.equal(h.el.innerHTML, "");

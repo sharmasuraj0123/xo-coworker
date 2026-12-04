@@ -190,19 +190,36 @@ function remotesOf({ api, announce, scope, notify }) {
   /** @type {Map<string, Remote>} */
   const remotes = new Map();
   const { signal } = scope;
+  /** @param {string} code @param {boolean} failed @param {boolean} [retryOn] @returns {Remote} */
+  const codexError = (code, failed, retryOn) => {
+    if (["not_installed", "cli_missing"].includes(code)) return { error: "Codex isn't installed.", action: "install" };
+    const error = failed ? "Codex isn't responding." : "Can't check Codex's remote control right now. Trying again…";
+    return { error, action: "rc_retry", retryOn };
+  };
   /** @param {{ running?: boolean, session_url?: string | null, error?: string | null, detail?: string | null }} s @returns {Remote} */
   const of = (s) => ({ running: !!s.running, url: s.session_url || null, error: s.error ? s.detail || s.error : null });
   /** @param {Runtime[] | null | undefined} rts */
-  async function readRemotes(rts) {
+  async function readRemotes(rts, retry = true) {
     await Promise.all((rts || []).filter((r) => REMOTE.has(r.name) && r.lifecycle?.signed_in).map(async (r) => {
+      const was = remotes.get(r.name);
+      if (was?.busy) return;
+      const read = { ...was, busy: true };
+      remotes.set(r.name, read);
+      const current = () => !signal.aborted && remotes.get(r.name) === read;
       try {
         const s = await api.remoteControl(r.name, { signal });
-        if (!signal.aborted) remotes.set(r.name, of(s));
+        if (!current()) return;
+        remotes.set(r.name, r.name === "codex" && s.error ? codexError(s.error, !retry) : of(s));
       } catch (error) {
-        if (signal.aborted) return;
+        if (!current()) return;
         const none = missingRoute(error) || (error instanceof ApiError && (error.status === 501 || error.code === "unsupported"));
         if (none) remotes.delete(r.name);
+        else if (r.name === "codex") remotes.set(r.name, codexError(error instanceof ApiError ? error.code : "", !retry));
         else remotes.set(r.name, { error: requestFailureMessage(error, "Couldn't read remote control.") });
+      }
+      if (retry && remotes.get(r.name)?.action === "rc_retry") {
+        notify();
+        await readRemotes([r], false);
       }
     }));
     notify();
@@ -215,11 +232,12 @@ function remotesOf({ api, announce, scope, notify }) {
     try {
       const s = await api.setRemoteControl(name, on);
       if (signal.aborted) return;
-      remotes.set(name, of(s));
-      announce(`${rtName(name)}'s remote control is ${s.running ? "on" : "off"}.`);
+      remotes.set(name, name === "codex" && s.error ? codexError(s.error, true, on) : of(s));
+      if (name !== "codex" || !s.error) announce(`${rtName(name)}'s remote control is ${s.running ? "on" : "off"}.`);
     } catch (error) {
-      const words = requestFailureMessage(error, "Couldn't change remote control.");
-      if (!signal.aborted) remotes.set(name, { ...was, busy: false, error: words });
+      if (signal.aborted) return;
+      if (name === "codex") remotes.set(name, codexError(error instanceof ApiError ? error.code : "", true, on));
+      else remotes.set(name, { ...was, busy: false, error: requestFailureMessage(error, "Couldn't change remote control.") });
     }
     notify();
   }

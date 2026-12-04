@@ -19,7 +19,7 @@
 
 /* Keep controls in place and give a press its own fill. */
 :is(.help,.create,.then-i,.hm-quiet,.top-back,.wsh-next,.tc-open,.tc-dec,button.hr,.t-undo,.dock-hide,.dock-fold,.btn,.set-nav button,button.kr-k,.tb-cf,.tw-act,.tw-rt,.tb-fb,.stg-btn,.fl-r,.jump-list li,.iq-row,.hd,.hd-r,.fl-back,.stg-ic,.md-open,.md-from):active,.pn-nav:active:not(:disabled){transform:none}
-:where(button,a[href][class],[role=button],[role=tab],[role=option],[role=menuitem],[role=menuitemradio],summary,.rt-check):where(:not(:disabled,[aria-disabled="true"],.send,.btn-pri,.iq-done,.b-hold,.theme,.switch,.lk:not(.lk-in),.xd-btn.is-pri,.xd-send,.tw-act.lp-btn,.prow,.nrow,:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all))):where(:active){background-image:linear-gradient(var(--press-fill),var(--press-fill))!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
+:where(button,a[href][class],[role=button],[role=tab],[role=option],[role=menuitem],[role=menuitemradio],summary,.rt-check):where(:not(:disabled,[aria-disabled="true"],.send,.btn-pri,.iq-done,.b-hold,.theme,.switch,.lk:not(.lk-in),.xd-btn.is-pri,.xd-send,.prow,.nrow,:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all))):where(:active){background-image:linear-gradient(var(--press-fill),var(--press-fill))!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
 /* Give text controls a rounded focus and press area. */
 :is(.tb-h,.tb-rh){width:calc(100% + 2 * var(--halo));margin-inline:calc(-1 * var(--halo));padding-inline:var(--halo);border-radius:var(--r)}
 /* Selected controls need a stronger press fill. */
@@ -27,9 +27,9 @@
 /* Raise secondary text contrast on hovered controls. */
 :where(button,[role=button],[role=tab],[role=option],[role=menuitem],[role=menuitemradio],summary,.rt-check):where(:hover:not(:disabled,[aria-disabled="true"],.prow,.nrow)){--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
 /* Inline links use text and underline to show state. */
-:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all){transition:color var(--d-hover) var(--ease),text-decoration-color var(--d-hover) var(--ease),opacity var(--d-press) var(--ease)}
-:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all):where(:hover:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){color:var(--ink);text-decoration-color:currentColor}
-:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all):where(:active:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){opacity:.7}
+:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all){transition:color var(--d-hover) var(--ease),text-decoration-color var(--d-hover) var(--ease),opacity var(--d-press) var(--ease)}
+:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all):where(:hover:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){color:var(--ink);text-decoration-color:currentColor}
+:is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all):where(:active:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){opacity:.7}
 /* A standalone text control keeps its desktop touch area. */
 @media (min-width:761px){:where(.vw-cut-dl,.fl-link,.shl-all){min-height:var(--h-sm)}}
 :where(.theme,.switch):where(:not(:disabled,[aria-disabled="true"])):where(:active) .th-knob{scale:.88}
@@ -73,7 +73,7 @@
 .dlg-head{align-items:flex-start}
 
 /* Inset focus rings take the contrasting ink for their fill. */
-:where(.tw-act.lp-btn,.b-allow.pressed,.b-done.pressed){--ring-in:var(--accent-ink)}
+:where(.b-allow.pressed,.b-done.pressed){--ring-in:var(--accent-ink)}
 :where(.send,.xd-send,.btn-pri,.xd-btn.is-pri){--ring-in:var(--pri-ink)}
 /* a main action presses to its own press fill: a veil over the accent or the ink reads as its hover or shows nothing */
 :where(.btn-pri,.xd-btn.is-pri,.xd-send,.send:not(.is-stop)):where(:active:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){background-color:var(--pri-fill-press)!important;border-color:var(--pri-fill-press)!important}
@@ -122,7 +122,7 @@
 .fv .fl.is-wide .fl-split:focus-visible::after{box-shadow:inset 0 0 0 var(--stroke-focus) var(--focus);border-radius:var(--r-grip-ring)}
 
 /* a boxed text field typed in: a thin accent edge and a soft accent glow outside it */
-:is(.field input,.field textarea,.lp-in,.shd-in,.c-note textarea,.tw-in,.c-q-in,.c-name-in):focus{
+:is(.field input,.field textarea,.shd-in,.c-note textarea,.tw-in,.c-q-in,.c-name-in):focus{
   border-color:var(--field-line-focus);box-shadow:0 0 0 var(--spread-field-halo) var(--focus-halo)}
 
 /* Paint the focused segment above its neighbors. */

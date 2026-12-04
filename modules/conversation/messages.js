@@ -100,7 +100,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
       out.push({ key: `ctl:${c.seq ?? at}`, at, seq: c.seq, who: "control", ctl: c });
     }
     if (t) for (const it of t.limits || []) out.push({ key: `lim:${it.id}`, at: Date.now(), who: "limit", item: it });
-    if (t && t.movedFrom && !rows.some((m) => m.continuedFrom)) out.push({ key: `mvfrom:${t.id}`, at: t.createdAt - 1, who: "system", text: "", continuedFrom: t.movedFrom.from });
+    if (t && t.movedFrom && !rows.some((m) => m.continuedFrom)) out.push({ key: `mvfrom:${t.id}`, at: t.createdAt - 1, who: "system", text: t.movedFrom.text || "", continuedFrom: t.movedFrom.from });
     if (t && t.movedTo && t.movedTo.to && !rows.some((m) => m.continuedIn)) out.push({ key: `mvto:${t.id}`, at: Date.parse(/** @type {string} */ (t.movedTo.at)) || t.lastAt, who: "system", text: "", continuedIn: t.movedTo.to });
     if (t && st.hops) {
       const { shown, missing } = /** @type {RelayRows} */ (/** @type {unknown} */ (relayedInto(t, st.hops.values(), st.timeline[t.project] || [], new Set(rows.map((m) => m.id)), st.found?.[t.project])));

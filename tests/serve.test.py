@@ -21,6 +21,7 @@ import socket
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urljoin
 
@@ -201,6 +202,23 @@ class HostCheck(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertEqual([(r["method"], r["path"]) for r in SEEN], [("POST", "/api/schedules")])
         self.assertNotIn("Origin", SEEN[0]["headers"])
+
+    def test_blocking_skill_install_has_a_longer_upstream_deadline(self):
+        connection = http.client.HTTPConnection
+        with patch.object(http.client, "HTTPConnection", wraps=connection) as connect:
+            status, body = ask("POST", "/api/skills/install", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin",
+                "Content-Type": "application/json"}, b'{"name":"skills"}')
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 600)
+            status, body = ask("POST", "/api/skills/sources/preview", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin",
+                "Content-Type": "application/json"}, b'{"repo":"xo/tools"}')
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 300, "a preview may clone for five minutes")
+            status, body = ask("GET", "/api/skills/catalog", local())
+            self.assertEqual(status, 200, body)
+            self.assertEqual(connect.call_args.kwargs["timeout"], 120)
 
     def test_ipv6_loopback(self):
         status, body = ask("GET", "/api/status", {"Host": f"[::1]:{PORT}"})
@@ -509,6 +527,13 @@ class WriterKey(unittest.TestCase):
             self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
             self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
 
+    def test_only_applying_an_update_carries_the_key(self):
+        for path in ("status", "runs/latest"):
+            self.assertEqual(ask("GET", "/api/coworker/updates/" + path, self.page())[0], 200)
+            self.assertIsNone(self.writer())
+        self.assertEqual(ask("POST", "/api/coworker/updates/apply", self.page(), b"{}")[0], 200)
+        self.assertEqual(self.writer(), self.KEY)
+
     @unittest.skipUnless(os.environ.get("XO_SPACE_DIR"), "set XO_SPACE_DIR to an xo-space checkout to read its locked routes")
     def test_the_list_matches_xo_space(self):
         found = space_writer_routes(Path(os.environ["XO_SPACE_DIR"]))
@@ -637,7 +662,7 @@ class StaticCaching(unittest.TestCase):
 
     def test_modular_imports_are_served_with_the_same_version(self):
         version = serve.tree_version()
-        for relative in ("boot.js", "shell/frame.js", "core/ui/tokens.css", "modules/launchpad/window.css", "modules/home/skeleton.js", "modules/conversation/main-decoration.js"):
+        for relative in ("boot.js", "shell/frame.js", "core/ui/tokens.css", "modules/chats/project-settings.css", "modules/home/skeleton.js", "modules/conversation/main-decoration.js"):
             with self.subTest(path=relative):
                 status, headers, body = fetch(f"/v/{version}/{relative}")
                 self.assertEqual(status, 200)

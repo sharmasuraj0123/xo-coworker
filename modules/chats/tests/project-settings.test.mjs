@@ -7,6 +7,8 @@ import { dom } from "../../../tests/lib/dom.mjs";
 const { window, document } = await dom('<div id="iq-pop" hidden></div>');
 const g = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis));
 g.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+g.HTMLInputElement = window.HTMLInputElement;
+g.HTMLTextAreaElement = window.HTMLTextAreaElement;
 const dialog = Object.getPrototypeOf(document.createElement("dialog"));
 if (!dialog.showModal) {
   dialog.showModal = function () { this.open = true; };
@@ -31,7 +33,46 @@ const world = {
 /** @type {object[]} */
 const patches = [];
 let holdModels = false;
+/** @type {{path: string, body: unknown}[]} */
+const skillCalls = [];
+let installError = "skill_exists";
+let installed = false;
 g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} */ options) => {
+  const path = String(url);
+  if (path.includes("/skills")) {
+    skillCalls.push({ path, body: options?.body ? JSON.parse(String(options.body)) : null });
+    const skill = { name: "ship", description: "Prepare a release.", problems: [] };
+    if (path.endsWith("/catalog")) return Response.json([{ ...skill, name: "XO tools", steps_total: 1,
+      timeout_seconds: 300, scopes: ["global"], skills: ["ship"] }]);
+    if (path.endsWith("/preview")) return Response.json({ preview_id: "preview", repo: "xo/tools", commit: "1234567890",
+      expires_at: "2099-12-01T00:00:00Z",
+      skills: [{ ...skill, path: "ship/SKILL.md", files: 2, bytes: 100, has_scripts: true },
+        { ...skill, name: "loose", path: "loose/SKILL.md", files: 1, bytes: 10, has_scripts: false,
+          problems: [{ code: "unsafe_link", message: "Links outside its folder." }] }] });
+    if (path.endsWith("/install")) {
+      const body = skillCalls.at(-1)?.body;
+      if (body && typeof body === "object" && "name" in body) return Response.json({
+        name: "XO tools", ok: true, summary: "Installed XO tools", steps_total: 1, steps_run: 1, links: { codex: "linked" },
+      });
+      if (installError) {
+        const code = installError;
+        installError = { skill_exists: "preview_expired", preview_expired: "install_failed" }[code] || "";
+        const message = { skill_exists: "Ship exists.", preview_expired: "Preview expired." }[code] || "Nothing was installed.";
+        return Response.json({ detail: { code, message } },
+          { status: code === "skill_exists" ? 409 : code === "preview_expired" ? 404 : 500 });
+      }
+      installed = true;
+      return Response.json({ installed: [{ name: "ship", path: ".agents/skills/ship", links: { codex: "conflict" } }],
+        summary: "Installed ship" });
+    }
+    return Response.json({ project: "work", truncated: true, problems: [],
+      runtimes: [{ id: "codex", label: "Codex", project_skills: true }, { id: "grok_build", label: "Grok Build", project_skills: false }],
+      skills: [{ ...skill, level: "system", seen_by: [{ runtime: "codex", path: "ship/SKILL.md" }], source: null },
+        ...(installed ? [{ ...skill, name: "Project ship", level: "project", seen_by: [], source: { repo: "xo/tools", commit: "1234567890" } }] : [])] });
+  }
+  if (String(url).includes("/usage/summary")) return Response.json({ input: 10, output: 20, cacheRead: 70, cacheWrite: 0,
+    totalTokens: 100, sessionCount: 1, dailyBreakdown: [{ date: "2026-12-03", tokens: 100 }],
+    sessions: [{ sessionId: "codex:work:storm:s1", totalTokens: 100 }] });
   if (options?.method === "PATCH") { patches.push(JSON.parse(String(options.body))); return Response.json({}); }
   if (String(url).includes("/router/models")) return Response.json({ models: [] });
   if (holdModels) return new Promise(() => {});
@@ -90,6 +131,89 @@ try {
   assert.equal(policyWrites.length, writes, "the last runtime can't be turned off");
   assert.match(box.querySelector(".rt-ferr")?.textContent || "", /at least one/);
 
+  click('[data-ps-page="usage"]');
+  await settle();
+  assert.equal(box.querySelector("#ps-title")?.textContent, "Usage");
+  assert.ok(box.querySelector('.pu-chart [data-chart="bar"]'), "the daily graph is visible without expanding details");
+  click('[data-ps-days="30"]');
+  await settle();
+  assert.equal(box.querySelector('[data-ps-days="30"]')?.getAttribute("aria-checked"), "true");
+  assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 30, "the graph includes all days in the selected window");
+  assert.equal(skillCalls.length, 0, "visiting other pages does not fetch skills");
+  const settingsPane = /** @type {HTMLElement} */ (box.querySelector(".ps-body"));
+  settingsPane.scrollTop = 120;
+  click('[data-ps-page="skills"]');
+  await settle();
+  assert.equal(box.querySelector("#ps-title")?.textContent, "Skills");
+  assert.equal(settingsPane.scrollTop, 0, "Skills opens at its title when the previous page was scrolled");
+  assert.equal(box.querySelector("#ps-title + p"), null, "the title stands alone, as in Settings' other pages");
+  assert.ok(box.querySelector('.pss-head [data-skill-action="refresh"][aria-label="Refresh"]'), "Refresh is a quiet icon button");
+  assert.match(box.querySelector(".pss-built-in > summary")?.textContent || "", /^Built into the runtime: ship$/,
+    "built-in skills collapse into one line that names them");
+  assert.equal(box.querySelector(".pss-inventory h3")?.textContent, "This project");
+  assert.equal(box.querySelector("details")?.hasAttribute("open"), false);
+  assert.match(box.textContent || "", /Grok Build/);
+  assert.match(box.textContent || "", /Some skills weren't listed/);
+  assert.ok(box.querySelector('.pss-entry .agm-openai[aria-label="Codex"]'), "the list identifies Codex with its existing logo");
+  assert.doesNotMatch(box.querySelector(".pss-entry")?.textContent || "", /Codex/, "runtime names stay in accessible labels");
+  settings.sync();
+  assert.equal(skillCalls.length, 1, "drawing does not fetch");
+  click('[data-skill-action="refresh"]');
+  await settle();
+  assert.equal(skillCalls.length, 2);
+  click('[data-skill-action="add"]');
+  await settle();
+  click('[data-skill-catalog="XO tools"]');
+  assert.match(box.textContent || "", /This machine \(all projects\)/);
+  assert.equal(box.querySelector('[data-skill-scope="project"]'), null);
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.deepEqual(skillCalls.find(({ path }) => path.endsWith("/install"))?.body, { name: "XO tools" });
+  assert.match(box.textContent || "", /Installed XO tools/);
+  click('[data-skill-action="add"]');
+  await settle();
+  click('[data-skill-action="github"]');
+  const repo = /** @type {HTMLInputElement} */ (box.querySelector("[data-skill-repo]"));
+  repo.value = "xo/tools";
+  repo.dispatchEvent(new window.Event("input", { bubbles: true }));
+  repo.closest("form")?.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await settle();
+  assert.match(box.textContent || "", /1234567/);
+  assert.match(box.textContent || "", /contains scripts agents may run/i);
+  assert.equal(box.querySelector('[data-skill-choice="loose"]')?.hasAttribute("disabled"), true,
+    "a skill whose problems block install can't be chosen");
+  const choice = /** @type {HTMLInputElement} */ (box.querySelector('[data-skill-choice="ship"]'));
+  choice.checked = true;
+  choice.dispatchEvent(new window.Event("change", { bubbles: true }));
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.equal(box.querySelector('[data-skill-action="install"]'), null, "a conflict requires an explicit replacement");
+  click('[data-skill-action="replace"]');
+  await settle();
+  assert.deepEqual(skillCalls.at(-1)?.body, { preview_id: "preview", skills: ["ship"], project: "work", replace: true });
+  click('[data-skill-action="preview-again"]');
+  await settle();
+  assert.equal(box.querySelector('[data-skill-choice="ship"]')?.hasAttribute("checked"), false, "a fresh preview requires a new selection");
+  const fresh = /** @type {HTMLInputElement} */ (box.querySelector('[data-skill-choice="ship"]'));
+  fresh.checked = true;
+  fresh.dispatchEvent(new window.Event("change", { bubbles: true }));
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.equal(box.querySelector('[data-skill-action="install"]')?.textContent, "Retry", "a failed install offers Retry");
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.equal(skillCalls.at(-1)?.path, "api/xo-projects/work/skills");
+  assert.ok(box.querySelector('.pss-chip.is-warn .agm-openai[aria-label="Codex"]'), "a conflict warns on that runtime's chip");
+  assert.match(box.textContent || "", /Project ship/);
+  const listed = [...box.querySelectorAll(".pss-entry-name")].find((name) => name.textContent === "Project ship");
+  const disclosure = listed?.closest("details");
+  assert.ok(disclosure, "each skill has a disclosure for details");
+  disclosure.setAttribute("open", "");
+  disclosure.dispatchEvent(new window.Event("toggle", { bubbles: true }));
+  settings.sync();
+  assert.ok(disclosure.hasAttribute("open"), "open skill details survive Settings redraws");
+  assert.match(disclosure.textContent || "", /From xo\/tools/);
+  assert.match(box.textContent || "", /Installed ship/);
   settings.close();
   assert.equal(settings.isOpen, false, "it closes");
 } finally {

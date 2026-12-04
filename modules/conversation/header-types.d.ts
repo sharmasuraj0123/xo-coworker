@@ -15,8 +15,6 @@ export type HeaderDeps<N extends HeaderNeed> = {
   };
   world: { state: { threads: HeaderThread[] }; act: { storm?: boolean } };
   PICK: { pid?: string | null };
-  LP: { button(view: string, open: boolean): string };
-  LW: { isOpen: boolean };
   STAGE: { button(view: string): string };
   places: Parameters<typeof headerActionsHtml>[0];
   atOf(view: string): Parameters<typeof headerActionsHtml>[1];

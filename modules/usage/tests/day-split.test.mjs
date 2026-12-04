@@ -10,7 +10,8 @@ const usage = (total, daily) => ({ total_cost: 0, total_tokens: total, daily, by
 async function paint(all) {
   let painted = "";
   const page = createUsagePage({ paint: (_, html) => { painted = html; } }, {
-    runtimes: async () => Object.keys(all), usage: async (name) => structuredClone(all[name]),
+    runtimes: async () => Object.keys(all).map((name) => ({ name })),
+    usage: async (name) => structuredClone(all[name]),
   });
   await page.open();
   page.dispose();

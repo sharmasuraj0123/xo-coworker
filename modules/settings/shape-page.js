@@ -42,9 +42,11 @@ export function createShapeView({ shape, announce = () => {} }) {
     /** @param {string} id */
     const btn = (id) => nav.querySelector(`[data-set="${id}"]`);
     const added = [...nav.children].filter((el) => el !== head && !navOrder.includes(/** @type {HTMLElement} */ (el).dataset.set || ""));
-    const want = /** @type {Element[]} */ ([...navOrder.filter((id) => !adv.has(id)).map(btn), ...added, ...(adv.size ? [head, ...navOrder.filter((id) => adv.has(id)).map(btn)] : [])].filter(Boolean));
-    if (!adv.size) head.remove();
-    for (const id of navOrder) btn(id)?.toggleAttribute("data-advanced", adv.has(id));
+    const tabs = [...navOrder.map(btn).filter((el) => el !== null), ...added];
+    const advanced = tabs.filter((el) => el.hasAttribute("data-set-advanced") || adv.has(el.getAttribute("data-set") || ""));
+    for (const tab of tabs) tab.toggleAttribute("data-advanced", advanced.includes(tab));
+    const want = [...tabs.filter((el) => !advanced.includes(el)), ...(advanced.length ? [head, ...advanced] : [])];
+    if (!advanced.length) head.remove();
     const cur = [...nav.children];
     if (want.length !== cur.length || want.some((el, i) => cur[i] !== el)) placeInOrder(want);
   }

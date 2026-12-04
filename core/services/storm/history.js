@@ -190,7 +190,9 @@ export function installHistory(ctx) {
       if (f.type === "thread.control") ctx.noteControl(f, x);
       else if (f.type === "thread.continued" && f.ts) {
         const from = typeof x.from === "string" && x.from ? x.from : f.thread_ts;
-        if (from && !state.moves[from]) state.moves[from] = { to: text(x.to), text: text(x.text), at: f.ts };
+        if (from && !state.moves[from]) {
+          state.moves[from] = { to: text(x.to), agent: text(x.agent), reason: text(x.reason), text: text(x.text), at: f.ts };
+        }
       }
     }
   };

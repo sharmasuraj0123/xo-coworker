@@ -9,7 +9,6 @@ The marks belong to their respective owners. [LobeHub Icons](https://lobehub.com
 | `claude.svg` | `claude-color.svg` | Original orange |
 | `openai.svg` | `openai.svg` | Monochrome mask |
 | `antigravity.svg` | `antigravity-color.svg` | Original colors |
-| `cursor.svg` | `cursor.svg` | Monochrome mask |
 | `grok.svg` | `grok.svg` | Monochrome mask |
 
 The standalone SVGs use 24×24 dimensions and omit inline styles and titles.

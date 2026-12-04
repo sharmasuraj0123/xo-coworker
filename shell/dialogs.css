@@ -17,9 +17,9 @@
 .field{display:flex;flex-direction:column;gap:var(--s-2)}
 .field>span{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
 .field em{font-style:normal;font-weight:var(--fw-regular);color:var(--ink-4);margin-left:var(--s-1)}
-.field input,.field textarea,.lq-in{width:100%;padding:9px var(--field-px);border:1px solid var(--field-line);border-radius:var(--r);background:var(--field-bg);font-size:var(--fs-ui);line-height:var(--lh-ui);resize:vertical;transition:border-color var(--d-hover) var(--ease)}
-.field input,.lq-in{height:var(--h-lg)}
-.field input::placeholder,.field textarea::placeholder,.lq-in::placeholder{color:var(--ink-5)}
+.field input,.field textarea{width:100%;padding:9px var(--s-3);border:1px solid var(--field-line);border-radius:var(--r);background:var(--field-bg);font-size:var(--fs-ui);line-height:var(--lh-ui);resize:vertical;transition:border-color var(--d-hover) var(--ease)}
+.field input{height:var(--h-lg)}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-5)}
 /* A note under a field: one icon, then one line of words (an action inside reads as a link) */
 .cp-note{display:flex;align-items:flex-start;gap:var(--s-2);min-height:16px;
   font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--ink-4)}
@@ -82,7 +82,8 @@
 .btn-pri:active:where(:not(:disabled,[aria-disabled="true"],[aria-busy="true"])){background:var(--pri-fill-press);border-color:var(--pri-fill-press)}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.55;cursor:default;transform:none}
 .btn[aria-busy="true"]{cursor:progress}
-.dlg .btn{height:var(--h-lg);padding:0 18px;border-radius:var(--r);font-size:var(--fs-ui)}
+.dlg .btn,.btn-lg{height:var(--h-lg);border-radius:var(--r)}
+.dlg .btn{padding:0 18px}
 .btn .spin{width:12px;height:12px}
 
 .sheet{position:fixed;inset:0;z-index:var(--z-popover);display:flex;justify-content:center;align-items:flex-start;

@@ -9,7 +9,7 @@ import { faviconRender } from "./favicon.js";
 import { createSurfaceSlots } from "./surfaces.js";
 
 /** @type {Record<string, string>} */
-const PAGE_TITLES = { home: "Home", artifacts: "Artifacts", launchpad: "Launchpad", automations: "Automations" };
+const PAGE_TITLES = { home: "Home", artifacts: "Artifacts", automations: "Automations" };
 
 /** @type {import("../core/kernel/types").ModuleDef} */
 export const workspaceRendererModule = {

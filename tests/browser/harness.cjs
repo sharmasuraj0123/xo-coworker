@@ -4,7 +4,6 @@
 "use strict";
 const fs = require("fs"), path = require("path");
 const projectReplies = require("../../core/platform/tests/fixtures/project-schedule-responses.json");
-const { install: installLaunchpad, SCENARIOS: LP } = require("../../e2e/fixtures/mockspace-harness.cjs");
 const { ROOT, SSE, serve } = require("../../e2e/fixtures/browser-static-server.cjs");
 
 // ── the mock world: a Workspace, one project ("demo"), no threads; files and saves per test ──
@@ -33,7 +32,6 @@ function mockApi(W) {
     if (m === "PUT" && /^\/api\/chat\/chats\/[^/]+\/seen$/.test(p)) return json({ seen: { seen_at: NOW, seen_seq: null } });
     if (m === "GET" && /^\/api\/coworker\/xo-projects\/[^/]+\/paths$/.test(p)) return json({ paths: Object.keys(W.files || {}) });
     if (m === "GET" && /^\/api\/xo-projects\/[^/]+\/github\/issues$/.test(p)) return json({ repo: null, state: "no_repo", issues: [] });
-    if (p.startsWith("/api/deploy/")) return W.launchpad ? (W.onDeploy ? W.onDeploy(r, m, p) : r.fallback()) : json({ detail: { code: "not_found", message: "no deploys in tests" } }, 404);
     if (p === "/api/chat/stream") return r.fulfill({ status: 200, contentType: "text/event-stream", body: "retry: 600000\n\n" });
     // W.pins: what a chat's PATCH saved (model, effort), so the world's refresh reads it back as the server would
     if (p === "/api/chat/chats") return json({ chats: CHATS.concat(W.extraChats || []).map((c) => (W.pins && W.pins[c.id] ? { ...c, pin: { ...c.pin, ...W.pins[c.id] } } : c)) });
@@ -258,9 +256,7 @@ async function openApp(browser, BASE, W = {}, { width = 1440, height = 900, moti
     const name = (e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${[...e.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `[${a.name}${a.value ? "=" + a.value : ""}]`).join("")} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 30)}"`;
     addEventListener("DOMContentLoaded", () => {
       document.addEventListener("focusin", (e) => { if (e.target !== document.body) last = e.target; }, true);
-      // a blur on purpose (a click on the page, el.blur()) leaves the control where it was: not a drop. Judged a
-      // microtask later: Chrome fires focusout for a removed node while it's still connected (Launchpad & Shell
-      // thread's finding: judged at once, every removal looked like a deliberate blur and no drop was recorded)
+      // Chrome fires focusout while a removed node is still connected. Check after a microtask.
       document.addEventListener("focusout", (e) => { const t = e.target; queueMicrotask(() => { if (last === t && t.isConnected && t.getClientRects().length) last = null; }); }, true);
       const check = () => {
         const a = document.activeElement;
@@ -273,7 +269,6 @@ async function openApp(browser, BASE, W = {}, { width = 1440, height = 900, moti
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  if (W.launchpad) await installLaunchpad(page, W.launchpad);
   await page.route("**/*", mockApi(W));
   if (W.hooks !== false) await hooks(page);
   // W.beforeLoad(page): a case's own routes, in place before the first request (a module held from startup)
@@ -333,7 +328,7 @@ const ringClips = (page, where) => page.evaluate(async (where) => {
     // and its size: a control standing on its own keeps the floor (24 on a desktop, 36 on a phone); a link in a
     // sentence, a field, a row inside a list drawn by its own rules are not this sweep's
     const fl = innerWidth < 760 ? 36 : 24;
-    if (/^(BUTTON|SUMMARY)$/.test(el.tagName) && s.display !== "inline" && !el.matches(".lk,.lp-hh,.lp-ln,.cp-link,.wsh-home,.dg-n,.gn,.dg-tag,.pj-s *,.tw-rt") && (r.height < fl - 0.5 || r.width < fl - 0.5)) floor.push(`${where}: ${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+    if (/^(BUTTON|SUMMARY)$/.test(el.tagName) && s.display !== "inline" && !el.matches(".lk,.cp-link,.wsh-home,.dg-n,.gn,.dg-tag,.pj-s *,.tw-rt") && (r.height < fl - 0.5 || r.width < fl - 0.5)) floor.push(`${where}: ${name(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
     // a control a line tall (under a two-line row's 48) whose label takes two lines; an answer row may wrap by design
     if (/^(BUTTON|SUMMARY|A)$/.test(el.tagName) && s.display !== "inline" && r.height < 47.5 && !el.matches(".b-opt") && linesOf(el) > 1) wrapped.push(`${where}: ${name(el)} ${Math.round(r.width)}×${Math.round(r.height)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 24)}"`);
     const e = s.outlineStyle === "none" ? 0 : parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth);
@@ -455,4 +450,4 @@ async function stateSweep(page, where) {
   }
   return { n, silent };
 }
-module.exports = { ROOT, SSE, serve, NOW, CHATS, STATIC, mockApi, hooks, openApp, launch, LP, chat, ringClips, stateSweep, pngPixels, visible };
+module.exports = { ROOT, SSE, serve, NOW, CHATS, STATIC, mockApi, hooks, openApp, launch, chat, ringClips, stateSweep, pngPixels, visible };

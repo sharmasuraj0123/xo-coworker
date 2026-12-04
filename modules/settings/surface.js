@@ -8,6 +8,7 @@ import { createSettingsFrame } from "./frame.js";
 import { createKeysPage } from "./keys-page.js";
 import { SETTINGS_PAGE_OPEN } from "./page-events.js";
 import { createSettingsSections } from "./sections.js";
+import { mountUpdates } from "./updates.js";
 
 /** @import { ModuleContext } from "../../core/kernel/types.d.ts" */
 
@@ -27,6 +28,9 @@ export function mountSettingsSurface(ctx, host) {
   const keys = createKeysPage({ box, announce, resetIcon: ICON.retry });
   ctx.effect(() => () => { keys.dispose(); box.replaceChildren(); });
   const accounts = createAccounts({ announce });
+  const updatesRoot = el.querySelector('[data-page="updates"] .set-live');
+  const updates = updatesRoot instanceof HTMLElement ? mountUpdates(updatesRoot, ctx) : null;
+  ctx.effect(() => updates?.dispose);
   ctx.effect(() => () => {
     accounts.dispose();
     el.querySelector('[data-page="accounts"] .set-live')?.replaceChildren();
@@ -38,6 +42,7 @@ export function mountSettingsSurface(ctx, host) {
   const frame = createSettingsFrame({
     ...host,
     onPage(id) {
+      if (id !== "updates") updates?.closeConfirm();
       ctx.emit(SETTINGS_PAGE_OPEN, id);
       if (id === "runtimes" && !el.hidden) runtimes.open();
       if (id === "accounts") accounts.open();
@@ -46,7 +51,7 @@ export function mountSettingsSurface(ctx, host) {
     },
     beforeOpen() { host.beforeOpen(); sections.resume(); },
     onOpen(id) { if (id === "runtimes") runtimes.open(); },
-    beforeClose() { keys.cancel(); sections.hide(); },
+    beforeClose() { keys.cancel(); updates?.closeConfirm(); sections.hide(); },
   });
   ctx.effect(() => frame.dispose);
   ctx.effect(() => onChange(keys.render));

@@ -8,7 +8,7 @@
 .rt-sub.t-bad{color:var(--danger-text)}
 .rt-sub .spin{display:inline-block;width:var(--ic-xs);height:var(--ic-xs);vertical-align:calc(var(--cap-mid) - var(--ic-xs) / 2)}
 .rt-more{position:relative;display:inline-flex}
-.rt-mb{width:var(--h-ctl);padding:0;justify-content:center;letter-spacing:var(--tr-code)}
+.rt-mb{width:var(--h-lg);padding:0;letter-spacing:var(--tr-code)}
 .rt-menu{
   position:absolute;right:0;top:calc(100% + var(--s-1));z-index:var(--z-panel);display:flex;flex-direction:column;
   min-width:var(--menu-w);padding:var(--menu-pad);border-radius:var(--r-menu);border:var(--hair) solid var(--line-soft);

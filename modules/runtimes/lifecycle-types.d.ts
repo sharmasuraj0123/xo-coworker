@@ -45,6 +45,8 @@ export interface Remote {
   running?: boolean;
   url?: string | null;
   error?: string | null;
+  action?: "install" | "rc_retry";
+  retryOn?: boolean;
   busy?: boolean;
 }
 export interface RowParts {

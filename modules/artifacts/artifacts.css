@@ -5,15 +5,15 @@
 
 /* the page: a library, so no composer under it */
 .app[data-view="artifacts"] .dock{display:none}
-.arts,.lpp{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.arts[hidden],.lpp[hidden]{display:none}
+.arts{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.arts[hidden]{display:none}
 .ar-head{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--s-3);min-height:66px;
   padding:14px var(--s-7);border-bottom:1px solid var(--line-faint);background:var(--canvas)}
 .ar-wrap{width:100%;padding:var(--s-3) var(--s-7) 64px}
 .ar-sub{margin:0}
 /* a phone has one header, its bar (it names the place): the page keeps only its count line */
 @media (max-width:760px){
-  .arts,.lpp{top:var(--h-phonebar)}
+  .arts{top:var(--h-phonebar)}
   .ar-head{position:static;min-height:0;padding:var(--s-3) var(--s-4) 0;border:0;background:none}
   .ar-head .tw-ic,.ar-head h1{display:none}
   .ar-wrap{padding:var(--s-2) var(--s-4) var(--s-12)}

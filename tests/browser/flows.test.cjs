@@ -2,11 +2,10 @@
 //   G1  every decision path waits out the card's 300 ms re-arm; a held key (repeat) never decides anything
 //   G2  a card withdrawn while you type on it hands over with the next card's letter keys paused
 //   G5  a hop's receipt survives a history read that left before it, and one that came before its hop
-//   G6  Launchpad says a deploy stopped only once Space confirms it; a refused stop says so, with Stop again
 //   G8  the whole-file capsule's × is named for the file, a line range's for its lines
 //
 // Self-contained: the app is served from this folder by a small static server, and every /api request is
-// answered in the page from a mock world (the Launchpad routes by the mockspace). Nothing
+// answered in the page from a mock world. Nothing
 // reaches a Space; nothing is written anywhere.
 //   node tests/browser/flows.test.cjs [name-pattern]
 // Every case runs in four cells: dark and light, at 1440×900 and 390×844. A case that can't apply in a cell (the
@@ -14,14 +13,14 @@
 // Needs Playwright's core and a Chromium: PLAYWRIGHT_CORE (default /tmp/pw/node_modules/playwright-core).
 // Without them it says so and exits 2: not run is not passed.
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path");
 const assert = require("assert/strict");
 
 const PW = process.env.PLAYWRIGHT_CORE || "/tmp/pw/node_modules/playwright-core";
 let chromium;
 try { ({ chromium } = require(PW)); } catch { console.error(`not run: Playwright core isn't at ${PW} (set PLAYWRIGHT_CORE)`); process.exit(2); }
 const H = require("./harness.cjs");
-const { SSE, serve, NOW, openApp, launch, LP } = H;
+const { serve, NOW, openApp, launch } = H;
 
 let browser, server, BASE, WIDTH = 1440, THEME = "dark", passed = 0, failed = 0, skipped = 0;
 const tests = [];
@@ -764,10 +763,10 @@ t("S139 (waiting): the file's Try again says it's trying while the renderer load
   assert.equal(await page.evaluate(() => { const a = document.activeElement; return !!a && a !== document.body && !!a.closest("#viewer .vw-file, #viewer .vw-body"); }), true, "focus on the drawn file, not the page");
   await done(page);
 });
-t("C072-C074: a frame's head under Launchpad, focused, stays focused as a live agent moves its count", async () => {
-  const page = await app({ launchpad: "ready", threadsBy: { chat_demo: [1, 2, 3, 4].map((i) => serverThread(`lt${i}`, `ses-lt${i}`)) } });
+t("C072-C074: a focused frame's head, stays focused as a live agent moves its count", async () => {
+  const page = await app({ threadsBy: { chat_demo: [1, 2, 3, 4].map((i) => serverThread(`lt${i}`, `ses-lt${i}`)) } });
   await toDemo(page);
-  await page.locator("[data-lp-open]").filter({ visible: true }).first().click(); // the header's Deploy: the panel, Launchpad open on top
+  await page.locator("[data-stage-toggle]").filter({ visible: true }).first().click();
   await page.waitForFunction(() => window.__t.world.state.threads.filter((x) => /^lt/.test(x.id)).length === 4, null, { timeout: 15000 });
   const head = page.locator('[data-ghost="agents"]').filter({ visible: true }).first();
   await head.waitFor({ timeout: 5000 }); // never a skip: no head here is the case failing
@@ -2519,74 +2518,6 @@ async function hopRace(receiptFirst) {
 t("G5: a receipt during a history read that left before it stays answered", () => hopRace(false));
 t("G5: a receipt that came before its hop was known still counts once the history arrives", () => hopRace(true));
 
-// ── Launchpad: a stop is said only once Space confirms it ──
-t("G6: a refused stop keeps the run, says why and offers Stop again; a confirmed one says stopped", async () => {
-  let refuse = true;
-  const calls = [];
-  const W = { launchpad: "building", onDeploy: (r, m, p) => {
-    // once Space has stopped it, its check no longer says a deploy is running
-    if (/\/api\/deploy\/[^/]+\/check$/.test(p) && calls.length && !refuse) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(LP.ready.check) });
-    if (/\/api\/deploy\/[^/]+$/.test(p) && m === "DELETE") { calls.push(m); return refuse ? r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: { code: "fixture_offline", message: "Fixture offline" } }) }) : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ stopped: true, run_id: "r1" }) }); }
-    return r.fallback();
-  } };
-  const page = await app(W);
-  await toDemo(page);
-  await page.locator("[data-lp-open]").click();
-  await page.locator("[data-lp=stop]").click();
-  await page.waitForTimeout(3400);
-  assert.deepEqual(calls, ["DELETE"]);
-  assert.equal(await page.locator(".lp").getAttribute("data-screen"), "run", "still following the run");
-  assert.match(await page.locator(".lp").innerText(), /Couldn't stop it: Fixture offline/);
-  assert.match(await page.locator("#live").innerText(), /Couldn't stop the deploy/);
-  assert.equal((await page.locator("[data-lp=stop]").innerText()).trim(), "Stop again");
-  refuse = false;
-  await page.locator("[data-lp=stop]").click();
-  await page.waitForTimeout(3400);
-  assert.deepEqual(calls, ["DELETE", "DELETE"]);
-  assert.notEqual(await page.locator(".lp").getAttribute("data-screen"), "run", "the run is over");
-  assert.match(await page.locator("#live").innerText(), /Deploy stopped/);
-  await done(page);
-});
-
-const lpJson = (r, o, status = 200) => r.fulfill({ status, contentType: "application/json", body: JSON.stringify(o) });
-t("G6: a stop answered 200 without stopped:true is not a stop", async () => {
-  const W = { launchpad: "building", onDeploy: (r, m, p) => (/\/api\/deploy\/[^/]+$/.test(p) && m === "DELETE" ? lpJson(r, {}) : r.fallback()) };
-  const page = await app(W);
-  await toDemo(page);
-  await page.locator("[data-lp-open]").click();
-  await page.locator("[data-lp=stop]").click();
-  await page.waitForTimeout(3400);
-  assert.equal(await page.locator(".lp").getAttribute("data-screen"), "run");
-  assert.doesNotMatch(await page.locator("#live").innerText(), /Deploy stopped/);
-  assert.match(await page.locator(".lp").innerText(), /Couldn't stop it: Space didn't confirm it/);
-  await done(page);
-});
-t("G6: a run that goes live while its stop is pending stays live; the late refusal says nothing", async () => {
-  let answer;
-  const late = new Promise((ok) => (answer = ok));
-  const at = new Date().toISOString();
-  SSE.head = [{ type: "run", ts: at, run_id: "r1", kind: "deploy", attached: true, started_at: at }, { type: "step", ts: at, step: "push", title: "push", status: "done", message: "", elapsed: 3 }, { type: "step", ts: at, step: "build", title: "build", status: "running", message: "Building on GitHub Actions", elapsed: 0 }];
-  const W = { launchpad: "building", onDeploy: async (r, m, p) => {
-    if (/\/api\/deploy\/[^/]+\/watch$/.test(p)) return r.continue({ url: BASE + "/__sse" });
-    if (/\/api\/deploy\/[^/]+$/.test(p) && m === "DELETE") { await late; return lpJson(r, { detail: { code: "fixture_offline", message: "Fixture offline" } }, 503); }
-    return r.fallback();
-  } };
-  const page = await app(W);
-  await toDemo(page);
-  await page.locator("[data-lp-open]").click();
-  await page.waitForFunction(() => document.querySelector(".lp")?.dataset.screen === "run");
-  await page.locator("[data-lp=stop]").click();
-  await page.waitForTimeout(3300); // the DELETE is out, unanswered
-  SSE.push({ type: "done", ts: new Date().toISOString(), url: "https://demo.example", http_status: 200, app: { id: "app_7f3a", name: "demo", slug: "demo" }, repo: "o/demo", branch: "main", commit: "cd6096efbe28", release: 4, created: false }, true);
-  await page.waitForFunction(() => document.querySelector(".lp")?.dataset.screen === "live");
-  answer();
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator(".lp").getAttribute("data-screen"), "live");
-  assert.doesNotMatch(await page.locator("#live").innerText(), /Couldn't stop|still running|Deploy stopped/);
-  SSE.head = [];
-  await done(page);
-});
-
 // ── Create, and Jump's places ──
 const openCreate = async (page) => { await page.evaluate(() => window.__t.go("home")); const c = page.locator("#home .create, #home [data-create]").filter({ visible: true }).first(); await c.focus(); await page.keyboard.press("Enter"); await page.locator("#cp-name").waitFor(); };
 t("H2: a project made from Create opens with focus in its message box", async () => {
@@ -3169,7 +3100,7 @@ t("STACK: the notices' line clears everything docked over the composer: nothing,
 // read as drawn (outline width and offset), and every box around it that clips (overflow either axis, paint
 // containment, a clip path) is checked: the ring stays inside each. Four rows found one box at a time (the runs strip,
 // the sidebar's list, the checklist's bar, a code block); tests/scroller-ring.test.mjs places every clipping box.
-const { ringClips } = require("./harness.cjs"); // the sweep itself, shared with lpshell (the Launchpad and its folds)
+const { ringClips } = require("./harness.cjs"); // the sweep itself, shared with the Shells suite
 t("RINGCLIP: no clipping box cuts a focused control's ring: Home, a project with a code block, a thread with its decision and checklist, All threads, Files over Artifacts, the panel's Files", async () => {
   const made = [{ id: "rcm", name: "a.js", path: "a.js", relative_path: "a.js", project_id: "demo", mime: "text/javascript", bytes: 40, created_at: NOW, updated_at: NOW }];
   const page = await app({ files: { "a.js": FILE() }, made, messages: MSG("Here is the command:\n\n```sh\nnpm test\n```\n") });

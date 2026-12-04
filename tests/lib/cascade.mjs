@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { resolveTokens } from "./tokens.mjs";
 
-export const ORDER = ["../core/ui/foundation.css", "app.css", "light.css", "foundation.css", "panel.css", "diffs.css", "launchpad.css", "links.css", "artifacts.css", "../core/ui/components/xo-select.css", "../modules/conversation/media/media.css", "shape.css", "../shell/sidebar.css", "../modules/conversation/msgx.css", "phone.css"];
+export const ORDER = ["../core/ui/foundation.css", "app.css", "light.css", "foundation.css", "panel.css", "diffs.css", "links.css", "artifacts.css", "../core/ui/components/xo-select.css", "../modules/conversation/media/media.css", "shape.css", "../shell/sidebar.css", "../modules/conversation/msgx.css", "phone.css"];
 
 /** every style rule: {f, sel (one selector of its list), d (declarations), at: [@-preludes], n (cascade order)} */
 export function rules(root) {
@@ -175,10 +175,7 @@ export function losers(root) {
 }
 
 
-// ── sizes and targets under a modifier or a context (Astra on 0689984: .vw-seg.is-words button kept 22 px on a phone,
-// over phone.css's .vw-seg button at 36): a rule that styles a subset of a phone rule's elements (the same chain
-// with more on a compound, or more context before it) and makes a size or target smaller there undoes the phone's
-// floor for them, unless a phone rule answers it for that subset ──
+// A rule for a narrower set of elements can shrink a control below the phone floor.
 /** a selector as its compounds, right to left: [{simple: Set, comb}] (comb: the combinator before this compound) */
 export function chain(sel) {
   const out = []; let cur = "", depth = 0, comb = " ";

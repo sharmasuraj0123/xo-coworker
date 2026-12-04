@@ -7,8 +7,9 @@ import { xi } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { rovingTab } from "../../core/ui/a11y/keynav.js";
-import { rtMark } from "../../core/services/runtimes.js";
+import { rtMark, rtName } from "../../core/services/runtimes.js";
 import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
+import { modelName } from "./model-name.js";
 
 /** @typedef {import("./setup-types").SetupState} SetupState @typedef {import("./setup-types").SetupDependencies} SetupDependencies @typedef {import("./setup-types").Model} Model @typedef {import("./setup-types").Runtime} Runtime */
 
@@ -82,57 +83,78 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     if (st.agent) await ensureModels(st.agent, { again: true });
   }
   const CHECK = xi("check", "iq-ck"), GO = xi("arrow-right", "iq-go");
-  function renderSetup() {
+  /** @param {string} [page] */
+  function renderSetup(page) {
     const pop = /** @type {HTMLElement} */ (document.getElementById("cs-pop"));
     if (!C.pop.open) return;
+    if (page) C.pop.part = page;
     const st = setup();
     const rts = world.state.runtimes || [];
     const list = C.models.get(st.agent) || [];
     const def = list.find((m) => m.is_default) || null;
+    const choices = offered(st.agent);
+    const defaultName = modelName(list, null);
+    const defaultChoice = def && choices.find((m) => m.name === defaultName);
     const efforts = effortsFor(st);
     const effort = efforts.includes(/** @type {string} */ (st.effort)) ? st.effort : null;
     const modes = st.modes;
     /** @param {string} attr @param {string} id @param {string} name @param {string} desc @param {boolean} on @param {boolean} first */
     const row = (attr, id, name, desc, on, first) => `<div class="iq-row${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, first)} ${attr}="${esc(id)}"${desc ? ` title="${esc(desc)}"` : ""}><span class="iq-n">${esc(name)}</span>${desc ? `<span class="iq-tr">${esc(desc)}</span>` : ""}${CHECK}</div>`;
-    const agents = rts.length > 1 ? `<div class="iq-sec"><p class="iq-lab" id="cs-agent-l">Agent</p><div class="iq-route" role="radiogroup" aria-labelledby="cs-agent-l">${rts.map((r, i) => {
+    const agents = rts.length > 1 ? `<div class="iq-sec"><p class="iq-lab" id="cs-agent-l">Agent</p><div class="iq-opts" role="radiogroup" aria-labelledby="cs-agent-l">${rts.map((r, i) => {
       const on = r.name === st.agent;
-      return `<button type="button" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !rts.some((x) => x.name === st.agent))} data-cs-agent="${esc(r.name)}">${rtMark(r.name, { withName: true }) || esc(cliName(r.name))}</button>`;
+      return `<button type="button" class="iq-opt${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !rts.some((x) => x.name === st.agent))} data-cs-agent="${esc(r.name)}"><span class="iq-mk">${rtMark(r.name) || ""}</span><span class="iq-n">${esc(rtName(r.name))}</span>${CHECK}</button>`;
     }).join("")}</div></div>` : "";
     // why the list holds only the default, whenever it does: gone, unread (with the reason), or still checking
     const why = st.gone ? `“${esc(st.gone)}” isn't offered by ${esc(cliName(st.agent))} any more, so a new chat uses its default model.`
       : C.failed.has(st.agent) ? `Couldn't read ${esc(cliName(st.agent))}'s models: ${esc((/** @type {string} */ (C.failed.get(st.agent))).replace(/[.\s]+$/, ""))}. ${st.unsure ? `“${esc(st.unsure.model)}” isn't confirmed, so a` : "A"} new chat uses its default model. Open this again to try again.`
       : st.unsure ? `Checking that “${esc(st.unsure.model)}” is still offered… until then a new chat uses its default.` : "";
     const models = `<div class="iq-sec"><p class="iq-lab" id="cs-model-l">Model</p><div class="iq-list" role="radiogroup" aria-labelledby="cs-model-l">` +
-      row("data-cs-model", "", "Default", def ? modelDesc(def) || (def.name ?? def.id) : "The agent's own choice", !st.model, false) +
-      offered(st.agent).map((m) => row("data-cs-model", m.id, m.name ?? m.id, modelDesc(m), m.id === st.model, false)).join("") + `</div>${why ? `<p class="iq-rl" role="status">${why}</p>` : ""}</div>`;
+      (defaultChoice ? "" : row("data-cs-model", "", defaultName, def ? modelDesc(def) : "Model not reported", !st.model, false)) +
+      choices.map((m) => row("data-cs-model", m.id, m.name ?? m.id, modelDesc(m),
+        m.id === st.model || (!st.model && m === defaultChoice), false)).join("") +
+      `</div>${why ? `<p class="iq-rl" role="status">${why}</p>` : ""}</div>`;
     const thinking = efforts.length ? `<div class="iq-sec"><p class="iq-lab" id="cs-e-l">Thinking</p><div class="iq-route iq-depth" role="radiogroup" aria-labelledby="cs-e-l">${efforts.map((e, i) =>
       `<button type="button" role="radio" aria-checked="${e === effort}"${rovingTab(e === effort, i === 0 && !effort)} data-cs-effort="${esc(e)}">${esc(EFFORT_WORD[e] || e)}</button>`).join("")}</div><p class="iq-rl">${esc(effort ? EFFORT_HINT[effort] || "" : "The model's own default until you pick one.")}</p></div>` : "";
     const count = world.state.projects.filter((p) => p.kind === "project").length;
     const reach = `All ${count} ${count === 1 ? "project" : "projects"}`;
+    const agentLink = rts.length > 1 ? `<div class="iq-items">` +
+      `<button type="button" class="iq-item" data-cs-page="agent" aria-haspopup="true">` +
+      `<span class="iq-k">Agent</span><span class="iq-v">${st.agent ? rtMark(st.agent) || "" : ""}${esc(rtName(st.agent))}</span>` +
+      `${xi("chevron-right", "iq-go")}</button></div>` : "";
     /** @param {string} attrs @param {string} icon @param {string} name @param {string} meta @param {string} end */
     const place = (attrs, icon, name, meta, end) => `<button type="button" class="iq-row${end === CHECK ? " is-sel" : ""}" ${attrs}>` +
       `<span class="iq-ic" aria-hidden="true">${icon}</span><span class="iq-n">${name}</span><span class="iq-tr">${meta}</span>${end}</button>`;
     const chat = place(`data-cs-chat aria-current="true" title="Ask anything; @ a project to work in its folder"`, ICON.thread, "Chat", "Ask anything", CHECK);
     const workspace = place(`data-cs-ws title="Ask how your projects are doing, or hand out work"`, xi("layers"), "Workspace", reach, GO);
     const lists = {
+      agent: () => `<header class="iq-h"><button type="button" class="iq-hb" data-cs-page="model"` +
+        ` aria-label="Back to model and thinking">${xi("chevron-left")}</button>` +
+        `<h2 id="cs-hh">Agent <span>for a new chat</span></h2></header>${agents}` +
+        `<footer class="iq-f"><span>Used for your next new chat.</span>` +
+        `<button type="button" class="iq-back" data-cs-page="model">Back</button></footer>`,
       to: () => `<div class="iq-list">${chat}${workspace}</div>`,
       mode: () => `<header class="iq-h"><h2 id="cs-hh">How much should it do on its own?</h2></header>` + (!modes.length ? `<p class="iq-rl">This agent doesn't say what it may do on its own; it uses its default.</p>`
         : `<div class="iq-list" role="radiogroup" aria-labelledby="cs-hh">${[...modes].sort((a, b) => (MODE_ORDER.indexOf(a) + 1 || 99) - (MODE_ORDER.indexOf(b) + 1 || 99)).map((m, i) => {
           const [name, desc, ic] = MODE_WORDS[m] || [m, "", "lock"], on = m === st.mode;
           return `<div class="iq-row cs-mrow${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !modes.includes(/** @type {string} */ (st.mode)))} data-csmode="${esc(m)}">${xi(ic, "cs-mi")}<span class="cs-mt"><span class="iq-n">${esc(name)}</span>${desc ? `<span class="cs-md">${esc(desc)}</span>` : ""}</span>${CHECK}</div>`;
         }).join("")}</div><footer class="iq-f"><span>Used for your next new chat.</span></footer>`),
-      model: () => `<header class="iq-h"><h2 id="cs-hh">New chat <span>agent, model and thinking</span></h2></header>${agents}${models}${thinking}<footer class="iq-f"><span>Used for your next new chat.</span><button type="button" class="iq-back" data-cs-done>Done</button></footer>`,
+      model: () => `<header class="iq-h"><h2 id="cs-hh">New chat <span>model and thinking</span></h2></header>${agentLink}${models}${thinking}<footer class="iq-f"><span>Used for your next new chat.</span><button type="button" class="iq-back" data-cs-done>Done</button></footer>`,
     };
     const part = lists[/** @type {keyof typeof lists} */ (C.pop.part)] ? /** @type {keyof typeof lists} */ (C.pop.part) : "model";
     const html = lists[part]();
     // in place (js/redraw.js): a choice made, a catalog arriving, keep the row you're on
     redraw(pop, html);
+    if (page) {
+      pop.scrollTop = 0;
+      const focus = pop.querySelector(page === "agent" ? '[data-cs-agent][aria-checked="true"]' : '[data-cs-page="agent"]');
+      (/** @type {HTMLElement | null} */ (focus))?.focus({ preventScroll: true });
+    }
     const a = C.pop.anchor;
     if (a && PHONE?.matches === false) {
       // on the chip's outer edge, opening to the side of it with more room, never past the screen
       pop.classList.remove("is-sheet");
       const r = a.getBoundingClientRect(), edge = space("--s-3"), gap = space("--s-2"); const w = Math.min(360, innerWidth - 2 * edge);
-      const x = part === "model" ? r.right - w + gap : r.left - gap;
+      const x = part === "model" || part === "agent" ? r.right - w + gap : r.left - gap;
       pop.style.width = `${w}px`; pop.style.left = `${Math.max(edge, Math.min(x, innerWidth - w - edge))}px`;
       const up = r.top - edge - gap, down = innerHeight - r.bottom - edge - gap;
       if (down > up) { pop.style.bottom = ""; pop.style.top = `${r.bottom + gap}px`; pop.style.maxHeight = `${Math.max(240, down)}px`; }
