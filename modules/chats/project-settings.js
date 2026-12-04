@@ -9,11 +9,13 @@ import { EFFORT_WORD } from "./effort.js";
 import { coordinatorHtml, threadsHtml } from "./project-settings-view.js";
 import { psModels, BLANK } from "./project-settings-models.js";
 import { createProjectUsage } from "./project-usage.js";
+import { createProjectSkills } from "./project-skills.js";
 
 /** @import { ProjectSettingsOptions, PsActions, PsPage, PsPolicy, PsState } from "./project-settings-types.js" */
 
 const SAVED_MS = 1600;
-const PAGES = [["coord", "Coordinator", "agent"], ["threads", "New threads", "threads"], ["usage", "Usage", "chart-bar"]];
+const PAGES = [["coord", "Coordinator", "agent"], ["threads", "New threads", "threads"], ["usage", "Usage", "chart-bar"],
+  ["skills", "Skills", "package-up"]];
 
 const FRAME = `<nav class="ps-side nav" aria-label="Project settings"><div class="nrow ps-me"><span class="nr-ic"></span>` +
   `<span><b></b><small>Project settings</small></span></div>` +
@@ -38,6 +40,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   scope.effect(() => () => { reads.dispose(); if (d.open) d.close(); d.remove(); });
   const M = psModels({ world, cat, PROJ, state: S });
   const usage = createProjectUsage(draw);
+  const skills = createProjectSkills(scope, body, draw);
   scope.effect(() => usage.stop);
   scope.listen(d, "click", (e) => {
     if (!(e.target instanceof Element) || !S.project || S.page !== "usage") return;
@@ -53,7 +56,8 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
       if (b.getAttribute("data-ps-page") !== S.page) b.removeAttribute("aria-current");
       else b.setAttribute("aria-current", "page");
     }
-    const html = S.page === "usage" ? usage.html() : S.page === "coord" ? coordinatorHtml(M.coordinator()) : threadsHtml(M.threads());
+    const html = S.page === "usage" ? usage.html() : S.page === "skills" ? skills.html()
+      : S.page === "coord" ? coordinatorHtml(M.coordinator()) : threadsHtml(M.threads());
     redraw(body, `<div class="set-page ps-page" data-key="${S.page}">${html}</div>`);
   }
 
@@ -120,8 +124,10 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   /** @param {PsPage} page */
   function go(page) {
     usage.stop();
+    skills.stop();
     S.page = page;
     if (page === "usage" && S.project) void usage.select(S.project, usage.days);
+    if (page === "skills" && S.project) skills.open(S.project);
     draw();
     const h = d.querySelector("#ps-title");
     if (h instanceof HTMLElement) h.focus({ preventScroll: true });
@@ -144,8 +150,10 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     if (icon) icon.innerHTML = iconOf(project) || "";
     if (name) name.textContent = PROJ(project);
     if (!d.open) d.showModal();
+    usage.stop(); skills.stop();
     if (page === "usage") void usage.select(project, usage.days);
-    else { usage.stop(); readModels(); }
+    else if (page === "skills") { reads.dispose(); skills.open(project); }
+    else readModels();
     draw();
     body.focus({ preventScroll: true });
   }
@@ -153,6 +161,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   scope.listen(d, "close", () => {
     reads.dispose();
     usage.stop();
+    skills.stop();
     const back = S.back?.isConnected ? S.back : null;
     S.back = null;
     if (back instanceof HTMLElement) back.focus({ preventScroll: true });
@@ -177,7 +186,7 @@ function bindProjectSettings(scope, d, state, A) {
     if (!(t instanceof Element) || t.closest('[aria-disabled="true"]')) return;
     const pick = (/** @type {string} */ a) => t.closest(`[${a}]`)?.getAttribute(a) ?? null;
     const page = pick("data-ps-page");
-    if (page === "coord" || page === "threads" || page === "usage") { A.go(page); return; }
+    if (page === "coord" || page === "threads" || page === "usage" || page === "skills") { A.go(page); return; }
     if (t.closest("[data-ps-close]")) { A.close(); return; }
     const effort = pick("data-ps-effort"), route = pick("data-ps-route"), def = pick("data-ps-default"), fb = pick("data-ps-fallback");
     if (effort != null) A.setEffort(effort);

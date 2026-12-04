@@ -618,8 +618,9 @@ class Handler(SimpleHTTPRequestHandler):
         p = self.path.split("?", 1)[0]
         is_stream = "/stream" in p or (sign_in_route(method, p) and not p.endswith("/callback"))
 
+        timeout = 1800 if method == "POST" and p == "/api/skills/install" else 120
         conn_cls = http.client.HTTPSConnection if _UP.scheme == "https" else http.client.HTTPConnection
-        conn = conn_cls(_UP.hostname, _UP.port, timeout=None if is_stream else 120)
+        conn = conn_cls(_UP.hostname, _UP.port, timeout=None if is_stream else timeout)
         try:
             conn.request(method, target, body=body, headers=headers)
             resp = conn.getresponse()

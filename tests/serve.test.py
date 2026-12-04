@@ -21,6 +21,7 @@ import socket
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urljoin
 
@@ -201,6 +202,18 @@ class HostCheck(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertEqual([(r["method"], r["path"]) for r in SEEN], [("POST", "/api/schedules")])
         self.assertNotIn("Origin", SEEN[0]["headers"])
+
+    def test_blocking_skill_install_has_a_longer_upstream_deadline(self):
+        connection = http.client.HTTPConnection
+        with patch.object(http.client, "HTTPConnection", wraps=connection) as connect:
+            status, body = ask("POST", "/api/skills/install", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin",
+                "Content-Type": "application/json"}, b'{"name":"skills"}')
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 600)
+            status, body = ask("GET", "/api/skills/catalog", local())
+            self.assertEqual(status, 200, body)
+            self.assertEqual(connect.call_args.kwargs["timeout"], 120)
 
     def test_ipv6_loopback(self):
         status, body = ask("GET", "/api/status", {"Host": f"[::1]:{PORT}"})

@@ -7,6 +7,8 @@ import { dom } from "../../../tests/lib/dom.mjs";
 const { window, document } = await dom('<div id="iq-pop" hidden></div>');
 const g = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis));
 g.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+g.HTMLInputElement = window.HTMLInputElement;
+g.HTMLTextAreaElement = window.HTMLTextAreaElement;
 const dialog = Object.getPrototypeOf(document.createElement("dialog"));
 if (!dialog.showModal) {
   dialog.showModal = function () { this.open = true; };
@@ -31,7 +33,40 @@ const world = {
 /** @type {object[]} */
 const patches = [];
 let holdModels = false;
+/** @type {{path: string, body: unknown}[]} */
+const skillCalls = [];
+let installError = "skill_exists";
+let installed = false;
 g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} */ options) => {
+  const path = String(url);
+  if (path.includes("/skills")) {
+    skillCalls.push({ path, body: options?.body ? JSON.parse(String(options.body)) : null });
+    const skill = { name: "ship", description: "Prepare a release.", problems: [] };
+    if (path.endsWith("/catalog")) return Response.json([{ ...skill, name: "XO tools", steps_total: 1,
+      timeout_seconds: 300, scopes: ["global"], skills: ["ship"] }]);
+    if (path.endsWith("/preview")) return Response.json({ preview_id: "preview", repo: "xo/tools", commit: "1234567890",
+      expires_at: "2099-12-01T00:00:00Z",
+      skills: [{ ...skill, path: "ship/SKILL.md", files: 2, bytes: 100, has_scripts: true }] });
+    if (path.endsWith("/install")) {
+      const body = skillCalls.at(-1)?.body;
+      if (body && typeof body === "object" && "name" in body) return Response.json({
+        name: "XO tools", ok: true, summary: "Installed XO tools", steps_total: 1, steps_run: 1, links: { codex: "linked" },
+      });
+      if (installError) {
+        const code = installError;
+        installError = code === "skill_exists" ? "preview_expired" : "";
+        return Response.json({ detail: { code, message: code === "skill_exists" ? "Ship exists." : "Preview expired." } },
+          { status: code === "skill_exists" ? 409 : 404 });
+      }
+      installed = true;
+      return Response.json({ installed: [{ name: "ship", path: ".agents/skills/ship", links: { codex: "linked" } }],
+        summary: "Installed ship" });
+    }
+    return Response.json({ project: "work", truncated: true, problems: [],
+      runtimes: [{ id: "codex", label: "Codex", project_skills: true }, { id: "grok_build", label: "Grok Build", project_skills: false }],
+      skills: [{ ...skill, level: "system", seen_by: [{ runtime: "codex", path: "ship/SKILL.md" }], source: null },
+        ...(installed ? [{ ...skill, name: "Project ship", level: "project", seen_by: [], source: { repo: "xo/tools", commit: "1234567890" } }] : [])] });
+  }
   if (String(url).includes("/usage/summary")) return Response.json({ input: 10, output: 20, cacheRead: 70, cacheWrite: 0,
     totalTokens: 100, sessionCount: 1, dailyBreakdown: [{ date: "2026-12-03", tokens: 100 }],
     sessions: [{ sessionId: "codex:work:storm:s1", totalTokens: 100 }] });
@@ -101,6 +136,57 @@ try {
   await settle();
   assert.equal(box.querySelector('[data-ps-days="30"]')?.getAttribute("aria-checked"), "true");
   assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 30, "the graph includes all days in the selected window");
+  assert.equal(skillCalls.length, 0, "visiting other pages does not fetch skills");
+  click('[data-ps-page="skills"]');
+  await settle();
+  assert.equal(box.querySelector("#ps-title")?.textContent, "Skills");
+  assert.equal(box.querySelector("details")?.hasAttribute("open"), false);
+  assert.match(box.textContent || "", /Grok Build/);
+  assert.match(box.textContent || "", /Some skills weren't listed/);
+  settings.sync();
+  assert.equal(skillCalls.length, 1, "drawing does not fetch");
+  click('[data-skill-action="refresh"]');
+  await settle();
+  assert.equal(skillCalls.length, 2);
+  click('[data-skill-action="add"]');
+  await settle();
+  click('[data-skill-catalog="XO tools"]');
+  assert.match(box.textContent || "", /This machine \(all projects\)/);
+  assert.equal(box.querySelector('[data-skill-scope="project"]'), null);
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.deepEqual(skillCalls.find(({ path }) => path.endsWith("/install"))?.body, { name: "XO tools" });
+  assert.match(box.textContent || "", /Installed XO tools/);
+  click('[data-skill-action="add"]');
+  await settle();
+  click('[data-skill-action="github"]');
+  const repo = /** @type {HTMLInputElement} */ (box.querySelector("[data-skill-repo]"));
+  repo.value = "xo/tools";
+  repo.dispatchEvent(new window.Event("input", { bubbles: true }));
+  repo.closest("form")?.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await settle();
+  assert.match(box.textContent || "", /1234567/);
+  assert.match(box.textContent || "", /contains scripts agents may run/i);
+  const choice = /** @type {HTMLInputElement} */ (box.querySelector('[data-skill-choice="ship"]'));
+  choice.checked = true;
+  choice.dispatchEvent(new window.Event("change", { bubbles: true }));
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.equal(box.querySelector('[data-skill-action="install"]'), null, "a conflict requires an explicit replacement");
+  click('[data-skill-action="replace"]');
+  await settle();
+  assert.deepEqual(skillCalls.at(-1)?.body, { preview_id: "preview", skills: ["ship"], project: "work", replace: true });
+  click('[data-skill-action="preview-again"]');
+  await settle();
+  assert.equal(box.querySelector('[data-skill-choice="ship"]')?.hasAttribute("checked"), false, "a fresh preview requires a new selection");
+  const fresh = /** @type {HTMLInputElement} */ (box.querySelector('[data-skill-choice="ship"]'));
+  fresh.checked = true;
+  fresh.dispatchEvent(new window.Event("change", { bubbles: true }));
+  click('[data-skill-action="install"]');
+  await settle();
+  assert.equal(skillCalls.at(-1)?.path, "api/xo-projects/work/skills");
+  assert.match(box.textContent || "", /Project ship/);
+  assert.match(box.textContent || "", /Installed ship/);
   settings.close();
   assert.equal(settings.isOpen, false, "it closes");
 } finally {

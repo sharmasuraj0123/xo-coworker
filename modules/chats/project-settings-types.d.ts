@@ -1,8 +1,41 @@
 import type { IntelModel, IntelWorld } from "./intel-types.js";
 import type { createIntel } from "./intel.js";
+import type { CatalogInstall, CatalogSkill, GithubInstall, ProjectSkills, SkillPreview,
+  SkillScope } from "../../core/platform/skills-types.js";
+
+export interface SkillInventoryView {
+  data: ProjectSkills | null;
+  error: string;
+  loading: boolean;
+  builtInOpen: boolean;
+  busy: boolean;
+  result: CatalogInstall | GithubInstall | null;
+}
+
+export interface SkillInstallView {
+  mode: "catalog" | "github";
+  catalog: CatalogSkill[] | null;
+  entry: CatalogSkill | null;
+  preview: SkillPreview | null;
+  selected: Set<string>;
+  scope: SkillScope;
+  repo: string;
+  ref: string;
+  reading: boolean;
+  busy: boolean;
+  error: string;
+  code: string;
+}
+
+export interface SkillFormEvents {
+  current(): SkillInstallView | null;
+  preview(view: SkillInstallView): void;
+  changed(): void;
+  builtIn(open: boolean): void;
+}
 
 export type PsNote = { saving?: boolean; err?: string } | undefined;
-export type PsPage = "coord" | "threads" | "usage";
+export type PsPage = "coord" | "threads" | "usage" | "skills";
 export type PsRuntimeOption = { id: string; label: string; usable: boolean; why: string };
 export type PsRoute = { id: string; label: string; on: boolean };
 

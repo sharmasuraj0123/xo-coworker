@@ -1,0 +1,85 @@
+// @ts-check
+import { esc } from "../../core/platform/index.js";
+
+/** @import { CatalogInstall, GithubInstall, ListedSkill, ProjectSkills, SkillLevel } from "../../core/platform/skills-types.js" */
+
+/** @import { SkillLinks, SkillProblem, SkillRuntime } from "../../core/platform/skills-types.js" */
+
+/** @import { SkillInventoryView } from "./project-settings-types.js" */
+
+/** @param {string} action @param {string} label @param {{ primary?: boolean, disabled?: boolean }} [options] */
+export function skillButton(action, label, { primary = false, disabled = false } = {}) {
+  return `<button type="button" class="btn${primary ? " btn-pri" : ""}" data-skill-action="${action}"` +
+    `${disabled ? " disabled" : ""}>${label}</button>`;
+}
+
+/** @param {string} title @param {string} actions */
+export const skillsHead = (title, actions) => `<header class="set-ph pss-head"><h2 id="ps-title" tabindex="-1">${title}</h2>` +
+  `<div class="pss-actions">${actions}</div></header>`;
+
+/** @param {SkillProblem[]} problems */
+export const skillProblems = (problems) => problems.map(({ message }) => `<p class="rt-ferr">${esc(message)}</p>`).join("");
+
+/** @param {ListedSkill} skill @param {SkillRuntime[]} runtimes */
+function row(skill, runtimes) {
+  const labels = new Map(runtimes.map(({ id, label }) => [id, label]));
+  const seen = new Set(skill.seen_by.map(({ runtime }) => runtime));
+  const chips = [...seen].map((id) => `<span>${esc(labels.get(id) || id)}</span>`).join("");
+  const missing = runtimes.filter(({ id, project_skills }) => !seen.has(id) && (skill.level !== "project" || project_skills));
+  return `<div class="set-row ps-row"><div class="set-l pss-text"><b>${esc(skill.name)}</b>` +
+    (skill.description ? `<span class="pss-description">${esc(skill.description)}</span>` : "") +
+    (skill.source ? `<span>From ${esc(skill.source.repo)} · ${esc(skill.source.commit.slice(0, 7))}</span>` : "") +
+    skillProblems(skill.problems) +
+    (missing.length ? `<span>Not loaded by ${esc(missing.map(({ label }) => label).join(", "))}.</span>` : "") +
+    `</div>${chips ? `<div class="pss-chips" role="group" aria-label="Runtimes that load this skill">${chips}</div>` : ""}</div>`;
+}
+
+/** @param {ProjectSkills} data @param {SkillLevel} level @param {string} empty */
+function rows(data, level, empty) {
+  return data.skills.filter((skill) => skill.level === level).map((skill) => row(skill, data.runtimes)).join("") ||
+    `<p class="set-intro">${empty}</p>`;
+}
+
+/** @param {ProjectSkills} data @param {boolean} builtInOpen */
+function inventory(data, builtInOpen) {
+  const unavailable = data.runtimes.filter(({ project_skills }) => !project_skills).map(({ label }) => label);
+  const problems = data.problems.map(({ root, message }) => `<p class="rt-ferr">${esc(root)} · ${esc(message)}</p>`).join("");
+  return (unavailable.length ? `<p class="set-intro">Project skills aren’t listed for ${esc(unavailable.join(", "))}.</p>` : "") +
+    (data.truncated ? `<p class="set-intro">Some skills weren't listed.</p>` : "") + problems +
+    `<section class="set-sec"><h3>This project</h3>${rows(data, "project", "No project skills found.")}</section>` +
+    `<section class="set-sec"><h3>This machine</h3>${rows(data, "user", "No machine skills found.")}</section>` +
+    `<details class="set-sec pss-built-in" data-skill-built-in${builtInOpen ? " open" : ""}>` +
+    `<summary>Built into the runtime</summary>${rows(data, "system", "No built-in skills found.")}</details>`;
+}
+
+const OUTCOMES = { linked: "Linked", already_installed: "Already installed", no_home: "Runtime home unavailable",
+  not_linked: "Not linked", failed: "Link failed" };
+
+/** @param {SkillLinks} links @param {SkillRuntime[]} runtimes */
+function linkNotes(links, runtimes) {
+  return Object.entries(links).map(([id, value]) => {
+    const label = runtimes.find((runtime) => runtime.id === id)?.label || id;
+    return `<li>${esc(label)} · ${OUTCOMES[value]}</li>`;
+  }).join("");
+}
+
+/** @param {CatalogInstall | GithubInstall} result @param {SkillRuntime[]} runtimes */
+function resultHtml(result, runtimes) {
+  const notes = "installed" in result
+    ? result.installed.map(({ name, links }) => `<li><b>${esc(name)}</b><ul>${linkNotes(links, runtimes)}</ul></li>`).join("")
+    : linkNotes(result.links, runtimes);
+  const failed = "ok" in result && !result.ok;
+  return `<div class="${failed ? "rt-ferr" : "pss-result"}" role="${failed ? "alert" : "status"}">` +
+    `<p>${esc(result.summary)}</p>${notes ? `<ul>${notes}</ul>` : ""}</div>`;
+}
+
+/** @param {SkillInventoryView} view */
+export function projectSkillsHtml({ data, error, loading, builtInOpen, busy, result }) {
+  return skillsHead("Skills", skillButton("refresh", "Refresh", { disabled: loading }) +
+    skillButton("add", "Add skill", { primary: true, disabled: busy })) +
+    (busy ? `<p role="status" class="set-intro">Installing skill…</p>` : "") +
+    (result ? resultHtml(result, data?.runtimes || []) : "") +
+    (loading ? `<p role="status" class="set-intro">${data ? "Refreshing skills…" : "Reading skills…"}</p>` : "") +
+    (error ? `<p role="alert" class="rt-ferr">${esc(error)}</p>` : "") +
+    (data ? inventory(data, builtInOpen) : "");
+}
