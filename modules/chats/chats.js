@@ -9,6 +9,7 @@ import { BUSY_STATES, mainRuntime } from "../../core/services/world/sessions.js"
 import { rtMark, rtName } from "../../core/services/runtimes.js";
 import { EFFORT_WORD } from "./effort.js";
 import { createSetup, MODE_WORDS, store } from "./setup.js";
+import { modelName } from "./model-name.js";
 import { chatGroups, chatListItems } from "./list.js";
 import { createChatTitles } from "./titles.js";
 import { createChatReads } from "./reads.js";
@@ -45,8 +46,10 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
   const titleFor = (s) => titleList.get(s) || `A chat in ${folderWord(s.cwd)}`;
   /** @param {string | null | undefined} cwd */
   const folderWord = (cwd) => (!cwd ? "your projects folder" : cwd.replace(/^\/home\/[^/]+\/?/, "~/").replace(/^~\/$/, "~"));
-  /** @param {string | null | undefined} agent @param {string} id */
-  const modelWord = (agent, id) => { const m = (C.models.get(/** @type {string | null} */ (agent)) || []).find((x) => x.id === id); return m?.name ?? id; };
+  /** @param {string | null | undefined} agent @param {string | null} id */
+  const modelWord = (agent, id) => {
+    return modelName(C.models.get(agent || null) || [], id);
+  };
   /** @param {string | null | undefined} agent */
   const agentMark = (agent, lead = true) => rtMark(/** @type {string} */ (agent), { lead }) || `${esc(cliName(agent))}${lead ? " " : ""}`;
   /** @param {string | null | undefined} cwd */
@@ -161,7 +164,9 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
     if (!st.agent) return "";
     const sep = `<span class="iq-sep" aria-hidden="true">·</span>`;
     const effort = own ? st.effort : st.effort && effortsFor(/** @type {ReturnType<typeof setup>} */ (st)).includes(st.effort) ? st.effort : null;
-    return `<span class="iq-l">${rtMark(st.agent, { lead: true }) || ""}${st.model ? `<span class="iq-t">${esc(modelWord(st.agent, st.model))}</span>` : `<span class="iq-a">Default</span>`}${effort ? `${sep}<span class="iq-e">${esc(EFFORT_WORD[effort] || effort)}</span>` : ""}</span>`;
+    const model = `<span class="iq-t">${esc(modelWord(st.agent, st.model))}</span>`;
+    return `<span class="iq-l">${rtMark(st.agent, { lead: true }) || ""}${model}` +
+      `${effort ? `${sep}<span class="iq-e">${esc(EFFORT_WORD[effort] || effort)}</span>` : ""}</span>`;
   }
   /** @param {string} v */
   function permHtml(v) {
@@ -179,11 +184,11 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
   /** @param {string} v */
   function chipTitle(v) {
     const own = ownOf(v);
-    if (own) return `This chat runs ${rtName(own.agent)} · ${own.model ? modelWord(own.agent, own.model) : "its default model"}${own.effort ? ` · ${EFFORT_WORD[own.effort] || own.effort}` : ""}, set when it started`;
+    if (own) return `This chat runs ${rtName(own.agent)} · ${modelWord(own.agent, own.model)}${own.effort ? ` · ${EFFORT_WORD[own.effort] || own.effort}` : ""}, set when it started`;
     if (v !== "chats") return "";
     const st = setup();
     if (!st.agent) return "";
-    return `A new chat runs ${rtName(st.agent)} · ${st.model ? modelWord(st.agent, st.model) : "its default model"}${st.effort ? ` · ${EFFORT_WORD[st.effort] || st.effort}` : ""}. Change it`;
+    return `A new chat runs ${rtName(st.agent)} · ${modelWord(st.agent, st.model)}${st.effort ? ` · ${EFFORT_WORD[st.effort] || st.effort}` : ""}. Change it`;
   }
 
   /** @param {string} v @param {string} text */

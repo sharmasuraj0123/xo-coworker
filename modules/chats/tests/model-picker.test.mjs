@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
-import { dom } from "../../../tests/lib/dom.mjs";
+import { dom, settle } from "../../../tests/lib/dom.mjs";
 import { createSetup } from "../setup.js";
 import { bindChatControls } from "../controls.js";
+import { createChats } from "../chats.js";
+import { modelName } from "../model-name.js";
+
+assert.equal(modelName([
+  { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
+  { id: "opus", name: "Opus 5.5" },
+], null), "Opus 5.5");
+assert.equal(modelName([], null), "Agent's choice");
+assert.equal(modelName([{ id: "sol", is_default: true }], null), "sol");
 
 const { document } = await dom('<button id="opener">Model</button><div id="cs-pop"></div>');
 const runtimes = ["claude_code", "antigravity", "codex", "grok_build"].map((name) => ({ name }));
@@ -12,6 +21,10 @@ const setup = createSetup(C, {
   schedule() {}, feature: () => null, cliName: (name) => name,
 });
 setup.renderSetup();
+C.models.set("grok_build", [{ id: "grok", name: "Grok", is_default: true }]);
+setup.renderSetup();
+assert.equal(document.querySelector('[data-cs-model=""] .iq-n').textContent, "Grok");
+assert.equal(document.querySelectorAll('[data-cs-model]').length, 1, "the named default appears once");
 const agentLink = document.querySelector('[data-cs-page="agent"]');
 assert.ok(agentLink, "the current agent has a dedicated disclosure row");
 assert.match(agentLink.textContent, /Grok Build/);
@@ -54,3 +67,18 @@ document.activeElement.dispatchEvent(escape);
 assert.equal(C.pop.open, false);
 assert.equal(popup.hidden, true);
 assert.equal(document.activeElement, C.pop.anchor, "Escape restores focus to the composer control");
+
+globalThis.fetch = async () => new Response(JSON.stringify({ models: [
+  { id: "gpt-6.2-sol", name: "GPT-6.2-Sol", is_default: true, efforts: [], takes_effort: false },
+] }), { headers: { "Content-Type": "application/json" } });
+const chats = createChats({
+  world: { state: { runtimes: [{ name: "codex" }], projects: [] }, onEvent: () => () => {} },
+  schedule() {},
+}, { cliName: (name) => name });
+chats.setPref("agent", "codex");
+await chats.openSetup(document.getElementById("opener"), "model");
+await settle();
+assert.match(chats.chipHtml("chats"), /GPT-6\.2-Sol/);
+assert.equal(document.querySelector('[data-cs-model=""] .iq-n').textContent, "GPT-6.2-Sol");
+assert.doesNotMatch(chats.chipHtml("chats"), />Default</);
+chats.dispose();
