@@ -20,8 +20,7 @@ function repoRow(repo) {
   const name = `xo-${repo}`;
   return `<div class="set-row set-update-repo">
     <div class="set-l"><b>${name}</b>
-      <span>Installed <code data-update="${repo}-installed">—</code></span>
-      <span>Latest <code data-update="${repo}-latest">—</code></span>
+      <span data-update="${repo}-comparison">—</span>
     </div>
     <xo-select data-update="${repo}" aria-label="${name} branch">
       <option value="main" selected>main</option>
@@ -34,7 +33,9 @@ const panel = `
   <div class="set-update-actions">
     <p class="set-note" role="status" data-update="status">Check for updates to load branches and versions.</p>
     <div class="set-fa">
-      <button type="button" class="btn" data-update="check">Check for updates</button>
+      <button type="button" class="btn" data-update="check">
+        <span class="spin" data-update="spinner" aria-hidden="true" hidden></span>Check for updates
+      </button>
       <button type="button" class="btn btn-danger" data-update="apply">Update</button>
     </div>
     <div class="set-err" role="alert" data-update="error" hidden></div>
@@ -58,9 +59,11 @@ function showRepo(field, repo, result) {
     picker.append(option);
   }
   picker.title = result.branch;
-  const { installed } = result;
-  write(field(`${repo}-installed`), [installed.branch, installed.commit?.slice(0, 7)].filter(Boolean).join(" · ") || "Unknown");
-  write(field(`${repo}-latest`), result.latest?.slice(0, 7) ?? "Branch unavailable");
+  const { branch, latest, changed_files: count } = result;
+  const differences = count === 1 ? "1 file differs" : `${count} files differ`;
+  const comparison = latest === null ? "No such branch"
+    : count === 0 ? `Up to date with ${branch}` : `${differences} from ${branch} (${latest.slice(0, 7)})`;
+  write(field(`${repo}-comparison`), comparison);
 }
 
 /** @param {unknown} error @param {string} fallback */
@@ -97,6 +100,7 @@ export function mountUpdates(root, scope, reload = () => location.reload()) {
   /** @param {string} key */
   const field = (key) => requireHtml(`[data-update="${key}"]`, undefined, root);
   const checkButton = requireHtml('[data-update="check"]', "button", root);
+  const spinner = field("spinner");
   const updateButton = requireHtml('[data-update="apply"]', "button", root);
   const statusLine = field("status"), errorLine = field("error");
   const branches = { space_branch: "main", coworker_branch: "main" };
@@ -130,6 +134,8 @@ export function mountUpdates(root, scope, reload = () => location.reload()) {
     if (busy || running) return;
     busy = true;
     checked = false;
+    checkButton.setAttribute("aria-busy", "true");
+    spinner.hidden = false;
     controls();
     say("Checking for updates…");
     try {
@@ -143,7 +149,11 @@ export function mountUpdates(root, scope, reload = () => location.reload()) {
       if (!signal.aborted) say("", messageOf(error, "Couldn’t check for updates."));
     } finally {
       busy = false;
-      if (!signal.aborted) controls();
+      if (!signal.aborted) {
+        spinner.hidden = true;
+        checkButton.setAttribute("aria-busy", "false");
+        controls();
+      }
     }
   }
 
@@ -218,7 +228,7 @@ export function mountUpdates(root, scope, reload = () => location.reload()) {
       branches[`${repo}_branch`] = picker.value;
       picker.title = picker.value;
       checked = false;
-      write(field(`${repo}-latest`), "—");
+      write(field(`${repo}-comparison`), "—");
       controls();
       say("Check for updates for the selected branches.");
     });
