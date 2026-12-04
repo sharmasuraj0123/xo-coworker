@@ -82,9 +82,11 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     if (st.agent) await ensureModels(st.agent, { again: true });
   }
   const CHECK = xi("check", "iq-ck"), GO = xi("arrow-right", "iq-go");
-  function renderSetup() {
+  /** @param {string} [page] */
+  function renderSetup(page) {
     const pop = /** @type {HTMLElement} */ (document.getElementById("cs-pop"));
     if (!C.pop.open) return;
+    if (page) C.pop.part = page;
     const st = setup();
     const rts = world.state.runtimes || [];
     const list = C.models.get(st.agent) || [];
@@ -109,30 +111,44 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
       `<button type="button" role="radio" aria-checked="${e === effort}"${rovingTab(e === effort, i === 0 && !effort)} data-cs-effort="${esc(e)}">${esc(EFFORT_WORD[e] || e)}</button>`).join("")}</div><p class="iq-rl">${esc(effort ? EFFORT_HINT[effort] || "" : "The model's own default until you pick one.")}</p></div>` : "";
     const count = world.state.projects.filter((p) => p.kind === "project").length;
     const reach = `All ${count} ${count === 1 ? "project" : "projects"}`;
+    const agentLink = rts.length > 1 ? `<div class="iq-items">` +
+      `<button type="button" class="iq-item" data-cs-page="agent" aria-haspopup="true">` +
+      `<span class="iq-k">Agent</span><span class="iq-v">${st.agent ? rtMark(st.agent) || "" : ""}${esc(rtName(st.agent))}</span>` +
+      `${xi("chevron-right", "iq-go")}</button></div>` : "";
     /** @param {string} attrs @param {string} icon @param {string} name @param {string} meta @param {string} end */
     const place = (attrs, icon, name, meta, end) => `<button type="button" class="iq-row${end === CHECK ? " is-sel" : ""}" ${attrs}>` +
       `<span class="iq-ic" aria-hidden="true">${icon}</span><span class="iq-n">${name}</span><span class="iq-tr">${meta}</span>${end}</button>`;
     const chat = place(`data-cs-chat aria-current="true" title="Ask anything; @ a project to work in its folder"`, ICON.thread, "Chat", "Ask anything", CHECK);
     const workspace = place(`data-cs-ws title="Ask how your projects are doing, or hand out work"`, xi("layers"), "Workspace", reach, GO);
     const lists = {
+      agent: () => `<header class="iq-h"><button type="button" class="iq-hb" data-cs-page="model"` +
+        ` aria-label="Back to model and thinking">${xi("chevron-left")}</button>` +
+        `<h2 id="cs-hh">Agent <span>for a new chat</span></h2></header>${agents}` +
+        `<footer class="iq-f"><span>Used for your next new chat.</span>` +
+        `<button type="button" class="iq-back" data-cs-page="model">Back</button></footer>`,
       to: () => `<div class="iq-list">${chat}${workspace}</div>`,
       mode: () => `<header class="iq-h"><h2 id="cs-hh">How much should it do on its own?</h2></header>` + (!modes.length ? `<p class="iq-rl">This agent doesn't say what it may do on its own; it uses its default.</p>`
         : `<div class="iq-list" role="radiogroup" aria-labelledby="cs-hh">${[...modes].sort((a, b) => (MODE_ORDER.indexOf(a) + 1 || 99) - (MODE_ORDER.indexOf(b) + 1 || 99)).map((m, i) => {
           const [name, desc, ic] = MODE_WORDS[m] || [m, "", "lock"], on = m === st.mode;
           return `<div class="iq-row cs-mrow${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !modes.includes(/** @type {string} */ (st.mode)))} data-csmode="${esc(m)}">${xi(ic, "cs-mi")}<span class="cs-mt"><span class="iq-n">${esc(name)}</span>${desc ? `<span class="cs-md">${esc(desc)}</span>` : ""}</span>${CHECK}</div>`;
         }).join("")}</div><footer class="iq-f"><span>Used for your next new chat.</span></footer>`),
-      model: () => `<header class="iq-h"><h2 id="cs-hh">New chat <span>agent, model and thinking</span></h2></header>${agents}${models}${thinking}<footer class="iq-f"><span>Used for your next new chat.</span><button type="button" class="iq-back" data-cs-done>Done</button></footer>`,
+      model: () => `<header class="iq-h"><h2 id="cs-hh">New chat <span>model and thinking</span></h2></header>${agentLink}${models}${thinking}<footer class="iq-f"><span>Used for your next new chat.</span><button type="button" class="iq-back" data-cs-done>Done</button></footer>`,
     };
     const part = lists[/** @type {keyof typeof lists} */ (C.pop.part)] ? /** @type {keyof typeof lists} */ (C.pop.part) : "model";
     const html = lists[part]();
     // in place (js/redraw.js): a choice made, a catalog arriving, keep the row you're on
     redraw(pop, html);
+    if (page) {
+      pop.scrollTop = 0;
+      const focus = pop.querySelector(page === "agent" ? '[data-cs-agent][aria-checked="true"]' : '[data-cs-page="agent"]');
+      (/** @type {HTMLElement | null} */ (focus))?.focus({ preventScroll: true });
+    }
     const a = C.pop.anchor;
     if (a && PHONE?.matches === false) {
       // on the chip's outer edge, opening to the side of it with more room, never past the screen
       pop.classList.remove("is-sheet");
       const r = a.getBoundingClientRect(), edge = space("--s-3"), gap = space("--s-2"); const w = Math.min(360, innerWidth - 2 * edge);
-      const x = part === "model" ? r.right - w + gap : r.left - gap;
+      const x = part === "model" || part === "agent" ? r.right - w + gap : r.left - gap;
       pop.style.width = `${w}px`; pop.style.left = `${Math.max(edge, Math.min(x, innerWidth - w - edge))}px`;
       const up = r.top - edge - gap, down = innerHeight - r.bottom - edge - gap;
       if (down > up) { pop.style.bottom = ""; pop.style.top = `${r.bottom + gap}px`; pop.style.maxHeight = `${Math.max(240, down)}px`; }

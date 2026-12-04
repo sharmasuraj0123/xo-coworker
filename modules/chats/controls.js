@@ -9,6 +9,8 @@ export function bindChatControls({ scope, setup, chats, updateComposer, openWork
   scope.effect(() => radioKeys(setup));
   scope.listen(setup, "click", ({ target }) => {
     if (!(target instanceof Element)) return;
+    const page = target.closest("[data-cs-page]")?.getAttribute("data-cs-page");
+    if (page) { chats.renderSetup(page); return; }
     if (target.closest("[data-cs-ws]")) { chats.closeSetup(); openWorkspace(); return; }
     const mode = target.closest("[data-csmode]")?.getAttribute("data-csmode");
     if (mode != null) {
@@ -34,8 +36,10 @@ export function bindChatControls({ scope, setup, chats, updateComposer, openWork
     }
     for (const key of /** @type {const} */ (["model", "effort"])) {
       const attribute = "data-cs-" + key;
-      const value = target.closest(`[${attribute}]`)?.getAttribute(attribute);
+      const option = target.closest(`[${attribute}]`);
+      const value = option?.getAttribute(attribute);
       if (value == null) continue;
+      if (option?.getAttribute("aria-checked") === "true") return false;
       chats.setPref(key, value);
       chats.renderSetup();
       return true;
