@@ -25,8 +25,8 @@ function runtimeItem(rt) {
 
 /** @type {SetupItem} */
 const GITHUB = {
-  key: "acct:github", page: "accounts", mark: ICON.github, name: "GitHub", line: "One-click deploys on XO's Launchpad.", act: "Connect",
-  done: "Connected. One-click deploys are on.",
+  key: "acct:github", page: "accounts", mark: ICON.github, name: "GitHub", line: "Connect your GitHub projects faster.", act: "Connect",
+  done: "Connected. You can now bring in your GitHub repositories.",
 };
 
 /** Null until both reads land; once a runtime is in, only GitHub. @param {Runtime[] | null | undefined} runtimes @param {GitHubRead} gh */
@@ -62,11 +62,11 @@ export function rowHtml(it, done) {
 }
 
 const WELCOME = "A few suggestions for this Space. Explore freely; they wait here until you're ready.";
-const LAUNCH = "GitHub is connected. Anything XO builds here goes live on Launchpad in one click.";
 
 /** No runtime yet, a runtime but no GitHub, or all set. @param {{ allSet: boolean, ready: string }} o */
 export function headHtml({ allSet, ready }) {
-  if (allSet) return `<h2 class="hm-lbl" id="su-h">You're ready to launch</h2><p class="su-lead">${LAUNCH}</p>`;
+  if (allSet) return `<h2 class="hm-lbl" id="su-h">You're ready to go</h2>` +
+    '<p class="su-lead">GitHub is connected. You can bring your repositories into this Space.</p>';
   const lead = ready ? `${esc(ready)} is ready. You can add more runtimes anytime in Settings.` : WELCOME;
   return `<h2 class="hm-lbl" id="su-h">${ready ? "One more step" : "Get started"}</h2><p class="su-lead">${lead}</p>`;
 }

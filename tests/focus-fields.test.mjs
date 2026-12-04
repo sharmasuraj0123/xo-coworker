@@ -13,7 +13,7 @@ test("text fields use the accent caret and suppress their outline", () => {
 });
 
 test("bordered fields draw an accent edge and soft glow", () => {
-  const fields = ".field input,.field textarea,.lp-in,.shd-in,.c-note textarea,.tw-in,.c-q-in,.c-name-in";
+  const fields = ".field input,.field textarea,.shd-in,.c-note textarea,.tw-in,.c-q-in,.c-name-in";
   const focused = ":is(" + fields + "):focus";
   assert.deepEqual(valuesFor(focused, "border-color"), [resolveValue("var(--field-line-focus)")]);
   assert.deepEqual(valuesFor(focused, "box-shadow"), [resolveValue("0 0 0 3px var(--focus-halo)")]);
@@ -30,7 +30,7 @@ test("focus rules keep field outlines off and use named effects", () => {
   for (const row of stylesheetRows) {
     const selector = row.context.at(-1)?.selector ?? "";
     if (!selector.includes(":focus")) continue;
-    const field = /(?:textarea|\.field input|\.(?:tw|c-q|c-name|lp|shd|lq)-in)[^,{]*:focus\b/.test(selector);
+    const field = /(?:textarea|\.field input|\.(?:tw|c-q|c-name|shd)-in)[^,{]*:focus\b/.test(selector);
     if (field && row.property === "outline" && /^\d/.test(row.value)) bad.push(selector);
     if (/^(?:outline|box-shadow)/.test(row.property) && /--accent\b|accent-rgb/.test(row.value)) bad.push(selector);
   }

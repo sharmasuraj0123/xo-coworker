@@ -24,7 +24,7 @@ const FRAME = `<nav class="ps-side nav" aria-label="Project settings"><div class
   `</nav><div class="ps-main"><div class="ps-body" tabindex="-1"></div>` +
   `<button type="button" class="ps-x" data-ps-close aria-label="Close" title="Close (Esc)">${ICON.close}</button></div>`;
 
-/** A project's settings, in a window beside its Deploy: its coordinator, and its new threads. @param {ProjectSettingsOptions} options */
+/** A project's settings, in a window: its coordinator, and its new threads. @param {ProjectSettingsOptions} options */
 export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   const scope = createScope();
   const cat = writes.catalog;

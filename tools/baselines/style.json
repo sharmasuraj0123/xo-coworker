@@ -183,22 +183,6 @@
   "px-spacing": 1,
   "widthMediaQuery": 1
  },
- "modules/launchpad/launchpad.css": {
-  "px-effect": 3,
-  "px-size": 5,
-  "px-spacing": 1,
-  "px-stroke": 4,
-  "rawColor": 7,
-  "widthMediaQuery": 1
- },
- "modules/launchpad/page.css": {
-  "px-radius": 1,
-  "px-spacing": 1,
-  "rawColor": 1
- },
- "modules/launchpad/window.css": {
-  "px-spacing": 1
- },
  "modules/settings/settings.css": {
   "px-position": 1,
   "px-radius": 1,

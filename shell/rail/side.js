@@ -46,7 +46,6 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
     ],
     SHOWN: ["home", "chats", "arts", "automations"],
     PLACES: [
-      { id: "launchpad", name: "Launchpad", sel: "#nv-lp" },
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
       { set: true, id: "accounts", name: "Accounts", ic: () => ICON.person },
       { set: true, id: "usage", name: "Usage", ic: () => ICON.chart },

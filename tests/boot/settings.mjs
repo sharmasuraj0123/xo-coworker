@@ -11,24 +11,6 @@ import {
 import {
   key, settings, settingsOpener,
 } from "./navigation-and-overlays.mjs";
-press("#nv-lp");
-await new Promise(setImmediate);
-flushFrames();
-const launchpadAction = document.querySelector('#lpp [data-lpp-open="demo"]');
-assert.ok(launchpadAction, "the overview draws the real project action");
-const launchpadOverview = launchpadAction.closest("#lpp");
-const removeOverviewListener = launchpadOverview.removeEventListener;
-let overviewRetirements = 0;
-launchpadOverview.removeEventListener = function (type, ...args) {
-  if (type === "click") overviewRetirements++;
-  return removeOverviewListener.call(this, type, ...args);
-};
-press('#lpp [data-lpp-open="demo"]');
-const launchpadDialog = document.querySelector("#lq");
-assert.equal(launchpadDialog.open, true, "the overview's action opens the production Launchpad dialog");
-launchpadDialog.querySelector("[data-lq-close]").click();
-press("#nv-home");
-
 assert.ok(JSON.parse(storage.get("xo-seen")).home > lastHomeVisit, "Home records its visit in the app's Since store");
 await checkSettingsPreferences(kernel, press);
 await checkConversationFileRoutes(kernel, press, flushFrames, key, (path) => {
@@ -125,7 +107,4 @@ assert.ok(githubSignal, "the visible panel checks for the project's GitHub remot
 assert.ok(artifactsSignal, "the app reads project artifacts");
 assert.ok(shellSignal, "the mounted Shells dock starts a cancellable status read");
 
-export {
-  launchpadAction, launchpadDialog, rules, worktrees, overviewRetirements,
-  launchpadOverview, removeOverviewListener,
-};
+export { rules, worktrees };

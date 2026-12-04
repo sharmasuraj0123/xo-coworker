@@ -158,14 +158,6 @@ export function answer(st, q) {
     c.seen = { seen_at: st.now, seen_seq: st.seq };
     return done(ok({ seen: c.seen }));
   }
-  if ((k = /^\/api\/deploy\/([^/]+)\/check$/.exec(p)) && m === "GET") {
-    const id = decodeURIComponent(k[1]);
-    if (!st.chats.some((c) => c.project === id)) return done(err(404, "not_found", "No such project"));
-    return done(ok({ schema: 1, project: id, state: "needs-agent", summary: "Needs preparing.", reasons: [{ what: "A Dockerfile", why: "Nothing builds an image yet" }], blockers: [], warnings: [], config: null, config_error: null,
-      fields: { name: { value: id, source: "the project folder" }, port: { value: null, source: "" }, health_path: { value: null, source: "default" }, env: [], repo: { full_name: null, remote: null, branch: "main", origin: null, new_repo_name: id }, size: { value: null, source: "the template's default" }, storage: { value: null, source: "none" } },
-      git: { repo: false, branch: null, head: null, deployed_head: null, origin_github: null },
-      prerequisites: { github_connected: false, github_source: null, launchpad_key: false, launchpad_cli: false }, running: null, last: null }));
-  }
   if ((k = /^\/api\/xo-projects\/([^/]+)\/changes$/.exec(p)) && m === "GET") {
     const id = decodeURIComponent(k[1]);
     return done(ok({ project_id: id, worktree: null, root: `/home/test/${id}`, base_ref: "HEAD", base_commit: "c0", base_source: "head", head_commit: "c0", computed_at: st.now, truncated: false, total_files: 0, files: [] }));

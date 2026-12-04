@@ -89,7 +89,7 @@
 .au-r.is-ok svg{color:var(--ok-text)}
 .au-r.is-need{color:var(--ink-2)}
 .au-r.is-need svg{color:var(--need)}
-.au-r.is-err svg{color:var(--danger)}
+.au-r.is-err svg{color:var(--err)}
 .au-more{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);color:var(--ink-4)}
 .au-more svg{width:var(--ic);height:var(--ic)}
 .au-more:hover,.au-more[aria-expanded="true"]{background:var(--fill-2);color:var(--ink)}
@@ -170,11 +170,11 @@ button.au-run:hover{background:var(--fill-1)}
 .au-run>svg{width:var(--ic);height:var(--ic);margin-top:calc((var(--lh-ui) - var(--ic)) / 2);color:var(--ink-5)}
 .is-need>.au-run>svg{color:var(--need)}
 .is-ok>.au-run>svg{color:var(--ok-text)}
-.is-err>.au-run>svg{color:var(--danger)}
+.is-err>.au-run>svg{color:var(--err)}
 .au-run-tile{background:var(--fill-2);color:var(--ink-4)}
 .is-need .au-run-tile{color:var(--need)}
 .is-ok .au-run-tile{color:var(--ok-text)}
-.is-err .au-run-tile{color:var(--danger)}
+.is-err .au-run-tile{color:var(--err)}
 .au-report{font:var(--fw-read) var(--fs-read)/var(--lh-read) var(--sans-read);color:var(--ink-2)}
 .au-run b{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
 .au-run small{display:block;font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}

@@ -459,35 +459,6 @@
   "/api/coworker/xo-projects/{project_id}/version": [
    "GET"
   ],
-  "/api/deploy/flow": [
-   "GET"
-  ],
-  "/api/deploy/sizes": [
-   "GET"
-  ],
-  "/api/deploy/{project}": [
-   "POST",
-   "DELETE"
-  ],
-  "/api/deploy/{project}/agent": [
-   "POST"
-  ],
-  "/api/deploy/{project}/apps": [
-   "GET"
-  ],
-  "/api/deploy/{project}/check": [
-   "GET"
-  ],
-  "/api/deploy/{project}/link": [
-   "POST",
-   "DELETE"
-  ],
-  "/api/deploy/{project}/preflight": [
-   "GET"
-  ],
-  "/api/deploy/{project}/watch": [
-   "GET"
-  ],
   "/api/doctor": [
    "GET"
   ],

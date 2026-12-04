@@ -61,10 +61,7 @@ test("neutral controls get their shape from a fill and keep the border clear thr
       || /data-theme="light"\]\s+\.gear\b/.test(sel)))));
 });
 
-test("Deploy, Done and Allow use the positive tint, and destructive buttons keep the danger tint", () => {
-  role(".tw-act.lp-btn", "background", "var(--ok-fill)");
-  transparentBorder(".tw-act.lp-btn");
-  noBorderColor(".tw-act.lp-btn:hover");
+test("Done and Allow use the positive tint, and destructive buttons keep the danger tint", () => {
   for (const selector of [".b-allow", ".b-done"]) {
     role(selector, "background", "var(--ok-fill)");
     role(`${selector}:hover`, "background", "var(--ok-fill-hover)");
@@ -80,7 +77,7 @@ test("card details use the UI text role", () => {
 });
 
 test("state tints do not bring back a coloured rim", () => {
-  const allowed = /\.btn-pri|\.is-pri|\.xd-send|\.lp-f\.is-bad|aria-invalid|\.av-w|\.drop-veil|\.dg-|\.sc-dot|\.m-you\.is-failed|\.pr-ic/;
+  const allowed = /\.btn-pri|\.is-pri|\.xd-send|aria-invalid|\.av-w|\.drop-veil|\.dg-|\.sc-dot|\.m-you\.is-failed|\.pr-ic/;
   const coloured = /--warn|--err|--danger|--accent|accent-rgb|245 166 35|230 131 136/;
   const rims = rules.filter(({ sel, declarations: rows }) => !allowed.test(sel)
     && rows.some(({ p, v }) => /^(border|border-color)$/.test(p) && coloured.test(v)));

@@ -13,7 +13,7 @@ import { canRestoreFocus } from "./control-focus.js";
 
 /** @import { Action, View, GitHubStatus, GitHubFlow, GithubAccountState } from "./accounts-types" */
 
-const NEEDS = ["repo", "workflow"];
+const NEEDS = ["repo"];
 
 /** @param {unknown} scopes */
 export function missingScopes(scopes) {
@@ -31,14 +31,13 @@ export function ghView(st, flow = null) {
     const who = `Signed in as @${st.username || "?"}${st.name ? ` (${st.name})` : ""}`;
     const miss = missingScopes(st.scopes);
     if (miss.includes("repo")) return { key: "partial", tone: "warn", line: `${who}, without access to private repositories. Sign in again to grant it.`, actions: [again(starting, true), OUT] };
-    if (miss.includes("workflow")) return { key: "partial", tone: "warn", line: `${who}, without permission to add workflows, so Launchpad can't deploy. Sign in again to grant it.`, actions: [again(starting, true), OUT] };
-    return { key: "in", tone: "ok", line: `${who}. XO clones private repositories and deploys to Launchpad with it.`, actions: [again(starting, false), OUT] };
+    return { key: "in", tone: "ok", line: `${who}. XO clones private repositories.`, actions: [again(starting, false), OUT] };
   }
   if (st.status === "failed") return { key: "unreachable", tone: "bad", line: `Can't reach GitHub. ${st.error || ""}`.trim(), actions: [{ id: "check", label: "Check again" }] };
   const gh = st.gh_login;
   const local = gh && gh.usable && gh.username ? ` This machine's gh is signed in as @${gh.username}: Sign in uses it.` : "";
   if (st.error) return { key: "expired", tone: "bad", line: `GitHub no longer accepts XO's sign-in.${local}`, actions: [signIn(starting)] };
-  return { key: "out", tone: "", line: `Not signed in. Sign in so XO can clone private repositories and deploy to Launchpad.${local}`, actions: [signIn(starting)] };
+  return { key: "out", tone: "", line: `Not signed in. Sign in so XO can clone private repositories.${local}`, actions: [signIn(starting)] };
 }
 
 /** @param {boolean} busy */
@@ -54,7 +53,7 @@ function rowHtml(state) {
     ? `<a class="btn btn-pri" href="${esc(/** @type {GitHubFlow} */ (state.flow).uri)}" target="_blank" rel="noopener" data-acct="open">${esc(a.label)}</a>`
     : `<button type="button" class="btn${a.pri ? " btn-pri" : ""}" data-acct="${a.id}"${a.busy ? ' aria-busy="true" aria-disabled="true"' : busyAttrs(`acct:${a.id}`)}>${esc(a.label)}</button>`;
   const ask = state.confirm
-    ? `<p class="acct-q">Sign out of GitHub? XO stops cloning private repositories and deploying until you sign in again.</p><div class="set-fa"><button type="button" class="btn" data-acct="keep">Stay signed in</button><button type="button" class="btn btn-danger" data-acct="out-yes"${busyAttrs("acct:out")}>Sign out</button></div>`
+    ? `<p class="acct-q">Sign out of GitHub? XO stops cloning private repositories until you sign in again.</p><div class="set-fa"><button type="button" class="btn" data-acct="keep">Stay signed in</button><button type="button" class="btn btn-danger" data-acct="out-yes"${busyAttrs("acct:out")}>Sign out</button></div>`
     : "";
   const code = v.key === "code" ? `<p class="acct-code"><b class="cp-code">${esc(/** @type {GitHubFlow} */ (state.flow).code)}</b><span class="set-note"><i class="spin" aria-hidden="true"></i> Waiting for GitHub…</span></p>` : "";
   return `<div class="set-row acct${ask || code ? " is-stack" : ""}" data-key="acct:github">` +

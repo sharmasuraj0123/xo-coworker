@@ -107,7 +107,6 @@ export const ICON = {
   plug: xi("plug"),
   ask: xi("question"),
   dot: xi("step-dot"),
-  deploy: xi("deploy"),
   github: xi("github"),
   person: xi("person"),
   container: xi("container"),

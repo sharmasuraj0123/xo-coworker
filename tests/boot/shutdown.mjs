@@ -17,10 +17,7 @@ import {
 import {
   mountedThreadObservers,
 } from "./thread-and-runs.mjs";
-import {
-  launchpadAction, launchpadDialog, rules, worktrees, overviewRetirements, launchpadOverview,
-  removeOverviewListener,
-} from "./launchpad-and-settings.mjs";
+import { rules, worktrees } from "./settings.mjs";
 const pagehide = (persisted) => window.dispatchEvent(Object.assign(new window.Event("pagehide"), { persisted }));
 const failedFromStage = (/** @type {string} */ id) => {
   const button = `#stage .ag-r[data-go="t:${id}"]`;
@@ -80,22 +77,23 @@ assert.ok(mainDecoration > 0, "the mounted main decoration watches typing and me
 assert.equal(keyboardLayerObservers.size, 1, "the keyboard layers observe modal visibility");
 setHeldStatusSignal(null);
 window.dispatchEvent(new window.Event("visibilitychange"));
+document.dispatchEvent(new window.Event("visibilitychange"));
 await new Promise(setImmediate);
 assert.ok(heldStatusSignal, "the mounted Storm starts a status read when visible again");
+const activeShellRead = shellSignal;
+assert.equal(activeShellRead?.aborted, false, "the Shells dock has a live read before pagehide");
 pagehide(true);
 assert.equal(stormSignal.aborted || heldStatusSignal.aborted, false, "the page cache keeps the Storm stream and status read alive");
 assert.equal(mainLatest.isConnected, true, "the page cache keeps the main conversation decoration");
 assert.equal(mainDecorationObservers.size, mainDecoration);
 assert.equal(mainFollowObservers.size, 1);
 assert.equal(keyboardLayerObservers.size, 1);
-launchpadAction.click();
-assert.equal(launchpadDialog.open, true, "the page cache keeps Launchpad's overview and dialog active");
 press("#attach");
 assert.equal(filePickerClicks, 2, "the page cache keeps the composer control live");
 assert.equal(rules.signal.aborted || worktrees.signal.aborted, false, "the page cache keeps both Settings readers live");
 assert.equal(githubSignal.aborted, false, "the page cache keeps GitHub's read live");
 assert.equal(artifactsSignal.aborted, false, "the page cache keeps the Artifacts read live");
-assert.equal(shellSignal.aborted, false, "the page cache keeps the Shells poll live");
+assert.equal(activeShellRead.aborted, false, "the page cache keeps the Shells poll live");
 assert.equal(shellRelocationObservers.size, 1, "the page cache keeps the Stage Shells observer live");
 assert.equal(threadDockObservers.size, mountedDockObservers.length);
 assert.equal(stageLayoutObservers.size, 2, "the page cache keeps Stage layout observations");
@@ -213,12 +211,6 @@ assert.equal(live.textContent, lastAnnouncement, "late writes do not announce in
 assert.equal(document.querySelector("#herald").textContent, lastNotice, "late writes do not replace a retired notice");
 assert.equal(app.dataset.conv, "unloaded", "late writes do not render");
 assert.equal(threadResolves.length, 2, "each Resolve write is sent exactly once");
-assert.equal(overviewRetirements, 1, "unloading releases the Launchpad overview click listener");
-launchpadOverview.removeEventListener = removeOverviewListener;
-assert.equal(launchpadDialog.isConnected, false, "unloading removes the Launchpad dialog");
-assert.equal(launchpadDialog.open, false);
-launchpadAction.click();
-assert.equal(launchpadDialog.open, false, "the retained overview cannot reopen its retired dialog");
 press("#attach");
 assert.equal(filePickerClicks, 2, "unloading releases the retained composer control");
 for (const id of settingsOwners) assert.equal(kernel.live(id), 0, `${id} disposed through the app`);

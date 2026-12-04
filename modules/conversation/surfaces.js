@@ -13,16 +13,16 @@ import { createLightbox } from "./lightbox.js";
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const conversationHeaderModule = {
   manifest: { id: "xo.conversation-header", version: "1.0.0", kernel: "^1.1.0", core: true, provides: ["conversationHeader"],
-    needs: ["world", "placeContext", "threadPresentation", "threadControls", "projectDescriptions", "projectIcons", "launchpad", "stage",
+    needs: ["world", "placeContext", "threadPresentation", "threadControls", "projectDescriptions", "projectIcons", "stage",
       "messageContext", "threadGroups", "threadMenu", "threadRuntime", "navigationState", "chats", "checklist"],
     optional: ["threadActions"] },
   activate(ctx) {
-    const project = ctx.use("projectIcons"), { LP, LW } = ctx.use("launchpad");
+    const project = ctx.use("projectIcons");
     const descriptions = ctx.use("projectDescriptions");
     /** @type {import("./header-types").MainHeader<import("../../shell/render-types").FrameNeeds[number]>} */
     const header = {
       ...ctx.use("placeContext"), ...ctx.use("threadPresentation"), threadControls: ctx.use("threadControls"),
-      description: (id) => descriptions.get(id), world: ctx.use("world"), ...project, LP, LW, STAGE: ctx.use("stage"), places: ctx.places,
+      description: (id) => descriptions.get(id), world: ctx.use("world"), ...project, STAGE: ctx.use("stage"), places: ctx.places,
       emit: ctx.emit, convHost: ctx.use("messageContext").convHost,
       threadCounts: ctx.use("threadGroups").threadCounts, threadMenuHtml: ctx.use("threadMenu"), rtTag: ctx.use("threadRuntime").rtTag,
       location: ctx.use("navigationState"), CH: ctx.use("chats"), checklistRender: ctx.use("checklist").render,

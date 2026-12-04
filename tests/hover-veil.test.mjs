@@ -14,9 +14,6 @@ t("no hover paints a solid --fill-1 or --fill-2", () => {
   }
   assert.deepEqual(bad, []);
 });
-t("Launchpad's row hover is the veil", () => {
-  assert.match(read("modules/launchpad/page.css"), /button\.lqp-app:hover\{background-image:linear-gradient\(var\(--hover-fill\),var\(--hover-fill\)\)\}/);
-});
 t("More shows a chevron, hidden on the folded rail", () => {
   assert.match(read("index.html"), /id="nv-more"[^>]*>.*<span class="nr-name">More<\/span><span class="nr-chev" aria-hidden="true"><\/span><\/button>/);
   assert.match(read("shell/sidebar.css"), /\.side-folded :is\([^)]*\.nr-chev[^)]*\)\{display:none\}/);
@@ -24,14 +21,8 @@ t("More shows a chevron, hidden on the folded rail", () => {
 t("More lists places, not Settings' pages; the editor still lists every place", () => {
   const app = read("shell/rail/side.js");
   for (const id of ["routing", "rules", "worktrees", "keys"]) assert.match(app, new RegExp(`\\{ set: true, id: "${id}"`));
-  for (const id of ["launchpad", "runtimes"]) assert.match(app, new RegExp(`\\{ id: "${id}"`));
-  assert.ok(app.indexOf('{ id: "launchpad"') < app.indexOf('{ id: "runtimes"'), "Launchpad first");
+  assert.match(app, /\{ id: "runtimes"/);
   assert.match(app, /const rest = b\.order\.filter\(\(id\) => !b\.shown\.includes\(id\)\)\.map\(\(id\) => SIDE\.byId\(id\)\)\.filter\(\(p\) => !p\.set\);/);
   assert.match(app, /b\.order\.map\(\(id\) => \{ const p = SIDE\.byId\(id\), on = b\.shown\.includes\(id\);/, "the editor maps every place");
-});
-t("Launchpad's not-yet list shares one button column across its rows", () => {
-  const css = read("modules/launchpad/page.css");
-  assert.match(css, /\.lqp-off\{display:grid;grid-template-columns:var\(--tile-xl\) minmax\(0,1fr\) auto;/);
-  assert.match(css, /\.lqp-off \.lqp-app\{grid-column:1\/-1;grid-template-columns:subgrid\}/);
 });
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

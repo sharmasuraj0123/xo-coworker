@@ -107,7 +107,7 @@
   --fill-theme-track-on:var(--switch-on);
   --map-dot:var(--fill-4);   /* a folder's dot on the Map */
   --switch-on:color-mix(in srgb,var(--accent-fill) 55%,var(--sb-bg-3));
-  --field-bg:var(--fill-1); --field-line:var(--line); --field-line-focus:rgba(var(--accent-rgb),.8); --field-px:var(--s-3);
+  --field-bg:var(--fill-1); --field-line:var(--line); --field-line-focus:rgba(var(--accent-rgb),.8);
   /* words in a status hue: amber that must read as text, a project needing you, a diff's lines, a danger's facts */
   --warn-text:var(--warn); --need-text:color-mix(in srgb,var(--warn) 22%,var(--ink)); --ink-project-attention:initial;
   --add-text:#B8E68E; --del-text:#F0A6AA; --danger-text:#F0B3B6;
@@ -115,7 +115,7 @@
   --e-glance:var(--accent); --e-decide:#D6D6D6; --e-think:var(--violet); --coord:var(--violet);
   /* Coordinator names and marks use the same violet in every view. */
   --coord-ink:color-mix(in srgb,var(--coord) 72%,var(--ink-3)); --coord-ring:color-mix(in srgb,var(--coord) 60%,var(--line));
-  --work:var(--info); --need:var(--warn); --danger:var(--err);
+  --work:var(--info); --need:var(--warn);
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --sans-read:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -140,7 +140,6 @@
   --comp-ctl:var(--h-ctl); --comp-in:calc(var(--r-card) - var(--comp-ctl) / 2); /* the composer's corner circles, and the inset that makes them concentric */
   --glass-blur:blur(18px) saturate(1.4);
   --r-menu:var(--r-lg); --menu-pad:var(--s-1); --menu-row:var(--h-ctl); --menu-w:calc(6 * var(--h-ctl));
-  --win-w:calc(32 * var(--h-ctl)); --win-h:calc(20 * var(--h-ctl)); --win-side:calc(7 * var(--h-ctl)); --row-k:calc(5 * var(--h-ctl));
   --r-pop-row:calc(var(--r-menu) - var(--menu-pad) - 1px); /* a menu row inside its popover's padding and 1 px line */
   --r-lg-in:calc(var(--r-lg) - 1px);
   /* every card in the conversation column shares one corner; what sits inside one takes --r-block-in less its inset */
@@ -162,7 +161,6 @@
   --mark-sm:var(--s-3);
   /* Icons use the standard size, with smaller metadata and larger phone-bar sizes. */
   --mask-working:url(/core/ui/icons/source/xo/e-state-marks/state-working.svg) center/contain no-repeat; --mask-load:url(/core/ui/icons/source/xo/n-people-status-and-time/spinner.svg) center/contain no-repeat; --mask-needs:url(/core/ui/icons/source/xo/e-state-marks/state-needs-you.svg) center/contain no-repeat;
-  --mask-done:url(/core/ui/icons/source/xo/e-state-marks/state-done.svg) center/contain no-repeat; --mask-failed:url(/core/ui/icons/source/xo/e-state-marks/state-failed.svg) center/contain no-repeat;
   --mask-dot:url(/core/ui/icons/source/xo/d-things-and-kinds/step-dot.svg) center/480% no-repeat; --mask-stop:url(/core/ui/icons/source/xo/c-actions/stop.svg) center/200% no-repeat;
   --mask-warn:url(/core/ui/icons/source/xo/d-things-and-kinds/warning.svg) center/contain no-repeat; --mask-next:url(/core/ui/icons/source/xo/b-arrows-and-chevrons/arrow-right.svg) center/contain no-repeat;
   --ic-xs:12px; --ic-sm:14px; --ic-base:16px; --ic:var(--ic-base); --ic-lg:20px;
@@ -226,7 +224,7 @@
   --slide-undo-entry:-24px; --slide-confirm-exit:-8px; --slide-cancel-exit:-18px; --shift-hover-chevron:3px;
   --ic-approval-stamp:84px; --w-effort-label:96px; --w-decision-attribution:84px; --w-empty-state-mark:58px;
   --s-touch-extension:-8px; --s-notice-touch-extension:-12px; --h-folder-touch-action:28px;
-  --s-model-chip-phone:var(--inset-row-compact); --s-launchpad-readonly-phone:10px; --s-sidebar-row-phone:5px;
+  --s-model-chip-phone:var(--inset-row-compact); --s-sidebar-row-phone:5px;
   --r-segment-inset:2px; --offset-inside-focus-ring:-2px; --r-thread-state-mark:var(--h-thread-state-mark);
   --w-file-card-min:260px; --h-file-card:56px; --s-file-card-start:10px; --s-file-card-label-gap:2px; --s-file-card-open-gap:6px;
   --s-message-files-top:6px; --w-message-files:560px; --w-message-file-min:220px;

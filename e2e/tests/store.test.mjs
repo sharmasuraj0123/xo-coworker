@@ -128,13 +128,6 @@ await test("over HTTP: the app's files, the API, and a stream that opens with a 
   } finally { await sp.close(); }
 });
 
-await test("a seeded project's deploy check says it needs preparing; another project's is a 404", () => {
-  const st = createStore(basic);
-  const c = record(ask(st, "GET", "/api/deploy/demo/check").answer.body);
-  assert.equal(c.project, "demo");
-  assert.equal(c.state, "needs-agent");
-  assert.equal(ask(st, "GET", "/api/deploy/nope/check").answer.status, 404);
-});
 
 await test("a read the seed doesn't answer is a 404 and kept, so the case fails on it", () => {
   const st = createStore({});

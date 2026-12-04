@@ -7,7 +7,6 @@ const { createPanelThreadOpener } = await import("../shell/panel/thread-navigati
 const { prepareStageNavigation } = await import("../shell/panel/navigation.js");
 const { createNavigation } = await import("../shell/navigation.js");
 const { createNavigationState } = await import("../shell/navigation-state.js");
-const connectorReplies = JSON.parse(readFileSync(new URL("../core/platform/tests/fixtures/connector-responses.json", import.meta.url)));
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log("  ok  " + name); } catch (e) { console.error("  FAIL " + name + "\n" + e.message); process.exitCode = 1; } };
@@ -101,7 +100,6 @@ Object.assign(globalThis, {
   async fetch(input) {
     const path = new URL(input, location.href).pathname;
     if (path === "/api/chat/stream") return new Response(body);
-    if (path === "/api/deploy/demo/check") return Response.json({ ...connectorReplies.check, state: "needs-agent" });
     if (path === "/api/terminal/status") return Response.json({
       enabled: false, reason: "off in tests", max_sessions: 0, detached_ttl_seconds: 0, running: 0, attached: 0,
     });
@@ -192,19 +190,4 @@ press("[data-stage-toggle]");
 await until(second);
 handoff(second, "the Stage row from a thread");
 
-addThread("deploy-thread", "Deploy to Launchpad");
-press("#side [data-go='p:demo']");
-await until("[data-lp-open]");
-press("[data-lp-open]");
-const launchpadThread = '#lq [data-lp="thread"][data-go="t:deploy-thread"]';
-await until(launchpadThread);
-const launchpad = app.querySelector("#lq");
-assert.equal(launchpad.open, true, "the project Launchpad opens");
-const launchpadHandoff = [];
-launchpad.addEventListener("click", () => {
-  launchpadHandoff.push([launchpad.open, app.querySelector("#app").dataset.conv, app.activeElement === scroller]);
-}, { once: true });
-press(launchpadThread);
-assert.deepEqual(launchpadHandoff, [[false, "t:deploy-thread", true]],
-  "the Launchpad thread action closes its dialog, opens the requested conversation, and focuses it synchronously");
 stream.close();

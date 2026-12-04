@@ -1,34 +1,12 @@
-// Launchpad and the Shells dock against a static server and in-page mocks: W.start(), then W.open(browser, base, opts).
+// The Shells dock against a local static server and in-page mocks.
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path");
+const fs = require("fs");
 
 const PW = process.env.PLAYWRIGHT_CORE || "/tmp/pw/node_modules/playwright-core";
 const { chromium } = require(PW);
 const EXE = process.env.CHROME || `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell`;
-const { install: installLaunchpad, SCENARIOS } = require("../fixtures/mockspace-harness.cjs");
 
-const ROOT = path.resolve(__dirname, "..", "..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".woff2": "font/woff2", ".wasm": "application/wasm", ".ico": "image/x-icon" };
-// a stream a test writes to as it goes (Launchpad's /watch, routed here): SSE.push(event, end)
-const SSE = { clients: [], head: [], push(ev, end = false) { for (const c of this.clients) { c.write(`data: ${JSON.stringify(ev)}\n\n`); if (end) c.end(); } if (end) this.clients = []; } };
-
-function serve() {
-  const server = http.createServer((q, s) => {
-    let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
-    if (p === "/__sse") {
-      s.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
-      for (const ev of SSE.head) s.write(`data: ${JSON.stringify(ev)}\n\n`);
-      SSE.clients.push(s); q.on("close", () => { SSE.clients = SSE.clients.filter((c) => c !== s); });
-      return;
-    }
-    if (p === "/") p = "/index.html";
-    const f = path.join(ROOT, p);
-    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
-    s.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": "no-store" });
-    fs.createReadStream(f).pipe(s);
-  });
-  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
-}
+const { serve } = require("../fixtures/browser-static-server.cjs");
 
 const NOW = new Date().toISOString();
 const chat = (id, kind, project) => ({ id, kind, project, project_pid: project ? `pid_${project}` : null, created_at: NOW, settings: {}, retired_at: null, routing: null, pin: { agent: null, model: null, effort: null }, seen: null });
@@ -74,8 +52,6 @@ function mockApi(W) {
     const json = (o, status = 200) => r.fulfill({ status, contentType: "application/json", body: JSON.stringify(o) });
     // a test's own answer first: it answers through the json it's handed (then nothing else does), or returns
     if (W.api) { let took = false; await W.api(r, m, p, (o, status) => { took = true; return json(o, status); }, u); if (took) return; }
-    if (p.startsWith("/api/connectors/github/") && W.launchpad) return r.fallback(); // GitHub's device flow: mockspace answers
-    if (p.startsWith("/api/deploy/")) return W.launchpad ? (W.onDeploy ? W.onDeploy(r, m, p) : r.fallback()) : json({ detail: { code: "not_found", message: "no deploys here" } }, 404);
     if (p === "/api/chat/stream") return new Promise(() => {}); // held open: a live stream with nothing to say
     // shells
     if (p === "/api/terminal/status") return json(W.shells ? { enabled: true, reason: null, max_sessions: 8, detached_ttl_seconds: 86400, running: W.terms.filter((t) => t.status === "running").length, attached: 0 } : { enabled: false, reason: "off here", max_sessions: 0, detached_ttl_seconds: 0, running: 0, attached: 0 });
@@ -145,14 +121,14 @@ async function start() {
   return { browser, base, server, close: async () => { await browser.close(); server.close(); } };
 }
 
-/** A page of the app in this world; opts: width, height, theme, dpr, launchpad scenario, shells, terms, motion, and W fields. */
+/** A page of the app in this world; opts: width, height, theme, dpr, shells, terms, motion, and W fields. */
 async function open(browser, base, opts = {}) {
   const { width = 1440, height = 900, theme = "dark", dpr = 1, motion = "no-preference" } = opts;
   const phone = width <= 760;
   const W = { base, shells: true, seq: 0, sockets: [], closed: [], ...opts };
   W.terms = (SHELL_SETS[opts.terms || "none"] || SHELL_SETS.none)();
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, reducedMotion: motion, isMobile: phone, hasTouch: phone });
-  await ctx.addInitScript(([t, sh]) => { try { localStorage.setItem("cv-theme", t); localStorage.removeItem("xo-stage"); localStorage.removeItem("xo-lp-state"); localStorage.removeItem("xo-shells-dock"); sessionStorage.removeItem("xo-shells"); if (sh) sessionStorage.setItem("xo-shells", JSON.stringify(sh)); } catch { /* */ } }, [theme, opts.shellsSession || null]);
+  await ctx.addInitScript(([t, sh]) => { try { localStorage.setItem("cv-theme", t); localStorage.removeItem("xo-stage"); localStorage.removeItem("xo-shells-dock"); sessionStorage.removeItem("xo-shells"); if (sh) sessionStorage.setItem("xo-shells", JSON.stringify(sh)); } catch { /* */ } }, [theme, opts.shellsSession || null]);
   // the clipboard answers as a real one would: granted (W.clip = "ok"), refused ("deny"), or absent ("none")
   await ctx.addInitScript(([mode]) => {
     window.__clip = [];
@@ -179,12 +155,8 @@ async function open(browser, base, opts = {}) {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  if (W.launchpad) await installLaunchpad(page, W.launchpad);
   await page.route("**/*", mockApi(W));
   await mockSockets(page, W);
-  await page.route("**/js/app.js", async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()) + "\nwindow.__t={S,world,go,LP};" }); });
-  // test hook, in the page only (the file on disk is untouched): Launchpad's reads, to drive their completion order
-  await page.route("**/modules/launchpad/launchpad.js", async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace("\n  return {\n    mount, paint,", "\n  window.__lp = { load, preflight };\n  return {\n    mount, paint,") }); });
   await page.goto(base + "/");
   await page.waitForSelector('[data-go="p:demo"]');
   page.errors = errors;
@@ -192,14 +164,4 @@ async function open(browser, base, opts = {}) {
   return page;
 }
 
-const toProject = (page) => page.evaluate(() => window.__t.go("p:demo"));
-const toThread = (page) => page.evaluate(() => window.__t.go("t:t_demo"));
-/** The Launchpad section, open: from the header's Deploy. */
-async function openLaunchpad(page, where = "project") {
-  if (where === "thread") await toThread(page); else await toProject(page);
-  await page.waitForSelector("[data-lp-open]");
-  await page.locator("[data-lp-open]").first().click();
-  await page.waitForSelector(".fr-lp .lp");
-}
-
-module.exports = { start, open, toProject, toThread, openLaunchpad, SSE, SCENARIOS, THREAD, BANNER };
+module.exports = { start, open };

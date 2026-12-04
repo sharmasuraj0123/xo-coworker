@@ -202,8 +202,6 @@ Object.assign(globalThis, {
       heldStatusSignal = init?.signal;
       return lateStatus.promise;
     }
-    if (path === "/api/deploy/demo/check") return Response.json(connectorReplies.check);
-    if (path === "/api/deploy/demo/preflight") return Response.json(connectorReplies.preflight);
     if (path === "/api/config/workspace") return Response.json({ default: "home", roots: { home: "/home/test" } });
     if (path === "/api/connectors/github/status") { createGithubSignal = init?.signal; return createGithubRead.promise; }
     if (path === "/api/xo-projects" && init?.method === "POST") {

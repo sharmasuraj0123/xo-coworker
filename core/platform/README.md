@@ -21,7 +21,7 @@
 | `storage.js` | The only way to browser storage: `read`, `write`, `erase`, with failures reported. | no |
 | `cache.js`, `latest.js` | `createLru` (a bounded cache) and `latest` (a refresh that cancels the one it replaces). | no |
 | `api.js`, `project-api.js` | The client for xo-space's routes. | through `http.js` |
-| `response.js`, `response-fields.js`, `*-response.js`, `*-responses.js`, `launchpad-stream.js` | Typed readers that check each server response before it is used (`requestChecked`), and their field checks. | through `http.js` |
+| `response.js`, `response-fields.js`, `*-response.js`, `*-responses.js` | Typed readers that check each server response before it is used (`requestChecked`), and their field checks. | through `http.js` |
 | `failure.js` | `createFailureSurface`: groups failure reports into one line with bounded details. | no |
 | `gesture-motion.js` | `glide`, `follow`, `unstyle`: the motion under touch gestures. | no |
 | `dom.js`, `viewport.js`, `calendar.js`, `relative-time.js`, `words.js`, `style-token.js` | Small helpers: element lookup, the phone media query, days, relative time, counted words, a token's computed value. | no |
@@ -37,4 +37,4 @@ Import the side-effect files by their own path, never through `index.js`, so loa
 
 `tests/*.test.mjs`, run by `node tests/run.mjs`. `exports-used.test.mjs` fails when an export here has no importer.
 
-`routes-contract.test.mjs` drives every route the client has (`api.js`'s `api` and its attachment helpers; a module checks its own client the same way in its tests, as `modules/launchpad/tests/routes-contract.test.mjs` does) with fetch faked. Each request's method and path must be in `tests/fixtures/openapi-routes.json`, which is xo-space's `/openapi.json` reduced to each path's methods. Refresh that snapshot with `node tools/openapi/snapshot.mjs` (one GET from 127.0.0.1:5002, or the base given as its argument); a route xo-space drops then fails the test, not the owner.
+`routes-contract.test.mjs` drives every route the client has (`api.js`'s `api` and its attachment helpers) with fetch faked. Modules check their own clients the same way. Each request's method and path must be in `tests/fixtures/openapi-routes.json`, which is xo-space's `/openapi.json` reduced to each path's methods. Refresh that snapshot with `node tools/openapi/snapshot.mjs` (one GET from 127.0.0.1:5002, or the base given as its argument); a route xo-space drops then fails the test, not the owner.

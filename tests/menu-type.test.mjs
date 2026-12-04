@@ -7,7 +7,7 @@ import { resolveValue, valuesFor } from "./lib/css-snapshot.mjs";
 test("menu rows use the 14/20 interface type", () => {
   assert.equal(resolveValue("var(--fs-ui)/var(--lh-ui)"), "14px/20px");
   const menus = [
-    ".at-list li", ".iq-h h2", ".lp-menu button", ".dd-row", ".lp-mn :is(button,a)",
+    ".at-list li", ".iq-h h2", ".lp-menu button", ".dd-row",
     ".vw-menu :is([role=menuitem],[role=menuitemradio])", ".fl-menu button",
   ];
   for (const selector of menus) {

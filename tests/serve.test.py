@@ -662,7 +662,7 @@ class StaticCaching(unittest.TestCase):
 
     def test_modular_imports_are_served_with_the_same_version(self):
         version = serve.tree_version()
-        for relative in ("boot.js", "shell/frame.js", "core/ui/tokens.css", "modules/launchpad/window.css", "modules/home/skeleton.js", "modules/conversation/main-decoration.js"):
+        for relative in ("boot.js", "shell/frame.js", "core/ui/tokens.css", "modules/chats/project-settings.css", "modules/home/skeleton.js", "modules/conversation/main-decoration.js"):
             with self.subTest(path=relative):
                 status, headers, body = fetch(f"/v/{version}/{relative}")
                 self.assertEqual(status, 200)

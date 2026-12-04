@@ -5,7 +5,7 @@ import { xi, hasIcon } from "../../core/ui/icons/icon.js";
 
 // Order breaks ties (earlier wins); a name's keyword of 4+ letters also counts inside a run-together word ("agentadvisory").
 const CLASSES = [
-  ["deploy", "deploy deployment deploys release releases ship shipping rollout launchpad hosting ci cd"],
+  ["deploy", "deploy deployment deploys release releases ship shipping rollout hosting ci cd"],
   ["research", "research researching study studies investigation investigate explore exploration survey literature findings"],
   ["hardware", "firmware hardware chip chips embedded device devices iot robot robotics sensor sensors kernel computer computers silicon"],
   ["swarm", "swarm swarms hub cluster mesh distributed orchestration orchestrator fleet federation"],

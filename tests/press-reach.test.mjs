@@ -115,10 +115,9 @@ const custom = {
     && !has((selector) => /^\.b-hold\.(?:is-holding|tense)$/.test(selector), "box-shadow"),
   ".theme": () => track("active", 28),
   ".switch": () => track("active", 28),
-  ".tw-act.lp-btn": () => activeFill(".tw-act.lp-btn", "background", "var(--ok-fill-press)"),
   ".lk:not(.lk-in)": () => declarationsFor(".lk-out:active", "opacity").some(({ value }) => resolveValue(value) === ".7"),
-  ":is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all)": () =>
-    activeFill(":is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.lp-ln,.shl-all)", "opacity", ".7"),
+  ":is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all)": () =>
+    activeFill(":is(.vw-cut-dl,.wsh-home,.cp-link,.fl-link,.shl-all)", "opacity", ".7"),
   ".prow": () => has(":root:root .side :is(.nrow,.prow):active", "background-image", pressGradient + ",linear-gradient(var(--hover-fill)")
     && has(":root:root .side :is(.nrow,.prow):not([role=menuitem]):hover", "background-image", "linear-gradient(var(--hover-fill)"),
   ".nrow": () => has(":root:root .side :is(.prow.busy,.prow.needs,.prow.is-on,.nrow.is-on):active",

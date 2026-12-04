@@ -73,7 +73,7 @@ test("the composer, bubbles and tables use reading type", () => {
 });
 
 test("menus and the model picker share the interface and meta roles", () => {
-  const menus = /^(?:\.iq-|\.tw-menu|\.vw-menu|\.dd-(?:menu|row)|\.lp-mn|\.fl-menu|\.side-pop)/;
+  const menus = /^(?:\.iq-|\.tw-menu|\.vw-menu|\.dd-(?:menu|row)|\.fl-menu|\.side-pop)/;
   for (const rule of rules.filter((candidate) => menus.test(candidate.sel))) {
     for (const declaration of rule.declarations.filter(({ p }) => p === "font" || p === "font-size")) {
       const parts = valueTokens(declaration.v).map(({ text }) => text);
