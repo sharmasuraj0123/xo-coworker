@@ -92,6 +92,27 @@ assert.match(painted, /us-total">3</);
 assert.match(painted, /tokens in 30 days/);
 page.dispose();
 
+let runtimesFail = false;
+const flaky = createUsagePage({ paint: (_, html) => { painted = html; } }, {
+  runtimes: async () => { if (runtimesFail) throw new Error("offline"); return source.runtimes(); },
+  usage: source.usage,
+});
+void flaky.open();
+await turns();
+await settle("claude_code:30", 7);
+await settle("codex:30", 0);
+const flakyPick = (days) => flaky.click({ closest: (sel) => (sel === "[data-us-days]" ? { getAttribute: () => String(days) } : null) });
+flakyPick(7);
+await turns();
+runtimesFail = true;
+flakyPick(90);
+await turns();
+assert.match(painted, /set-err/, "a failed read of the runtimes says so");
+assert.doesNotMatch(painted, /Reading each runtime|Still reading|Reading the last/, "and nothing is left reading after it");
+await settle("claude_code:7", 1);
+await settle("codex:7", 1);
+flaky.dispose();
+
 const fresh = createUsagePage({ paint: (_, html) => { painted = html; } }, source);
 void fresh.open();
 await turns();

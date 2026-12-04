@@ -36,7 +36,7 @@ export function createUsagePage(host, source) {
     reading?.abort();
     const ctl = reading = new AbortController(), signal = AbortSignal.any([scope.signal, ctl.signal]);
     const days = state.days, keep = !!state.parts?.length;
-    if (keep) state.refreshing = true;
+    if (keep) Object.assign(state, { refreshing: true, waiting: [] });
     else Object.assign(state, { parts: null, failed: [], signInNotes: [], waiting: [], stale: [], refreshing: false });
     render();
     /** Held with this read's numbers while the last board stays. @type {Pick<UsageState, "failed" | "signInNotes" | "stale">} */
