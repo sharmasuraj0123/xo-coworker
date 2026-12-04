@@ -7,7 +7,7 @@ import * as K from "../../core/platform/keys.js";
 /** @param {IntelState} P @param {ReturnType<typeof import("../../core/kernel/scope.js").createScope>} scope @param {InputOptions} options */
 export function bindIntelInput(P, scope, {
   pop, threadOf, deepPick, save, close, render, lookAt, setRuntime, stepBack, moveGo,
-  pickMove, route, done, pickModel, pickEffort, place, project,
+  pickMove, route, setPermission, done, pickModel, pickEffort, place, project,
 }) {
   /** Back to the first page, focus on the row that opened the one it leaves. */
   function back() {
@@ -50,6 +50,8 @@ export function bindIntelInput(P, scope, {
     if (mvp && P.mv) { if (waiting || P.mv.busy) return; P.mv.effort = mvp.dataset.mvp || null; render(); return; }
     const mvm = e.target.closest("[data-mvm]");
     if (mvm && P.mv) { if (waiting || P.mv.busy) return; pickMove(mvm.dataset.mvm); pop.querySelector(`[data-mvm="${CSS.escape(mvm.dataset.mvm)}"]`)?.focus({ preventScroll: true }); return; }
+    const pv = e.target.closest("[data-lperm]");
+    if (pv) { if (waiting || P.busy) return; void setPermission((/** @type {string} */ (P.session)), pv.dataset.lperm || null); return; }
     const r = e.target.closest("[data-lroute]");
     if (r) { if (waiting) return; const s = (/** @type {string} */ (P.session)); close(); route(s, r.dataset.lroute); return; }
     if (e.target.closest("[data-lauto]")) { const s = (/** @type {string} */ (P.session)); P.draft = null; save(s, { auto: true }, P.gen); close({ apply: false }); return; }

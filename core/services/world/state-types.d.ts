@@ -29,6 +29,8 @@ export interface WorldThread {
   resolvedAt: string | null;
   agentMs: number;
   pin: import("../../platform/chat-response-types.d.ts").Pin;
+  /** Its own permission mode, or null: it follows its project's. */
+  permissionMode: string | null;
   outputs: { name?: string; path?: string; type?: string; title?: string | null; bytes?: number | null }[];
   card: { title?: string; happened?: string; needs_you?: string; updated_at?: string };
   git: import("../../platform/record-response-types.d.ts").BranchReceipt | null;

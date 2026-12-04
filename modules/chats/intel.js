@@ -12,8 +12,12 @@ import { createIntelCatalog } from "./intel-catalog.js";
 import { createIntelReads, routerCatalog } from "./intel-reads.js";
 import { createIntelView } from "./intel-view.js";
 import { bindIntelInput } from "./intel-input.js";
+import { permOf, permMode } from "./intel-perm.js";
 
 /** @import { Draft, IntelChat, IntelCurrent, IntelError, IntelModel, IntelMove, IntelOptions, IntelPop, IntelState } from "./intel-types.js" */
+
+// a continuation that can go again as it is: the thread didn't stop in time, or its permission mode changed as it started
+const RETRY = new Set(["still_busy", "permissions_changed", "timeout"]);
 
 /** @param {IntelOptions} options */
 export function createIntel({ world, PROJ, onChange, record, onMoved, onProject = () => {}, simple = () => false }) {
@@ -144,6 +148,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
     P.open = true; P.session = s; P.anchor = anchor; P.returnTo = /** @type {HTMLElement | null} */ (document.activeElement); P.err = null; P.models = null; P.busy = false; P.rt = null; P.mv = null; P.full = false; P.draft = null; P.page = "root";
     P.saving = false;
     P.saveErr = null;
+    P.permSaved = false;
     if (failed.has(s)) { P.draft = (/** @type {Draft} */ (failed.get(s))); failed.delete(s); P.saveErr = "Your last choice here didn't save. It's still chosen: Done tries again."; }
     pop.hidden = false; pop.classList.remove("is-out");
     if (opts.rt) lookAt(opts.rt); else render();
@@ -280,16 +285,50 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
     } catch (err) {
       if (reads.effects.signal.aborted) return;
       mv.busy = false;
-      mv.retry = (/** @type {IntelError} */ (err)).code === "still_busy" || (/** @type {IntelError} */ (err)).code === "timeout" || (/** @type {IntelError} */ (err)).status === 0;
+      const e = /** @type {IntelError} */ (err);
+      mv.retry = RETRY.has(e.code || "") || e.status === 0;
       mv.err = (/** @type {IntelError} */ (err)).code === "still_busy" ? "The thread didn't stop in time. Nothing moved; try again." : (/** @type {IntelError} */ (err)).message;
       // its failure is said in the picker that started it, if that picker is still open on it
       if (P.open && P.session === s && P.mv === mv) { render(); pop.querySelector("[data-mv-go]")?.focus({ preventScroll: true }); }
     }
   }
 
+  /** null: a project back on Auto, a thread on its project's. @param {string} s @param {object} body */
+  async function patchPerm(s, body) {
+    const t = threadOf(s);
+    if (t) await api.patchThread(t.chatId, t.id, body);
+    else await api.patchChat((/** @type {IntelChat} */ (chatOfSession(s))).chatId, body);
+  }
+  /** From each thread's next turn: a turn under way ends in the old mode. @param {string} s @param {string | null} mode */
+  async function setPermission(s, mode) {
+    const pm = permOf(world, s);
+    if (!pm || P.busy) return;
+    const next = pm.kind === "project" && mode === "auto" ? null : mode; // a project's Auto is its default: cleared
+    const back = () => {
+      if (!P.open || P.session !== s) return;
+      P.page = "root"; render();
+      pop.querySelector('[data-lpage="perm"]')?.focus({ preventScroll: true });
+    };
+    if (next === pm.own) { back(); return; }
+    const was = pm.own;
+    const text = pm.kind === "thread"
+      ? `This thread ${next ? `runs ${permMode(next).name}` : `follows its project again: ${permMode(pm.project).name}`}, from its next turn`
+      : `${PROJ(s.slice(2))}'s threads: ${permMode(next).name}, from their next turn`;
+    P.busy = true; render();
+    try {
+      await order(s, () => patchPerm(s, { permission_mode: next }));
+      await world.act.refresh?.();
+      record(s, { text, undo: async () => { await patchPerm(s, { permission_mode: was }); await world.act.refresh?.(); onChange(); } });
+      if (P.open && P.session === s) P.permSaved = true;
+    } catch (err) { record(s, { text: `Nothing changed: ${(/** @type {IntelError} */ (err)).message}`, refused: true }); }
+    P.busy = false;
+    onChange();
+    back();
+  }
+
   bindIntelInput(P, reads.effects, {
     pop, threadOf, deepPick, save, close, render, lookAt, setRuntime, stepBack, moveGo,
-    pickMove, route, done, pickModel, pickEffort, place,
+    pickMove, route, setPermission, done, pickModel, pickEffort, place,
     project() { const s = (/** @type {string} */ (P.session)); close({ restore: false }); onProject(s.slice(2)); },
   });
 

@@ -86,6 +86,7 @@ export function installThreads(ctx) {
       sessionId: r.session_id || null, sessionState: sstate,
       session: r.session || null, paused: (r.session && r.session.paused) || null,
       resolvedAt: r.resolved_at || null, agentMs: r.agent_ms || 0, pin: r.pin || {}, runs: r.runs || null,
+      permissionMode: r.permission_mode ?? null,
       outputs: r.outputs || [], card,
       // a newer backend: one past-tense sentence of what it did, and its branch's git state (null until read)
       summary: r.summary || null, git: r.git || null,

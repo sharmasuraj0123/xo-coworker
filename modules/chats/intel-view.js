@@ -6,6 +6,7 @@ import { xi, stateMark } from "../../core/ui/icons/icon.js";
 import { rtName, rtMark } from "../../core/services/runtimes.js";
 import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
 import { createIntelPages, PIPS, PROJECT, item, pageHead } from "./intel-pages.js";
+import { permOf, permPage, permWords } from "./intel-perm.js";
 
 /** @import { IntelCurrent, IntelModel, IntelMove, IntelState, Routing, ViewOptions } from "./intel-types.js" */
 
@@ -74,6 +75,8 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
     const show = (head, body) => { redraw(pop, head + body); place(); };
     if (page === "rt" && rc.multi) return show(pageHead("Runtime", ""), runtimePage(s, rc));
     if (page === "route" && kind === "workspace") return show(pageHead("Routing", "Who reads a new message first"), routingHtml(s, c));
+    const pm = permOf(world, s);
+    if (page === "perm" && pm) return show(pageHead("Permissions", kind === "thread" ? "for this thread" : "for its threads"), permPage(pm, P.busy || P.saving ? WAIT : ""));
     /** @param {string | null} m @param {string | null} e */
     const nowWords = (m, e) => `<b>${esc(m ? nameOf(m) : "its default model")}${e ? ` · ${esc(effortWord(e))}` : ""}</b>`;
     if (kind === "thread") {
@@ -90,6 +93,7 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
     const rtWords = rc.on === "auto" ? "Auto" : `${rtMark(/** @type {string} */ (rc.on)) || ""}${esc(rtName(rc.on))}`;
     if (rc.multi) rows.push(item("rt", "Runtime", rtWords, P.busy ? WAIT : ""));
     if (kind === "workspace") rows.push(item("route", "Routing", esc(routeWord(c)), wait));
+    if (pm) rows.push(item("perm", "Permissions", permWords(pm), P.busy ? WAIT : wait));
     if (rows.length) html += `<div class="iq-items" data-key="items" role="group" aria-labelledby="iq-hh">${rows.join("")}</div>`;
     html += !models ? `<p class="iq-rl" data-key="reading"><i class="spin" aria-hidden="true"></i> Reading the models…</p>`
       : modelList(kind, d, wait) + (efs.length ? thinkHtml(efs, d, wait) : "");
@@ -97,6 +101,7 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
     const changed = draftChanged(s);
     if (changed) html += (P.saveErr ? `<p class="iq-err" role="alert">${esc(P.saveErr)}</p>` : "") + `<footer class="iq-f"><span>${P.saving ? "Saving…" : "From the next turn · Esc cancels"}</span><button type="button" class="iq-done" data-ldone${P.saving ? ' aria-busy="true" aria-disabled="true"' : ""}>${P.saving ? "Saving…" : "Done"}</button></footer>`;
     else if (kind === "thread" && c.pinned) html += `<footer class="iq-f"><span>Applies from the next turn.</span><button type="button" class="iq-back" data-lauto>Default model</button></footer>`;
+    else if (P.permSaved) html += `<footer class="iq-f"><span>Applies from the next turn.</span></footer>`;
     redraw(pop, html);
     place();
   }

@@ -45,7 +45,7 @@ export type Session = Omit<SessionRecord, "seq"> & {
   sub?: boolean;
   permission_mode?: string | null;
 };
-export type Project = Pick<ChatRecord, "id" | "pin"> & { chatId: string; hasChat?: boolean };
+export type Project = Pick<ChatRecord, "id" | "pin"> & { chatId: string; hasChat?: boolean; permissionMode?: string | null };
 export type ClosedReview = { state: "withdrawn" | "expired"; reason: string | null; why: string; at: number };
 
 export type Reducer = (ctx: Ctx, env: NonNullable<Frame["envelope"]>, d: Row, tid: string | null, type: string) => void;

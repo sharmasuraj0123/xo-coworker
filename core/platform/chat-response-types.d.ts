@@ -27,6 +27,8 @@ export interface ChatRecord {
   routing?: Router | null;
   pin?: Pin | null;
   seen?: Seen | null;
+  /** auto | auto_xo | skip: the project's permission mode ("auto" when unset). */
+  permission_mode?: string | null;
 }
 
 export interface SessionFields extends Pin {
@@ -55,6 +57,8 @@ export interface SessionRecord extends SessionFields {
 
 export interface ThreadRecord {
   ts: string;
+  /** auto | auto_xo | skip, or null: it follows its project's. */
+  permission_mode?: string | null;
   chat_id?: string;
   title?: string | null;
   label?: string | null;

@@ -30,6 +30,7 @@ function projectOfChat(c, previous) {
   return {
     ...previous, id, name: c.kind === "workspace" ? "Workspace" : id, kind: c.kind || "project",
     chatId: c.id, pid: c.project_pid || null, routing: c.routing || null, pin: c.pin || null, hasChat: true,
+    permissionMode: c.permission_mode ?? null,
   };
 }
 
@@ -80,6 +81,7 @@ export function installLoad(ctx) {
       ctx.soon();
     } else if (current) {
       if ("routing" in d) current.routing = d.routing ?? null;
+      if ("permission_mode" in d) current.permissionMode = d.permission_mode ?? null;
       if (["agent", "model", "effort"].some((key) => key in d)) current.pin = mergeChat({ id: d.id, pin: current.pin }, d).pin;
       ctx.emit();
     }

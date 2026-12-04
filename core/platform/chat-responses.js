@@ -27,7 +27,8 @@ export const isSeenAck = (value) => isResponseObject(value) && isSeen(value.seen
 
 /** @param {unknown} value @returns {value is Wire.ChatRecord} */
 export const isChat = (value) => isResponseObject(value) && typeof value.id === "string" && isPin(value)
-  && optionalText(value.kind) && [value.project_pid, value.project, value.created_at, value.retired_at].every(textOrNone)
+  && optionalText(value.kind) && [value.project_pid, value.project, value.created_at, value.retired_at,
+    value.permission_mode].every(textOrNone)
   && (value.settings === undefined || isResponseObject(value.settings)) && (value.routing == null || isRouter(value.routing))
   && (value.pin == null || isPin(value.pin)) && (value.seen == null || isSeen(value.seen));
 
@@ -68,7 +69,7 @@ export function isThread(value) {
     && optionalText(value.chat_id) && optionalText(value.state)
     && (value.session == null || isSessionFields(value.session)) && (value.pin == null || isPin(value.pin))
     && optionalFlag(value.busy) && optionalFlag(value.can_delete)
-    && [value.activity, value.wait_reason, value.continued_from, value.continued_in].every(textOrNone)
+    && [value.activity, value.wait_reason, value.continued_from, value.continued_in, value.permission_mode].every(textOrNone)
     && numberOrNone(value.agent_ms) && (value.card == null || isThreadCard(value.card))
     && (value.runs == null || isResponseObject(value.runs)
       && [value.runs.running, value.runs.waiting, value.runs.total].every(optionalNumber))
