@@ -46,7 +46,7 @@ export type SkillPreview = {
   skills: PreviewSkill[];
 };
 
-export type LinkOutcome = "linked" | "already_installed" | "no_home" | "not_linked" | "failed";
+export type LinkOutcome = "linked" | "already_installed" | "conflict" | "no_home" | "not_linked" | "failed";
 export type SkillLinks = Record<string, LinkOutcome>;
 export type CatalogInstall = {
   name: string;

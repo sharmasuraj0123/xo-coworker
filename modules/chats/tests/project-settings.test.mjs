@@ -46,7 +46,9 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
       timeout_seconds: 300, scopes: ["global"], skills: ["ship"] }]);
     if (path.endsWith("/preview")) return Response.json({ preview_id: "preview", repo: "xo/tools", commit: "1234567890",
       expires_at: "2099-12-01T00:00:00Z",
-      skills: [{ ...skill, path: "ship/SKILL.md", files: 2, bytes: 100, has_scripts: true }] });
+      skills: [{ ...skill, path: "ship/SKILL.md", files: 2, bytes: 100, has_scripts: true },
+        { ...skill, name: "loose", path: "loose/SKILL.md", files: 1, bytes: 10, has_scripts: false,
+          problems: [{ code: "unsafe_link", message: "Links outside its folder." }] }] });
     if (path.endsWith("/install")) {
       const body = skillCalls.at(-1)?.body;
       if (body && typeof body === "object" && "name" in body) return Response.json({
@@ -54,12 +56,13 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
       });
       if (installError) {
         const code = installError;
-        installError = code === "skill_exists" ? "preview_expired" : "";
-        return Response.json({ detail: { code, message: code === "skill_exists" ? "Ship exists." : "Preview expired." } },
-          { status: code === "skill_exists" ? 409 : 404 });
+        installError = { skill_exists: "preview_expired", preview_expired: "install_failed" }[code] || "";
+        const message = { skill_exists: "Ship exists.", preview_expired: "Preview expired." }[code] || "Nothing was installed.";
+        return Response.json({ detail: { code, message } },
+          { status: code === "skill_exists" ? 409 : code === "preview_expired" ? 404 : 500 });
       }
       installed = true;
-      return Response.json({ installed: [{ name: "ship", path: ".agents/skills/ship", links: { codex: "linked" } }],
+      return Response.json({ installed: [{ name: "ship", path: ".agents/skills/ship", links: { codex: "conflict" } }],
         summary: "Installed ship" });
     }
     return Response.json({ project: "work", truncated: true, problems: [],
@@ -143,7 +146,10 @@ try {
   await settle();
   assert.equal(box.querySelector("#ps-title")?.textContent, "Skills");
   assert.equal(settingsPane.scrollTop, 0, "Skills opens at its title when the previous page was scrolled");
-  assert.match(box.querySelector("#ps-title + p")?.textContent || "", /reusable instructions for agents/i);
+  assert.equal(box.querySelector("#ps-title + p"), null, "the title stands alone, as in Settings' other pages");
+  assert.ok(box.querySelector('.pss-head [data-skill-action="refresh"][aria-label="Refresh"]'), "Refresh is a quiet icon button");
+  assert.match(box.querySelector(".pss-built-in > summary")?.textContent || "", /^Built into the runtime: ship$/,
+    "built-in skills collapse into one line that names them");
   assert.equal(box.querySelector(".pss-inventory h3")?.textContent, "This project");
   assert.equal(box.querySelector("details")?.hasAttribute("open"), false);
   assert.match(box.textContent || "", /Grok Build/);
@@ -174,6 +180,8 @@ try {
   await settle();
   assert.match(box.textContent || "", /1234567/);
   assert.match(box.textContent || "", /contains scripts agents may run/i);
+  assert.equal(box.querySelector('[data-skill-choice="loose"]')?.hasAttribute("disabled"), true,
+    "a skill whose problems block install can't be chosen");
   const choice = /** @type {HTMLInputElement} */ (box.querySelector('[data-skill-choice="ship"]'));
   choice.checked = true;
   choice.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -191,7 +199,11 @@ try {
   fresh.dispatchEvent(new window.Event("change", { bubbles: true }));
   click('[data-skill-action="install"]');
   await settle();
+  assert.equal(box.querySelector('[data-skill-action="install"]')?.textContent, "Retry", "a failed install offers Retry");
+  click('[data-skill-action="install"]');
+  await settle();
   assert.equal(skillCalls.at(-1)?.path, "api/xo-projects/work/skills");
+  assert.ok(box.querySelector('.pss-chip.is-warn .agm-openai[aria-label="Codex"]'), "a conflict warns on that runtime's chip");
   assert.match(box.textContent || "", /Project ship/);
   const listed = [...box.querySelectorAll(".pss-entry-name")].find((name) => name.textContent === "Project ship");
   const disclosure = listed?.closest("details");

@@ -47,7 +47,7 @@ const previewRow = (value) => isResponseObject(value) && text(value.name) && des
 const preview = (value) => isResponseObject(value) && text(value.preview_id) && text(value.repo)
   && text(value.commit) && text(value.expires_at) && Array.isArray(value.skills) && value.skills.every(previewRow);
 
-const LINK_OUTCOMES = new Set(["linked", "already_installed", "no_home", "not_linked", "failed"]);
+const LINK_OUTCOMES = new Set(["linked", "already_installed", "conflict", "no_home", "not_linked", "failed"]);
 /** @param {unknown} value */
 const links = (value) => isResponseObject(value) && Object.values(value).every((outcome) => text(outcome) && LINK_OUTCOMES.has(outcome));
 /** @param {unknown} value @returns {value is CatalogInstall} */
@@ -68,11 +68,11 @@ export const readProjectSkills = (project, signal) => requestChecked(
 export const readSkillCatalog = (signal) => requestChecked("/skills/catalog", catalog, { signal });
 /** @param {PreviewInput} body @param {AbortSignal} signal */
 export const previewSkills = (body, signal) => requestChecked("/skills/sources/preview", preview,
-  { method: "POST", body, signal, timeout: 125_000 });
+  { method: "POST", body, signal, timeout: 330_000 });
 /** @param {CatalogSkill} entry @param {string | undefined} project @param {AbortSignal} signal */
 export const installCatalogSkill = (entry, project, signal) => requestChecked(INSTALL, catalogInstall,
   { method: "POST", body: { name: entry.name, project }, signal,
     timeout: Math.min(entry.steps_total * entry.timeout_seconds + 30, 1805) * 1000 });
 /** @param {GithubInstallInput} body @param {AbortSignal} signal */
 export const installGithubSkills = (body, signal) => requestChecked(INSTALL, githubInstall,
-  { method: "POST", body, signal, timeout: 120_000 });
+  { method: "POST", body, signal, timeout: 330_000 });
