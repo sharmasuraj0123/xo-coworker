@@ -33,6 +33,8 @@ const routes = [
   ["GET", "/api/skills/catalog", "/api/skills/catalog", () => readSkillCatalog(signal)],
   ["POST", "/api/skills/install", "/api/skills/install", () => installCatalogSkill(skill, undefined, signal)],
   ["POST", "/api/skills/install", "/api/skills/install", () => installGithubSkills({ preview_id: "preview", skills: ["sample-skill"] }, signal)],
+  ["GET", "/api/xo-projects/{project_id}/skills", "/api/xo-projects/sample%2Fproject/skills", () => readProjectSkills("sample/project", signal)],
+  ["POST", "/api/skills/sources/preview", "/api/skills/sources/preview", () => previewSkills({ repo: "xo/example", ref: "main" }, signal)],
 ];
 
 for (const [method, template, path, request] of routes) {
@@ -45,18 +47,4 @@ for (const [method, template, path, request] of routes) {
   };
   await assert.rejects(request, { status: 404 });
   assert.deepEqual(requests, [[method, path]], `${method} ${path}`);
-}
-
-/** @type {[string, string, () => Promise<unknown>][]} */
-const approvedSkillRoutes = [
-  ["GET", "/api/xo-projects/sample%2Fproject/skills", () => readProjectSkills("sample/project", signal)],
-  ["POST", "/api/skills/sources/preview", () => previewSkills({ repo: "xo/example", ref: "main" }, signal)],
-];
-for (const [method, path, request] of approvedSkillRoutes) {
-  globalThis.fetch = async (url, options) => {
-    assert.equal(options?.method, method);
-    assert.equal(new URL(String(url), origin).pathname, path);
-    return Response.json({ detail: { code: "unavailable", message: "This operation is unavailable." } }, { status: 404 });
-  };
-  await assert.rejects(request, { status: 404, code: "unavailable", message: "This operation is unavailable." });
 }

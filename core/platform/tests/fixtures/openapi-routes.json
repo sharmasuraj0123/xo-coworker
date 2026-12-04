@@ -656,6 +656,9 @@
   "/api/skills/install": [
    "POST"
   ],
+  "/api/skills/sources/preview": [
+   "POST"
+  ],
   "/api/telemetry/sources": [
    "GET"
   ],
@@ -837,6 +840,9 @@
   ],
   "/api/xo-projects/{project_id}/share": [
    "POST"
+  ],
+  "/api/xo-projects/{project_id}/skills": [
+   "GET"
   ],
   "/api/xo-projects/{project_id}/timeline": [
    "GET"
