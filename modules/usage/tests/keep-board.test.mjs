@@ -84,8 +84,12 @@ void page.open();
 await turns();
 assert.match(painted, /us-total">4</, "a reopen keeps the board too");
 assert.match(painted, /Reading the last 30 days…/);
-await settle("claude_code:30", 2);
-await settle("codex:30", 2);
+await settle("codex:30", 0);
+assert.match(painted, /us-total">4</, "an answer with nothing to draw doesn't blank the board");
+assert.doesNotMatch(painted, /Reading each runtime/);
+await settle("claude_code:30", 3);
+assert.match(painted, /us-total">3</);
+assert.match(painted, /tokens in 30 days/);
 page.dispose();
 
 const fresh = createUsagePage({ paint: (_, html) => { painted = html; } }, source);

@@ -28,7 +28,7 @@ const andList = (names) => (names.length < 2 ? names.join("") : `${names.slice(0
 const dollars = (usd) => usd.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: usd < 100 ? 2 : 0 });
 
 /** Runtimes that used anything in the window, most first: the first is drawn in the flavour's full accent. @param {UsagePart[]} parts */
-const usedParts = (parts) => parts.filter((p) => allTokens(p.usage.total_tokens) > 0)
+export const usedParts = (parts) => parts.filter((p) => allTokens(p.usage.total_tokens) > 0)
   .sort((a, b) => allTokens(b.usage.total_tokens) - allTokens(a.usage.total_tokens));
 
 /** Every day row splits its tokens; a day without it is unknown, so days then count new tokens only. @param {UsagePart[]} parts */

@@ -3,7 +3,7 @@
 import { createScope } from "../../core/kernel/scope.js";
 import { ApiError } from "../../core/platform/http.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
-import { RANGES, usageHtml } from "./view.js";
+import { RANGES, usageHtml, usedParts } from "./view.js";
 
 /** @import {UsageHost, UsagePart, UsageSource, UsageState} from "./types" */
 
@@ -73,7 +73,7 @@ export function createUsagePage(host, source) {
     ).finally(() => {
       if (signal.aborted) return;
       state.waiting = state.waiting.filter((n) => n !== name);
-      if (parts.length || !state.waiting.length) {
+      if (usedParts(parts).length || !state.waiting.length) {
         const { failed, signInNotes, stale } = notes;
         Object.assign(state, { parts: [...parts], failed, signInNotes, stale, shown: days, refreshing: false });
       }
