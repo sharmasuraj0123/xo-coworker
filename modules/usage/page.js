@@ -16,7 +16,7 @@ const aborted = (error) => error instanceof Error && error.name === "AbortError"
 export function createUsagePage(host, source) {
   const scope = createScope();
   /** @type {UsageState} */
-  const state = { days: 30, parts: null, failed: [], signInNotes: [], waiting: [], stale: [] };
+  const state = { days: 30, shown: 30, refreshing: false, parts: null, failed: [], signInNotes: [], waiting: [], stale: [] };
 
   const render = () => { if (!scope.signal.aborted) host.paint(PAGE, usageHtml(state)); };
 
@@ -25,52 +25,58 @@ export function createUsagePage(host, source) {
   /** Each runtime's last answer for a period, kept for when a later read times out. @type {Map<string, UsagePart["usage"]>} */
   const last = new Map();
 
-  /** @param {string} name @param {unknown} error */
-  function noteFailure(name, error) {
+  /** @param {Pick<UsageState, "failed">} notes @param {string} name @param {unknown} error */
+  function noteFailure(notes, name, error) {
     if (error instanceof ApiError && error.code === "unsupported") return;
-    state.failed.push({ name, message: requestFailureMessage(error, "It didn't answer.") });
+    notes.failed.push({ name, message: requestFailureMessage(error, "It didn't answer.") });
   }
 
-  /** Each runtime is drawn as soon as its own answer lands, so one slow runtime doesn't hold back the rest. */
+  /** Each runtime is drawn as soon as its own answer lands; a board already on screen stays until the first one does. */
   async function load() {
     reading?.abort();
     const ctl = reading = new AbortController(), signal = AbortSignal.any([scope.signal, ctl.signal]);
-    Object.assign(state, { parts: null, failed: [], signInNotes: [], waiting: [], stale: [] });
+    const days = state.days, keep = !!state.parts?.length;
+    if (keep) state.refreshing = true;
+    else Object.assign(state, { parts: null, failed: [], signInNotes: [], waiting: [], stale: [], refreshing: false });
     render();
+    /** Held with this read's numbers while the last board stays. @type {Pick<UsageState, "failed" | "signInNotes" | "stale">} */
+    const notes = keep ? { failed: [], signInNotes: [], stale: [] } : state;
     /** @type {Awaited<ReturnType<UsageSource["runtimes"]>>} */
     let runtimes;
     try { runtimes = await source.runtimes(signal); } catch (error) {
       if (signal.aborted || aborted(error)) return;
-      state.parts = [];
-      state.failed = [{ name: "XO", message: requestFailureMessage(error, "Couldn't read the runtimes.") }];
+      Object.assign(state, { parts: [], failed: [{ name: "XO", message: requestFailureMessage(error, "Couldn't read the runtimes.") }],
+        signInNotes: [], stale: [], shown: days, refreshing: false });
       render();
       return;
     }
     if (signal.aborted) return;
     if (!runtimes.length) {
-      state.parts = [];
+      Object.assign(state, { parts: [], failed: [], signInNotes: [], stale: [], shown: days, refreshing: false });
       render();
       return;
     }
     state.waiting = runtimes.map(({ name }) => name);
     /** @type {UsagePart[]} */
     const parts = [];
-    const days = state.days;
     await Promise.all(runtimes.map(({ name, signedIn }) => source.usage(name, days, signal).then(
       (usage) => { last.set(`${name}:${days}`, usage); parts.push({ name, usage }); },
       (error) => {
         if (signal.aborted || aborted(error)) return;
         if (signedIn === false || signedIn === null) {
-          state.signInNotes.push({ name, signedIn });
+          notes.signInNotes.push({ name, signedIn });
           return;
         }
         const kept = error instanceof ApiError && error.code === "timeout" ? last.get(`${name}:${days}`) : undefined;
-        if (kept) { parts.push({ name, usage: kept }); state.stale.push(name); } else noteFailure(name, error);
+        if (kept) { parts.push({ name, usage: kept }); notes.stale.push(name); } else noteFailure(notes, name, error);
       },
     ).finally(() => {
       if (signal.aborted) return;
       state.waiting = state.waiting.filter((n) => n !== name);
-      if (parts.length || !state.waiting.length) state.parts = [...parts];
+      if (parts.length || !state.waiting.length) {
+        const { failed, signInNotes, stale } = notes;
+        Object.assign(state, { parts: [...parts], failed, signInNotes, stale, shown: days, refreshing: false });
+      }
       render();
     })));
   }

@@ -8,6 +8,10 @@ export interface UsagePart {
 
 export interface UsageState {
   days: number;
+  /** The days the numbers on screen cover: the last period read, until a new one lands. */
+  shown: number;
+  /** A new read is under way while the last board stays on screen. */
+  refreshing: boolean;
   parts: UsagePart[] | null;
   failed: { name: string; message: string }[];
   signInNotes: { name: string; signedIn: false | null }[];

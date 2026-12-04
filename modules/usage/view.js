@@ -140,18 +140,19 @@ export function usageHtml(state) {
   const reading = `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading each runtime's usage…</p>`;
   if (!state.parts) return `${head}${reading}`;
   const parts = usedParts(state.parts);
-  const still = state.waiting.length ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Still reading `
+  const still = state.refreshing ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading the last ${state.days} days…</p>`
+    : state.waiting.length ? `<p class="set-note"><i class="spin" aria-hidden="true"></i> Still reading `
     + `${esc(andList(state.waiting.map(rtName)))}…</p>` : "";
   const stale = state.stale.length ? `<p class="set-note">Couldn't read ${esc(andList(state.stale.map(rtName)))} just now, `
     + "so the last count is shown.</p>" : "";
   if (!parts.length && state.waiting.length) return `${head}${reading}`;
   if (!parts.length && (state.failed.length || state.signInNotes.length)) return head;
   if (!parts.length) {
-    return `${head}<p class="set-empty"><b>No usage in the last ${state.days} days.</b> `
+    return `${head}<p class="set-empty"><b>No usage in the last ${state.shown} days.</b> `
       + "Tokens show here once a runtime has worked.</p>";
   }
   const total = sumTokens(parts);
-  return `${head}${still}${stale}<div class="us-board">${heroHtml(parts, total, state.days)}`
+  return `${head}${still}${stale}<div class="us-board"${state.refreshing ? ' aria-busy="true"' : ""}>${heroHtml(parts, total, state.shown)}`
     + `${tilesHtml(parts, total)}${chartBlock(parts)}</div>`
     + modelsHtml(parts, total) + costNote(parts);
 }
