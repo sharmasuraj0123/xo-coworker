@@ -26,6 +26,8 @@
   ".prow.is-on",
   ".prow.is-on.busy",
   ".prow.is-on.needs",
+  ".ps-side .nrow[data-ps-page].is-on",
+  ".pss-sources>.btn[aria-pressed=\"true\"]",
   ".pt-tool[aria-pressed=\"true\"]",
   ".qo-opt[aria-pressed=\"true\"]",
   ".rs.is-cur",
