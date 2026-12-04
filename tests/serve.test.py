@@ -509,6 +509,13 @@ class WriterKey(unittest.TestCase):
             self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
             self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
 
+    def test_only_applying_an_update_carries_the_key(self):
+        for path in ("status", "runs/latest"):
+            self.assertEqual(ask("GET", "/api/coworker/updates/" + path, self.page())[0], 200)
+            self.assertIsNone(self.writer())
+        self.assertEqual(ask("POST", "/api/coworker/updates/apply", self.page(), b"{}")[0], 200)
+        self.assertEqual(self.writer(), self.KEY)
+
     @unittest.skipUnless(os.environ.get("XO_SPACE_DIR"), "set XO_SPACE_DIR to an xo-space checkout to read its locked routes")
     def test_the_list_matches_xo_space(self):
         found = space_writer_routes(Path(os.environ["XO_SPACE_DIR"]))

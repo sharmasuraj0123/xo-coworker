@@ -441,6 +441,15 @@
   "/api/connectors/vercel/token": [
    "POST"
   ],
+  "/api/coworker/updates/apply": [
+   "POST"
+  ],
+  "/api/coworker/updates/runs/latest": [
+   "GET"
+  ],
+  "/api/coworker/updates/status": [
+   "GET"
+  ],
   "/api/coworker/xo-projects/{project_id}/paths": [
    "GET"
   ],
