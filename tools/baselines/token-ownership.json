@@ -106,8 +106,6 @@
  "--mark-ink",
  "--mark-o",
  "--mark-x",
- "--mask-done",
- "--mask-failed",
  "--mask-working",
  "--mask-next",
  "--mask-run-tail",
