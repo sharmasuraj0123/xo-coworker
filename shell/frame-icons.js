@@ -22,7 +22,7 @@ export function drawFrameIcons() {
   requireHtml("#set-x", "button").innerHTML = ICON.close;
   requireHtml("#set-side-ic").innerHTML = ICON.gear;
   {
-    const IC = /** @type {Record<string, string>} */ ( { general: ICON.sliders, appearance: ICON.contrast, shape: ICON.shape, routing: ICON.router, runtimes: ICON.runtime, accounts: ICON.plug, usage: ICON.chart, rules: ICON.rule, worktrees: ICON.branch, night: ICON.moon, keys: ICON.key, updates: ICON.server });
+    const IC = /** @type {Record<string, string>} */ ( { general: ICON.sliders, workspace: ICON.grid, appearance: ICON.contrast, shape: ICON.shape, routing: ICON.router, runtimes: ICON.runtime, accounts: ICON.plug, usage: ICON.chart, rules: ICON.rule, worktrees: ICON.branch, night: ICON.moon, keys: ICON.key, updates: ICON.server });
     for (const b of $$("[data-set]")) b.innerHTML = `<span class="sn-ic" aria-hidden="true">${IC[b.getAttribute("data-set") || ""] || ""}</span><span class="sn-t">${esc(b.textContent)}</span>`;
   }
   requireHtml("#set-phone", "button").innerHTML = ICON.gear;

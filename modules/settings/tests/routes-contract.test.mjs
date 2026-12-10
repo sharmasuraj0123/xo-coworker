@@ -7,11 +7,15 @@ import { composioApi } from "../../../core/platform/composio-response.js";
 import { driveApi, magicPathApi, vercelApi } from "../../../core/platform/connector-response.js";
 import { coworkerUpdatesApi } from "../../../core/platform/coworker-updates-response.js";
 import { doctorApi } from "../../../core/platform/doctor-response.js";
+import { runtimeConfigApi } from "../../../core/platform/runtime-config-response.js";
 import { spaceServerApi } from "../../../core/platform/space-server-response.js";
+import { spaceSetupApi } from "../../../core/platform/space-setup-response.js";
 
 /** @type {{ paths: Record<string, string[]> }} */
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
 const fixtures = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/connector-responses.json", import.meta.url), "utf8"));
+const setup = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/space-setup.json", import.meta.url), "utf8"));
+const config = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/runtime-config.json", import.meta.url), "utf8"));
 const apps = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/composio-responses.json", import.meta.url), "utf8"));
 const composio = "/api/connectors/composio";
 const session = "account-session";
@@ -32,6 +36,9 @@ const replies = new Map([
   [updates + "/runs/latest", { run_id: "run-1", phase: "starting", message: "Starting the update", at: null }],
   ["/api/space/server/status", { status: "on", instance_id: "1765353120000000000", restart_mode: "managed" }],
   ["/api/runtime-config/restart", { ok: true, restarting: true, mode: "managed", instance_id: "1765353120000000000" }],
+  ["/api/space/setup/status", setup],
+  ["/api/runtime-config", config],
+  ["/api/runtime-config/roots", { ok: true, saved: config.roots.configured, status: config }],
   ["/api/doctor", { checked_at: "2026-12-10T10:41:00Z", level: "OK", checks: [] }],
   ["/api/doctor/runtime-leftovers/k1/move-aside", { moved: true, key: "k1", to: "~/state/quarantine/k1" }],
   ...connectorReplies(),
@@ -103,6 +110,9 @@ const routes = [
   ["GET", updates + "/runs/latest", () => coworkerUpdatesApi.latest()],
   ["GET", "/api/space/server/status", () => spaceServerApi.status()],
   ["POST", "/api/runtime-config/restart", () => spaceServerApi.restart()],
+  ["GET", "/api/space/setup/status", () => spaceSetupApi.status()],
+  ["GET", "/api/runtime-config", () => runtimeConfigApi.read()],
+  ["PUT", "/api/runtime-config/roots", () => runtimeConfigApi.saveRoots(config.roots.configured)],
   ["GET", "/api/doctor", () => doctorApi.report()],
   ["POST", "/api/doctor/runtime-leftovers/k1/move-aside", () => doctorApi.moveAside("k1")],
   ["GET", "/api/connectors/vercel/status", () => vercelApi.status()],

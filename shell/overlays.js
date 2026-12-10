@@ -33,6 +33,8 @@ export const SETTINGS = `
   <div class="set-body">
     <nav class="set-nav" aria-label="Settings" role="tablist" aria-orientation="vertical">
       <button type="button" role="tab" id="set-t-general" data-set="general" aria-selected="true" aria-controls="set-p-general">General</button>
+      <button type="button" role="tab" id="set-t-workspace" data-set="workspace" aria-selected="false"
+        aria-controls="set-p-workspace" tabindex="-1">Workspace</button>
       <button type="button" role="tab" id="set-t-appearance" data-set="appearance" aria-selected="false" aria-controls="set-p-appearance" tabindex="-1">Appearance</button>
       <button type="button" role="tab" id="set-t-shape" data-set="shape" aria-selected="false" aria-controls="set-p-shape" tabindex="-1">Shape</button>
       <button type="button" role="tab" id="set-t-routing" data-set="routing" aria-selected="false" aria-controls="set-p-routing" tabindex="-1">Routing</button>
@@ -50,6 +52,10 @@ export const SETTINGS = `
       <div class="set-row"><div class="set-l"><b id="hops-l">Show how messages travel</b><span>Inside a thread, a quiet line each time a message passes between the workspace, a project's coordinator and the thread. Off unless you turn it on.</span></div><button type="button" class="switch" id="hops-tog" role="switch" aria-checked="false" aria-labelledby="hops-l"><span class="th-track" aria-hidden="true"><span class="th-knob"></span></span></button></div>
       <div class="set-row"><div class="set-l"><b id="webpics-l">Show pictures from the web</b><span>A picture an agent links to shows in the conversation, read straight from its site, which can tell someone looked. Off, it's a link. Only on this device.</span></div><button type="button" class="switch" id="webpics-tog" role="switch" aria-checked="true" aria-labelledby="webpics-l"><span class="th-track" aria-hidden="true"><span class="th-knob"></span></span></button></div>
     </div>
+    <div class="set-page" role="tabpanel" id="set-p-workspace" aria-labelledby="set-t-workspace" data-page="workspace" hidden>
+      <header class="set-ph"><h2>Workspace</h2>
+        <p class="set-intro">This Space: who it belongs to, how others reach it, and where it keeps projects and its own data.</p></header>
+      <div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-appearance" aria-labelledby="set-t-appearance" data-page="appearance" hidden><header class="set-ph"><h2>Appearance</h2><p class="set-intro">How XO looks on this device.</p></header>
       <div class="set-row"><div class="set-l"><b id="mode-l">Mode</b><span>Dark, light, or whichever your system is set to. Only on this device.</span></div><div class="rt-seg is-paid" id="mode-seg" role="radiogroup" aria-labelledby="mode-l"></div></div>
       <div class="set-row is-stack"><div class="set-l"><b id="flavour-l">Flavour</b><span>Each after a well-loved palette: its surfaces, words, accent and status colours, in dark and in light. The XO mark stays as it is. Only on this device.</span></div><div class="set-choices fl-grid" id="flavour-seg" role="radiogroup" aria-labelledby="flavour-l"></div></div>

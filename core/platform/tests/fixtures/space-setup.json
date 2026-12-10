@@ -1,0 +1,6 @@
+{
+  "checked_at": "2026-12-10T10:41:00+00:00",
+  "space": { "status": "configured", "id": "spc_sample01", "label": "Sample", "owner": "Sample Owner" },
+  "xo": { "status": "connected", "user_id": "user-sample" },
+  "github": { "status": "connected", "username": "sample-user", "source": "connector" }
+}

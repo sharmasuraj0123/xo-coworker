@@ -111,6 +111,7 @@ export const ICON = {
   github: xi("github"),
   container: xi("container"),
   server: xi("server"),
+  grid: xi("grid"),
 };
 
 export const DOTS = `<i class="dots" aria-hidden="true"><i></i><i></i><i></i></i>`;
