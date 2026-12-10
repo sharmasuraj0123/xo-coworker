@@ -35,8 +35,7 @@ const $ = (selector) => root.querySelector(selector);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 /** @param {Element} el @param {string} type */
 const fire = (el, type) => el.dispatchEvent(new window.Event(type, { bubbles: true }));
-// compare DOM nodes as booleans: a failed assert.equal on linkedom nodes formats the whole document and exhausts memory
-// linkedom keeps a typed value as an attribute, which redraw clears; a browser keeps it, so type it back without an input event
+// linkedom: compare nodes as booleans (a failed assert.equal on them exhausts memory); keep() types back what redraw clears
 const keep = () => { $('[name="ms-url"]').value = url; };
 try {
   screen.open();

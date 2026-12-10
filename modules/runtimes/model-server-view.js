@@ -52,8 +52,7 @@ const section = (id, title, inner, lead = "") =>
   `<section class="set-sec" data-key="${id}" aria-labelledby="${id}"><h3 id="${id}">${title}</h3>` +
   (lead ? `<p class="set-lead">${lead}</p>` : "") + inner + "</section>";
 
-/** Routing's choices, one per model the server listed.
- * @param {CheckedServer} checked @param {string} selected @param {TriedModel | null} tried @param {boolean} busy */
+/** @param {CheckedServer} checked @param {string} selected @param {TriedModel | null} tried @param {boolean} busy */
 function modelsHtml(checked, selected, tried, busy) {
   if (!checked.models.length) return checked.fix ? "" : '<p class="set-note">The server listed no models.</p>';
   const choices = checked.models.map((model, i) => {
@@ -75,8 +74,7 @@ function modelsHtml(checked, selected, tried, busy) {
 /** @param {import("./model-server-view-types").ViewState} state */
 export function modelServerHtml({ saved, found, statuses, checked, tried, selected, listError, statusError,
   actionError, errorRow, busy, busyRow, reading, confirming }) {
-  /** The same card as a runtime's row: name and address, then pill and buttons on the right.
-   * @param {FoundServer} server @param {string} action @param {string} id @param {{state?: string, body?: string}} [extra] */
+  /** @param {FoundServer} server @param {string} action @param {string} id @param {{state?: string, body?: string}} [extra] */
   function card(server, action, id, { state = "", body = "" } = {}) {
     const mine = busyRow === id && !!busy;
     const asking = action === "remove" && confirming === id;
@@ -89,7 +87,8 @@ export function modelServerHtml({ saved, found, statuses, checked, tried, select
       `<div class="set-fa">${button("keep", "Keep it", { id, disabled: !!busy })}` +
       `${button("remove", mine ? "Removing…" : "Remove", { id, cls: "btn-danger", busy: mine, disabled: !!busy })}</div></div>` : "";
     return `<li class="rt-card" data-key="ms:${esc(id)}"><div class="rt-top">` +
-      `<div class="rt-hd">${MARK[server.kind] || ""}<b>${esc(server.title)}</b><span class="rt-v ms-url">${esc(server.base_url)}</span></div>` +
+      `<div class="rt-hd">${MARK[server.kind] || ""}<b>${esc(server.title)}</b>` +
+      `<span class="rt-v ms-url">${esc(server.base_url)}</span></div>` +
       `<div class="rt-acts">${state}${act}</div></div>` + body +
       (mine && action === "found" ? `<p class="rt-sub" role="status">${SPIN}${esc(busy)}</p>` : "") +
       (errorRow === id && actionError ? `<p class="set-err ms-fix" role="alert">${esc(actionError)}</p>` : "") + confirm + "</li>";
@@ -123,7 +122,8 @@ export function modelServerHtml({ saved, found, statuses, checked, tried, select
     : reading && !saved ? workingHtml("Looking for model servers…")
     : saved ? `<div class="set-empty"><b>No ${saved.length ? "other " : ""}model servers running on this machine.</b>` +
       "Start LM Studio, Ollama or llama.cpp and look again, or add a server by its address below." +
-      `<div class="set-fa ms-again">${button("retry", reading ? "Looking…" : "Look again", { busy: reading, disabled: !!busy })}</div></div>`
+      `<div class="set-fa ms-again">${button("retry", reading ? "Looking…" : "Look again",
+        { busy: reading, disabled: !!busy })}</div></div>`
     : "";
   const connected = saved?.length ? section("ms-connected", "Connected",
     list(saved.map((server) => card(server, "remove", server.name, health(server, statuses, reading))).join(""))) : "";

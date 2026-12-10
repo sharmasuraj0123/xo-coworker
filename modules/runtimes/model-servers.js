@@ -26,20 +26,8 @@ const message = (e) => e instanceof Error ? e.message : "XO could not read the m
 /** @param {{host: Element, back: () => void, announce: (words: string) => void, changed: () => void, signal: AbortSignal}} deps */
 export function mountModelServers({ host, back, announce, changed, signal }) {
   const view = createScope();
-  /** @type {SavedServer[] | null} */
-  let saved = null;
-
-  /** @type {FoundServer[]} */
-  let found = [];
-
-  /** @type {Map<string, ModelStatus>} */
-  let statuses = new Map();
-
-  /** @type {CheckedServer | null} */
-  let checked = null;
-
-  /** @type {TriedModel | null} */
-  let tried = null;
+  /** @type {[SavedServer[] | null, FoundServer[], Map<string, ModelStatus>, CheckedServer | null, TriedModel | null]} */
+  let [saved, found, statuses, checked, tried] = [null, [], new Map(), null, null];
   let listError = "", statusError = "", actionError = "", errorRow = "", busy = "", busyRow = "", selected = "", confirming = "";
   let reading = false, inputs = 0, reads = 0;
 
