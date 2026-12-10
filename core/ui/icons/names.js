@@ -109,7 +109,6 @@ export const ICON = {
   ask: xi("question"),
   dot: xi("step-dot"),
   github: xi("github"),
-  person: xi("person"),
   container: xi("container"),
   server: xi("server"),
 };

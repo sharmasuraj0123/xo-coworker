@@ -47,7 +47,7 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
     SHOWN: ["home", "chats", "arts", "automations"],
     PLACES: [
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
-      { set: true, id: "accounts", name: "Accounts", ic: () => ICON.person },
+      { set: true, id: "accounts", name: "Connectors", ic: () => ICON.plug },
       { set: true, id: "usage", name: "Usage", ic: () => ICON.chart },
       { set: true, id: "routing", name: "Routing", ic: () => ICON.router },
       { set: true, id: "rules", name: "Rules", ic: () => ICON.rule },

@@ -1,6 +1,6 @@
 // @ts-check
 
-// Settings › Accounts: the accounts XO works with for you, one control row each (state, then its one or two actions).
+// Settings › Connectors: the services XO works with for you, one control row each (state, then its one or two actions).
 
 import { createScope } from "../../core/kernel/scope.js";
 import { esc } from "../../core/platform/util.js";
@@ -67,7 +67,7 @@ export function createAccounts({ announce, scope = createScope() }) {
   const draw = () => {
     const el = box();
     if (!el || scope.signal.aborted) return;
-    redraw(el, `<section class="set-sec" aria-labelledby="acct-gh-h"><h3 id="acct-gh-h">Connectors</h3>`
+    redraw(el, `<section class="set-sec" aria-labelledby="acct-svc-h"><h3 id="acct-svc-h">Services</h3>`
       + rowHtml(github.get()) + "</section>");
   };
 

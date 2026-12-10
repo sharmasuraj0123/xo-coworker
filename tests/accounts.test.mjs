@@ -1,4 +1,4 @@
-// Settings › Accounts: GitHub's row says Space's state in words and offers the actions that state allows.
+// Settings › Connectors: GitHub's row says Space's state in words and offers the actions that state allows.
 import assert from "node:assert/strict";
 import { createScope } from "../core/kernel/scope.js";
 import { SETTINGS } from "../shell/overlays.js";
@@ -59,7 +59,7 @@ t("a sign-in under way: the code's actions; starting: the button says so and wai
 });
 
 const { document } = await dom(SETTINGS);
-t("Accounts has an accessible tab and a mount for its controls", () => {
+t("Connectors has an accessible tab and a mount for its controls", () => {
   const tab = document.querySelector('[data-set="accounts"]');
   const page = document.querySelector('[data-page="accounts"]');
   assert.equal(tab.id, "set-t-accounts");
@@ -114,9 +114,9 @@ t("Accounts has an accessible tab and a mount for its controls", () => {
   const accounts = createAccounts({ announce: (message) => notices.push(message), scope });
   accounts.open();
   await settle();
-  t("Accounts shows only Connectors and reads only GitHub", () => {
+  t("Connectors puts GitHub under Services and reads only GitHub", () => {
     const live = frame.document.querySelector('[data-page="accounts"] .set-live');
-    assert.deepEqual([...live.querySelectorAll("h3")].map((h) => h.textContent), ["Connectors"]);
+    assert.deepEqual([...live.querySelectorAll("h3")].map((h) => h.textContent), ["Services"]);
     assert.deepEqual(asked, ["api/connectors/github/status"]);
   });
   const control = (id) => frame.document.querySelector(`[data-acct="${id}"]`);
