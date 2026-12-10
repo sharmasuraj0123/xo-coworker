@@ -8,6 +8,7 @@ import { createSettingsFrame } from "./frame.js";
 import { createKeysPage } from "./keys-page.js";
 import { SETTINGS_PAGE_OPEN } from "./page-events.js";
 import { createSettingsSections } from "./sections.js";
+import { mountServer } from "./server.js";
 import { mountUpdates } from "./updates.js";
 
 /** @import { ModuleContext } from "../../core/kernel/types.d.ts" */
@@ -31,6 +32,9 @@ export function mountSettingsSurface(ctx, host) {
   const updatesRoot = el.querySelector('[data-page="updates"] .set-live');
   const updates = updatesRoot instanceof HTMLElement ? mountUpdates(updatesRoot, ctx) : null;
   ctx.effect(() => updates?.dispose);
+  const serverRoot = el.querySelector('[data-live="server"]');
+  const server = serverRoot instanceof HTMLElement ? mountServer(serverRoot, ctx) : null;
+  ctx.effect(() => server?.dispose);
   ctx.effect(() => () => {
     accounts.dispose();
     el.querySelector('[data-page="accounts"] .set-live')?.replaceChildren();
@@ -42,7 +46,8 @@ export function mountSettingsSurface(ctx, host) {
   const frame = createSettingsFrame({
     ...host,
     onPage(id) {
-      if (id !== "updates") updates?.closeConfirm();
+      if (id !== "updates") { updates?.closeConfirm(); server?.closeConfirm(); }
+      if (id === "updates" && !el.hidden) server?.open();
       ctx.emit(SETTINGS_PAGE_OPEN, id);
       if (id === "runtimes" && !el.hidden) runtimes.open();
       if (id !== "runtimes") runtimes.close();
@@ -51,8 +56,11 @@ export function mountSettingsSurface(ctx, host) {
       sections.show(id);
     },
     beforeOpen() { host.beforeOpen(); sections.resume(); },
-    onOpen(id) { if (id === "runtimes") runtimes.open(); },
-    beforeClose() { keys.cancel(); updates?.closeConfirm(); runtimes.close(); sections.hide(); },
+    onOpen(id) {
+      if (id === "runtimes") runtimes.open();
+      if (id === "updates") server?.open();
+    },
+    beforeClose() { keys.cancel(); updates?.closeConfirm(); server?.closeConfirm(); runtimes.close(); sections.hide(); },
   });
   ctx.effect(() => frame.dispose);
   ctx.effect(() => onChange(keys.render));

@@ -44,7 +44,7 @@ export const SETTINGS = `
       <button type="button" role="tab" id="set-t-worktrees" data-set="worktrees" aria-selected="false" aria-controls="set-p-worktrees" tabindex="-1">Worktrees</button>
       <button type="button" role="tab" id="set-t-keys" data-set="keys" aria-selected="false" aria-controls="set-p-keys" tabindex="-1">Keyboard</button>
       <button type="button" role="tab" id="set-t-updates" data-set="updates" data-set-advanced
-        aria-selected="false" aria-controls="set-p-updates" tabindex="-1">Updates</button>
+        aria-selected="false" aria-controls="set-p-updates" tabindex="-1">Updates &amp; server</button>
     </nav>
     <div class="set-page" role="tabpanel" id="set-p-general" aria-labelledby="set-t-general" data-page="general"><header class="set-ph"><h2>General</h2><p class="set-intro">How the conversation shows what happens behind it.</p></header>
       <div class="set-row"><div class="set-l"><b id="hops-l">Show how messages travel</b><span>Inside a thread, a quiet line each time a message passes between the workspace, a project's coordinator and the thread. Off unless you turn it on.</span></div><button type="button" class="switch" id="hops-tog" role="switch" aria-checked="false" aria-labelledby="hops-l"><span class="th-track" aria-hidden="true"><span class="th-knob"></span></span></button></div>
@@ -65,7 +65,11 @@ export const SETTINGS = `
     <div class="set-page" role="tabpanel" id="set-p-worktrees" aria-labelledby="set-t-worktrees" data-page="worktrees" hidden><header class="set-ph"><h2>Worktrees</h2></header><div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-keys" aria-labelledby="set-t-keys" data-page="keys" hidden><header class="set-ph"><h2>Keyboard</h2></header><div id="set-keys-list"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-updates" aria-labelledby="set-t-updates" data-page="updates" hidden>
-      <header class="set-ph"><h2>Updates</h2></header><div class="set-live"></div></div>
+      <header class="set-ph"><h2>Updates &amp; server</h2>
+        <p class="set-intro">Keep XO current, restart its server, and check this machine is healthy.</p></header>
+      <div class="set-live"></div>
+      <div class="set-live">
+        <section class="set-sec" data-live="server"></section><section class="set-sec" data-live="health"></section></div></div>
   </div>
 </section>
 `;
