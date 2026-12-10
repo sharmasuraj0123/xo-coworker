@@ -60,7 +60,6 @@
   ":root[data-theme=\"light\"] .fl-r.is-on",
   ":root[data-theme=\"light\"] .nrow.is-on",
   ":root[data-theme=\"light\"] .prow.is-on",
-  ":root[data-theme=\"light\"] .prow.is-on.busy",
   ":root[data-theme=\"light\"] .prow.is-on.needs",
   ":root[data-theme=\"light\"] .stage .ag-r.is-on",
   ":root[data-theme=\"light\"] .stage .cx-r.is-on"
