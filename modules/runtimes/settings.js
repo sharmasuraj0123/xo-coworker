@@ -194,15 +194,9 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   function draw() {
     if (signal.aborted || modelServerView) return;
     redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml());
-    learnServers();
   }
-  function drawList() {
-    const l = live.querySelector(".rt-live");
-    if (!l) { draw(); return; }
-    redraw(l, listHtml());
-    learnServers();
-  }
-  /** Ask xo-space once which listed runtimes use model servers; a row offers Connect when its runtime does. */
+  function drawList() { const l = live.querySelector(".rt-live"); if (l) redraw(l, listHtml()); else draw(); }
+  /** After a runtimes read answers: ask xo-space once which runtimes use model servers; their rows offer Connect. */
   function learnServers() {
     for (const rt of rts()) {
       if (usesModelServers(rt.name) !== undefined) continue;
@@ -240,7 +234,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     cancelRefresh?.();
     if (!onScreen() || refreshing) return;
     refreshing = true;
-    try { await world.act.loadRuntimes(); }
+    try { await world.act.loadRuntimes(); learnServers(); }
     catch (error) { if (!signal.aborted) reportFailure(error); }
     finally { refreshing = false; }
     if (!onScreen()) return;

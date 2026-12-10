@@ -69,14 +69,11 @@ export const ruleApi = {
   revokeRule: (id, signal) => requestChecked(`/chat/rules/${enc(id)}`, isRule, { method: "DELETE", signal }),
 };
 
-const MODELS_READ = 50_000;
-
 /** Every route, by name; each returns the answer's JSON (or a Blob, or a URL). @type {import("./api-types").Api} */
 export const api = {
   status: engineStatus,
   runtimes: (options) => requestChecked("/chat/runtimes", isRuntimes, options),
-  /** A runtime's models: xo-space may take up to 30 s to list them (its probe's deadline), so this waits past that for its answer. */
-  models: (runtime, options) => requestChecked(`/chat/runtimes/${enc(runtime)}/models`, isModels, { timeout: MODELS_READ, ...options }),
+  models: (runtime, options) => requestChecked(`/chat/runtimes/${enc(runtime)}/models`, isModels, options),
   /** {space, effective}: the Space's runtime policy */
   runtimePolicy: (options) => requestChecked("/chat/runtime-policy", isPolicies, options),
   /** Replaces the Space's policy: {allowed, default, preferences, fallback}. */
