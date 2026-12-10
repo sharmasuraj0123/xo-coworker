@@ -101,15 +101,16 @@ function sessionsTabHtml(report, st, days, now) {
   if (!rows.length) {
     const none = st.query.trim() ? `<b>No session matches “${esc(st.query.trim())}”.</b>`
       : noneWords(days);
-    return `${find}<p class="set-empty" role="status">${none}</p>`;
+    return `<div class="us-list">${find}<p class="set-empty" role="status">${none}</p></div>`;
   }
   const more = rows.length > shown.length ? ` <button type="button" class="btn" data-us-more>Show more</button>` : "";
-  return sumsHtml(rows, days) + find
+  return `${sumsHtml(rows, days)}<div class="us-list">${find}`
     + `<div class="us-scroll"><table class="us-table"><thead><tr>`
     + `${th("Started")}${th("Project")}${th("Model")}${th("Duration", true, true)}`
     + `${th("Tokens", true)}${th("Cost", true)}${th("Turns", true, true)}${th("Sub-agents", true, true)}</tr></thead>`
     + `<tbody>${shown.map((s) => rowHtml(report, s, st, now)).join("")}</tbody></table></div>`
-    + `<p class="set-note" role="status">Showing ${shown.length} of ${rows.length}. Open a row to see where its tokens went.${more}</p>`;
+    + `<p class="set-note" role="status">Showing ${shown.length} of ${rows.length}. Open a row to see where its tokens went.${more}</p>`
+    + "</div>";
 }
 
 /** @param {SessionsReport} report @param {SessionsState} st @param {number} days @param {number} now */
@@ -134,9 +135,10 @@ function trendsTabHtml(report, st, days, now) {
       + `<td class="us-num">${esc(fmt(dayTotal(t.tokens, i)))}</td><td class="us-num">${esc(costWords(t.cost[i], !t.costPartial[i]))}</td>`
       + "</tr>").join("")}</tbody></table>`;
   const from = whole.first > whole.days[0] ? `Records start on ${esc(dayWords(whole.first))}.` : `The last ${days} days.`;
-  return `<div class="us-trend-head"><p class="set-note">${from}</p>${views}</div>`
+  return `<div class="us-list"><div class="us-trend-head"><p class="set-note">${from}</p>${views}</div>`
     + (st.table ? `<div class="us-scroll">${table}</div>`
-      : `<div class="us-board">${chart(t.tokens, "Tokens each day, cache included")}${chart(t.sessions, "Sessions each day")}</div>`);
+      : `<div class="us-board">${chart(t.tokens, "Tokens each day, cache included")}${chart(t.sessions, "Sessions each day")}</div>`)
+    + "</div>";
 }
 
 /** The Sessions or Trends tab. @param {"sessions" | "trends"} tab @param {SessionsState} st @param {number} days @param {number} now */

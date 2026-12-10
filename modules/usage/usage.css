@@ -47,11 +47,10 @@
   .us-models{grid-template-columns:minmax(0,1fr) auto auto}
   .us-bar{display:none}
 }
-/* Sessions and Trends */
-.us-head{margin-block-end:var(--s-4)}
-.us-sums{margin-block-end:var(--s-5)}
+/* Sessions and Trends: Settings spaces the blocks; a search, its table and its note stay together */
+.us-list{display:flex;flex-direction:column;gap:var(--s-3)}
 .us-board.us-sums{display:grid;padding:var(--card-pad);border:var(--hair) solid var(--line-soft)}
-.us-find{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-block-end:var(--s-3)}
+.us-find{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3)}
 .us-find .field{flex:1 1 var(--w-setting-pairing);min-width:0}
 .us-table{
   width:100%; border-collapse:collapse; font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans); font-variant-numeric:tabular-nums
@@ -64,13 +63,13 @@
 .us-table :is(th,td).us-num{text-align:right}
 .us-row{cursor:pointer}
 .us-row:hover,.us-row.is-open{background:var(--hover-fill)}
-.us-tog{display:inline-flex;align-items:center;gap:var(--s-2);color:inherit;font:inherit}
+.us-tog{display:inline-flex;align-items:center;gap:var(--s-2);color:inherit;font:inherit;vertical-align:top}
 .us-tog svg{color:var(--ink-3)}
 .us-tog:hover svg{color:var(--ink)}
-.us-model{display:inline-flex;align-items:center;gap:var(--s-2);max-width:100%}
+.us-model{display:inline-flex;align-items:center;gap:var(--s-2);max-width:100%;vertical-align:top}
 /* Long project and model names are cut so the table fits Settings; what still overflows scrolls in its own box. */
 .us-scroll{margin:calc(-1 * var(--ring-room));padding:var(--ring-room);overflow-x:auto;container-type:inline-size}
-.us-cut{display:inline-block;max-width:calc(5 * var(--h-ctl));overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.us-cut{display:inline-block;max-width:calc(5 * var(--h-ctl));overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .us-open>td{padding:0 var(--s-3) var(--s-3);white-space:normal}
 .us-detail{
   --c:var(--accent-fill); display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(6 * var(--h-ctl)),1fr)); gap:var(--s-5);
@@ -84,8 +83,8 @@
 .us-bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;column-gap:var(--s-3);row-gap:var(--s-2)}
 .us-bars li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center}
 .us-bl{overflow:hidden;color:var(--ink-2);text-overflow:ellipsis;white-space:nowrap}
-.us-trend-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-block-end:var(--s-4)}
-.us-trend-head .set-note{margin:0}
+.us-trend-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.us-list>.set-note,.us-trend-head .set-note{margin:0}
 .us-board .us-chart + .us-chart{padding-top:var(--s-4);border-top:var(--hair) solid var(--line-soft)}
 /* Duration, turns and sub-agents are in each row's detail too, so a Settings-wide table leaves them there. */
 @container (max-width:860px){

@@ -102,9 +102,10 @@ function tilesHtml(parts, total) {
   return `<dl class="us-tiles">${tiles.join("")}</dl>`;
 }
 
-/** @param {UsagePart[]} parts */
+/** Each day from the first one with tokens (a week at least), each runtime in its colour. @param {UsagePart[]} parts */
 function chartBlock(parts) {
-  const split = daysSplit(parts), dates = dayTotals(parts, split).map(([date]) => date);
+  const split = daysSplit(parts), totals = dayTotals(parts, split), first = totals.findIndex(([, n]) => n > 0);
+  const dates = totals.slice(Math.max(0, Math.min(first, totals.length - 7))).map(([date]) => date);
   const spec = {
     type: "bar", stacked: true, title: split ? "Tokens each day, cache included" : "New tokens in and out, each day",
     x: { values: dates.map(dayWords) },
