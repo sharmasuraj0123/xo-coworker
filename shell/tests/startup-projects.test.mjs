@@ -14,8 +14,8 @@ const project = "/chat/chats/chat_p";
 const firstReview = { id: "old", state: "open", title: "Old approval", thread_ts: "thread", chat_id: "chat_p" };
 const nextReview = { ...firstReview, id: "new", title: "Current approval" };
 
-test("startup paints projects before counts and keeps live changes to counts and routed history", async (t) => {
-  const { document } = await dom(await readFile(new URL("../../index.html", import.meta.url), "utf8"), { wholeDocument: true });
+test("startup keeps project positions while applying live changes to counts and routed history", async (t) => {
+  const { document, window } = await dom(await readFile(new URL("../../index.html", import.meta.url), "utf8"), { wholeDocument: true });
   for (const selector of Object.values(PAGE_OF)) {
     if (document.querySelector(selector)) continue;
     const host = document.createElement("section");
@@ -23,17 +23,29 @@ test("startup paints projects before counts and keeps live changes to counts and
     document.body.append(host);
   }
   const side = document.getElementById("side"), matches = side.matches.bind(side);
-  t.mock.method(side, "matches", (selector) => selector !== ":focus-within" && matches(selector));
+  t.mock.method(side, "matches", (selector) => selector === ":focus-within" ? side.contains(document.activeElement) : matches(selector));
   const threads = Promise.withResolvers(), review = Promise.withResolvers(), history = Promise.withResolvers();
   const oldThread = thread("thread", { session: {}, busy: false });
   const copy = { id: "copy", seq: 2, text: "Old copy", extra: { forwarded_from: { chat_id: "chat_ws", message_id: "original" } } };
   const backend = fakeBackend({
+    "GET /chat/chats": { chats: [
+      { id: "chat_ws", kind: "workspace" },
+      { id: "chat_other", kind: "project", project: "other" },
+      { id: "chat_p", kind: "project", project: "demo" },
+    ] },
+    "GET /chat/chats/chat_other/threads": { threads: [] },
     ["GET " + project + "/threads"]: () => threads.promise,
     ["GET " + project + "/messages"]: () => history.promise,
     "GET /chat/review": () => review.promise,
     "GET /chat/chats/chat_ws/hops": { hops: [{ id: "route", kind: "forward", chat_id: "chat_p" }] },
   });
-  const world = createWorld(), scope = createScope();
+  const world = createWorld(), timers = new Map();
+  let nextTimer = 0;
+  const scope = createScope({ timers: {
+    setTimeout(fn) { timers.set(++nextTimer, fn); return nextTimer; },
+    clearTimeout(id) { timers.delete(id); },
+    setInterval, clearInterval,
+  } });
   t.after(() => { scope.dispose(); world.dispose(); threads.resolve(); review.resolve(); history.resolve(); });
   const needItems = () => world.state.threads.flatMap((row) => row.asks.map((ask) => ({ admitted: true, group: "asking", t: row, ask })));
   const currentView = () => "home";
@@ -58,11 +70,15 @@ test("startup paints projects before counts and keeps live changes to counts and
   backend.push("snapshot", { data: { seq: 1 } });
   await until(() => backend.count("GET", project + "/threads") === 1);
   const projectRow = () => document.querySelector('#projects [data-go="p:demo"]');
+  const projectOrder = () => [...document.querySelectorAll("#projects .prow")].map(({ dataset }) => dataset.go);
   const row = projectRow();
   assert.ok(row, "project names paint before any thread list arrives");
+  assert.deepEqual(projectOrder(), ["p:other", "p:demo"]);
   assert.equal(row.getAttribute("aria-label"), "demo");
   assert.equal(document.getElementById("nv-home").getAttribute("aria-label"), null, "the rail does not announce a false zero");
   assert.equal(world.state.loaded, false);
+  const rowMatches = row.matches.bind(row);
+  t.mock.method(row, "matches", (selector) => selector === ":focus-visible" || rowMatches(selector));
   row.focus();
 
   await until(() => backend.count("GET", project + "/messages") === 1);
@@ -76,6 +92,7 @@ test("startup paints projects before counts and keeps live changes to counts and
   history.resolve({ messages: [copy] });
 
   await until(() => world.state.loaded);
+  assert.deepEqual(projectOrder(), ["p:other", "p:demo"], "counts update without changing the location of project buttons");
   same(projectRow(), row, "hydrate the existing project button");
   same(document.activeElement, row, "preserve focus on the early project button");
   assert.equal(world.thread("thread").title, "Live title");
@@ -84,4 +101,15 @@ test("startup paints projects before counts and keeps live changes to counts and
   assert.deepEqual([...world.state.review.keys()], [nextReview.id]);
   assert.deepEqual(world.state.routed.original, [{ chat: "demo", messageId: copy.id }]);
   assert.equal(world.state.timeline.demo[0].extra.label, "Updated copy");
+
+  side.dispatchEvent(new window.Event("pointerenter"));
+  for (const run of [...timers.values()]) run();
+  assert.deepEqual(projectOrder(), ["p:other", "p:demo"], "no order change while the pointer is in the rail");
+  side.dispatchEvent(new window.Event("pointerleave"));
+  for (const run of [...timers.values()]) run();
+  assert.deepEqual(projectOrder(), ["p:other", "p:demo"], "keyboard focus also holds the order in place");
+  row.blur();
+  for (const run of [...timers.values()]) run();
+  assert.deepEqual(projectOrder(), ["p:demo", "p:other"], "the initial priority order lands when the rail is idle");
+  same(projectRow(), row, "the priority order moves the same button");
 });

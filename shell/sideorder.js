@@ -26,9 +26,9 @@ export function createCalmOrder({ join = JOIN_MS, leave = LEAVE_MS } = {}) {
       if (up) want.add(r.id);
     }
     const same = want.size === top.size && [...want].every((id) => top.has(id));
-    if (!same && (first || !held)) top = want;
+    if (!same && !held) top = want;
     if (top !== want) for (const id of [...top]) if (!ids.has(id)) top.delete(id);
-    return { top: rows.filter((r) => top.has(r.id)).map((r) => r.id), pending: !same && held && !first, next };
+    return { top: rows.filter((r) => top.has(r.id)).map((r) => r.id), pending: !same && held, next };
   }
   return { order };
 }

@@ -14,12 +14,24 @@ import { createCalmOrder } from "../sideorder.js";
 export function createSideRows(scope, deps) {
   const { view, world, CH, D, projects, convThread, isBusy, isHeld, askShort, projectIcon, projectTint, folded } = deps;
   const SIDE_CALM = Object.assign(createCalmOrder(), { over: false, pending: false });
-  let cancelReorder = () => {};
+  let cancelReorder = () => {}, cancelSettle = () => {};
   /** @type {Map<string, { n: number, until: number }>} */
   const washes = new Map();
   /** @type {Map<string, number>} */
   let previousNeeds = new Map();
   let signature = "", ready = false, homeCount = -1, chatsLive = "";
+  let ordered = false, settlingStartup = false;
+  const side = requireHtml("#side");
+  const railHeld = () => SIDE_CALM.over || (side.matches(":focus-within") && !!document.activeElement?.matches(":focus-visible"));
+
+  function settleOrder() {
+    cancelSettle();
+    cancelSettle = scope.timeout(() => {
+      if (railHeld()) return;
+      settlingStartup = false;
+      sideRender(D.needItems());
+    }, 800);
+  }
   /** @param {N[]} mine @param {string} current */
   function renderNavigation(mine, current) {
     const n = mine.length;
@@ -83,14 +95,21 @@ export function createSideRows(scope, deps) {
         `<span class="pr-main"><span class="pr-l1"><span class="pr-name">${esc(p.name)}</span>${needsMe ? `<span class="pr-w" aria-hidden="true"><i class="pr-d"></i>${asks.length}</span>` : ""}</span>` +
         (label ? `<span class="pr-t">${esc(label)}</span>` : "") + `</span></button>`, active: busy || needsMe, urgent: needsMe };
     });
-    const held = SIDE_CALM.over || (requireHtml("#side").matches(":focus-within") && !!document.activeElement?.matches(":focus-visible"));
-    const calm = SIDE_CALM.order(rows.map((r) => ({ id: r.key, active: r.active, urgent: r.urgent })), now, { first: !ready, held });
+    const box = requireHtml("#projects");
+    const hydrating = loaded && !ready && box.childElementCount > 0;
+    // The initial priority sort must give anyone using the early rows time to finish.
+    settlingStartup ||= hydrating;
+    box.toggleAttribute("data-settling-startup", settlingStartup);
+    const held = settlingStartup || railHeld();
+    const calm = SIDE_CALM.order(rows.map((r) => ({ id: r.key, active: r.active, urgent: r.urgent })), now, { first: !ordered, held });
     SIDE_CALM.pending = calm.pending;
+    if (loaded && !calm.pending) ordered = true;
+    if (hydrating) settleOrder();
     cancelReorder();
     if (calm.next != null) cancelReorder = scope.timeout(() => sideRender(D.needItems()), calm.next + 50);
     const up = new Set(calm.top);
     const items = [...rows.filter((r) => up.has(r.key)), ...(up.size && up.size < rows.length ? [{ key: "pr-sep", html: `<div class="pr-sep" aria-hidden="true"></div>` }] : []), ...rows.filter((r) => !up.has(r.key))];
-    const box = requireHtml("#projects"), sig = items.map((r) => r.key).join();
+    const sig = items.map((r) => r.key).join();
     const from = ready && sig !== signature && !still() ? new Map([.../** @type {HTMLCollectionOf<HTMLElement>} */ (box.children)].map((el) => [el, el.getBoundingClientRect().top])) : null;
     previousNeeds = new Map(projects().map((p) => [p.id, mine.filter((x) => x.t.project === p.id).length]));
     // a row that changes (where you are, a count) is updated in place: its lines stay, so nothing replays its entrance
@@ -100,9 +119,8 @@ export function createSideRows(scope, deps) {
     ready = loaded;
   };
   {
-    const side = requireHtml("#side");
     const settle = () => {
-      if (SIDE_CALM.pending) scope.timeout(() => !SIDE_CALM.over && sideRender(D.needItems()), 800);
+      if (settlingStartup || SIDE_CALM.pending) settleOrder();
     };
     scope.listen(side, "pointerenter", () => { SIDE_CALM.over = true; });
     scope.listen(side, "pointerleave", () => { SIDE_CALM.over = false; settle(); });
