@@ -129,7 +129,11 @@ li.pss-runtime-logos.is-warn{color:var(--warn-text)}
 .ps-commits>li{display:flex;align-items:center;gap:var(--s-2);padding-block:var(--s-2);border-top:var(--hair) solid var(--line-faint)}
 .ps-sub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .ps-share{gap:var(--s-3)}
-.ps-share>.field{flex:1;min-width:0}
+/* The dialog lays every form out as a padded column; this one is only a wrapper for its row's field and button. */
+.dlg form.ps-share-f{display:contents}
+.ps-share .field{flex:1;min-width:0}
+.ps-row:has(>.ps-tone){justify-content:flex-start;gap:var(--s-3)}
+.ps-tone+.set-l{flex:1}
 .ps-steps{list-style:none;display:flex;flex-direction:column}
 .ps-step{display:flex;align-items:flex-start;gap:var(--s-3);padding-block:var(--s-3);border-top:var(--hair) solid var(--line-faint)}
 .ps-n{flex:none;display:grid;place-items:center;width:var(--ic-lg);height:var(--ic-lg);border-radius:50%;

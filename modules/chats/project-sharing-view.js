@@ -122,11 +122,11 @@ function access(v, project) {
 function shareForm(v) {
   if (v.status?.cadence === "parked") return "";
   const busy = v.busy === "share" ? ' aria-busy="true" aria-disabled="true"' : v.busy ? ' aria-disabled="true"' : "";
-  return section("share", "Share with another Space", `<form class="set-row ps-share" data-shr-form>`
+  return section("share", "Share with another Space", `<div class="set-row ps-share"><form class="ps-share-f" data-shr-form>`
     + `<label class="field" for="shr-id"><span class="sr-only">Their Space ID</span><input id="shr-id" name="space"`
     + ` autocomplete="off" spellcheck="false" placeholder="Paste their Space ID" value="${esc(v.draft)}"`
     + `${v.shareErr ? ' aria-invalid="true" aria-describedby="shr-id-err"' : ""}></label>`
-    + `<div class="set-fa"><button type="submit" class="btn btn-pri"${busy}>${xi("share")}Share</button></div></form>`
+    + `<div class="set-fa"><button type="submit" class="btn btn-pri"${busy}>${xi("share")}Share</button></div></form></div>`
     + (v.shareErr ? `<p class="set-err" id="shr-id-err" role="alert">${esc(v.shareErr)}</p>` : "")
     + `<p class="set-note">They get the project and its history. Their Space ID is on their Settings › Workspace.</p>`);
 }
