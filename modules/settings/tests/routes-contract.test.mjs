@@ -30,8 +30,8 @@ const replies = new Map([
   ["/api/doctor", { checked_at: "2026-12-10T10:41:00Z", level: "OK", checks: [] }],
   ["/api/doctor/runtime-leftovers/k1/move-aside", { moved: true, key: "k1", to: "~/state/quarantine/k1" }],
 ]);
-// serve.py sends Space's reads outside /api on without the prefix, and the move takes any leftover's key.
-const upstream = (/** @type {string} */ path) => path
+/** serve.py sends Space's reads outside /api on without the prefix; the move takes any key. @param {string} path */
+const upstream = (path) => path
   .replace(/^\/api\/space\//, "/space/").replace(/\/runtime-leftovers\/k1\//, "/runtime-leftovers/{key}/");
 /** @type {[string, string, () => Promise<unknown>, boolean?][]} */
 const routes = [

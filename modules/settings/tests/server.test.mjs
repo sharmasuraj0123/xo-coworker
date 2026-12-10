@@ -8,7 +8,7 @@ const started = "1765353120000000000";
 const status = (instance_id = started, restart_mode = "managed") => ({
   status: "on", instance_id, restart_mode, pid: 7, space_dir: "/srv/space", space_dir_exists: true,
 });
-const fail = (status, code, message = code) => Response.json({ detail: { code, message } }, { status });
+const fail = (httpStatus, code, message = code) => Response.json({ detail: { code, message } }, { status: httpStatus });
 
 async function setup(mode = "managed") {
   const { document } = await dom('<section id="server"></section>');
