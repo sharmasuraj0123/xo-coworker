@@ -147,6 +147,18 @@ export interface AgentJobBody {
   on_failure?: OnFailure;
 }
 
+/** A command job as sent: the command as a line XO Space splits without a shell, or as its words. */
+export interface CommandJobBody {
+  kind?: "command";
+  name: string;
+  description: string | null;
+  project_id: string | null;
+  command: { command?: string; argv?: string[]; timeout: number; cwd?: string; env?: Record<string, string> };
+  every_seconds: number | null;
+  first_run_at: string | null;
+  enabled: boolean;
+}
+
 export interface ScheduleStarted {
   ok: true;
   started: boolean;
@@ -159,8 +171,8 @@ export interface ScheduleApi {
   schedules(signal?: AbortSignal, upcoming?: number): Promise<ScheduleList>;
   schedule(id: string): Promise<ScheduledJob>;
   scheduleRuns(id: string, query?: Record<string, unknown>, signal?: AbortSignal): Promise<ScheduleRuns>;
-  createSchedule(body: AgentJobBody): Promise<ScheduledJob>;
-  updateSchedule(id: string, body: AgentJobBody): Promise<ScheduledJob>;
+  createSchedule(body: AgentJobBody | CommandJobBody): Promise<ScheduledJob>;
+  updateSchedule(id: string, body: AgentJobBody | CommandJobBody): Promise<ScheduledJob>;
   deleteSchedule(id: string): Promise<{ ok: true; deleted: string }>;
   runSchedule(id: string): Promise<ScheduleStarted>;
   scheduleZone(): Promise<{ tz: string }>;

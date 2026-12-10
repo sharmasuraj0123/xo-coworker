@@ -12,6 +12,14 @@ const job = "sample check";
 const schedule = "/schedules/sample%20check";
 const clone = "/xo-projects/clones/cl_fixture";
 
+/** A command job's runs that ended without an exit code: XO Space stopped, or it ran too long. */
+const lostRuns = { ...fixture.runs, runs: [
+  { ...fixture.runs.runs[0], status: "lost", returncode: null, duration_seconds: null, output_tail: "", reason: "the server stopped" },
+  { ...fixture.runs.runs[0], status: "timed_out", returncode: -9, duration_seconds: 30.01 }] };
+/** @type {import("../schedule-response-types").CommandJobBody} */
+const commandBody = { kind: "command", name: "Sample check", description: null, project_id: "fixture",
+  command: { command: "test --quick", timeout: 30 }, every_seconds: 86400, first_run_at: "2026-01-02T09:00:00+00:00", enabled: true };
+
 /** @typedef {[string, string, () => Promise<unknown>, object, (value: Record<string, unknown>) => void]} Route */
 
 /** @type {Route[]} */
@@ -40,6 +48,12 @@ const routes = [
   ["GET", "/schedules", () => api.schedules(undefined, 14), { jobs: [fixture.liveAgentJob] }, (v) => { v.jobs = [{ ...fixture.liveAgentJob,
     schedule: { days: "weekdays" } }]; }],
   ["GET", schedule + "/runs", () => api.scheduleRuns(job), fixture.agentRuns, (v) => { v.runs = [{ fire_at: "x", thread: { ts: 1 } }]; }],
+  ["GET", schedule + "/runs", () => api.scheduleRuns(job), lostRuns, (v) => { v.runs = [{ ...lostRuns.runs[0], duration_seconds: "1" }]; }],
+  ["POST", "/schedules", () => api.createSchedule(commandBody), fixture.job, (v) => { v.command = { argv: "test", timeout: 30 }; }],
+  ["PUT", schedule, () => api.updateSchedule(job, commandBody), fixture.job, (v) => { v.project_id = 1; }],
+  ["POST", schedule + "/run", () => api.runSchedule(job), { ok: true, started: true, job: { ...fixture.job, running: true } },
+    (v) => { v.job = { ...fixture.job, running: "yes" }; }],
+  ["DELETE", schedule, () => api.deleteSchedule(job), { ok: true, deleted: job }, (v) => { v.deleted = null; }],
   ["GET", "/schedules/time-zone", () => api.scheduleZone(), fixture.zone, (v) => { v.tz = null; }],
   ["PUT", "/schedules/time-zone", () => api.setScheduleZone("Europe/London"), fixture.zone, (v) => { delete v.tz; }],
 ];
