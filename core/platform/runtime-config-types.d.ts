@@ -33,6 +33,8 @@ export interface RuntimeSource {
   active: boolean;
   /** Read by activity collection under the settings in use. */
   watched: boolean;
+  /** Whether its command is installed; null when the runtime has none to look for. */
+  binary_available?: boolean | null;
   home: PathStatus;
   /** Session files found, up to the server's scan limit. */
   session_files: number;

@@ -24,6 +24,9 @@ const every = (s) => (s === 1 ? "every second" : `every ${s.toLocaleString("en")
 const sameWatch = (a, b) => a.watcher_enabled === b.watcher_enabled && a.watcher_source_mode === b.watcher_source_mode
   && a.watcher_interval_seconds === b.watcher_interval_seconds;
 
+/** A runtime worth a row: installed, with a folder, or read. One with none of these has nothing to show. @param {RuntimeSource} src */
+const present = (src) => src.binary_available === true || src.home.exists || src.watched;
+
 /** One runtime's folder as the running server reads it. @param {RuntimeSource} src @param {RuntimeSettings} applied */
 function sourceRow(src, applied) {
   const name = rtMark(src.name, { withName: true }) ?? esc(rtName(src.name));
@@ -51,7 +54,7 @@ function activityRows({ config, saving, err }) {
     + `<div class="set-row rt-def"><div class="set-l"><b id="act-from">Collect from</b>`
     + `<span>Every runtime, or only the one new chats use.</span></div>`
     + `<div class="rt-seg" role="radiogroup" aria-labelledby="act-from">${seg}</div></div>`
-    + restart + config.agents.map((src) => sourceRow(src, applied)).join("");
+    + restart + config.agents.filter(present).map((src) => sourceRow(src, applied)).join("");
 }
 
 /** @param {{ scope: Pick<ModuleContext, "signal">, announce: (text: string) => void, changed: () => void }} deps */

@@ -66,6 +66,15 @@ await t("a runtime the server doesn't read says Not read, and a capped count say
   p.scope.dispose();
 });
 
+await t("a runtime that isn't installed, has no folder and isn't read is left out", async () => {
+  const absent = { name: "hermes", active: false, watched: false, binary: "hermes", binary_available: false,
+    home: { container_path: "/home/sample/.hermes", host_path: "", exists: false, readable: false, writable: false }, session_files: 0 };
+  const unknown = { ...absent, name: "grokbot", binary: "", binary_available: null };
+  const p = await section({ "GET /runtime-config": { ...config, agents: [...config.agents, absent, unknown] } });
+  assert.deepEqual(p.rows().slice(2).map((r) => r.split(" | ")[0]), ["Antigravity", "Claude Code", "Codex"]);
+  p.scope.dispose();
+});
+
 await t("turning collection off sends what's saved with only that changed, then waits for a restart", async () => {
   const p = await section({ "GET /runtime-config": config, "PUT /runtime-config": (body) => savedWith(body) });
   await p.click("[data-act-on]");
