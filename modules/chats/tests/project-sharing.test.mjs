@@ -166,6 +166,8 @@ try {
   assert.ok(box.querySelector('[data-psr="remove"]')?.hasAttribute("disabled"), "a blocker keeps Remove off");
   await click('[data-psr="worktree"][data-key="c1/t1"]');
   assert.deepEqual(writes("DELETE").map((c) => c.path), ["/chat/worktrees/c1/t1"]);
+  await click('[data-set-open="worktrees"]');
+  assert.ok(!settings.isOpen, "opening Settings › Worktrees steps this window aside");
 
   // nothing blocks: only the project's name, typed, turns Remove on; then it's gone and the list is read again
   calls = [];
