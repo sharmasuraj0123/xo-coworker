@@ -8,6 +8,7 @@ import { createSettingsFrame } from "./frame.js";
 import { createKeysPage } from "./keys-page.js";
 import { SETTINGS_PAGE_OPEN } from "./page-events.js";
 import { createSettingsSections } from "./sections.js";
+import { mountHealth } from "./health.js";
 import { mountServer } from "./server.js";
 import { mountUpdates } from "./updates.js";
 
@@ -35,6 +36,9 @@ export function mountSettingsSurface(ctx, host) {
   const serverRoot = el.querySelector('[data-live="server"]');
   const server = serverRoot instanceof HTMLElement ? mountServer(serverRoot, ctx) : null;
   ctx.effect(() => server?.dispose);
+  const healthRoot = el.querySelector('[data-live="health"]');
+  const health = healthRoot instanceof HTMLElement ? mountHealth(healthRoot, ctx) : null;
+  ctx.effect(() => health?.dispose);
   ctx.effect(() => () => {
     accounts.dispose();
     el.querySelector('[data-page="accounts"] .set-live')?.replaceChildren();
