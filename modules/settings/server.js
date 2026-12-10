@@ -55,6 +55,35 @@ function createRestartConfirm(scope, confirmed) {
 /** @param {unknown} error @param {string} fallback */
 const messageOf = (error, fallback) => (error instanceof ApiError && error.message) || fallback;
 
+/** Whether XO can restart a server run this way: one in a terminal is restarted there. @param {string} mode */
+export const canRestart = (mode) => RESTARTABLE.has(mode);
+
+/** Restarts and waits for a new instance: "" once one answers or scope ends, else why not. @param {Scope} scope @param {string} before */
+export async function restartAndWait(scope, before) {
+  const { signal } = scope;
+  try {
+    await spaceServerApi.restart(signal);
+  } catch (failure) {
+    if (signal.aborted) return "";
+    if (!(failure instanceof ApiError && DROPPED.has(failure.code))) return messageOf(failure, "Couldn’t restart the server.");
+  }
+  return new Promise((resolve) => wait(scope, before, POLLS, resolve));
+}
+
+/** @param {Scope} scope @param {string} before @param {number} left @param {(failed: string) => void} done */
+function wait(scope, before, left, done) {
+  scope.timeout(async () => {
+    try {
+      const next = await spaceServerApi.status(scope.signal, POLL_MS);
+      if (next.instance_id !== before) { done(""); return; }
+    } catch {
+      if (scope.signal.aborted) return;
+    }
+    if (left > 1) wait(scope, before, left - 1, done);
+    else done("The restart is taking longer than expected. Check the server log.");
+  }, POLL_MS);
+}
+
 /** @param {string} label @param {string} value @param {string} [tone] */
 const stat = (label, value, tone = "") =>
   `<div class="set-stat"><dt>${label}</dt><dd${tone ? ` class="is-${tone}"` : ""}>${esc(value)}</dd></div>`;
@@ -69,7 +98,7 @@ export function mountServer(root, scope) {
   let error = "", loading = false, restarting = false;
   const confirm = createRestartConfirm(scope, () => { void restart(); });
 
-  const restartable = () => !!server && RESTARTABLE.has(server.restart_mode);
+  const restartable = () => !!server && canRestart(server.restart_mode);
 
   function draw() {
     const since = server && startedAt(server);
@@ -116,42 +145,15 @@ export function mountServer(root, scope) {
 
   async function restart() {
     if (restarting || !server || !restartable()) return;
-    const before = server.instance_id;
     restarting = true;
     error = "";
     draw();
-    try {
-      await spaceServerApi.restart(signal);
-    } catch (failure) {
-      if (signal.aborted) return;
-      if (!(failure instanceof ApiError && DROPPED.has(failure.code))) {
-        restarting = false;
-        error = messageOf(failure, "Couldn’t restart the server.");
-        draw();
-        return;
-      }
-    }
-    wait(before, POLLS);
-  }
-
-  /** @param {string} before @param {number} left */
-  function wait(before, left) {
-    scope.timeout(async () => {
-      try {
-        const next = await spaceServerApi.status(signal, POLL_MS);
-        if (next.instance_id !== before) {
-          restarting = false;
-          void load();
-          return;
-        }
-      } catch {
-        if (signal.aborted) return;
-      }
-      if (left > 1) { wait(before, left - 1); return; }
-      restarting = false;
-      error = "The restart is taking longer than expected. Check the server log.";
-      draw();
-    }, POLL_MS);
+    const failed = await restartAndWait(scope, server.instance_id);
+    if (signal.aborted) return;
+    restarting = false;
+    if (!failed) { void load(); return; }
+    error = failed;
+    draw();
   }
 
   scope.listen(root, "click", (event) => {
