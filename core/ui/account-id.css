@@ -11,4 +11,5 @@
 .account-id-mask,.account-id-value{font:var(--fw-regular) var(--fs-meta)/var(--lh-ui) var(--mono)}
 .account-id-mask{filter:blur(var(--blur-sm));user-select:none}
 .account-id-readout{min-inline-size:0}
+.account-id-readout:not(:empty){margin-inline-end:var(--s-2)}
 .account-id-value{padding-inline-start:var(--s-2);overflow-wrap:anywhere;user-select:text}
