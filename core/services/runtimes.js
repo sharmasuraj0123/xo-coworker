@@ -54,12 +54,20 @@ export function sessionThreads(sessions, st) {
 }
 /** The models a person picks from, as the server offers them. @template {RuntimeModel} M @param {readonly M[]} models */
 export const offeredModels = (models) => models.filter((m) => m.offered);
+/** The model whose aliases hold an id, else the row with it. @template {RuntimeModel} M @param {readonly M[]} models @param {Id} id */
+export const modelFor = (models, id) => (id && (models.find((m) => m.aliases && Object.hasOwn(m.aliases, id))
+  || models.find((m) => m.id === id))) || null;
+/** The model a pin names, and the effort an alias of it implies. @param {readonly RuntimeModel[]} models @param {Id} id */
+export function pinOf(models, id) {
+  const m = modelFor(models, id);
+  return { model: m ? m.id : id || null, implied: (m && id && m.id !== id && m.aliases?.[id]) || null };
+}
 /** The efforts a model takes, in its CLI's order and words. @param {RuntimeModel | null | undefined} m */
 export const effortOptions = (m) => (m && m.takes_effort && m.effort_options) || [];
 /** The model's option, else another model's. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */
 export function effortOption(models, model, effort) {
   if (!effort) return null;
-  const own = effortOptions(models.find((m) => (model ? m.id === model : m.is_default)));
+  const own = effortOptions(model ? modelFor(models, model) : models.find((m) => m.is_default));
   return own.find((o) => o.id === effort) || models.flatMap(effortOptions).find((o) => o.id === effort) || null;
 }
 /** An effort's name as its CLI says it, else its id. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */

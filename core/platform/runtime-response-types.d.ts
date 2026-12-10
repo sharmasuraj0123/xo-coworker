@@ -78,8 +78,8 @@ export interface RuntimeModel {
   default_effort?: string | null;
   /** One of the models a person picks from (the server decides which). */
   offered?: boolean;
-  /** An older id that names another model at one effort; never offered. */
-  alias_of?: string;
+  /** Other ids that name this model, each with the effort it implies or null. */
+  aliases?: Record<string, string | null>;
 }
 
 export interface EffortOption {

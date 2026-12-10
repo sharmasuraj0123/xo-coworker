@@ -4,7 +4,7 @@ import * as K from "../../core/platform/keys.js";
 import { esc } from "../../core/platform/index.js";
 import { mainRuntime } from "../../core/services/world/sessions.js";
 import { rtName, rtMark, usable, allowedOf, moveTargets, findRt, healthOf, manyRuntimes } from "../../core/services/runtimes.js";
-import { effortOptions, effortOption } from "../../core/services/runtimes.js";
+import { effortOptions, effortOption, modelFor, pinOf } from "../../core/services/runtimes.js";
 import { createModelCatalog } from "./intel-model-catalog.js";
 
 /** @import { CatalogOptions, IntelChat, IntelCurrent, IntelModel, IntelState } from "./intel-types.js" */
@@ -42,24 +42,25 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
   /** What the CLI says an effort does, or "". @param {Id} e @param {Id} model @param {string | null} [rt] */
   const effortHint = (e, model, rt) => effortOption(listOf(rt), model, e)?.description || "";
   /** @param {string | null | undefined} id */
-  const modelOf = (id) => (P.models || []).find((x) => x.id === id) || null;
+  const modelOf = (id) => modelFor(P.models || [], id);
   /** @param {string | null | undefined} id */
-  const nameOf = (id) => { for (const list of catalogs.values()) { const m = list.find((x) => x.id === id); if (m) return m.name; } return id; };
+  const nameOf = (id) => { for (const list of catalogs.values()) { const m = modelFor(list, id); if (m) return m.name; } return id; };
 
   /** What a conversation runs on now: {pinned, model, effort, routing, by}. @param {string} s @returns {IntelCurrent} */
   function current(s) {
     const t = threadOf(s);
     if (t) {
-      const pin = t.pin || {};
+      const pin = t.pin || {}, at = pinOf(listOf(runtimeOf(s)), pin.model);
       const se = t.session || {};
-      return { pinned: !!(pin.model || pin.effort), model: pin.model || se.model || null, effort: pin.effort || se.effort || null, routing: null, by: "the router" };
+      return { pinned: !!(pin.model || pin.effort), model: at.model || se.model || null, effort: pin.effort || at.implied || se.effort || null, routing: null, by: "the router" };
     }
     const c = chatOfSession(s) || (/** @type {Partial<IntelChat>} */ ({}));
     const pin = c.pin || {};
     const space = world.state.router || { mode: "agent" };
     const own = c.routing && c.routing.mode ? c.routing : null;
     const r = own || space;
-    return { pinned: !!(pin.model || pin.effort), model: pin.model || null, effort: pin.effort || null, routing: r, ownRouting: !!own, by: r.mode === "decision" ? r.decision_model ?? undefined : "coordinator" };
+    const at = pinOf(listOf(runtimeOf(s)), pin.model);
+    return { pinned: !!(pin.model || pin.effort), model: at.model, effort: pin.effort || at.implied, routing: r, ownRouting: !!own, by: r.mode === "decision" ? r.decision_model ?? undefined : "coordinator" };
   }
 
   /** What a thread's session is running right now (the router's choice or a pin it already took). @param {string} s */

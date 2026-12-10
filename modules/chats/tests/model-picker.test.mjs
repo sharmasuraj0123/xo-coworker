@@ -42,8 +42,9 @@ C.prefs.model = null;
 const levels = [{ id: "high", label: "High", description: null }, { id: "xhigh", label: "XHigh", description: "Thinks longest" },
   { id: "low", label: "Low", description: null }];
 C.models.set("grok_build", [
-  { id: "hydrogen", name: "Hydrogen", is_default: true, offered: true, takes_effort: true, effort_options: levels, default_effort: "high" },
-  { id: "hydrogen-low", name: "Hydrogen", offered: false, alias_of: "hydrogen", takes_effort: true, effort_options: [levels[2]] },
+  { id: "hydrogen", name: "Hydrogen", is_default: true, offered: true, takes_effort: true, effort_options: levels, default_effort: "high",
+    aliases: { "hydrogen-low": "low" } },
+  { id: "hydrogen-low", name: "Hydrogen", offered: false, takes_effort: true, effort_options: [levels[2]] },
 ]);
 C.prefs.effort = "xhigh";
 setup.renderSetup();
@@ -52,6 +53,14 @@ assert.deepEqual([...document.querySelectorAll('[data-cs-effort]')].map((b) => [
   [["high", "High"], ["xhigh", "XHigh"], ["low", "Low"]], "the model's own efforts, in its CLI's order and words");
 assert.match(document.querySelector('[data-cs-effort][aria-checked="true"]').closest(".iq-sec").textContent, /Thinks longest/,
   "what the CLI says the chosen effort does");
+// a pin saved on an alias: its model's row, at the effort the alias implies; a new effort saves the model's own id
+C.prefs.effort = null;
+C.prefs.model = "hydrogen-low";
+setup.renderSetup();
+assert.equal(document.querySelector('[data-cs-model="hydrogen"]').getAttribute("aria-checked"), "true", "the alias's model is the chosen row");
+assert.equal(document.querySelector('[data-cs-effort][aria-checked="true"]').dataset.csEffort, "low", "the effort the alias implies");
+setup.setPref("effort", "xhigh");
+assert.deepEqual([C.prefs.model, C.prefs.effort], ["hydrogen", "xhigh"], "saved as the real model and the new effort");
 C.models.set("grok_build", [{ id: "plain", name: "Plain", is_default: true, offered: true, takes_effort: false, effort_options: [] }]);
 setup.renderSetup();
 assert.equal(document.querySelectorAll('[data-cs-effort]').length, 0, "no Thinking row for a model that takes no effort");

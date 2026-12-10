@@ -1,8 +1,10 @@
 // @ts-check
 
+import { modelFor } from "../../core/services/runtimes.js";
+
 /** @param {import("./setup-types").Model[]} models @param {string | null} id */
 export function modelName(models, id) {
-  const model = models.find((m) => id ? m.id === id : m.is_default);
+  const model = id ? modelFor(models, id) : models.find((m) => m.is_default);
   if (!model) return id || "Agent's choice";
   if (model.is_default && /^default\b/i.test(model.name || "")) {
     const named = models.find((m) => !m.is_default && m.name &&

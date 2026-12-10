@@ -7,7 +7,7 @@ import { xi } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { rovingTab } from "../../core/ui/a11y/keynav.js";
-import { rtMark, rtName, effortOptions } from "../../core/services/runtimes.js";
+import { rtMark, rtName, effortOptions, pinOf } from "../../core/services/runtimes.js";
 import { modelName } from "./model-name.js";
 
 /** @typedef {import("./setup-types").SetupState} SetupState @typedef {import("./setup-types").SetupDependencies} SetupDependencies @typedef {import("./setup-types").Model} Model @typedef {import("./setup-types").Runtime} Runtime */
@@ -66,12 +66,12 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const agent = rt ? rt.name : null;
     const modes = modesOf(rt);
     const mode = modes.includes(/** @type {string} */ (p.mode)) ? p.mode : modes.includes("auto") ? "auto" : modes[0] || null;
-    let model = p.model || null, gone = null, unsure = null;
+    const pin = pinOf(C.models.get(agent) || [], p.model || null); let model = pin.model, gone = null, unsure = null;
     if (model && !(C.read.has(agent) && offered(agent).some((m) => m.id === model && !m.unavailable))) {
       if (C.read.has(agent)) gone = model; else unsure = { model, failed: C.failed.has(agent) };
       model = null;
     }
-    return { rt, agent, model, gone, unsure, effort: p.effort || null, mode, modes };
+    return { rt, agent, model, gone, unsure, effort: p.effort || pin.implied, mode, modes };
   }
   /** @param {string | null} agent */
   const offered = (agent) => (C.models.get(agent) || []).filter((m) => m.unavailable || m.offered);
@@ -196,6 +196,8 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     // another agent has its own models, efforts and modes: read them, and start from its defaults
     if (k === "agent") { C.prefs.model = null; C.prefs.effort = null; C.prefs.mode = null; ensureModels(C.prefs.agent); }
     if (k === "model") C.prefs.effort = null;
+    // a new effort saves the model by its own id, never the alias it was pinned as
+    if (k === "effort" && C.prefs.model) C.prefs.model = pinOf(C.models.get(setup().agent) || [], C.prefs.model).model;
     store.set(C.prefs);
   };
 
