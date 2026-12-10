@@ -28,7 +28,7 @@ The mockups in `mockups/` were made from the real Cowork app in the dark theme a
 | Space UI page | Where it goes in Cowork | Mockup | Endpoints it uses (all exist) |
 |---|---|---|---|
 | **Connectors:** GitHub, Vercel, MagicPath, Google Drive, OneDrive | **Settings › Connectors**, which is Accounts renamed, under a **Services** group. One card per service, showing its status, sign-in and accounts. | 01 | `/api/connectors/{vercel,gdrive,onedrive,…}/*`, plus the GitHub sign-in Cowork already uses |
-| **Connectors:** Composio apps (Gmail, Slack, Calendar, Notion…) | **Settings › Connectors**, under an **Apps you use** group: the API key row, then a grid of app tiles marked On here, Off here or Not connected. A tile opens a sheet with its accounts, scope and allowed actions. | 01 | `/api/connectors/composio/*` (api-key, toolkits, connect, status, accounts, scope, prefs, disconnect, unlink) |
+| **Connectors:** Composio apps (Gmail, Google Calendar, Notion, Google Sheets, Docs, Slides and Meet, Figma, Slack, Telegram) | **Settings › Connectors**, under an **Apps you use** group: the API key row, then a grid with one tile per app, each showing the app's own logo. A connected tile reads On here or Off here; a tile that isn't connected shows Connect. A tile opens a sheet with its accounts, scope and allowed actions. **With no Composio key saved,** the key row asks for one and every tile is dimmed and can't be picked. | 01, 01b | `/api/connectors/composio/*` (api-key, toolkits, connect, status, accounts, scope, prefs, disconnect, unlink) |
 | **Workspace:** Space ID, owner, XO account, folders | **Settings › Workspace**: a This Space group, then a Folders group with "Save and restart". | 02 | `/space/setup/status` (needs a pass-through), `PUT /api/runtime-config/roots` |
 | **Secrets** | **Settings › Secrets**: a list showing names only, with Replace and Remove, plus Add secret. A value is never shown again once saved. | 03 | `GET /api/secrets`, `PATCH`/`DELETE /api/secrets/{key}`. Reveal and whole-file replace stay blocked. |
 | **Intelligence:** activity collection and telemetry sources | **Settings › Runtimes**, a new **Activity collection** group: an on/off switch, a "collect from" choice, and one switch per runtime with its count. | 04 | `/api/runtime-config` (`watcher_enabled`, sources, interval) |
@@ -67,6 +67,7 @@ When something in Needs you is urgent, Home shows one line pointing to the Inbox
 
 - **`serve.py` pass-throughs** for three read-only routes it doesn't forward yet: `/space/setup/status` (Workspace), `/space/server/status` (Updates & server) and `/xo/sessions.json` (Usage › Sessions and Trends).
 - **Optional:** forward the Vercel and MagicPath `GET /callback`, so browser sign-in returns to Cowork. Without it, their paste-the-code fallback works today.
+- **App logos** ship with Cowork in `vendor/app-marks/`, the same way the runtime logos sit in `vendor/agent-marks/`, so the page doesn't load images from outside. The logos come from the CC0 "logos" set. That set has no Google Docs, Sheets or Slides logo, so those three are drawn here; all of them are in `mockup-src/app-marks/`. An app without a logo gets its first letter.
 - **Writer key:** secret edits and project removal should need Cowork's writer key, as app installs do, so an agent can't make those changes through Cowork's server.
 
 ## Order
