@@ -1,90 +1,125 @@
 // @ts-check
 import { esc } from "../../core/platform/util.js";
+import { ICON } from "../../core/ui/icons/names.js";
 
 /** @import { FoundServer, SavedServer, CheckedServer, TriedModel, ModelStatus } from "../../core/platform/model-server-types" */
 
-/** @param {string} action @param {string} label @param {{id?: string, primary?: boolean, disabled?: boolean}} [options] */
-const button = (action, label, { id = "", primary = false, disabled = false } = {}) =>
-  `<button type="button" class="btn btn-lg${primary ? " btn-pri" : ""}" data-ms-action="${action}" ` +
-  `data-ms-id="${esc(id)}"${disabled ? ' aria-disabled="true"' : ""}>${label}</button>`;
+const SPIN = '<i class="spin" aria-hidden="true"></i>';
 
-/** @param {string} value */
+/** @param {string} action @param {string} label @param {{id?: string, cls?: string, disabled?: boolean, busy?: boolean}} [options] */
+const button = (action, label, { id = "", cls = "", disabled = false, busy = false } = {}) =>
+  `<button type="button" class="btn${cls ? ` ${cls}` : ""}" data-ms-action="${action}" data-ms-id="${esc(id)}"` +
+  `${disabled || busy ? ' aria-disabled="true"' : ""}${busy ? ' aria-busy="true"' : ""}>${busy ? SPIN : ""}${label}</button>`;
+
+/** A fix, word for word as the server wrote it. @param {string} value */
 const fixHtml = (value) => `<p class="ms-fix" role="status">${esc(value)}</p>`;
 
-/** @param {string} value */
-const note = (value) => `<p class="set-note">${value}</p>`;
+/** @param {string} words */
+const busyHtml = (words) => `<p class="ms-busy" role="status">${SPIN}${esc(words)}</p>`;
 
 /** @param {number | null} window */
 const windowText = (window) => window === null ? "Window unknown" : `${window.toLocaleString()} tokens`;
+
+/** @param {string} text @param {string} tone */
+const pill = (text, tone) => `<span class="rt-pill ms-pill${tone ? ` t-${tone}` : ""}">${text}</span>`;
 
 /** @param {SavedServer} server @param {Map<string, ModelStatus>} statuses @param {boolean} reading */
 function health(server, statuses, reading) {
   const rows = server.models.map((model) => ({ ...model, status: statuses.get(`${server.provider_id}/${model.id}`) }));
   const first = rows[0]?.status;
-  const sharedFix = first?.status === "error" && rows.every(({ status }) => status?.status === "error" && status.fix === first.fix);
-  let summary = "";
-  if (sharedFix) summary = fixHtml(first.fix);
-  else if (rows.length && rows.every(({ status }) => status?.status === "ok")) summary = '<p class="ms-ready">Ready</p>';
-  else if (!rows.some(({ status }) => status?.status === "error")) summary = note(reading ? "Checking status…" : "Status unavailable");
-  const models = rows.map(({ id, window, status }) => `<li><span class="ms-model-id">${esc(id)}</span> · ${windowText(window)}` +
-    (!sharedFix && status?.status === "error" ? fixHtml(status.fix) : "") + '</li>').join("");
-  return summary + (models ? `<ul class="ms-models" role="list" aria-label="Saved models">${models}</ul>` : "");
+  const failing = rows.filter(({ status }) => status?.status === "error");
+  const firstFix = first?.status === "error" ? first.fix : null;
+  const shared = firstFix !== null && failing.length === rows.length
+    && rows.every(({ status }) => status?.status === "error" && status.fix === firstFix);
+  const state = failing.length ? pill("Needs attention", "warn")
+    : rows.length && rows.every(({ status }) => status?.status === "ok") ? pill("Ready", "ok")
+    : pill(reading ? "Checking…" : "Status unavailable", "");
+  const chips = rows.map(({ id, window, status }) =>
+    `<li class="ms-chip${status?.status === "error" ? " is-warn" : ""}"><span class="ms-model-id">${esc(id)}</span>` +
+    `<span class="ms-win">${windowText(window)}</span></li>`).join("");
+  const fixes = shared && firstFix !== null ? fixHtml(firstFix)
+    : failing.map(({ id, status }) => `<div class="ms-model-fix"><span class="ms-model-id">${esc(id)}</span>` +
+      fixHtml(status?.status === "error" ? status.fix : "") + "</div>").join("");
+  return { state, body: (chips ? `<ul class="ms-chips" role="list" aria-label="Saved models">${chips}</ul>` : "") + fixes };
 }
 
-/** @param {string} id @param {string} title @param {string} inner */
-const section = (id, title, inner) =>
-  `<section class="set-sec ms-section" aria-labelledby="${id}"><h3 id="${id}">${title}</h3>${inner}</section>`;
+// keyed, so a section appearing above another (Connected, once the list arrives) never redraws the form beneath it
+/** @param {string} id @param {string} title @param {string} inner @param {string} [hint] */
+const section = (id, title, inner, hint = "") =>
+  `<section class="set-sec ms-section" data-key="${id}" aria-labelledby="${id}"><h3 id="${id}">${title}</h3>` +
+  (hint ? `<p class="ms-hint">${hint}</p>` : "") + inner + "</section>";
 
-/** @param {CheckedServer | null} checked @param {string} selected @param {TriedModel | null} tried */
-function previewHtml(checked, selected, tried) {
-  const model = checked?.models.find((m) => m.id === selected);
-  if (!checked || !model) return { choice: "", status: "", fix: "" };
-  const preview = tried?.model === selected ? tried : null;
-  const window = preview?.window ?? model.window;
-  const choice = '<label>Model to try<select name="ms-model">' + checked.models.map(({ id }) =>
-    `<option value="${esc(id)}"${id === selected ? " selected" : ""}>${esc(id)}</option>`).join("") + '</select></label>';
-  const status = note(windowText(window) +
-    (preview?.tools && !preview.fix ? ' <span class="ms-ready">Tool calling passed</span>' : ""));
-  return { choice, status, fix: (preview ? preview.fix : model.fix) || "" };
+/** @param {CheckedServer} checked @param {string} selected @param {TriedModel | null} tried @param {string} busy */
+function modelsHtml(checked, selected, tried, busy) {
+  if (!checked.models.length) return checked.fix ? "" : '<p class="ms-hint">The server listed no models.</p>';
+  const rows = checked.models.map((model) => {
+    const on = model.id === selected;
+    const preview = on && tried?.model === selected ? tried : null;
+    const fix = (preview ? preview.fix : model.fix) || "";
+    const passed = preview?.tools && !preview.fix;
+    const trying = on && busy === "Testing tool calling…";
+    const test = on ? `<span class="ms-pick-act">${passed ? `<span class="ms-ok">${ICON.check}Tool calling passed</span>`
+      : button("try", trying ? "Testing…" : "Test tool calling", { cls: "ms-quiet", busy: trying, disabled: !!busy })}</span>` : "";
+    return `<li class="ms-pick${on ? " is-on" : ""}"><label><input type="radio" name="ms-model" value="${esc(model.id)}"` +
+      `${on ? " checked" : ""}><span class="ms-model-id">${esc(model.id)}</span>` +
+      `<span class="ms-win">${windowText(preview?.window ?? model.window)}</span></label>${test}` +
+      (fix ? fixHtml(fix) : "") + "</li>";
+  }).join("");
+  return `<div class="ms-picked"><p class="ms-sub">Models on this server</p>` +
+    `<ul class="ms-picks" role="list" aria-label="Models on this server">${rows}</ul>` +
+    '<p class="ms-hint">Connect tests the models and adds the ones that are ready to the model picker.</p></div>';
 }
 
 /** @param {import("./model-server-view-types").ViewState} state */
 export function modelServerHtml({ saved, found, statuses, checked, tried, selected, listError, statusError,
   actionError, errorRow, busy, busyRow, reading }) {
-  /** @param {FoundServer} server @param {string} action @param {string} id @param {string} [details] */
-  function row(server, action, id, details = "") {
-    const label = action === "found" ? "Connect" : "Remove";
-    return `<div class="set-row" data-key="ms:${esc(id)}"><div class="set-l">` +
-      `<b>${esc(server.title)}</b><code>${esc(server.base_url)}</code>${details}` +
-      (errorRow === id && actionError ? fixHtml(actionError) : "") +
-      (busyRow === id ? `<p role="status">${busy}</p>` : "") + "</div>" +
-      button(action, label, { id, primary: action === "found", disabled: !!busy }) + "</div>";
+  /** @param {FoundServer} server @param {string} action @param {string} id @param {{state?: string, body?: string}} [extra] */
+  function row(server, action, id, { state = "", body = "" } = {}) {
+    const mine = busyRow === id && !!busy;
+    const act = action === "found"
+      ? button("found", mine ? "Connecting…" : "Connect", { id, cls: "btn-pri", busy: mine, disabled: !!busy })
+      : button("remove", mine ? "Removing…" : "Remove", { id, cls: "ms-quiet", busy: mine, disabled: !!busy });
+    return `<div class="set-row ms-row" data-key="ms:${esc(id)}"><div class="ms-main">` +
+      `<div class="ms-head"><b>${esc(server.title)}</b>${state}</div><code class="ms-url">${esc(server.base_url)}</code>` +
+      body + (errorRow === id && actionError ? fixHtml(actionError) : "") +
+      (mine && action === "found" ? busyHtml(busy) : "") + `</div>${act}</div>`;
   }
   const existing = saved?.find((server) => server.base_url === checked?.base_url);
-  const preview = previewHtml(checked, selected, tried);
-  const actions = '<div class="ms-actions">' + button("check", "Check", { disabled: !!busy }) +
-    button("try", "Try", { disabled: !!busy || !preview.choice }) +
-    button("connect", "Connect", { primary: true, disabled: !!busy || !saved || !checked || !!checked.fix && !existing?.has_key }) +
-    '</div>';
-  const form = '<div class="set-row ms-form"><div class="ms-fields">' +
-    '<label>Server URL<input name="ms-url" type="url" placeholder="http://127.0.0.1:8000/v1"></label>' +
-    '<label><span>API key <small>(optional)</small></span>' +
-    '<input name="ms-key" type="password" autocomplete="off" placeholder="If required"></label></div>' +
+  const formBusy = !!busy && !busyRow;
+  const ready = !!saved && !!checked && !(checked.fix && !existing?.has_key);
+  const primary = checked && checked.models.length
+    ? button("connect", formBusy && busy !== "Testing tool calling…" ? "Connecting…" : "Connect",
+      { cls: "btn-pri", disabled: !!busy || !ready, busy: formBusy && busy !== "Testing tool calling…" })
+    : button("check", busy === "Checking…" && formBusy ? "Checking…" : "Check server",
+      { cls: checked ? "" : "btn-pri", disabled: !!busy, busy: busy === "Checking…" && formBusy });
+  const recheck = checked && checked.models.length ? button("check", "Check again", { cls: "ms-quiet", disabled: !!busy }) : "";
+  const footNote = formBusy && busy !== "Testing tool calling…" && busy !== "Checking…" ? busyHtml(busy)
+    : !errorRow && actionError ? fixHtml(actionError) : "";
+  const form = '<div class="set-row ms-form" data-key="ms-form"><div class="ms-fields">' +
+    '<label class="field"><span>Server address</span><input name="ms-url" type="url" spellcheck="false" ' +
+    'placeholder="http://127.0.0.1:8000/v1"></label>' +
+    '<label class="field"><span>API key <em>optional</em></span>' +
+    '<input name="ms-key" type="password" autocomplete="off" placeholder="Only if the server asks for one"></label></div>' +
     (checked?.fix ? fixHtml(checked.fix) : "") +
-    (existing?.has_key ? note("Enter the API key to check or try this server.") : "") +
-    (checked && !checked.fix && !checked.models.length ? note("The server listed no models.") : "") +
-    `<div class="ms-controls">${preview.choice}${preview.status}${actions}</div>` +
-    (preview.fix ? fixHtml(preview.fix) : "") + (!errorRow && actionError ? fixHtml(actionError) : "") +
-    (busy && !busyRow ? `<p role="status">${busy}</p>` : "") + "</div>";
-  const discovery = found.map((server) => row(server, "found", server.base_url)).join("") ||
-    note(saved ? "No servers found." : reading ? "Looking for model servers…" : "Discovery unavailable.");
-  const connected = saved?.map((server) => row(server, "remove", server.name, health(server, statuses, reading))).join("") ||
-    note(saved ? "No connected servers." : reading ? "Reading connected servers…" : "Saved servers unavailable.");
+    (existing?.has_key ? '<p class="ms-hint">Enter the API key to check or test this server.</p>' : "") +
+    (checked ? modelsHtml(checked, selected, tried, busy) : "") +
+    `<div class="ms-foot">${footNote}<div class="ms-actions">${recheck}${primary}</div></div></div>`;
+
+  const discovery = found.length ? found.map((server) => row(server, "found", server.base_url)).join("")
+    : reading && !saved ? busyHtml("Looking for model servers…")
+    : saved ? `<div class="set-empty ms-empty"><b>No ${saved.length ? "other " : ""}model servers running on this machine</b>` +
+      `Start LM Studio, Ollama or llama.cpp, then ${button("retry", "look again", { cls: "ms-link", disabled: reading || !!busy })}. ` +
+      "Or add a server by its address below.</div>"
+    : '<p class="ms-hint">Discovery unavailable.</p>';
+  const connected = saved?.length ? section("ms-connected", "Connected",
+    saved.map((server) => row(server, "remove", server.name, health(server, statuses, reading))).join("")) : "";
   const error = listError || statusError;
-  return '<div class="ms-view"><header class="set-ph">' +
-    '<button type="button" class="btn ms-back" data-ms-action="back"><span aria-hidden="true">←</span> Runtimes</button>' +
-    '<h2>Connect OpenCode</h2><p class="set-intro">Connect model servers running on the machine that hosts this Space.</p></header>' +
-    (error ? `<p class="set-err" role="alert">${esc(error)}</p>${button("retry", "Retry", { disabled: reading || !!busy })}` : "") +
-    section("ms-found", "Found on this machine", discovery) + section("ms-connected", "Connected", connected) +
-    section("ms-add", "Add a model server", form) + '</div>';
+  return '<div class="ms-view"><header class="set-ph ms-ph">' +
+    `<button type="button" class="ms-back" data-ms-action="back">${ICON.back}Runtimes</button>` +
+    '<h2>Connect OpenCode</h2><p class="set-intro">Use models from servers like LM Studio, Ollama and llama.cpp. ' +
+    'XO looks for them on the machine that hosts this Space.</p></header>' +
+    (error ? `<div class="ms-alert" role="alert"><p>${esc(error)}</p>` +
+      `${button("retry", "Retry", { cls: "ms-quiet", disabled: reading || !!busy })}</div>` : "") +
+    connected + section("ms-found", "Found on this machine", discovery) +
+    section("ms-add", "Add by address", form, "For a server on another port, or one XO didn't find.") + "</div>";
 }

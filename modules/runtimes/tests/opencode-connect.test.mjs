@@ -48,7 +48,7 @@ try {
   click('[data-rt-act="model-servers"]');
   await settle();
   assert.match(root.textContent, /Found on this machine/);
-  assert.match(root.textContent, /Add a model server/);
+  assert.match(root.textContent, /Add by address/);
   click('[data-ms-action="found"]');
   await settle();
   assert.equal(changed, 0);
@@ -80,7 +80,7 @@ try {
   click('[data-ms-action="remove"]');
   await settle();
   assert.equal(changed, 2);
-  assert.equal(root.querySelector(".ms-fix"), null);
+  assert.ok(!root.querySelector(".ms-fix"), "the fix leaves with the removed server");
   click('[data-ms-action="back"]');
   assert.ok(root.querySelector('[data-rt-act="model-servers"]'));
 
@@ -93,7 +93,7 @@ try {
   click('[data-ms-action="back"]');
   click('[data-rt-act="model-servers"]');
   await settle();
-  assert.match(root.textContent, /No connected servers/);
+  assert.ok(!root.querySelector('[aria-labelledby="ms-connected"]'), "no Connected section while nothing is saved");
   finishSave();
   await settle();
   assert.equal(changed, 3);

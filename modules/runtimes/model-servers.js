@@ -88,7 +88,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
     actionError = "";
     errorRow = id;
     busyRow = id;
-    busy = action === "remove" ? "Removing…" : action === "try" ? "Trying model…" : "Checking…";
+    busy = action === "remove" ? "Removing…" : action === "try" ? "Testing tool calling…" : "Checking…";
     let writing = false;
     draw();
     try {
@@ -152,14 +152,14 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
     else if (action) void run(action, target.dataset.msId || "");
   });
   view.listen(host, "input", (e) => {
-    if (!(e.target instanceof HTMLInputElement)) return;
+    if (!(e.target instanceof HTMLInputElement) || e.target.name === "ms-model") return;
     inputs++;
     checked = tried = null;
     if (!errorRow) actionError = "";
     draw();
   });
   view.listen(host, "change", (e) => {
-    if (!(e.target instanceof HTMLSelectElement)) return;
+    if (!(e.target instanceof HTMLInputElement) || e.target.name !== "ms-model") return;
     selected = e.target.value;
     tried = null;
     draw();
