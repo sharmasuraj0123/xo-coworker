@@ -211,6 +211,9 @@ button.au-run:hover{background:var(--fill-1)}
   border-radius:var(--r-sm);background:var(--fill-2);font:inherit;color:var(--ink)}
 .au-chip .dd-btn>svg{display:none}
 .au-chip-in{field-sizing:content;min-width:2ch;font-variant-numeric:tabular-nums}
+/* A chip input inside a form field stays a chip, not the field's full-width input. */
+.field .au-say>input.au-chip-in{width:auto;height:auto;padding:var(--s-1) var(--s-2);border-color:var(--fill-clear);
+  background:var(--fill-2);font:inherit;line-height:inherit;color:var(--ink)}
 .au-kv .au-chip{margin-left:auto;--dd-fill:var(--fill-clear);--dd-line:var(--fill-clear)}
 .au-kv .au-chip .dd-btn{color:var(--ink);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
 .au-kv .au-chip .dd-btn>svg{display:block}
