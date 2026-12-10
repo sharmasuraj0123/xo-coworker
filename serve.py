@@ -84,6 +84,11 @@ WRITER_ROUTES = [
     ("PATCH", re.compile(r"^/api/secrets/[^/]+$")),
     ("DELETE", re.compile(r"^/api/secrets/[^/]+$")),
     ("DELETE", re.compile(r"^/api/xo-projects/[^/]+$")),
+    # making, changing, running and removing a scheduled job, which can be a shell command; the time zone is a setting
+    ("POST", re.compile(r"^/api/schedules$")),
+    ("PUT", re.compile(r"^/api/schedules/(?!time-zone$)[^/]+$")),
+    ("DELETE", re.compile(r"^/api/schedules/[^/]+$")),
+    ("POST", re.compile(r"^/api/schedules/[^/]+/run$")),
     # installing, granting, updating and removing apps; an agent's curl may read the list, never change it
     ("POST", re.compile(r"^/api/apps/installs(?:/[^/]+/confirm)?$")),
     ("POST", re.compile(r"^/api/apps/[^/]+/(?:update|rollback|stop|start)$")),
