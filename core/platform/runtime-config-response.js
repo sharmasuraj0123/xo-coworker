@@ -36,6 +36,8 @@ const isSaved = (v) => isResponseObject(v) && v.ok === true && isConfig(v.status
 export const runtimeConfigApi = {
   /** @param {AbortSignal} [signal] */
   read: (signal) => requestChecked("/runtime-config", isConfig, { signal }),
+  /** Saves how activity is collected, used from the next start. @param {Config.RuntimeSettings} settings @param {AbortSignal} [signal] */
+  save: (settings, signal) => requestChecked("/runtime-config", isSaved, { method: "PUT", body: settings, signal }),
   /** Saves the folders; the server moves to them when it next starts. @param {Config.Roots} roots @param {AbortSignal} [signal] */
   saveRoots: (roots, signal) => requestChecked("/runtime-config/roots", isSaved, { method: "PUT", body: roots, signal }),
 };

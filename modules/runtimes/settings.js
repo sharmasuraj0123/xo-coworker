@@ -15,6 +15,7 @@ import { receipts } from "./receipts.js";
 import { rowHtml, signedInAccount } from "./rows.js";
 import { mountModelServers } from "./model-servers.js";
 import { learnModelServers, usesModelServers } from "../../core/services/model-servers.js";
+import { createActivity } from "./activity.js";
 
 const REFRESH_MS = 30000;
 const PREF_MAX = 2000;
@@ -50,6 +51,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   lifetime.effect(() => () => modelServerView?.dispose());
   const rts = () => world.state.runtimes || [];
   const installed = () => rts().filter(isInstalled);
+  const activity = createActivity({ scope: lifetime, announce, changed: () => { if (onScreen()) draw(); } });
 
   /** @type {string | null} */
   let menuFor = null;
@@ -193,7 +195,8 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
 
   function draw() {
     if (signal.aborted || modelServerView) return;
-    redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml());
+    redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml()
+      + activity.html());
   }
   function drawList() { const l = live.querySelector(".rt-live"); if (l) redraw(l, listHtml()); else draw(); }
   /** After a runtimes read answers: ask xo-space once which runtimes use model servers; their rows offer Connect. */
@@ -297,6 +300,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   });
   lifetime.listen(live, "click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
+    if (activity.click(target)) return;
     const reveal = accountIdButton(target);
     if (reveal) {
       const key = reveal.closest(".rt-card")?.getAttribute("data-key");
@@ -389,6 +393,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
       const reportLive = (/** @type {unknown} */ error) => { if (!signal.aborted) reportFailure(error); };
       world.act.loadPolicies?.().then(redrawOpen, reportLive);
       world.act.loadPaid?.().then(redrawOpen, reportLive);
+      void activity.open();
       const keys = [POLICY, paidKey("space"), ...paidRows().map((row) => paidKey(row.pool))];
       for (const key of keys) if (isPending(key)) once(key, () => {}).then(redrawOpen, reportLive);
     },
