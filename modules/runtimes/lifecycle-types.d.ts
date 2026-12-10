@@ -56,6 +56,7 @@ export interface RowParts {
   err?: string;
   remote?: Remote | null;
   menuOpen?: boolean;
+  revealedAccount?: string;
   extra?: string;
   now?: number;
 }

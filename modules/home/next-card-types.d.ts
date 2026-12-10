@@ -15,7 +15,7 @@ export interface NextCardNeed {
   ask: {
     kind?: string;
     options?: string[];
-    item?: object;
+    item?: Parameters<typeof import("../../core/services/review.js").itemParts>[0] & { paid?: { account?: string } };
     replyOnly?: boolean;
   };
 }

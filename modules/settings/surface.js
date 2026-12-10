@@ -45,13 +45,14 @@ export function mountSettingsSurface(ctx, host) {
       if (id !== "updates") updates?.closeConfirm();
       ctx.emit(SETTINGS_PAGE_OPEN, id);
       if (id === "runtimes" && !el.hidden) runtimes.open();
+      if (id !== "runtimes") runtimes.close();
       if (id === "accounts") accounts.open();
       if (id === "shape") shape.open();
       sections.show(id);
     },
     beforeOpen() { host.beforeOpen(); sections.resume(); },
     onOpen(id) { if (id === "runtimes") runtimes.open(); },
-    beforeClose() { keys.cancel(); updates?.closeConfirm(); sections.hide(); },
+    beforeClose() { keys.cancel(); updates?.closeConfirm(); runtimes.close(); sections.hide(); },
   });
   ctx.effect(() => frame.dispose);
   ctx.effect(() => onChange(keys.render));

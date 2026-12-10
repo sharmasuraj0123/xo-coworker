@@ -8,6 +8,7 @@ import { esc, reportFailure } from "../../core/platform/util.js";
 import { clockWords, rtName, isInstalled, allowedOf, defaultOf, errorField } from "../../core/services/runtimes.js";
 import { once, isPending, busyAttrs } from "../../core/platform/index.js";
 import { redraw } from "../../core/ui/redraw.js";
+import { accountIdButton } from "../../core/ui/account-id.js";
 import { rovingTab, menuKeys, focusOpened } from "../../core/ui/a11y/keynav.js";
 import { MODES, MODE_NAME, MODE_SUB, heldModes, effectiveMode, accountRows, onPaid, creditsWords } from "../../core/services/world/paid.js";
 import { receipts } from "./receipts.js";
@@ -45,10 +46,13 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
 
   /** @type {string | null} */
   let menuFor = null;
+  /** @type {Map<string, string>} */
+  const revealedAccounts = new Map();
   /** @param {Runtime} rt @param {PaidRow[]} paidRows */
   const cardHtml = (rt, paidRows) => rowHtml(rt, {
     flow: life.flow(rt.name), job: life.job(rt.name), settling: life.settling(rt.name), err: life.err(rt.name),
     remote: life.remote(rt.name), menuOpen: menuFor === rt.name,
+    revealedAccount: revealedAccounts.get(rt.name),
     extra: onPaid(paidRows, rt.name) ? `<span class="rt-v rt-paid">On paid usage</span>` : "",
   });
   function listHtml() {
@@ -253,6 +257,18 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   });
   lifetime.listen(live, "click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
+    const reveal = accountIdButton(target);
+    if (reveal) {
+      const key = reveal.closest(".rt-card")?.getAttribute("data-key");
+      const rt = rts().find((item) => `rt:${item.name}` === key);
+      if (onScreen() && rt?.health?.account) {
+        const account = rt.health.account;
+        if (revealedAccounts.get(rt.name) === account) revealedAccounts.delete(rt.name);
+        else revealedAccounts.set(rt.name, account);
+        drawList();
+      }
+      return;
+    }
     const ra = target?.closest("[data-rt-act]");
     if (ra instanceof HTMLElement) { if (ra.dataset.rtAct !== "open") e.preventDefault(); rowAct(ra); return; }
     const pd = target?.closest("[data-paid-val]");
@@ -300,7 +316,15 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   lifetime.effect(() => world.subscribe?.(() => {
     const list = world.state.runtimes;
     const nextRt = JSON.stringify(list || null);
-    if (nextRt !== rtSig) { rtSig = nextRt; life.sync(list); if (onScreen()) drawList(); }
+    if (nextRt !== rtSig) {
+      rtSig = nextRt;
+      for (const [name, account] of revealedAccounts) {
+        const rt = list?.find((item) => item.name === name);
+        if (rt?.health?.account !== account || !(rt.lifecycle ? rt.lifecycle.signed_in : rt.health.logged_in)) revealedAccounts.delete(name);
+      }
+      life.sync(list);
+      if (onScreen()) drawList();
+    }
     if (!onScreen()) return;
     const st = world.state;
     const rows = paidRows().map((r) => [r.pool, r.name, r.plan, r.possible, r.inUse, r.credits, r.why, r.state, r.note]);
@@ -310,6 +334,11 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (!isPending(POLICY) && R.pref == null) draw();
   }));
   return {
+    close() {
+      if (!revealedAccounts.size) return;
+      revealedAccounts.clear();
+      drawList();
+    },
     open() {
       if (signal.aborted) return;
       R.err = null;

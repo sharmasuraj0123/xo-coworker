@@ -36,6 +36,7 @@ export const ICON = {
   warn: xi("warning"),
   menu: xi("menu"),
   eye: xi("eye"),
+  eyeOff: xi("eye-off"),
   clip: xi("attach"),
   doc: xi("doc"),
   image: xi("image"),

@@ -13,7 +13,7 @@
   box-shadow:var(--gn-in,inset 0 0 var(--palette-shadow-clear)),0 0 0 var(--gap-control-tight) var(--gn-gap),
     var(--gn-focus,0 0 var(--palette-shadow-clear)),var(--gn-halo,0 0 var(--palette-shadow-clear));
   transition:background var(--d-in) var(--ease),box-shadow var(--d-in) var(--ease),transform var(--dur-base)}
-.gn-l{text-shadow:0 0 var(--blur-map-label) var(--canvas),0 0 var(--blur-map-label) var(--canvas);
+.gn-l{text-shadow:0 0 var(--blur-sm) var(--canvas),0 0 var(--blur-sm) var(--canvas);
   transition:opacity var(--d-hover) var(--ease)}
 .gn.k-root .gn-d{background:var(--accent)}
 .gn.k-root{font-size:var(--fs-ui);font-weight:var(--fw-strong);color:var(--ink)}

@@ -14,6 +14,21 @@ const acts = (html) => [...html.matchAll(/data-rt-act="(\w+)"/g)].map((m) => m[1
 /** @param {string} html */
 const words = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
+test("runtime account IDs are absent from the hidden row and escaped when revealed", () => {
+  const account = "acct-example<&>";
+  const modern = rt("codex", {});
+  modern.health = { account, logged_in: true };
+  for (const runtime of [modern, { name: "codex", health: modern.health }]) {
+    const hidden = rowHtml(runtime);
+    assert.doesNotMatch(hidden, /acct-example/);
+    assert.match(hidden, /Show Codex account ID/);
+    const visible = rowHtml(runtime, { revealedAccount: account });
+    assert.match(visible, /acct-example&lt;&amp;&gt;/);
+    assert.match(visible, /Hide Codex account ID/);
+    assert.doesNotMatch(rowHtml(runtime, { revealedAccount: "acct-previous" }), /acct-example/);
+  }
+});
+
 test("a runtime held over possible charges shows Paused and explains why", () => {
   const codex = rt("codex", {});
   codex.health = { limit: "paid", why_not: "its usage limit is paid" };

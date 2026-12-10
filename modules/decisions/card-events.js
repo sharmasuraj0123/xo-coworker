@@ -4,6 +4,7 @@ import { cardState } from "./card-state.js";
 import { esc } from "../../core/platform/util.js";
 import { itemParts, questionsOf, VERB } from "../../core/services/review.js";
 import { ICON } from "../../core/ui/icons/names.js";
+import { accountIdButton, toggleAccountId } from "../../core/ui/account-id.js";
 import { RM, morph, expand } from "../../core/ui/motion.js";
 import * as Kit from "./kit.js";
 import { commandOf } from "./cardparts.js";
@@ -137,6 +138,12 @@ export function createCardEvents({ timeout, F, PROJ, teach, decide, failedWords,
       if (c) go(c, "allow");
     });
     el.addEventListener("click", (e) => {
+      const reveal = accountIdButton(e.target instanceof Element ? e.target : null);
+      if (reveal) {
+        const account = n.ask.item?.paid?.account;
+        if (account) toggleAccountId(reveal, account);
+        return;
+      }
       const io = /** @type {HTMLElement | null} */ ((/** @type {Element} */ (e.target)).closest("[data-iopt]"));
       if (io) { io.classList.add("pressed"); go({ option: questionsOf(n.ask.item)[0].options[+/** @type {string} */ (io.dataset.iopt)].label }, "allow"); return; }
       const isc = /** @type {HTMLElement | null} */ ((/** @type {Element} */ (e.target)).closest("[data-iscope]"));
