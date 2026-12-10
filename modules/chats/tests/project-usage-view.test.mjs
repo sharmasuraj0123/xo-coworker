@@ -24,3 +24,4 @@ const empty = projectUsageHtml({ data: { ...data, totalTokens: 0, sessions: [], 
   failed: false });
 assert.match(empty, /class="set-empty"><b>No recorded usage in the last 7 days\.<\/b>/);
 assert.doesNotMatch(empty, /pu-board/, "no empty board");
+assert.equal([...html.matchAll(/<th scope="row">/g)].length, 7, "30 days with one day of work draw a week, not 29 empty days");

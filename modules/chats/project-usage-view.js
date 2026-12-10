@@ -12,12 +12,14 @@ function periods(days) {
   return `<div class="rt-seg" role="radiogroup" aria-label="Usage period">${[7, 30, 90].map((n) =>
     `<button type="button" role="radio" aria-checked="${n === days}" data-ps-days="${n}">${n} days</button>`).join("")}</div>`;
 }
-/** @param {Usage} data @param {number} days */
+/** Each day from the first one with tokens, a week at least. @param {Usage} data @param {number} days */
 function graph(data, days) {
   const today = new Date();
   const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  const dates = Array.from({ length: days }, (_, i) => new Date(end - (days - i - 1) * DAY_MS).toISOString().slice(0, 10));
   const values = new Map(data.dailyBreakdown.map((d) => [d.date, d.tokens]));
+  const all = Array.from({ length: days }, (_, i) => new Date(end - (days - i - 1) * DAY_MS).toISOString().slice(0, 10));
+  const first = all.findIndex((date) => (values.get(date) || 0) > 0);
+  const dates = all.slice(Math.max(0, Math.min(first, all.length - 7)));
   const spec = { type: "bar", title: "Tokens each day · UTC", x: { values: dates.map((date) =>
     new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })) },
   series: [{ name: "Recorded tokens", values: dates.map((date) => values.get(date) || 0) }] };
