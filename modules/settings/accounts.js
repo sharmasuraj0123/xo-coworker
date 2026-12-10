@@ -9,6 +9,8 @@ import { redraw } from "../../core/ui/redraw.js";
 import { busyAttrs } from "../../core/platform/pending.js";
 import { createGithubAccount } from "./github-account.js";
 import { wireAccounts } from "./account-controls.js";
+import { wireConnectors } from "./connector-controls.js";
+import { createServices } from "./services.js";
 import { canRestoreFocus } from "./control-focus.js";
 
 /** @import { Action, View, GitHubStatus, GitHubFlow, GithubAccountState } from "./accounts-types" */
@@ -68,7 +70,7 @@ export function createAccounts({ announce, scope = createScope() }) {
     const el = box();
     if (!el || scope.signal.aborted) return;
     redraw(el, `<section class="set-sec" aria-labelledby="acct-svc-h"><h3 id="acct-svc-h">Services</h3>`
-      + rowHtml(github.get()) + "</section>");
+      + rowHtml(github.get()) + services.html() + "</section>");
   };
 
   /** @param {string} sel @param {Element} [from] */
@@ -79,14 +81,17 @@ export function createAccounts({ announce, scope = createScope() }) {
     target.focus({ preventScroll: true });
   }
   const github = createGithubAccount({ scope, announce, draw, focus });
+  const services = createServices({ scope, announce, draw, focus });
 
   wireAccounts({ scope, box, github, focus, announce });
+  wireConnectors({ scope, box, find: services.get });
 
   return {
-    /** The page was opened: read GitHub's state again (a sign-in under way keeps its code). */
+    /** The page was opened: read each connector's state again (a GitHub sign-in under way keeps its code). */
     open() {
       if (!github.get().flow) void github.read();
       else draw();
+      void services.read();
     },
     dispose: scope.dispose,
   };

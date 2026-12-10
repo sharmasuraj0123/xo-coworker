@@ -114,10 +114,14 @@ t("Connectors has an accessible tab and a mount for its controls", () => {
   const accounts = createAccounts({ announce: (message) => notices.push(message), scope });
   accounts.open();
   await settle();
-  t("Connectors puts GitHub under Services and reads only GitHub", () => {
+  t("Connectors puts GitHub first under Services and reads each connector once", () => {
     const live = frame.document.querySelector('[data-page="accounts"] .set-live');
     assert.deepEqual([...live.querySelectorAll("h3")].map((h) => h.textContent), ["Services"]);
-    assert.deepEqual(asked, ["api/connectors/github/status"]);
+    assert.equal(live.querySelector(".set-row")?.getAttribute("data-key"), "acct:github");
+    assert.deepEqual(asked.toSorted(), [
+      "api/connectors/gdrive/remotes", "api/connectors/github/status", "api/connectors/magicpath/status",
+      "api/connectors/onedrive/remotes", "api/connectors/vercel/status",
+    ]);
   });
   const control = (id) => frame.document.querySelector(`[data-acct="${id}"]`);
   const start = async (id) => {
