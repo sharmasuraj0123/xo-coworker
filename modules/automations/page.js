@@ -124,10 +124,8 @@ export function createAutomationsPage(deps) {
   let main = /** @type {HTMLElement | null} */ (null), aside = main, agentAside = main;
   const side = deps.side({ shown(id) { selected = id; showSide(aside, id !== null); paint(); },
     openAgent(persona, chat) { setMode("agents"); agentSide.open(refKeyOf(persona, idOf(deps, chat))); } });
-  const agentSide = deps.agentSide({
-    shown(key) { agentKey = key; showSide(agentAside, key !== null); paint(); },
-    openJob(id) { setMode("automations"); side.open(id); },
-  });
+  const agentSide = deps.agentSide({ shown(key) { agentKey = key; showSide(agentAside, key !== null); paint(); },
+    openJob(id) { setMode("automations"); side.open(id); } });
   const agents = deps.agentList({ selected: () => agentKey, menu: () => menu, shown: () => mode === "agents", changed: () => paint() });
   const unwatch = deps.store.watch(() => paint());
   /** @type {(() => void)[]} */
@@ -258,6 +256,8 @@ export function createAutomationsPage(deps) {
       if (agentSide.key !== null) { agentSide.close(); return true; }
       return agents.escape();
     },
+    /** @param {string} id */
+    openJob(id) { setMode("automations"); side.open(id); },
     get busy() {
       return !!(menu || confirm || side.id !== null || side.editing || agentSide.key !== null || agentSide.editing || agents.importing);
     },

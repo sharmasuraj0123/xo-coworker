@@ -4,6 +4,11 @@ import type { MayChoice, Persona, PersonaApi } from "../../core/platform/persona
 import type { ProjectApi } from "../../core/platform/project-response-types";
 import type { RuntimeModel } from "../../core/platform/runtime-response-types";
 
+declare module "../../core/kernel/types" {
+  /** Another page asks Automations to open one job: its id. */
+  interface Topics { "app:open-automation": string }
+}
+
 export interface LastRun {
   at: number;
   status: "ok" | "skipped" | "failed";
