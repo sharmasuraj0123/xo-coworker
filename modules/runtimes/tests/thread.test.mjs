@@ -17,6 +17,9 @@ try {
   assert.match(rtTag(thread), /Codex reached its usage limit.*Codex limit · starts/);
   assert.match(threadMark(thread), /aria-label="Codex"/);
   assert.match(rtTag({ ...thread, held: { for: "memory" } }), /tw-rt is-warn.*At its limit/);
+  const ran = { project: "project", session: { agent: "codex", model: "gpt-6.2-sol", effort: "xhigh", effort_label: "Extra High" } };
+  assert.match(rtTag(ran, "ar"), /title="Runs on Codex · gpt-6\.2-sol · Extra High\./, "the effort in the CLI's word");
+  assert.match(rtTag({ ...ran, session: { ...ran.session, effort_label: null } }, "ar"), /· xhigh\./, "no word: the effort id");
 } finally {
   Date.now = now;
 }

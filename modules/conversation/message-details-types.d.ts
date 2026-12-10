@@ -3,6 +3,8 @@ import type { ProjectionThread } from "./message-types.d.ts";
 import type { Run } from "./stop-types.d.ts";
 import type { Hop } from "../../core/services/world/hop-types.d.ts";
 import type { Setup } from "./handoff-types.d.ts";
+
+type Ran = Setup & { effort_label?: string | null };
 import type { heldWords } from "../../core/services/world/held.js";
 import type { stopWords } from "../../core/services/world/conversation.js";
 
@@ -14,14 +16,14 @@ export type MessageThread = Pick<ProjectionThread, "id" | "project" | "state" | 
   happened?: string;
   frozen?: boolean;
   activity?: string | null;
-  session?: (Setup & { live_runs?: number }) | null;
+  session?: (Ran & { live_runs?: number }) | null;
   messages?: { who: string }[];
 };
 
 export type MessageDetailsDeps = {
   aliases(): Iterable<[string, string]>;
   world: {
-    state: { hops?: ReadonlyMap<string, Hop>; sessions?: Record<string, Setup | undefined> };
+    state: { hops?: ReadonlyMap<string, Hop>; sessions?: Record<string, Ran | undefined> };
     act: { sessionState(sessionId: string | null | undefined): unknown };
     thread(id: string): MessageThread | null | undefined;
   };

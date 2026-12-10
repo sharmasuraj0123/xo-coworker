@@ -26,8 +26,8 @@ export function setupOf(text) {
   return out;
 }
 
-/** An effort as the CLI's id ("xhigh"): a handoff names no catalog to read its label from. @param {string | null | undefined} e */
-const effortWord = (e) => e || "";
+/** An effort in the CLI's word ("Ultra"), else its id. @param {Setup} s */
+const effortWord = (s) => (s.effort ? s.effortLabel || s.effort : "");
 /** @param {string} text @param {boolean} strong */
 const bold = (text, strong) => (strong ? `<b>${esc(text)}</b>` : esc(text));
 
@@ -36,14 +36,14 @@ function chipHtml(s, was, strong) {
   const bits = [
     s.agent ? `<b>${esc(rtName(s.agent))}</b>` : "",
     s.model ? bold(modelWord(s.model), strong === "model") : "",
-    s.effort ? bold(effortWord(s.effort), strong === "effort") : "",
+    s.effort ? bold(effortWord(s), strong === "effort") : "",
   ].filter(Boolean);
   const mark = s.agent ? rtMark(s.agent) || "" : "";
   return `<span class="ho-chip${was ? " is-was" : ""}">${mark}${bits.join(SEP)}</span>`;
 }
 
 /** @param {Setup} s */
-const setupWords = (s) => [s.agent ? rtName(s.agent) : "", s.model ? modelWord(s.model) : "", effortWord(s.effort)]
+const setupWords = (s) => [s.agent ? rtName(s.agent) : "", s.model ? modelWord(s.model) : "", effortWord(s)]
   .filter(Boolean).join(", ");
 
 /** The old setup faded, an arrow, the new one, and a line in words. @param {Hand} h */
@@ -58,10 +58,10 @@ export function handoffHtml({ from = null, to, words, at, after = "", strong = n
 /** A coordinator's change of model or thinking. @param {SetupChange} set @param {string | null} agent @param {number} at */
 export function setupHtml(set, agent, at) {
   const model = set.model ? `the model to ${modelWord(set.model)}` : "";
-  const effort = set.effort ? `thinking to ${effortWord(set.effort)}` : "";
+  const effort = set.effort ? `thinking to ${effortWord(set)}` : "";
   const strong = set.effort && !set.model ? "effort" : set.model && !set.effort ? "model" : null;
   const words = `The ${esc(set.by)} set ${esc([model, effort].filter(Boolean).join(" and "))}. Same session, from its next turn.`;
-  return handoffHtml({ to: { agent, model: set.model, effort: set.effort }, words, at, strong });
+  return handoffHtml({ to: { agent, model: set.model, effort: set.effort, effortLabel: set.effortLabel }, words, at, strong });
 }
 
 /** A thread handing its result back, in words: to whom, with the receiver's mark, then the result's title. @param {Back} b */

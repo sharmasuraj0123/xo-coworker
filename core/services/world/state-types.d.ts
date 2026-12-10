@@ -47,7 +47,7 @@ export interface WorldThread {
   worktree: string | null;
   cwd: string | null;
   sessionId: string | null;
-  session: Pick<WorldSession, "agent" | "model" | "effort"> & { live_runs?: number } | null;
+  session: Pick<WorldSession, "agent" | "model" | "effort" | "effort_label"> & { live_runs?: number } | null;
   busy: boolean;
   held: Hold | null;
   frozen: boolean;
@@ -88,6 +88,8 @@ export interface WorldSession extends Session {
   agent?: string | null;
   model?: string | null;
   effort?: string | null;
+  /** The CLI's word for effort ("Ultra"), or null: then the effort id is shown. */
+  effort_label?: string | null;
   role?: string;
   state?: string;
   created_at?: string;

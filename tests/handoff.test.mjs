@@ -50,6 +50,15 @@ assert.equal(chips.length, 1, "a setup change has no before values, so one chip"
 assert.equal(chips[0].querySelectorAll("b")[1]?.textContent, "high", "the changed field is bold");
 assert.match(box.querySelector(".ho-t")?.textContent || "", /^The project coordinator set thinking to high\. Same session, from its next turn\.$/);
 
+box.innerHTML = handoffHtml({ from: { agent: "codex", effort: "xhigh", effortLabel: null },
+  to: { agent: "codex", effort: "ultra", effortLabel: "Ultra" }, words: "w", at });
+chips = [...box.querySelectorAll(".ho-chip")];
+assert.match(chips[1].textContent, /Codex·Ultra$/, "the session's effort_label, the CLI's own word");
+assert.match(chips[0].textContent, /Codex·xhigh$/, "no label: the effort id");
+assert.match(box.querySelector(".ho-card")?.getAttribute("aria-label") || "", /to Codex, Ultra$/);
+box.innerHTML = setupHtml({ by: "project coordinator", effort: "ultra", effortLabel: "Ultra" }, "codex", at);
+assert.match(box.querySelector(".ho-t")?.textContent || "", /set thinking to Ultra\./);
+
 box.innerHTML = handBackHtml({ to: "claude_code", toWho: "Demo coordinator", at,
   title: "Plan.md", file: "made:1", path: "docs/plan.md" });
 let row = box.querySelector(".ev-handback");
@@ -120,6 +129,15 @@ draw();
 assert.equal(/stopped the thread/i.test(box.textContent), false);
 assert.equal(box.querySelectorAll(".ho-card").length, 1, "the setup line renders as the handoff card");
 assert.equal(!!box.querySelector(".ho-card .agm-openai"), true, "with the thread's own runtime");
+const ran = thread.session;
+thread.session = { ...ran, effort: "high", effort_label: "Extra High" };
+draw();
+assert.match(box.querySelector(".ho-card .ho-t")?.textContent || "", /set thinking to Extra High\./, "the thread's session names the effort's word");
+thread.session = { ...ran, effort: "low", effort_label: "Low" };
+draw();
+assert.match(box.querySelector(".ho-card .ho-t")?.textContent || "", /set thinking to high\./, "a label for another effort is not borrowed");
+thread.session = ran;
+draw();
 
 hopsOn = true;
 rows = messagesOf("t:t1");

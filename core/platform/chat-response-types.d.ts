@@ -35,6 +35,8 @@ export interface SessionFields extends Pin {
   state?: string;
   busy?: boolean;
   live_runs?: number;
+  /** The CLI's word for the effort ("Ultra"), or null. */
+  effort_label?: string | null;
   paused?: unknown;
   waiting?: unknown;
 }

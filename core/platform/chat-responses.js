@@ -38,7 +38,8 @@ export const isChats = (value) => isResponseObject(value) && Array.isArray(value
 /** @param {unknown} value @returns {value is Wire.SessionFields} */
 function isSessionFields(value) {
   return isResponseObject(value) && isPin(value) && optionalText(value.state)
-    && optionalFlag(value.busy) && optionalNumber(value.live_runs) && recordOrNone(value.waiting);
+    && optionalFlag(value.busy) && optionalNumber(value.live_runs) && recordOrNone(value.waiting)
+    && textOrNone(value.effort_label);
 }
 
 /** @param {unknown} value @returns {value is Wire.SessionRecord} */

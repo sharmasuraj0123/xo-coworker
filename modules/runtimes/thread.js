@@ -11,8 +11,6 @@ export function createThreadRuntime({ world, SHAPE, isHeld }) {
   const agentOf = (t) => (t && ((t.session && t.session.agent) || (t.sessionId && world.state.sessions[t.sessionId]?.agent))) || null;
   /** @param {AgentThread} t @param {Parameters<typeof rtMark>[1]} [opts] */
   const threadMark = (t, opts) => { const a = agentOf(t); return a && manyRuntimes(world.state.runtimes) ? rtMark(a, opts) || "" : ""; };
-  /** @type {Record<string, string>} */
-  const RT_EFFORT = { low: "Quick", medium: "Balanced", high: "Deep", xhigh: "Deeper", max: "Deepest" };
   /** @param {RuntimeThread} t */
   function waitingOn(t) {
     if (!isHeld(t) || (t.held.for && t.held.for !== "limit")) return null;
@@ -35,7 +33,7 @@ export function createThreadRuntime({ world, SHAPE, isHeld }) {
     if (!many) return "";
     const rt = findRt(rts, agent), h = healthOf(rt), se = t.session || {};
     const ver = rt && rt.health && rt.health.cli_version;
-    const tip = [`Runs on ${rtName(agent)}${ver ? ` ${ver}` : ""}`, se.model || "its default model", se.effort ? RT_EFFORT[se.effort] || se.effort : ""].filter(Boolean).join(" · ") +
+    const tip = [`Runs on ${rtName(agent)}${ver ? ` ${ver}` : ""}`, se.model || "its default model", se.effort ? se.effort_label || se.effort : ""].filter(Boolean).join(" · ") +
       `. ${h.key === "usable" ? `${rtName(agent)} is usable.` : `${h.word}.${h.why ? ` ${h.why}` : ""}`}`;
     const warn = h.tone === "bad" || h.tone === "warn" ? " is-warn" : "";
     if (cls === "ar" && !warn) return "";

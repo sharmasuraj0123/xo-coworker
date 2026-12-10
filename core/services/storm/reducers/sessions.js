@@ -50,6 +50,8 @@ export const sessions = {
     if (d.reason === "updated") {
       next.model = text(d.model) ?? old.model;
       next.effort = text(d.effort) ?? old.effort;
+      // the CLI's word for it goes with the effort it names: a new effort with no word drops the old one
+      if ("effort_label" in d || next.effort !== old.effort) next.effort_label = text(d.effort_label) ?? null;
       next.permission_mode = text(d.permission_mode) ?? old.permission_mode;
     }
     if (d.reason === "attached" && typeof d.native_id === "string") next.native_id = d.native_id;
