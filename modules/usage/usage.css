@@ -66,9 +66,10 @@
 .us-row:hover,.us-row.is-open{background:var(--hover-fill)}
 .us-tog{display:inline-flex;align-items:center;gap:var(--s-2);color:inherit;font:inherit}
 .us-tog svg{color:var(--ink-3)}
+.us-tog:hover svg{color:var(--ink)}
 .us-model{display:inline-flex;align-items:center;gap:var(--s-2);max-width:100%}
 /* Long project and model names are cut so the table fits Settings; what still overflows scrolls in its own box. */
-.us-scroll{overflow-x:auto;container-type:inline-size}
+.us-scroll{margin:calc(-1 * var(--ring-room));padding:var(--ring-room);overflow-x:auto;container-type:inline-size}
 .us-cut{display:inline-block;max-width:calc(5 * var(--h-ctl));overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .us-open>td{padding:0 var(--s-3) var(--s-3);white-space:normal}
 .us-detail{

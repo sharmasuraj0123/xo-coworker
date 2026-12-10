@@ -16,6 +16,7 @@
   ".gear.is-on",
   ".gn.is-here",
   ".help.is-on",
+  ".ib-src button[aria-checked=\"true\"]",
   ".iq-route button[aria-checked=\"true\"]",
   ".jump-list li[aria-selected=\"true\"]",
   ".mc-hover.is-on",
