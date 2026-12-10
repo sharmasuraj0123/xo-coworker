@@ -23,6 +23,13 @@ export const rtName = (name) => NAME[/** @type {string} */ (name)] || String(nam
 /** @type {Record<string, string>} */
 const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok", opencode: "opencode",
   hermes: "hermes", openclaw: "openclaw", grokbot: "grokbot" };
+/** Each runtime's colour in the chart palette (--viz-1…8), the same on every chart and list. @type {Record<string, number>} */
+const HUE = { codex: 1, claude_code: 2, antigravity: 3, hermes: 4, opencode: 5, grokbot: 6, grok_build: 7, openclaw: 8 };
+/** A runtime's colour as CSS; one not listed takes a colour from its name, so it stays put too. @param {string} name */
+export function rtHue(name) {
+  const known = HUE[name];
+  return `var(--viz-${known ?? 1 + [...String(name)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 8})`;
+}
 /** The mark's own name, for a list that draws it ("claude"), or "". @param {string | null | undefined} name */
 export const rtMarkName = (name) => (name && MARK[name]) || "";
 /** The mark as HTML, its name on hover and for screen readers, or null; withName writes the name beside it. @param {string} name @param {{ withName?: boolean, lead?: boolean }} [o] */

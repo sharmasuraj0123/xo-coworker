@@ -1,8 +1,9 @@
 // @ts-check
 
 import { esc } from "../../core/platform/index.js";
-import { modelWord, rtName } from "../../core/services/runtimes.js";
+import { modelWord, rtHue, rtMark, rtName } from "../../core/services/runtimes.js";
 import { chartHtml, fmt } from "../../core/ui/markdown/chart.js";
+import { huesStyle } from "./hues.js";
 import { sessionsHtml } from "./sessions-view.js";
 
 /** @import {UsageDay, UsageTokens} from "../../core/platform/usage-types" @import {UsagePart, UsageState, UsageTab} from "./types" */
@@ -19,8 +20,8 @@ const dayWords = (date) => new Date(`${date}T00:00:00`).toLocaleDateString("en-G
 /** @param {number} share 0–1 */
 const percent = (share) => (share > 0 && share < 0.01 ? "&lt;1%" : `${Math.round(share * 100)}%`);
 
-/** A runtime's shade: the most-used is the flavour's full accent. @param {number} i its place, most-used first */
-const shade = (i) => `--c:var(--series-${Math.min(i + 1, 4)})`;
+/** A runtime's own colour, the one its bars take on every chart. @param {string} name */
+const hue = (name) => `--c:${rtHue(name)}`;
 
 /** @param {string[]} names */
 const andList = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
@@ -28,7 +29,7 @@ const andList = (names) => (names.length < 2 ? names.join("") : `${names.slice(0
 /** @param {number} usd */
 const dollars = (usd) => usd.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: usd < 100 ? 2 : 0 });
 
-/** Runtimes that used anything in the window, most first: the first is drawn in the flavour's full accent. @param {UsagePart[]} parts */
+/** Runtimes that used anything in the window, most first. @param {UsagePart[]} parts */
 export const usedParts = (parts) => parts.filter((p) => allTokens(p.usage.total_tokens) > 0)
   .sort((a, b) => allTokens(b.usage.total_tokens) - allTokens(a.usage.total_tokens));
 
@@ -86,7 +87,7 @@ function heroHtml(parts, total, days) {
 /** @param {UsagePart[]} parts @param {UsageTokens} total */
 function tilesHtml(parts, total) {
   const whole = allTokens(total) || 1;
-  const tiles = parts.map(({ name, usage }, i) => `<div class="us-tile"><dt><i class="us-sw" style="${shade(i)}"></i>`
+  const tiles = parts.map(({ name, usage }) => `<div class="us-tile"><dt><i class="us-sw" style="${hue(name)}"></i>`
     + `${esc(rtName(name))}</dt>`
     + `<dd>${esc(fmt(allTokens(usage.total_tokens)))}</dd>`
     + `<dd class="us-note">${percent(allTokens(usage.total_tokens) / whole)}${usage.estimated_tokens ? " · estimated" : ""}</dd></div>`);
@@ -112,17 +113,18 @@ function chartBlock(parts) {
       return { name: rtName(name), values: dates.map((date) => byDate.get(date) || 0) };
     }),
   };
-  return `<div class="us-chart">${chartHtml(JSON.stringify(spec)) || ""}</div>`;
+  return `<div class="us-chart" style="${huesStyle(parts.map((p) => p.name))}">${chartHtml(JSON.stringify(spec)) || ""}</div>`;
 }
 
 /** @param {UsagePart[]} parts @param {UsageTokens} total */
 function modelsHtml(parts, total) {
   const whole = allTokens(total) || 1;
-  const rows = parts.flatMap(({ name, usage }, i) => usage.by_model.map((m) => ({ name, i, id: m.model_id, n: allTokens(m.total_tokens) })))
+  const rows = parts.flatMap(({ name, usage }) => usage.by_model.map((m) => ({ name, id: m.model_id, n: allTokens(m.total_tokens) })))
     .filter((m) => m.n > 0).sort((a, b) => b.n - a.n).slice(0, MODELS_SHOWN);
   if (!rows.length) return "";
   return `<section class="set-sec"><h3>Models</h3><ul class="us-models">${rows.map((m) =>
-    `<li style="${shade(m.i)};--share:${(m.n / whole).toFixed(4)}"><span class="us-mn"><b>${esc(modelWord(m.id) || m.id)}</b>`
+    `<li style="${hue(m.name)};--share:${(m.n / whole).toFixed(4)}"><span class="us-mn">${rtMark(m.name) ?? ""}`
+    + `<b>${esc(modelWord(m.id) || m.id)}</b>`
     + `<span>${esc(rtName(m.name))}</span></span><span class="us-bar" aria-hidden="true"></span>`
     + `<span class="us-mt">${esc(fmt(m.n))}</span><span class="us-mt us-note">${percent(m.n / whole)}</span></li>`).join("")}`
     + "</ul></section>";
@@ -136,7 +138,7 @@ function costNote(parts) {
   return `<p class="set-lead">${esc(who)} report a cost, so none is shown for ${silent.length === 1 ? "it" : "them"}.</p>`;
 }
 
-/** The Usage page: every runtime's tokens over the chosen days, in the flavour's colours. @param {UsageState} state @param {number} now */
+/** The Usage page: every runtime's tokens over the chosen days, each in its own colour. @param {UsageState} state @param {number} now */
 export function usageHtml(state, now) {
   const tabs = `<div class="us-head">${tabsHtml(state.tab)}${rangeHtml(state.days)}</div>`;
   if (state.tab !== "overview") return tabs + sessionsHtml(state.tab, state.sessions, state.days, now);

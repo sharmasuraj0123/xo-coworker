@@ -53,7 +53,8 @@ assert.match(painted, /<dt>Sub-agents<\/dt><dd>1<\/dd><dd class="us-note">in 1 s
 assert.match(painted, /Opus 5\.5/, "the model as people read it");
 assert.match(painted, /1h 12m/, "how long it ran");
 assert.match(painted, /<div class="us-scroll"><table class="us-table">/, "a wide table scrolls in its own box, not the page");
-assert.match(painted, /<td><span class="us-cut" title="sample">sample<\/span><\/td>/, "a long project name is cut, with the whole name on hover");
+assert.match(painted, /<td><span class="us-cut" title="\/home\/sample\/sample">sample<\/span><\/td>/,
+  "a long project name is cut, with its whole path on hover");
 
 page.click(on("data-us-days", "7"));
 assert.match(painted, /Showing 2 of 2\./, "a shorter range drops the older session");

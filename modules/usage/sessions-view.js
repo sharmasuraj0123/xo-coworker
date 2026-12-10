@@ -6,7 +6,8 @@ import { count } from "../../core/platform/words.js";
 import { modelWord, rtMark } from "../../core/services/runtimes.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { chartHtml, fmt } from "../../core/ui/markdown/chart.js";
-import { shownSessions, sourceName, subagentTokens, tokenParts, trend } from "./sessions.js";
+import { fromFirst, projectOf, shownSessions, sourceName, subagentTokens, tokenParts, trend } from "./sessions.js";
+import { huesStyle } from "./hues.js";
 
 /** @import {SessionRow, SessionsReport} from "../../core/platform/sessions-types" @import {SessionsState} from "./types" */
 
@@ -38,7 +39,8 @@ function sumsHtml(rows, days) {
   const whole = priced.length === rows.length && rows.every((s) => s.cost_known);
   const subagents = rows.reduce((a, s) => a + s.subagents.length, 0), spawning = rows.filter((s) => s.subagents.length).length;
   const perDay = rows.length / days;
-  return `<dl class="us-tiles us-sums">${tile("Sessions", rows.length, `${perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)} a day`)}`
+  const daily = `${perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)} a day`;
+  return `<dl class="us-board us-tiles us-sums">${tile("Sessions", rows.length, daily)}`
     + tile("Tokens", esc(fmt(tokens)), tokens ? `${percent(cached / tokens)} from cache` : "")
     + (priced.length ? tile("Cost", esc(dollars(cost)), whole ? "estimated" : "where reported") : "")
     + tile("Sub-agents", subagents, spawning ? `in ${count(spawning, "session")}` : "none") + "</dl>";
@@ -76,7 +78,7 @@ function rowHtml(report, s, st, now) {
   return `<tr class="us-row${open ? " is-open" : ""}" data-us-row="${esc(s.key)}">`
     + `<td><button type="button" class="us-tog" aria-expanded="${open}">${open ? ICON.chevron : ICON.right}`
     + `${esc(`${dayOf(ms, now)} ${clock(ms)}`)}</button></td>`
-    + `<td><span class="us-cut" title="${esc(s.project)}">${esc(s.project)}</span></td>`
+    + `<td><span class="us-cut" title="${esc(s.project_path || s.project)}">${esc(projectOf(s))}</span></td>`
     + `<td><span class="us-model">${mark}<span class="us-cut">${esc(model)}</span></span></td>`
     + `<td class="us-num us-wide">${esc(elapsed(s.duration_sec))}</td><td class="us-num">${esc(tokenWords(s.tokens))}</td>`
     + `<td class="us-num">${esc(costWords(s.cost, s.cost_known))}</td><td class="us-num us-wide">${s.turns}</td>`
@@ -112,12 +114,14 @@ function sessionsTabHtml(report, st, days, now) {
 
 /** @param {SessionsReport} report @param {SessionsState} st @param {number} days @param {number} now */
 function trendsTabHtml(report, st, days, now) {
-  const t = trend(report, days, now);
-  if (!t.agents.length) return `<p class="set-empty">${noneWords(days)}</p>`;
+  const whole = trend(report, days, now);
+  if (!whole.agents.length) return `<p class="set-empty">${noneWords(days)}</p>`;
+  const t = fromFirst(whole);
   const x = { values: t.days.map(dayWords) };
   /** @param {Map<string, number[]>} lines @param {string} title */
-  const chart = (lines, title) => chartHtml(JSON.stringify({ type: "bar", stacked: true, title, x,
-    series: t.agents.map((a) => ({ name: sourceName(report, a), values: lines.get(a) ?? t.days.map(() => 0) })) })) || "";
+  const chart = (lines, title) => `<div class="us-chart" style="${huesStyle(t.agents)}">`
+    + (chartHtml(JSON.stringify({ type: "bar", stacked: true, title, x,
+    series: t.agents.map((a) => ({ name: sourceName(report, a), values: lines.get(a) ?? t.days.map(() => 0) })) })) || "") + "</div>";
   const views = `<div class="rt-seg" role="radiogroup" aria-label="Show as">${[["chart", "Chart"], ["table", "Table"]].map(([id, label]) =>
     `<button type="button" role="radio" data-us-trend="${id}" aria-checked="${(id === "table") === st.table}">${label}</button>`)
     .join("")}</div>`;
@@ -129,10 +133,10 @@ function trendsTabHtml(report, st, days, now) {
     + `<tbody>${latest.map((i) => `<tr><td>${esc(dayWords(t.days[i]))}</td><td class="us-num">${dayTotal(t.sessions, i)}</td>`
       + `<td class="us-num">${esc(fmt(dayTotal(t.tokens, i)))}</td><td class="us-num">${esc(costWords(t.cost[i], !t.costPartial[i]))}</td>`
       + "</tr>").join("")}</tbody></table>`;
-  const from = t.first > t.days[0] ? `<p class="set-note">The records start on ${esc(dayWords(t.first))}.</p>` : "";
-  return `<div class="us-trend-head">${views}</div>${from}`
-    + (st.table ? table : `<div class="us-board"><div class="us-chart">${chart(t.tokens, "Tokens each day, cache included")}</div>`
-      + `<div class="us-chart">${chart(t.sessions, "Sessions each day")}</div></div>`);
+  const from = whole.first > whole.days[0] ? `Records start on ${esc(dayWords(whole.first))}.` : `The last ${days} days.`;
+  return `<div class="us-trend-head"><p class="set-note">${from}</p>${views}</div>`
+    + (st.table ? `<div class="us-scroll">${table}</div>`
+      : `<div class="us-board">${chart(t.tokens, "Tokens each day, cache included")}${chart(t.sessions, "Sessions each day")}</div>`);
 }
 
 /** The Sessions or Trends tab. @param {"sessions" | "trends"} tab @param {SessionsState} st @param {number} days @param {number} now */

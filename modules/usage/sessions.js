@@ -21,13 +21,19 @@ const rangeDays = (days, now) => Array.from({ length: days }, (_, i) => dayKey(n
 /** A runtime's name as the report gives it, else as XO says it. @param {SessionsReport} report @param {string} id */
 export const sourceName = (report, id) => report.sources.find((s) => s.id === id)?.label || rtName(id);
 
+/** The project a session worked for: a thread's worktree (…/.xo/worktrees/…) is its project's folder. @param {SessionRow} s */
+export function projectOf(s) {
+  const worktree = /([^/]+)\/\.xo\/worktrees\/[^/]+\/?$/.exec(s.project_path || "");
+  return worktree ? worktree[1] : s.project;
+}
+
 /** Newest first. @param {SessionsReport} report @param {number} days @param {string} query every word must match @param {number} now */
 export function shownSessions(report, days, query, now) {
   const from = rangeDays(days, now)[0];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return report.sessions.filter((s) => s.started_at.slice(0, 10) >= from).filter((s) => {
     if (!words.length) return true;
-    const text = [s.project, s.project_path, s.agent, sourceName(report, s.agent), s.model, modelWord(s.model), s.id]
+    const text = [projectOf(s), s.project, s.project_path, s.agent, sourceName(report, s.agent), s.model, modelWord(s.model), s.id]
       .join(" ").toLowerCase();
     return words.every((w) => text.includes(w));
   }).sort((a, b) => (a.started_at < b.started_at ? 1 : a.started_at > b.started_at ? -1 : 0));
@@ -59,6 +65,15 @@ export function sessionsCsv(report, rows) {
   const lines = rows.map((s) => [s.started_at, sourceName(report, s.agent), s.project, s.project_path, s.model, s.duration_sec, s.turns,
     s.tokens, s.fresh, s.output, s.cache_read, s.cache_write, s.cost, s.cost_known, s.subagents.length, s.id]);
   return [CSV_HEAD, ...lines].map((cells) => cells.map(csvCell).join(",")).join("\r\n");
+}
+
+/** The days worth drawing: from the first record (a week at least), not a range of empty days before it. @param {Trend} t */
+export function fromFirst(t) {
+  const at = t.first ? t.days.indexOf(t.first) : 0, start = Math.max(0, Math.min(at, t.days.length - 7));
+  /** @param {Map<string, number[]>} lines */
+  const cut = (lines) => new Map([...lines].map(([agent, line]) => [agent, line.slice(start)]));
+  return { ...t, days: t.days.slice(start), tokens: cut(t.tokens), sessions: cut(t.sessions), cost: t.cost.slice(start),
+    costPartial: t.costPartial.slice(start) };
 }
 
 /** Per day and runtime. @param {SessionsReport} report @param {number} days @param {number} now @returns {Trend} */

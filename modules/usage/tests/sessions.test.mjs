@@ -1,7 +1,7 @@
 // Sessions and Trends' numbers: the range, the search, the CSV, where a session's tokens went and each day's totals.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sessionsCsv, shownSessions, subagentTokens, tokenParts, trend } from "../sessions.js";
+import { fromFirst, projectOf, sessionsCsv, shownSessions, subagentTokens, tokenParts, trend } from "../sessions.js";
 
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 /** @param {string} key @param {string} started_at @param {object} [extra] */
@@ -78,4 +78,18 @@ test("each day's tokens, sessions and cost, by runtime, over the range", () => {
   assert.deepEqual(t.costPartial, [false, false, false, false, true, false, false], "a day with unpriced tokens says so");
   assert.equal(t.first, "2026-12-04");
   assert.equal(trend(report, 90, NOW).first, "2026-12-03", "the records may start after the range does");
+});
+
+test("a thread's worktree counts for its project", () => {
+  assert.equal(projectOf({ project: "thread-abc", project_path: "/home/sample/app/.xo/worktrees/thread-abc" }), "app");
+  assert.equal(projectOf({ project: "app", project_path: "/home/sample/app" }), "app");
+});
+
+test("Trends draw from the first record, a week at least", () => {
+  const t = fromFirst(trend(report, 90, NOW));
+  assert.equal(t.days[0], "2026-12-03", "no run of empty days before the records start");
+  assert.equal(t.days.length, 8);
+  assert.equal(t.cost.length, 8);
+  for (const line of t.tokens.values()) assert.equal(line.length, 8);
+  assert.equal(fromFirst(trend(report, 7, NOW)).days.length, 7, "a week stays a week");
 });

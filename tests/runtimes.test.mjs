@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { stormAsks } from "../core/services/world/threads.js";
 import { uiMsg } from "../core/services/world/rows.js";
 import { asksOf } from "../modules/decisions/kit.js";
-import { humanize, limitItem, isLimitItem } from "../core/services/runtimes.js";
+import { humanize, limitItem, isLimitItem, rtHue } from "../core/services/runtimes.js";
 import { rtName, manyRuntimes, healthOf, windowsOf, allowedOf, defaultOf, policyWords, moveTargets, canMove, policyErrors, errorField, untilWords, isInstalled } from "../core/services/runtimes.js";
 
 let passed = 0;
@@ -122,6 +122,14 @@ t("a limit item in the owner's terms; its move hidden where no waiting thread ma
   assert.deepEqual(some.options.map((o) => o.decision), ["wait", "move"]);
   const none = limitItem(it, rts, () => ({ allowed: ["claude_code"] }), now);
   assert.deepEqual(none.options.map((o) => o.decision), ["wait"]);
+});
+
+t("each runtime keeps one chart colour, a new one too", () => {
+  assert.equal(rtHue("codex"), "var(--viz-1)");
+  assert.equal(rtHue("claude_code"), "var(--viz-2)");
+  assert.equal(rtHue("openclaw"), "var(--viz-8)");
+  assert.equal(rtHue("someday"), rtHue("someday"), "a runtime not listed keeps its colour");
+  assert.match(rtHue("someday"), /^var\(--viz-[1-8]\)$/);
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
