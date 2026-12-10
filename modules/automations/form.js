@@ -18,7 +18,7 @@ const HOUR_S = 3600;
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
 
 /** "2026-11-27T09:00:00+05:30": the browser's own offset, as XO Space asks. @param {number} ms */
-function isoLocal(ms) {
+export function isoLocal(ms) {
   const d = new Date(ms), pad = (/** @type {number} */ n) => String(Math.abs(n)).padStart(2, "0");
   const off = -d.getTimezoneOffset();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00` +
@@ -29,16 +29,16 @@ function isoLocal(ms) {
 const two = (n) => String(n).padStart(2, "0");
 
 /** @param {number} ms */
-const timeOf = (ms) => `${two(new Date(ms).getHours())}:${two(new Date(ms).getMinutes())}`;
+export const timeOf = (ms) => `${two(new Date(ms).getHours())}:${two(new Date(ms).getMinutes())}`;
 
 /** @param {number} ms */
-const dateOf = (ms) => `${new Date(ms).getFullYear()}-${two(new Date(ms).getMonth() + 1)}-${two(new Date(ms).getDate())}`;
+export const dateOf = (ms) => `${new Date(ms).getFullYear()}-${two(new Date(ms).getMonth() + 1)}-${two(new Date(ms).getDate())}`;
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const WORK_DAYS = [1, 2, 3, 4, 5];
-const NAME = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$/;
+export const NAME = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$/;
 const NAME_WORDS = 48;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** @param {Cadence} c @returns {Repeat} */
 function repeatOf({ kind, days, step }) {
@@ -48,7 +48,7 @@ function repeatOf({ kind, days, step }) {
 }
 
 /** Today's date, or one n days on. @param {number} n */
-const dayAhead = (n) => { const t = new Date(); return dateOf(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n).getTime()); };
+export const dayAhead = (n) => { const t = new Date(); return dateOf(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n).getTime()); };
 
 /** A new one's values: every day at 9, from tomorrow. @param {string} chat @param {number} at @returns {FormValues} */
 const blankOf = (chat, at) => ({ name: "", prompt: "", chat, repeat: "day", time: "09:00", date: dateOf(at), days: [new Date(at).getDay()],
@@ -72,7 +72,7 @@ function nameFrom(prompt) {
 }
 
 /** "8:30" and "0830" read as "08:30". @param {string} typed */
-function timeFrom(typed) {
+export function timeFrom(typed) {
   const m = /^(\d{1,2})[:.]?(\d{2})$/.exec(typed.trim());
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : typed.trim();
 }
@@ -137,7 +137,7 @@ export function bodyOf(v, a, now, zone = browserZone) {
 }
 
 /** @param {string} value @param {string} words @param {boolean} on @param {string} [icon] */
-const opt = (value, words, on, icon = "") =>
+export const opt = (value, words, on, icon = "") =>
   `<option value="${esc(value)}"${on ? " selected" : ""}${icon ? ` data-icon="${icon}"` : ""}>${esc(words)}</option>`;
 
 const REPEATS = [["once", "Once", "calendar"], ["day", "Every day", "repeat"], ["weekdays", "Every weekday", "calendar"],
@@ -219,7 +219,7 @@ function tellPicks(v, inRow = true) {
 }
 
 /** @param {string} problem */
-const problemHtml = (problem) => problem ? `<p class="au-problem" role="alert">${esc(problem)}</p>` : "";
+export const problemHtml = (problem) => problem ? `<p class="au-problem" role="alert">${esc(problem)}</p>` : "";
 
 /** @param {FormValues} v */
 const tells = (v) => {

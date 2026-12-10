@@ -14,7 +14,7 @@ import { confirmHtml, lettersHtml, menuItem, menuWrap, NOTIFY, ON_FAILURE, switc
 /** @import { Automation, DetailState, ReportState, RunRow } from "./types" */
 
 /** The alarm: the time it runs, big, and the days. @param {Automation} a */
-function alarmHtml(a) {
+export function alarmHtml(a) {
   const { kind, at, days, dom } = cadenceOf(a);
   if (!Number.isFinite(at) || kind === "hour" || kind === "minute") return "";
   const time = `<b>${esc(hhmm(at))}</b>`;
@@ -35,7 +35,7 @@ function whenWords(a) {
 }
 
 /** @param {Automation} a */
-const nextHtml = (a) => { const w = whenWords(a); return w ? `<p class="au-next">${esc(w)}</p>` : ""; };
+export const nextHtml = (a) => { const w = whenWords(a); return w ? `<p class="au-next">${esc(w)}</p>` : ""; };
 
 /** Words alone, so a name taken from what it does reads as the same. @param {string} t */
 const plain = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -45,7 +45,7 @@ const promptHtml = (a) => plain(a.prompt) === plain(a.name) ? ""
   : `<section class="au-sec"><h3>Each time</h3><p class="au-prompt">${esc(a.prompt)}</p></section>`;
 
 /** When a run was, by day and time. @param {number} at */
-function runWhen(at, now = Date.now()) {
+export function runWhen(at, now = Date.now()) {
   const days = Math.round((startOfDay(new Date(now)) - startOfDay(new Date(at))) / DAY_MS);
   const day = days === 0 ? "Today" : days === 1 ? "Yesterday" : days > 0 && days < 7 ? formatDate(at, "weekday") : dayMonth(at);
   return `${day} ${hhmm(at)}`;
@@ -72,14 +72,14 @@ function runHtml(run) {
 }
 
 /** A setting; one that opens something has a chevron. @param {string} icon @param {string} k @param {string} v @param {string} [act] */
-const kv = (icon, k, v, act = "") => act
+export const kv = (icon, k, v, act = "") => act
   ? `<li><button type="button" class="au-kv-go" data-au-act="${act}">${xi(icon)}<span>${esc(k)}</span><b>${esc(v)}</b>` +
     `${xi("chevron-right")}</button></li>`
   : `<li>${xi(icon)}<span>${esc(k)}</span><b>${esc(v)}</b></li>`;
 
 /** The bar: back to the list on the page, then ••• and the switch. @param {Automation} a @param {DetailState} s */
-function barHtml(a, s) {
-  const menu = s.menu ? menuWrap(menuItem("duplicate", a.id, "duplicate", "Duplicate") +
+export function barHtml(a, s) {
+  const menu = s.menu ? menuWrap((a.kind === "agent" ? menuItem("duplicate", a.id, "duplicate", "Duplicate") : "") +
     (s.where === "panel" ? menuItem("all", "", "automation", "Show all automations") : ""), a.id) : "";
   const more = `<button type="button" class="au-more" data-au-act="detail-menu" aria-haspopup="menu" aria-expanded="${s.menu}"` +
     ` aria-label="More">${xi("more")}</button>`;

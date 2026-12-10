@@ -14,6 +14,10 @@ export interface LastRun {
   manual: boolean;
   /** How many things it found, when the run said. */
   count: number | null;
+  /** A command's exit code, how long it ran and the end of what it printed; null and "" for an agent's run. */
+  exit: number | null;
+  seconds: number | null;
+  output: string;
 }
 
 export interface ReportState { text: string | null; failed: boolean }
@@ -23,6 +27,7 @@ export interface RunRow extends LastRun {
 }
 
 export interface Automation {
+  kind: "agent" | "command";
   id: string;
   name: string;
   about: string;
@@ -48,7 +53,11 @@ export interface Automation {
   notify: Notify | null;
   onFailure: OnFailure | null;
   icon: string;
-  job: Extract<ScheduledJob, { kind: "agent" }>;
+  /** A command job's command; null for an agent job. */
+  command: { argv: string[]; cwd: string; timeout: number; env: Record<string, string> | null } | null;
+  /** The project a command job was made for, by id; agent jobs say theirs by chat. */
+  projectId: string | null;
+  job: ScheduledJob;
 }
 
 export interface Cadence {
@@ -217,6 +226,8 @@ export interface RowState {
   deleting: Map<string, number>;
   turning: Map<string, boolean>;
   projectName: (chat: string) => string;
+  /** A project's name by its id, for a command job. */
+  idName: (id: string) => string;
 }
 
 export interface DetailState {
@@ -227,6 +238,25 @@ export interface DetailState {
   projectName: string;
   where: "page" | "panel";
   turning: Map<string, boolean>;
+  /** The run whose output shows; null for the newest, "" for none. */
+  out?: string | null;
+}
+
+/** How a command job repeats: only by hand, once, a fixed interval, or as XO Space has it when none of these fits. */
+export type CommandRepeat = "manual" | "once" | "day" | "week" | "hours" | "keep";
+
+export interface CommandValues {
+  name: string;
+  line: string;
+  cwd: string;
+  limit: string;
+  unit: "seconds" | "minutes" | "hours";
+  repeat: CommandRepeat;
+  time: string;
+  date: string;
+  weekday: number;
+  hours: number;
+  on: boolean;
 }
 
 export type Repeat = "once" | "day" | "weekdays" | "week" | "month" | "hours";
@@ -264,7 +294,8 @@ export interface AutomationsState {
 }
 
 export interface StoreDeps {
-  api: Pick<ScheduleApi, "schedules" | "scheduleRuns" | "createSchedule" | "updateSchedule" | "deleteSchedule" | "runSchedule">;
+  api: Pick<ScheduleApi, "schedules" | "schedule" | "scheduleRuns" | "createSchedule" | "updateSchedule" | "deleteSchedule"
+    | "runSchedule">;
   report: (error: unknown) => void;
   timeout: (fn: () => void, ms: number) => () => void;
   now?: () => number;
@@ -303,6 +334,9 @@ export interface SideState {
   confirm: boolean;
   problem: string;
   values: FormValues | null;
+  /** A command job's form, new or being edited. */
+  cmd: CommandValues | null;
+  out: string | null;
   runs: { id: string; rows: RunRow[] | null; failed: boolean };
 }
 

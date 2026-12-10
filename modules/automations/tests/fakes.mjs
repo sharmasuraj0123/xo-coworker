@@ -10,8 +10,22 @@ export const job = (over = {}) => ({
   state_reason: null, schedule: { every_seconds: DAY }, persona: null, icon: null, upcoming: [], ...over,
 });
 
-/** A schedule API that answers from a list and writes down each call. @param {Record<string, unknown>[]} jobs */
-export function fakeApi(jobs) {
+/** A command job as XO Space lists it. @param {Record<string, unknown>} over */
+export const commandJob = (over = {}) => ({
+  id: "c1", name: "Back up", description: null, project_id: null, command: { argv: ["tar", "-czf", "/tmp/backup.tgz", "data"], timeout: 300 },
+  every_seconds: DAY, first_run_at: "2026-11-20T16:00:00+00:00", enabled: true, created_at: "2026-11-20T10:00:00+00:00",
+  next_run: "2026-11-26T16:00:00+00:00", last_run: null, running_since: null, last_result: null, running: false, ...over,
+});
+
+/** What XO Space keeps of a job sent to it: a command line comes back as its words. @param {Record<string, unknown>} body @param {string} id */
+const saved = (body, id) => {
+  if (body.kind === "agent") return job({ ...body, id });
+  const { command: said, kind: _kind, ...rest } = body, { command: line, ...spec } = Object(said);
+  return commandJob({ ...rest, id, command: line ? { ...spec, argv: String(line).split(" ") } : spec });
+};
+
+/** A schedule API that answers from a list and writes down each call. @param {Record<string, unknown>[]} jobs @param {Record<string, unknown[]>} [runs] */
+export function fakeApi(jobs, runs = {}) {
   /** @type {{ name: string, args: unknown[] }[]} */
   const calls = [];
   let failDelete = false;
@@ -23,13 +37,15 @@ export function fakeApi(jobs) {
     /** @param {AbortSignal} [_signal] @param {number} [upcoming] */
     schedules: async (_signal, upcoming) => { note("schedules", [upcoming]); return { jobs }; },
     /** @param {string} id */
-    scheduleRuns: async (id) => { note("scheduleRuns", [id]); return { job_id: id, runs: [], log_path: null }; },
+    scheduleRuns: async (id) => { note("scheduleRuns", [id]); return { job_id: id, runs: runs[id] ?? [], log_path: null }; },
+    /** @param {string} id */
+    schedule: async (id) => { note("schedule", [id]); return one(id); },
 
     /** @param {Record<string, unknown>} body */
-    createSchedule: async (body) => { note("createSchedule", [body]); return job({ ...body, id: "new" }); },
+    createSchedule: async (body) => { note("createSchedule", [body]); return saved(body, "new"); },
 
     /** @param {string} id @param {Record<string, unknown>} body */
-    updateSchedule: async (id, body) => { note("updateSchedule", [id, body]); return job({ ...body, id }); },
+    updateSchedule: async (id, body) => { note("updateSchedule", [id, body]); return saved(body, id); },
 
     /** @param {string} id */
     deleteSchedule: async (id) => {
