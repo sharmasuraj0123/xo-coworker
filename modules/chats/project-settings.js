@@ -5,7 +5,6 @@ import { createDialog } from "../../core/ui/components/dialog.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { xi } from "../../core/ui/icons/icon.js";
-import { EFFORT_WORD } from "./effort.js";
 import { coordinatorHtml, threadsHtml } from "./project-settings-view.js";
 import { psModels, BLANK } from "./project-settings-models.js";
 import { createProjectUsage } from "./project-usage.js";
@@ -100,7 +99,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     if (!id) { void saving("model", () => writes.setModel(s, { auto: true }, list)); return; }
     const m = list.find((x) => x.id === id);
     if (!m || m.unavailable) return;
-    const efs = cat.effortsOf(m, s).filter((e) => EFFORT_WORD[e]);
+    const efs = cat.effortsOf(m);
     const effort = !efs.length ? null : c.effort && efs.includes(c.effort) ? c.effort
       : m?.default_effort && efs.includes(m.default_effort) ? m.default_effort : efs[Math.floor((efs.length - 1) / 2)];
     void saving("model", () => writes.setModel(s, { auto: false, model: id, effort }, list));

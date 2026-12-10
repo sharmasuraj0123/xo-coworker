@@ -69,12 +69,13 @@ assert.deepEqual([...picker.matchAll(/value="([^"]*)"/g)].map((m) => m[1]),
 assert.match(picker, /<option data-agm="openai" value="rt:codex">Codex<\/option>/, "a runtime shows its mark");
 
 const bare = { ...back, persona: null, runtime: "codex", model: null, effort: "high" };
-const models = /** @type {never[]} */ ([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", family_default: true, is_default: false }]);
+const models = /** @type {never[]} */ ([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", family_default: true, is_default: false, offered: true,
+  takes_effort: true, effort_options: [{ id: "low", label: "Low" }, { id: "high", label: "High" }] }]);
 const bareSaid = sentenceHtml(bare, { ...alpha, models });
 assert.match(bareSaid, /<option data-agm="openai" value="rt:codex" selected>Codex<\/option><\/xo-select><span>with<\/span><xo-select name="model"/,
   "with no agent, the runtime is who runs it, then its model");
 assert.match(bareSaid, /<option value="" selected>Default model<\/option><option value="gpt-6.1-terra">GPT-6.1 Terra<\/option>/);
-assert.match(bareSaid, /<option value="high" selected>Deep thinking<\/option>/, "and how hard it thinks");
+assert.match(bareSaid, /<option value="high" selected>High thinking<\/option>/, "and how hard it thinks, in its CLI's words");
 assert.doesNotMatch(bareSaid, /An agent|None, just the runtime/);
 assert.match(sentenceHtml(bare, alpha), /<xo-select name="model"[^>]*aria-busy="true"/, "the models wait in their menu while they come");
 assert.doesNotMatch(sentenceHtml(back, { ...alpha, models }), /name="model"|name="effort"/, "an agent says its own model");

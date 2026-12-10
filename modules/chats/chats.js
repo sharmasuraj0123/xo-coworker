@@ -6,8 +6,7 @@ import { reportFailure } from "../../core/services/notices/failures.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { stateMark, xi } from "../../core/ui/icons/icon.js";
 import { BUSY_STATES, mainRuntime } from "../../core/services/world/sessions.js";
-import { rtMark, rtName } from "../../core/services/runtimes.js";
-import { EFFORT_WORD } from "./effort.js";
+import { rtMark, rtName, effortLabel } from "../../core/services/runtimes.js";
 import { createSetup, MODE_WORDS, store } from "./setup.js";
 import { modelName } from "./model-name.js";
 import { chatGroups, chatListItems } from "./list.js";
@@ -50,17 +49,19 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
   const modelWord = (agent, id) => {
     return modelName(C.models.get(agent || null) || [], id);
   };
+  /** An effort in its CLI's words, for the model that runs it. @param {string | null | undefined} agent @param {string | null | undefined} model @param {string | null | undefined} effort */
+  const effortWord = (agent, model, effort) => effortLabel(C.models.get(agent || null) || [], model, effort);
   /** @param {string | null | undefined} agent */
   const agentMark = (agent, lead = true) => rtMark(/** @type {string} */ (agent), { lead }) || `${esc(cliName(agent))}${lead ? " " : ""}`;
   /** @param {string | null | undefined} cwd */
   const isHome = (cwd) => !cwd || /^\/home\/[^/]+\/?$/.test(cwd);
   /** @param {Session} s */
-  const metaHtml = (s) => [`${agentMark(s.agent)}${esc(s.model ? modelWord(s.agent, s.model) : "Default model")}`, s.effort ? esc(EFFORT_WORD[s.effort] || s.effort) : "",
+  const metaHtml = (s) => [`${agentMark(s.agent)}${esc(s.model ? modelWord(s.agent, s.model) : "Default model")}`, s.effort ? esc(effortWord(s.agent, s.model, s.effort)) : "",
     esc((MODE_WORDS[/** @type {string} */ (s.permission_mode)] || [s.permission_mode || ""])[0]), isHome(s.cwd) ? "" : `in ${esc(folderWord(s.cwd))}`].filter(Boolean).join(" · ");
   /** What search matches besides the title: only what isn't a new chat's default (model, effort, mode, folder). @param {Session} s */
   const rowLine = (s) => {
     const home = isHome(s.cwd);
-    return [s.model ? modelWord(s.agent, s.model) : "", s.effort ? EFFORT_WORD[s.effort] || s.effort : "",
+    return [s.model ? modelWord(s.agent, s.model) : "", s.effort ? effortWord(s.agent, s.model, s.effort) : "",
       s.permission_mode && s.permission_mode !== "auto" ? (MODE_WORDS[s.permission_mode] || [s.permission_mode])[0] : "", home ? "" : `in ${folderWord(s.cwd)}`].filter(Boolean).join(" · ");
   };
   /** @param {Session} s */
@@ -166,7 +167,7 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
     const effort = own ? st.effort : st.effort && effortsFor(/** @type {ReturnType<typeof setup>} */ (st)).includes(st.effort) ? st.effort : null;
     const model = `<span class="iq-t">${esc(modelWord(st.agent, st.model))}</span>`;
     return `<span class="iq-l">${rtMark(st.agent, { lead: true }) || ""}${model}` +
-      `${effort ? `${sep}<span class="iq-e">${esc(EFFORT_WORD[effort] || effort)}</span>` : ""}</span>`;
+      `${effort ? `${sep}<span class="iq-e">${esc(effortWord(st.agent, st.model, effort))}</span>` : ""}</span>`;
   }
   /** @param {string} v */
   function permHtml(v) {
@@ -184,11 +185,11 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
   /** @param {string} v */
   function chipTitle(v) {
     const own = ownOf(v);
-    if (own) return `This chat runs ${rtName(own.agent)} · ${modelWord(own.agent, own.model)}${own.effort ? ` · ${EFFORT_WORD[own.effort] || own.effort}` : ""}, set when it started`;
+    if (own) return `This chat runs ${rtName(own.agent)} · ${modelWord(own.agent, own.model)}${own.effort ? ` · ${effortWord(own.agent, own.model, own.effort)}` : ""}, set when it started`;
     if (v !== "chats") return "";
     const st = setup();
     if (!st.agent) return "";
-    return `A new chat runs ${rtName(st.agent)} · ${modelWord(st.agent, st.model)}${st.effort ? ` · ${EFFORT_WORD[st.effort] || st.effort}` : ""}. Change it`;
+    return `A new chat runs ${rtName(st.agent)} · ${modelWord(st.agent, st.model)}${st.effort ? ` · ${effortWord(st.agent, st.model, st.effort)}` : ""}. Change it`;
   }
 
   /** @param {string} v @param {string} text */

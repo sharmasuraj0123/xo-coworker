@@ -7,8 +7,7 @@ import { xi } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { rovingTab } from "../../core/ui/a11y/keynav.js";
-import { rtMark, rtName } from "../../core/services/runtimes.js";
-import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
+import { rtMark, rtName, effortOptions } from "../../core/services/runtimes.js";
 import { modelName } from "./model-name.js";
 
 /** @typedef {import("./setup-types").SetupState} SetupState @typedef {import("./setup-types").SetupDependencies} SetupDependencies @typedef {import("./setup-types").Model} Model @typedef {import("./setup-types").Runtime} Runtime */
@@ -75,16 +74,14 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     return { rt, agent, model, gone, unsure, effort: p.effort || null, mode, modes };
   }
   /** @param {string | null} agent */
-  const offered = (agent) => (C.models.get(agent) || []).filter((m) => m.unavailable || !m.is_default && (m.family_default || !m.family));
-  /** The efforts for a model (or the agent's default model): its own list, else the runtime's (§2.7). @param {ReturnType<typeof setup>} st */
-  function effortsFor(st) {
+  const offered = (agent) => (C.models.get(agent) || []).filter((m) => m.unavailable || m.offered);
+  /** The efforts the model (else the agent's default model) takes, as its CLI lists them. @param {ReturnType<typeof setup>} st */
+  function optionsFor(st) {
     const list = C.models.get(st.agent) || [];
-    const m = list.find((x) => x.id === st.model) || list.find((x) => x.is_default) || null;
-    if (m && !m.takes_effort) return [];
-    if (m && m.efforts && m.efforts.length) return m.efforts;
-    const f = feature(st.rt, "effort");
-    return f && f.support !== "unsupported" ? f.values || [] : [];
+    return effortOptions(list.find((x) => x.id === st.model) || list.find((x) => x.is_default));
   }
+  /** @param {ReturnType<typeof setup>} st */
+  const effortsFor = (st) => optionsFor(st).map((o) => o.id);
   /** A runtime's models changed (its model servers): read them again, now if the setup shows them. @param {string} agent */
   function refreshModels(agent) {
     invalidate(agent);
@@ -122,8 +119,8 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const choices = offered(st.agent);
     const defaultName = modelName(list, null);
     const defaultChoice = def && choices.find((m) => m.name === defaultName);
-    const efforts = effortsFor(st);
-    const effort = efforts.includes(/** @type {string} */ (st.effort)) ? st.effort : null;
+    const options = optionsFor(st);
+    const chosen = options.find((o) => o.id === st.effort) || null, effort = chosen ? chosen.id : null;
     const modes = st.modes;
     /** @param {string} attr @param {string} id @param {string} name @param {string} desc @param {boolean} on @param {boolean} first */
     const row = (attr, id, name, desc, on, first, disabled = false) =>
@@ -143,8 +140,8 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
       choices.map((m) => row("data-cs-model", m.id, m.name ?? m.id, m.unavailable || modelDesc(m),
         m.id === st.model || (!st.model && m === defaultChoice), false, !!m.unavailable)).join("") +
       `</div>${why ? `<p class="iq-rl" role="status">${why}</p>` : ""}</div>`;
-    const thinking = efforts.length ? `<div class="iq-sec"><p class="iq-lab" id="cs-e-l">Thinking</p><div class="iq-route iq-depth" role="radiogroup" aria-labelledby="cs-e-l">${efforts.map((e, i) =>
-      `<button type="button" role="radio" aria-checked="${e === effort}"${rovingTab(e === effort, i === 0 && !effort)} data-cs-effort="${esc(e)}">${esc(EFFORT_WORD[e] || e)}</button>`).join("")}</div><p class="iq-rl">${esc(effort ? EFFORT_HINT[effort] || "" : "The model's own default until you pick one.")}</p></div>` : "";
+    const thinking = options.length ? `<div class="iq-sec"><p class="iq-lab" id="cs-e-l">Thinking</p><div class="iq-route iq-depth" role="radiogroup" aria-labelledby="cs-e-l">${options.map((o, i) =>
+      `<button type="button" role="radio" aria-checked="${o.id === effort}"${rovingTab(o.id === effort, i === 0 && !effort)} data-cs-effort="${esc(o.id)}">${esc(o.label)}</button>`).join("")}</div><p class="iq-rl">${esc(chosen ? chosen.description || "" : "The model's own default until you pick one.")}</p></div>` : "";
     const count = world.state.projects.filter((p) => p.kind === "project").length;
     const reach = `All ${count} ${count === 1 ? "project" : "projects"}`;
     const agentLink = rts.length > 1 ? `<div class="iq-items">` +

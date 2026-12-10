@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { sheet } from "./lib/cascade.mjs";
 import { dom } from "./lib/dom.mjs";
 import { setupOf, handoffHtml, handBackHtml, setupHtml } from "../modules/conversation/handoff.js";
-import { modelWord, EFFORT_WORD } from "../core/services/runtimes.js";
+import { modelWord } from "../core/services/runtimes.js";
 import { hopLine } from "../core/services/world/relay.js";
 import { createConversationMessages } from "../modules/conversation/messages.js";
 import { createMessageItems } from "../modules/conversation/message-items.js";
@@ -22,7 +22,6 @@ assert.equal(modelWord("gpt-6-astra"), "GPT-6 Astra");
 assert.equal(modelWord("gpt-6.1-terra"), "GPT-6.1 Terra");
 assert.equal(modelWord("claude-opus-5-5"), "Opus 5.5");
 assert.equal(modelWord("claude-sonnet-4-5-20250929"), "Sonnet 4.5");
-assert.equal(EFFORT_WORD.high, "Deep");
 
 const { document } = await dom('<section id="x"></section>');
 const box = /** @type {HTMLElement} */ (document.getElementById("x"));
@@ -34,8 +33,8 @@ let chips = [...box.querySelectorAll(".ho-chip")];
 assert.equal(chips.length, 2, "two chips: before and after");
 assert.equal(chips[0].classList.contains("is-was"), true, "the old setup is faded");
 assert.equal(chips[1].classList.contains("is-was"), false, "the new setup is at full strength");
-assert.match(chips[0].textContent, /Claude Code·Opus·Deep/);
-assert.match(chips[1].textContent, /Codex·GPT-6\.1 Terra·Balanced/);
+assert.match(chips[0].textContent, /Claude Code·Opus·high/, "an effort as the CLI says it, never a made-up word");
+assert.match(chips[1].textContent, /Codex·GPT-6\.1 Terra·medium/);
 assert.equal(!!chips[0].querySelector(".agm-claude"), true);
 assert.equal(!!chips[1].querySelector(".agm-openai"), true);
 assert.equal(!!box.querySelector(".ho-pair > .ho-arrow"), true, "an arrow between the chips");
@@ -48,8 +47,8 @@ assert.equal(!!box.querySelector(".ho-arrow"), false);
 box.innerHTML = setupHtml({ by: "project coordinator", effort: "high" }, "claude_code", at);
 chips = [...box.querySelectorAll(".ho-chip")];
 assert.equal(chips.length, 1, "a setup change has no before values, so one chip");
-assert.equal(chips[0].querySelectorAll("b")[1]?.textContent, "Deep", "the changed field is bold");
-assert.match(box.querySelector(".ho-t")?.textContent || "", /^The project coordinator set thinking to Deep\. Same session, from its next turn\.$/);
+assert.equal(chips[0].querySelectorAll("b")[1]?.textContent, "high", "the changed field is bold");
+assert.match(box.querySelector(".ho-t")?.textContent || "", /^The project coordinator set thinking to high\. Same session, from its next turn\.$/);
 
 box.innerHTML = handBackHtml({ to: "claude_code", toWho: "Demo coordinator", at,
   title: "Plan.md", file: "made:1", path: "docs/plan.md" });

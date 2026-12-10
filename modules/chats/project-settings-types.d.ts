@@ -1,3 +1,4 @@
+import type { EffortOption } from "../../core/platform/runtime-response-types.d.ts";
 import type { IntelModel, IntelWorld } from "./intel-types.js";
 import type { createIntel } from "./intel.js";
 import type { CatalogInstall, CatalogSkill, GithubInstall, ProjectSkills, SkillPreview,
@@ -50,7 +51,7 @@ export interface PsCoordinator {
   auto: boolean;
   model: string | null;
   effort: string | null;
-  efforts: string[];
+  efforts: EffortOption[];
   routes: PsRoute[];
   routeLine: string;
   notes: Record<string, PsNote>;

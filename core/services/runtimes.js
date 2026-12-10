@@ -7,7 +7,7 @@ export { clockWords, untilWords };
 
 /** @import { RuntimeModel } from "../platform/runtime-response-types" */
 
-/** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy */
+/** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy @typedef {string | null | undefined} Id */
 
 /** How people say a runtime's name (shown only, never branched on); one not listed shows as the server names it. @type {Record<string, string>} */
 const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build", opencode: "OpenCode" };
@@ -44,10 +44,18 @@ export function sessionThreads(sessions, st) {
     return { id: s, title: "A session XO doesn't list", where: s.slice(0, 8), go: null };
   });
 }
-/** One model per family, without the catalog's "default" stand-in. @template {RuntimeModel} M @param {readonly M[]} models */
-export const offeredModels = (models) => models.filter((m) => !m.is_default && (m.family_default || !m.family));
-/** How people say a thinking effort. @type {Record<string, string>} */
-export const EFFORT_WORD = { low: "Quick", medium: "Balanced", high: "Deep", xhigh: "Deeper", max: "Deepest" };
+/** The models a person picks from, as the server offers them. @template {RuntimeModel} M @param {readonly M[]} models */
+export const offeredModels = (models) => models.filter((m) => m.offered);
+/** The efforts a model takes, in its CLI's order and words. @param {RuntimeModel | null | undefined} m */
+export const effortOptions = (m) => (m && m.takes_effort && m.effort_options) || [];
+/** The model's option, else another model's. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */
+export function effortOption(models, model, effort) {
+  if (!effort) return null;
+  const own = effortOptions(models.find((m) => (model ? m.id === model : m.is_default)));
+  return own.find((o) => o.id === effort) || models.flatMap(effortOptions).find((o) => o.id === effort) || null;
+}
+/** An effort's name as its CLI says it, else its id. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */
+export const effortLabel = (models, model, effort) => (effort ? effortOption(models, model, effort)?.label || effort : "");
 /** A model id as people read it: "gpt-6.1-terra" is "GPT-6.1 Terra" (shown only). @param {string | null | undefined} id */
 export function modelWord(id) {
   const parts = String(id || "").trim().replace(/^claude-/i, "").split(/[-_\s]+/).filter((p) => p && !/^\d{8}$/.test(p));

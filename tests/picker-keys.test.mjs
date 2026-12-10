@@ -11,7 +11,7 @@ const picker = createIntelView(state, {
   catalogState: {
     kindOf: () => "project", scopeWord: () => "Project", current: () => ({}), moving: () => false, running: () => null,
     runtimeChoice: () => ({ multi: true, on: "auto", list: [] }), shown: models => models, runtimeOf: () => null,
-    effortsOf: () => ["low"], modelOf: () => state.models?.[0], effortWord: () => "Low", nameOf: () => "Current",
+    effortsOf: () => ["low"], modelOf: () => state.models?.[0], effortWord: () => "Low", effortHint: () => "", nameOf: () => "Current",
   },
 });
 picker.render();

@@ -2,7 +2,7 @@
 
 import { esc } from "../../core/platform/util.js";
 import { busyAttrs } from "../../core/platform/pending.js";
-import { EFFORT_WORD, modelWord, rtName } from "../../core/services/runtimes.js";
+import { modelWord, rtName } from "../../core/services/runtimes.js";
 import { xi } from "../../core/ui/icons/icon.js";
 import { MAY_WORDS, frontOf, keyOf, mayOf, titleOf } from "./agent-file.js";
 import { effortOpts, modelOpts, runtimeOpts } from "./runs-on.js";
@@ -17,10 +17,9 @@ const ICON = "agent-doc";
 /** @param {Agent} a */
 const levelWords = (a) => a.level === "space" ? "Every project" : "This project";
 
-/** "Claude Code · opus · Deep". @param {{ runtime: string | null, model: string | null, effort: string | null }} a */
+/** "Claude Code · Opus · high" (the CLI's effort id). @param {{ runtime: string | null, model: string | null, effort: string | null }} a */
 export function runsOnWords(a) {
-  const effort = a.effort ? /** @type {Record<string, string>} */ (EFFORT_WORD)[a.effort] ?? a.effort : null;
-  const parts = [a.runtime ? rtName(a.runtime) : null, a.model ? modelWord(a.model) : null, effort].filter(Boolean);
+  const parts = [a.runtime ? rtName(a.runtime) : null, a.model ? modelWord(a.model) : null, a.effort].filter(Boolean);
   return parts.length ? parts.join(" · ") : "The project's default";
 }
 
@@ -155,10 +154,10 @@ const row = (icon, label, name = "", opts = "", busy = false) => `<li>${xi(icon)
 function settingsHtml(f) {
   const d = f.draft, keys = /** @type {MayKey[]} */ (["read", "edit", "run", "all"]);
   if (f.may === "own") keys.push("own");
-  const here = d.level === "space" ? "space" : d.project;
+  const here = d.level === "space" ? "space" : d.project, efforts = effortOpts(d.effort, d.model, f.models);
   return `<ul class="au-kv">${row("runtime", "Runs on", "runtime", runtimeOpts(d.runtime, f.runtimes))}` +
     `${row("sparkles", "Model", "model", modelOpts(d.model, f.models), !f.models)}` +
-    `${row("effort-think", "Thinking", "effort", effortOpts(d.effort))}` +
+    `${efforts ? row("effort-think", "Thinking", "effort", efforts) : ""}` +
     `${row("lock", "May", "may", keys.map((k) => opt(k, MAY_WORDS[k], f.may === k)).join(""))}` +
     (f.isNew ? row("folder", "Kept for", "level", f.places.map(([v, words]) => opt(v, words, here === v)).join("")) : "") + `</ul>`;
 }

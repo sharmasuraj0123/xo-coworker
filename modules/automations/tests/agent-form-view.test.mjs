@@ -19,11 +19,19 @@ assert.match(waiting, /<li><svg[^]*?<span>Runs on<\/span><xo-select name="runtim
 assert.doesNotMatch(waiting, /<input name="model"/, "never a text box");
 assert.match(waiting, /<option value="gpt-6.1-terra" selected>GPT-6.1 Terra<\/option>/, "the chosen one, as people say it, while it waits");
 assert.match(waiting, /<option data-agm="openai" value="codex" selected>Codex<\/option>/, "a runtime with its mark");
-const listed = form([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra" }, { id: "gpt-6.1-mini", name: "GPT-6.1 Mini" }]);
+const listed = form([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", offered: true }, { id: "gpt-6.1-mini", name: "GPT-6.1 Mini", offered: true }]);
 assert.match(listed, /aria-label="Model"><option value="">Default<\/option><option value="gpt-6.1-terra" selected>/);
 const catalog = form([{ id: "default", name: "Default (recommended)", is_default: true },
-  { id: "opus", name: "Opus 5.5", family: "opus", family_default: true }, { id: "claude-opus-5", name: "Opus 5", family: "opus" }]);
+  { id: "opus", name: "Opus 5.5", family: "opus", family_default: true, offered: true }, { id: "claude-opus-5", name: "Opus 5", family: "opus" }]);
 const offered = /aria-label="Model">(.*?)<\/xo-select>/.exec(catalog)?.[1] ?? "";
 assert.deepEqual([...offered.matchAll(/>([^<]+)<\/option>/g)].map(([, w]) => w), ["Default", "GPT-6.1 Terra", "Opus 5.5"],
-  "one Default, then one model per family, as the app's other pickers offer them");
+  "one Default, then the models the server offers, as the app's other pickers offer them");
+const think = (/** @type {string} */ html) => /aria-label="Thinking">(.*?)<\/xo-select>/.exec(html)?.[1] ?? "";
+const efforts = form([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", offered: true, takes_effort: true, effort_options: [
+  { id: "low", label: "low", description: "Fast responses" }, { id: "ultra", label: "ultra", description: "Delegates" }] }]);
+assert.deepEqual([...think(efforts).matchAll(/value="([^"]*)"[^>]*>([^<]+)</g)].map(([, v, w]) => [v, w]),
+  [["", "Default"], ["low", "low"], ["ultra", "ultra"]], "the chosen model's own efforts, in its CLI's words, none made up");
+assert.match(think(efforts), /data-desc="Delegates"/, "each with what its CLI says it does");
+const none = form([{ id: "gpt-6.1-terra", name: "GPT-6.1 Terra", offered: true, takes_effort: false, effort_options: [] }]);
+assert.doesNotMatch(none, /aria-label="Thinking"/, "no Thinking row for a model that takes no effort");
 console.log("agent-form-view: ok");

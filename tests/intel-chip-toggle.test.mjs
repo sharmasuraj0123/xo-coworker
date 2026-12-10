@@ -53,8 +53,9 @@ assert.match(IQ.chipHtml("t:cmsg_1"), /Default/);
 assert.match(IQ.chipHtml("p:demo"), /Auto/);
 g.fetch = async () => Response.json({
   models: [
-    { id: "first", name: "First model", takes_effort: true, efforts: ["low", "high"] },
-    { id: "second", name: "Second model", takes_effort: true, efforts: ["low", "high"] },
+    { id: "first", name: "First model", offered: true, takes_effort: true, effort_options: [{ id: "low", label: "Low" }] },
+    { id: "second", name: "Second model", offered: true, takes_effort: true,
+      effort_options: [{ id: "low", label: "Low" }, { id: "ultra", label: "Ultra", description: "Hands parts to helpers" }] },
   ],
 });
 await IQ.open("t:cmsg_1", $("#tiq"));
@@ -63,10 +64,11 @@ assert.equal(row.getAttribute("aria-checked"), "false");
 tap(row);
 assert.equal(row.getAttribute("aria-checked"), "true");
 same(document.activeElement, row, "selecting a model keeps the original row");
-const effort = $('[data-deffort="high"]');
-assert.equal(effort.textContent, "Deep", "thinking is said in words");
+const effort = $('[data-deffort="ultra"]');
+assert.equal(effort.textContent, "Ultra", "thinking is said in the CLI's own words, every effort the model lists");
 tap(effort);
 assert.equal(effort.getAttribute("aria-checked"), "true");
+assert.match($('[data-key="depth"] + .iq-rl').textContent, /Hands parts to helpers/, "and what the CLI says it does");
 same(document.activeElement, effort, "selecting effort keeps the original button");
 IQ.close({ apply: false });
 

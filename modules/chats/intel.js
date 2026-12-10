@@ -6,7 +6,6 @@ import { PHONE } from "../../core/platform/viewport.js";
 import { RM } from "../../core/ui/motion.js";
 import { rtName } from "../../core/services/runtimes.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
-import { EFFORT_WORD } from "./effort.js";
 import { sessionOrder } from "./session-order.js";
 import { createIntelCatalog } from "./intel-catalog.js";
 import { createIntelReads, routerCatalog } from "./intel-reads.js";
@@ -55,7 +54,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
     if (!id) { P.draft = { auto: true, model: null, effort: null }; render(); return; }
     const m = modelOf(id);
     if (!m || m.unavailable) return;
-    const efs = effortsOf(m, s), was = draftOf(s).effort;
+    const efs = effortsOf(m), was = draftOf(s).effort;
     P.draft = { auto: false, model: id, effort: !efs.length ? null : efs.includes((/** @type {string} */ (was))) ? was : (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort && efs.includes((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort) ? (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort : efs[Math.floor((efs.length - 1) / 2)] };
     render();
   }
@@ -63,7 +62,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
   function pickMove(id) {
     const m = ((/** @type {IntelMove} */ (P.mv)).models || []).find((x) => x.id === id);
     if (!m || m.unavailable) return;
-    const efs = effortsOf(m, (/** @type {string} */ (P.session)), P.rt);
+    const efs = effortsOf(m);
     (/** @type {IntelMove} */ (P.mv)).model = id; (/** @type {IntelMove} */ (P.mv)).effort = efs.length ? ((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort && efs.includes((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort) ? (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort : efs[Math.floor((efs.length - 1) / 2)]) : null;
     render();
   }
@@ -209,7 +208,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
     const before = current(s);
     const kind = kindOf(s);
     const body = kind === "thread" ? { model, ...(effort ? { effort } : {}) } : { model, effort: effort || null };
-    return change(s, body, restoreBody(s, before, models), `${kind === "thread" ? "This thread" : cap(scopeWord(s))}, next turn: ${nameOf(model)}${effort ? ` · ${EFFORT_WORD[effort] || effort}` : ""}`);
+    return change(s, body, restoreBody(s, before, models), `${kind === "thread" ? "This thread" : cap(scopeWord(s))}, next turn: ${nameOf(model)}${effort ? ` · ${catalogState.effortWord(effort, model, catalogState.runtimeOf(s))}` : ""}`);
   }
   /** @param {string} s */
   function toAuto(s, models = P.models) {

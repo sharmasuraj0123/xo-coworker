@@ -2,7 +2,7 @@
 
 import { clock } from "../../core/platform/time.js";
 import { esc } from "../../core/platform/util.js";
-import { rtName, rtMark, modelWord, EFFORT_WORD } from "../../core/services/runtimes.js";
+import { rtName, rtMark, modelWord } from "../../core/services/runtimes.js";
 import { ICON } from "../../core/ui/icons/names.js";
 
 /** @import { Setup, Strong, SetupChange, Hand, Back } from "./handoff-types.d.ts" */
@@ -26,8 +26,8 @@ export function setupOf(text) {
   return out;
 }
 
-/** @param {string | null | undefined} e */
-const effortWord = (e) => (e ? EFFORT_WORD[e] || e : "");
+/** An effort as the CLI's id ("xhigh"): a handoff names no catalog to read its label from. @param {string | null | undefined} e */
+const effortWord = (e) => e || "";
 /** @param {string} text @param {boolean} strong */
 const bold = (text, strong) => (strong ? `<b>${esc(text)}</b>` : esc(text));
 

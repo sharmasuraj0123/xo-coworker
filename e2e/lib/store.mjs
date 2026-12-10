@@ -33,10 +33,14 @@ function quiet(now) {
   };
 }
 
+const EFFORTS = ["low", "medium", "high"].map((id) => ({ id, label: id, description: null }));
 const MODELS = [
-  { id: "default", name: "Default", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: true, takes_effort: true, family: null, family_default: false, description: "The CLI's own choice" },
-  { id: "opus", name: "Opus", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "opus", family_default: true, description: "For complex work" },
-  { id: "sonnet", name: "Sonnet", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "sonnet", family_default: true, description: "Efficient" },
+  { id: "default", name: "Default", efforts: ["low", "medium", "high"], effort_options: EFFORTS, default_effort: null, context_window: null,
+    is_default: true, takes_effort: true, family: null, family_default: false, description: "The CLI's own choice", offered: false },
+  { id: "opus", name: "Opus", efforts: ["low", "medium", "high"], effort_options: EFFORTS, default_effort: null, context_window: null,
+    is_default: false, takes_effort: true, family: "opus", family_default: true, description: "For complex work", offered: true },
+  { id: "sonnet", name: "Sonnet", efforts: ["low", "medium", "high"], effort_options: EFFORTS, default_effort: null, context_window: null,
+    is_default: false, takes_effort: true, family: "sonnet", family_default: true, description: "Efficient", offered: true },
 ];
 
 /** A seed as the store; the seed is copied, never changed. @param {Seed} [seed] @returns {Store} */

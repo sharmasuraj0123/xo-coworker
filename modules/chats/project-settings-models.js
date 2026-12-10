@@ -1,7 +1,6 @@
 // @ts-check
 
-import { allowedOf, isInstalled, healthOf, windowsOf, rtName } from "../../core/services/runtimes.js";
-import { EFFORT_WORD } from "./effort.js";
+import { allowedOf, isInstalled, healthOf, windowsOf, rtName, effortOptions } from "../../core/services/runtimes.js";
 
 /** @import { IntelWorld, Routing } from "./intel-types.js" */
 
@@ -48,7 +47,7 @@ export function psModels({ world, cat, PROJ, state }) {
     return {
       name: name(), busy: state.busy, runtime: rc.on, runtimes, rtNote,
       models: list ? cat.shown(list) : null, modelName: (c.model && cat.nameOf(c.model)) || "", auto, model: c.model, effort: c.effort,
-      efforts: auto || !on ? [] : cat.effortsOf(on, s).filter((e) => EFFORT_WORD[e]),
+      efforts: auto || !on ? [] : effortOptions(on),
       ...routes(c.ownRouting ? c.routing : null), notes: state.notes,
     };
   }

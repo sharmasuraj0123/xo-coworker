@@ -673,7 +673,7 @@ t("H28 S016: a focused Remove keeps focus when its upload finishes; Retry hands 
   await done(page);
 });
 const RT2 = (name) => ({ ...RUNTIME, name, default: name === "claude_code" });
-const MODEL = (id, name) => ({ id, name, efforts: [], is_default: false, takes_effort: false, family: id, family_default: true, description: "" });
+const MODEL = (id, name) => ({ id, name, efforts: [], effort_options: [], offered: true, is_default: false, takes_effort: false, family: id, family_default: true, description: "" });
 t("S152: a catalog arriving while Model has focus keeps focus on Model, with the new choices", async () => {
   let release;
   const page = await app({ runtimes: [RT2("claude_code"), RT2("codex")], catalogs: { claude_code: [MODEL("opus", "Opus")], codex: [MODEL("gpt", "GPT")] }, storage: { "cv-chat-prefs": JSON.stringify({ agent: "codex" }) } });

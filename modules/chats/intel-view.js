@@ -4,8 +4,7 @@ import { esc } from "../../core/platform/index.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { xi, stateMark } from "../../core/ui/icons/icon.js";
 import { rtName, rtMark } from "../../core/services/runtimes.js";
-import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
-import { createIntelPages, PIPS, PROJECT, item, pageHead } from "./intel-pages.js";
+import { createIntelPages, PROJECT, item, pageHead } from "./intel-pages.js";
 import { permOf, permPage, permWords } from "./intel-perm.js";
 
 /** @import { IntelCurrent, IntelModel, IntelMove, IntelState, Routing, ViewOptions } from "./intel-types.js" */
@@ -14,7 +13,7 @@ import { permOf, permPage, permWords } from "./intel-perm.js";
 export function createIntelView(P, { pop, world, simple, catalogState, draftOf, draftChanged, place }) {
   const {
     kindOf, scopeWord, current, runtimeChoice, moving, effortsOf, modelOf, nameOf, shown,
-    simpleOf, deepPick, running, runtimeOf, pendingOf, effortWord, cap,
+    simpleOf, deepPick, running, runtimeOf, pendingOf, effortWord, effortHint, cap,
   } = catalogState;
   // wait: a change is out, so the choice on screen is the one being sent and can't change under it
   const WAIT = ' aria-disabled="true"';
@@ -27,17 +26,17 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
       `${wait || m.unavailable ? WAIT : ""}${unavailable} ${attrs.row}="${esc(m.id)}" title="${esc(words)}">` +
       `<span class="iq-n">${esc(m.name)}</span>${words ? `<span class="iq-tr">${esc(words)}</span>` : ""}${CHECK}</div>`;
   }
-  /** @param {string[]} efs @param {string | null | undefined} sel @param {string} attr */
-  function depthHtml(efs, sel, attr, wait = false) {
+  /** The model's efforts in its CLI's words, on runtime rt. @param {string[]} efs @param {string | null | undefined} sel @param {string} attr @param {string | null} model @param {string | null | undefined} rt */
+  function depthHtml(efs, sel, attr, model, rt, wait = false) {
     if (!efs.length) return "";
-    return `<p class="iq-lab">Thinking</p><div class="iq-route iq-depth" data-key="mv-depth" role="radiogroup" aria-label="Thinking">${efs.map((e, i) => `<button type="button" role="radio" aria-checked="${sel === e}" tabindex="${sel === e || (i === 0 && !efs.includes((/** @type {string} */ (sel)))) ? 0 : -1}"${wait ? WAIT : ""} ${attr}="${esc(e)}">${esc(effortWord(e))}</button>`).join("")}</div><p class="iq-rl">${esc(EFFORT_HINT[(/** @type {string} */ (sel))] || "")}</p>`;
+    return `<p class="iq-lab">Thinking</p><div class="iq-route iq-depth" data-key="mv-depth" role="radiogroup" aria-label="Thinking">${efs.map((e, i) => `<button type="button" role="radio" aria-checked="${sel === e}" tabindex="${sel === e || (i === 0 && !efs.includes((/** @type {string} */ (sel)))) ? 0 : -1}"${wait ? WAIT : ""} ${attr}="${esc(e)}">${esc(effortWord(e, model, rt))}</button>`).join("")}</div><p class="iq-rl">${esc(effortHint(sel, model, rt))}</p>`;
   }
   function renderSimple() {
     const s = (/** @type {string} */ (P.session)), c = current(s), on = simpleOf(s, c);
     const deep = P.models ? deepPick(s) : null;
     const line = on === "deep" ? "Thinks longer before it answers: slower, for the hard problems."
       : on === "auto" ? "XO picks the model and how long it thinks, turn by turn."
-      : `Runs ${esc(nameOf(c.model) || "a model you picked")}${c.effort ? ` · ${esc(EFFORT_WORD[c.effort] || c.effort)}` : ""}, set in More options.`;
+      : `Runs ${esc(nameOf(c.model) || "a model you picked")}${c.effort ? ` · ${esc(effortWord(c.effort, c.model, runtimeOf(s)))}` : ""}, set in More options.`;
     const why = !P.models ? (P.err ? esc(P.err) : `<i class="spin" aria-hidden="true"></i> Reading the models…`) : deep ? "" : "None of these models can think longer.";
     redraw(pop, `<header class="iq-h"><h2 id="iq-hh">Intelligence <span>for ${esc(scopeWord(s))}</span></h2></header>` +
       `<div class="iq-sec" data-key="simple"><div class="iq-route iq-simple" role="radiogroup" aria-labelledby="iq-hh">` +
@@ -58,10 +57,10 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
       // continuing elsewhere: its model and effort there (its default unless chosen), then what happens
       const to = rtName(P.rt), mv = P.mv || (/** @type {Partial<IntelMove>} */ ({}));
       html = pageHead(`Continue on ${to}`, "");
-      html += `<div class="iq-sec" data-key="mv"><p class="iq-now">${mv.model ? `On ${esc(to)} it will use <b>${esc(nameOf(mv.model))}${mv.effort ? ` · ${esc(EFFORT_WORD[mv.effort] || mv.effort)}` : ""}</b>.` : `On ${esc(to)} it will use its default model, unless you pick one.`}</p>`;
+      html += `<div class="iq-sec" data-key="mv"><p class="iq-now">${mv.model ? `On ${esc(to)} it will use <b>${esc(nameOf(mv.model))}${mv.effort ? ` · ${esc(effortWord(mv.effort, mv.model, P.rt))}` : ""}</b>.` : `On ${esc(to)} it will use its default model, unless you pick one.`}</p>`;
       if (mv.modelsErr) html += `<p class="iq-err">${esc(mv.modelsErr)}</p>`;
       else if (!mv.models) html += `<p class="iq-rl" data-key="mv-reading"><i class="spin" aria-hidden="true"></i> Reading ${esc(to)}'s models…</p>`;
-      else html += `<div class="iq-list" data-key="mv-models" role="radiogroup" aria-label="${esc(to)}'s models">${shown(mv.models).map((m, i) => modelRow(m, s, P.rt, mv.model === m.id, mv.effort, { row: "data-mvm" }, !mv.model && i === 0, !!mv.busy)).join("")}</div>` + (mv.model ? depthHtml(effortsOf((mv.models || []).find((x) => x.id === mv.model), s, P.rt).filter((e) => PIPS[e]), mv.effort, "data-mvp", !!mv.busy) : "");
+      else html += `<div class="iq-list" data-key="mv-models" role="radiogroup" aria-label="${esc(to)}'s models">${shown(mv.models).map((m, i) => modelRow(m, s, P.rt, mv.model === m.id, mv.effort, { row: "data-mvm" }, !mv.model && i === 0, !!mv.busy)).join("")}</div>` + (mv.model ? depthHtml(effortsOf((mv.models || []).find((x) => x.id === mv.model)), mv.effort, "data-mvp", mv.model, P.rt, !!mv.busy) : "");
       html += `</div><div class="iq-sec iq-mv" id="iq-mv-cons"><p class="iq-lab">Continuing on ${esc(to)}</p><ul>` +
         `<li>Its messages and work go to ${esc(to)}.</li><li>The new agent starts from a summary and the code, and re-reads files.</li>` +
         `<li>Earlier approvals don't carry over.</li><li>This thread is frozen; write in it to pick it back up.</li></ul>` +
@@ -74,7 +73,7 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
     const r = running(s), d = draftOf(s), page = P.page || "root";
     const wait = P.saving ? WAIT : "";
     const rc = runtimeChoice(s);
-    const efs = d.auto ? [] : effortsOf(modelOf(d.model), s).filter((e) => PIPS[e]);
+    const efs = d.auto ? [] : effortsOf(modelOf(d.model));
     /** @param {string} head @param {string} body */
     const show = (head, body) => { redraw(pop, head + body); place(); };
     if (page === "rt" && rc.multi) return show(pageHead("Runtime", ""), runtimePage(s, rc));
@@ -82,7 +81,7 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
     const pm = permOf(world, s);
     if (page === "perm" && pm) return show(pageHead("Permissions", kind === "thread" ? "for this thread" : "for its threads"), permPage(pm, P.busy || P.saving ? WAIT : ""));
     /** @param {string | null} m @param {string | null} e */
-    const nowWords = (m, e) => `<b>${esc(m ? nameOf(m) : "its default model")}${e ? ` · ${esc(effortWord(e))}` : ""}</b>`;
+    const nowWords = (m, e) => `<b>${esc(m ? nameOf(m) : "its default model")}${e ? ` · ${esc(effortWord(e, m, runtimeOf(s)))}` : ""}</b>`;
     if (kind === "thread") {
       const rtw = esc(rtName(runtimeOf(s)) || "");
       const verb = r && r.working ? `${stateMark("working")}Running` : "Runs";

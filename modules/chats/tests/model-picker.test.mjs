@@ -27,8 +27,8 @@ assert.equal(document.querySelector('[data-cs-model=""] .iq-n').textContent, "Gr
 assert.equal(document.querySelectorAll('[data-cs-model]').length, 1, "the named default appears once");
 C.models.set("grok_build", [
   { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
-  { id: "opus", name: "Opus 5.5" },
-  { id: "sonnet", name: "Sonnet 5.5" },
+  { id: "opus", name: "Opus 5.5", offered: true },
+  { id: "sonnet", name: "Sonnet 5.5", offered: true },
 ]);
 setup.renderSetup();
 assert.deepEqual([...document.querySelectorAll('[data-cs-model] .iq-n')].map((n) => n.textContent), ["Opus 5.5", "Sonnet 5.5"]);
@@ -38,6 +38,29 @@ setup.renderSetup();
 assert.equal(document.querySelectorAll('[data-cs-model][aria-checked="true"]').length, 1);
 assert.equal(document.querySelector('[data-cs-model="opus"]').getAttribute("tabindex"), "0");
 C.prefs.model = null;
+// one model whose older ids stand for its levels: one row, and its levels as the CLI lists and names them
+const levels = [{ id: "high", label: "High", description: null }, { id: "xhigh", label: "XHigh", description: "Thinks longest" },
+  { id: "low", label: "Low", description: null }];
+C.models.set("grok_build", [
+  { id: "hydrogen", name: "Hydrogen", is_default: true, offered: true, takes_effort: true, effort_options: levels, default_effort: "high" },
+  { id: "hydrogen-low", name: "Hydrogen", offered: false, alias_of: "hydrogen", takes_effort: true, effort_options: [levels[2]] },
+]);
+C.prefs.effort = "xhigh";
+setup.renderSetup();
+assert.deepEqual([...document.querySelectorAll('[data-cs-model] .iq-n')].map((n) => n.textContent), ["Hydrogen"], "an alias is never a row");
+assert.deepEqual([...document.querySelectorAll('[data-cs-effort]')].map((b) => [b.dataset.csEffort, b.textContent]),
+  [["high", "High"], ["xhigh", "XHigh"], ["low", "Low"]], "the model's own efforts, in its CLI's order and words");
+assert.match(document.querySelector('[data-cs-effort][aria-checked="true"]').closest(".iq-sec").textContent, /Thinks longest/,
+  "what the CLI says the chosen effort does");
+C.models.set("grok_build", [{ id: "plain", name: "Plain", is_default: true, offered: true, takes_effort: false, effort_options: [] }]);
+setup.renderSetup();
+assert.equal(document.querySelectorAll('[data-cs-effort]').length, 0, "no Thinking row for a model that takes no effort");
+C.prefs.effort = null;
+C.models.set("grok_build", [
+  { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
+  { id: "opus", name: "Opus 5.5", offered: true },
+  { id: "sonnet", name: "Sonnet 5.5", offered: true },
+]);
 const agentLink = document.querySelector('[data-cs-page="agent"]');
 assert.ok(agentLink, "the current agent has a dedicated disclosure row");
 assert.match(agentLink.textContent, /Grok Build/);

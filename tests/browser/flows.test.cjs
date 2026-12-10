@@ -1660,7 +1660,7 @@ t("D884-SIMPLE-1: the simple picker's catalog arriving keeps you on the choice y
 });
 
 const RT = (name, dflt) => ({ name, default: dflt, health: { agent: name, usable: true, why_not: null, installed: true, logged_in: true, account: "acct-test", cli_version: "1.0", pool: `${name}:acct-test`, limit: "open", resets_at: null, windows: {}, error: null, checked_at: NOW }, cli: { version: "1.0", logged_in: true, account: "acct-test", limits: {} }, features: { agent: name, cli_version: "1.0", contract_version: "1.0", features: { model: { support: "native", values: [] }, effort: { support: "native", values: [] } } } });
-const CODEX = (list) => ({ name: "codex", models: list.map(([id, efforts]) => ({ id, name: id, efforts, default_effort: null, context_window: null, is_default: false, takes_effort: true, family: null, family_default: false, description: "" })) });
+const CODEX = (list) => ({ name: "codex", models: list.map(([id, efforts]) => ({ id, name: id, efforts, effort_options: efforts.map((e) => ({ id: e, label: e, description: null })), offered: true, default_effort: null, context_window: null, is_default: false, takes_effort: true, family: null, family_default: false, description: "" })) });
 async function movePicker(W) {
   W.runtimes = [RT("claude_code", true), RT("codex", false)];
   const page = await app(W);
@@ -1690,11 +1690,11 @@ t("MIG-1: while it moves, the model and depth it's moving with can't change", as
   const st = await page.evaluate(() => ({ model: document.querySelector('#iq-pop [data-mvm][aria-checked="true"]')?.dataset.mvm, effort: document.querySelector('#iq-pop [data-mvp][aria-checked="true"]')?.dataset.mvp, says: document.querySelector("#iq-pop .iq-now").textContent }));
   assert.equal(st.model, "codex-a");
   assert.equal(st.effort, "low");
-  assert.match(st.says, /codex-a · Quick/, "the promise on screen is what's sent");
+  assert.match(st.says, /codex-a · low/, "the promise on screen is what's sent");
   answer(); // refused: still busy
   await page.waitForFunction(() => document.querySelector("#iq-pop [data-mv-go]")?.getAttribute("aria-busy") !== "true");
   assert.deepEqual(W.continues.map((b) => [b.model, b.effort]), [["codex-a", "low"]]);
-  assert.match(await page.locator("#iq-pop .iq-now").innerText(), /codex-a · Quick/, "and it still says what was sent");
+  assert.match(await page.locator("#iq-pop .iq-now").innerText(), /codex-a · low/, "and it still says what was sent");
   await done(page);
 });
 t("MIG-2: choosing a depth, and Continue, keep focus where you are", async () => {

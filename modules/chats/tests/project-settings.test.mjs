@@ -76,7 +76,7 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
   if (options?.method === "PATCH") { patches.push(JSON.parse(String(options.body))); return Response.json({}); }
   if (String(url).includes("/router/models")) return Response.json({ models: [] });
   if (holdModels) return new Promise(() => {});
-  return Response.json({ models: [{ id: "m1", name: "Model one" }] });
+  return Response.json({ models: [{ id: "m1", name: "Model one", offered: true }] });
 };
 const intel = createIntel({ world, PROJ: (p) => p, record() {}, onChange() {} });
 const settings = createProjectSettings({ world, writes: intel.writes, PROJ: (p) => p, iconOf: () => "" });

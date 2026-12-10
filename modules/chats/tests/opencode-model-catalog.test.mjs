@@ -13,7 +13,7 @@ globalThis.fetch = async (path) => {
   if (servers(path)) return servers(path);
   if (path.startsWith("api/models/status")) return Response.json({ models: revision ? [] : [{ id: `opencode/${saved}`, status: "error", fix }] });
   if (!revision) return new Promise((resolve) => { answer = resolve; });
-  return Response.json({ models: [{ id: "new-model", name: "New model" }] });
+  return Response.json({ models: [{ id: "new-model", name: "New model", offered: true }] });
 };
 const stale = catalog.read("opencode", { signal });
 await new Promise((resolve) => setImmediate(resolve));
@@ -22,7 +22,7 @@ revision++;
 const fresh = await catalog.read("opencode", { signal });
 answer(Response.json({ models: [{ id: saved, name: "Old model" }] }));
 assert.deepEqual(await stale, fresh);
-assert.deepEqual(catalog.models.get("opencode"), [{ id: "new-model", name: "New model" }]);
+assert.deepEqual(catalog.models.get("opencode"), [{ id: "new-model", name: "New model", offered: true }]);
 
 globalThis.fetch = async (path) => servers(path) || (path.startsWith("api/models/status")
   ? Response.json({ models: [{ id: `opencode/${saved}`, status: "error", fix }] })
@@ -46,7 +46,7 @@ try {
   const unavailable = pop.querySelector(`[data-dmodel="${saved}"]`);
   assert.equal(unavailable?.getAttribute("aria-disabled"), "true");
   assert.equal(unavailable.querySelector(".iq-d").textContent, fix);
-  globalThis.fetch = async (path) => servers(path) || Response.json({ models: path.startsWith("api/models/status") ? [] : [{ id: "new-model", name: "New model" }] });
+  globalThis.fetch = async (path) => servers(path) || Response.json({ models: path.startsWith("api/models/status") ? [] : [{ id: "new-model", name: "New model", offered: true }] });
   picker.refreshModels("opencode");
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(pop.hidden, false);

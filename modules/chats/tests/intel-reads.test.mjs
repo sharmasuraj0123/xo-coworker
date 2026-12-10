@@ -49,7 +49,7 @@ try {
   assert.equal(pop.classList.contains("is-sheet"), true);
   assert.equal(pending.length, 1);
   pending[0].resolve(Response.json({ models: [
-    { id: "move", name: "Move model" }, { id: "unnamed-model", name: null, description: null },
+    { id: "move", name: "Move model", offered: true }, { id: "unnamed-model", name: null, description: null, offered: true },
   ] }));
   await new Promise(setImmediate);
   assert.equal(pop.querySelector('[data-mvm="move"]')?.textContent, "Move model");

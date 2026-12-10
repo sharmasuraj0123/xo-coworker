@@ -3,7 +3,6 @@
 import { esc } from "../../core/platform/index.js";
 import { rtName, rtMark } from "../../core/services/runtimes.js";
 import { LOADING_SPINNER } from "../../core/ui/icons/icon.js";
-import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
 
 /** @import { PsCoordinator, PsThreads, PsNote } from "./project-settings-types.js" */
 
@@ -65,8 +64,8 @@ function modelCtl(m, busy) {
 /** The coordinator: what it runs on, and who reads a new message first. @param {PsCoordinator} m */
 export function coordinatorHtml(m) {
   const busy = m.busy ? ' aria-busy="true"' : "";
-  const efforts = m.efforts.map((e) => choice(e, EFFORT_WORD[e] || e, e === m.effort));
-  const thinkSub = esc(EFFORT_HINT[m.effort || ""] || "How long it thinks before it answers.");
+  const efforts = m.efforts.map((o) => choice(o.id, o.label, o.id === m.effort));
+  const thinkSub = esc(m.efforts.find((o) => o.id === m.effort)?.description || "How long it thinks before it answers.");
   const thinkSeg = seg("think", efforts, "data-ps-effort", m.busy);
   const think = efforts.length ? row("think", "Thinking", thinkSub, thinkSeg, m.notes.think, true) : "";
   const rtSub = `From its next pause, and for its new threads.${m.rtNote ? ` ${esc(m.rtNote)}` : ""}`;

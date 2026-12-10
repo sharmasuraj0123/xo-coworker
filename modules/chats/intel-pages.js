@@ -3,14 +3,10 @@
 import { esc } from "../../core/platform/index.js";
 import { xi } from "../../core/ui/icons/icon.js";
 import { rtName, rtMark, healthOf, windowsOf } from "../../core/services/runtimes.js";
-import { EFFORT_HINT } from "./effort.js";
 
 /** @import { Draft, IntelModel, IntelState, IntelWorld, ViewOptions } from "./intel-types.js" */
 
 /** @typedef {{ id: string, label: string, usable: boolean, why: string }} RtOption */
-
-/** The efforts the picker names, shortest first. @type {Record<string, number>} */
-export const PIPS = { low: 1, medium: 2, high: 3, xhigh: 4, max: 5 };
 
 const CHECK = xi("check", "iq-ck");
 const GO = xi("chevron-right", "iq-go");
@@ -41,7 +37,7 @@ const named = (name, desc) => `<span class="iq-n">${esc(name)}</span><span class
 
 /** The picker's pages (runtime, model, thinking), as HTML. @param {IntelState} P @param {PageDeps} deps */
 export function createIntelPages(P, { world, catalogState, WAIT }) {
-  const { kindOf, shown, effortWord } = catalogState;
+  const { kindOf, shown, effortWord, effortHint, runtimeOf } = catalogState;
   /** Beside a runtime's name: why it can't take work, how near its limit it is, else nothing. @param {RtOption} o */
   function rtNote(o) {
     if (!o.usable) return { text: o.why.replace(/\.$/, ""), warn: false };
@@ -78,13 +74,14 @@ export function createIntelPages(P, { world, catalogState, WAIT }) {
     const rows = auto + shown(P.models || []).map(row).join("");
     return `<p class="iq-lab" id="iq-m-l">Model</p>${optsHtml("models", rows, "iq-m-l", " is-cols")}`;
   }
-  /** How long it thinks, in words, and what the chosen one means. @param {string[]} efs @param {Draft} d @param {string} wait */
+  /** How long it thinks, and what the CLI says the chosen one does. @param {string[]} efs @param {Draft} d @param {string} wait */
   function thinkHtml(efs, d, wait) {
-    const none = !efs.includes(d.effort || "");
+    const none = !efs.includes(d.effort || ""), rt = runtimeOf(String(P.session));
     const one = (/** @type {string} */ e, i = 0) => `<button type="button" role="radio" aria-checked="${d.effort === e}"` +
-      ` tabindex="${d.effort === e || (none && i === 0) ? 0 : -1}"${wait} data-deffort="${esc(e)}">${esc(effortWord(e))}</button>`;
+      ` tabindex="${d.effort === e || (none && i === 0) ? 0 : -1}"${wait} data-deffort="${esc(e)}">` +
+      `${esc(effortWord(e, d.model, rt))}</button>`;
     return `<p class="iq-lab" id="iq-e-l">Thinking</p><div class="iq-route iq-depth" data-key="depth" role="radiogroup"` +
-      ` aria-labelledby="iq-e-l">${efs.map(one).join("")}</div><p class="iq-rl">${esc(EFFORT_HINT[d.effort || ""] || "")}</p>`;
+      ` aria-labelledby="iq-e-l">${efs.map(one).join("")}</div><p class="iq-rl">${esc(effortHint(d.effort, d.model, rt))}</p>`;
   }
   return { runtimePage, modelList, thinkHtml };
 }

@@ -73,7 +73,19 @@ export interface RuntimeModel {
   is_default?: boolean;
   takes_effort?: boolean;
   efforts?: string[];
+  /** The efforts this model takes, in its CLI's order and words. */
+  effort_options?: EffortOption[];
   default_effort?: string | null;
+  /** One of the models a person picks from (the server decides which). */
+  offered?: boolean;
+  /** An older id that names another model at one effort; never offered. */
+  alias_of?: string;
+}
+
+export interface EffortOption {
+  id: string;
+  label: string;
+  description?: string | null;
 }
 
 export interface Router {

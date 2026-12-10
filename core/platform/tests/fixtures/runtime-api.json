@@ -16,7 +16,8 @@
   "models": {
     "name": "codex",
     "models": [{
-      "id": "example-model", "name": "Example model", "efforts": ["low"], "default_effort": null,
+      "id": "example-model", "name": "Example model", "efforts": ["low"], "default_effort": null, "offered": true,
+      "effort_options": [{ "id": "low", "label": "Low", "description": "Fast responses" }],
       "context_window": null, "is_default": true, "takes_effort": true, "family": null,
       "family_default": true, "description": "Example"
     }]
