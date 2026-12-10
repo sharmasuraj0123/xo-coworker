@@ -14,10 +14,10 @@
 .us-sub{font:var(--fw-regular) var(--fs-read)/var(--lh-read) var(--sans);color:var(--ink)}
 .us-split,.us-note{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4)}
 .us-tiles{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(4 * var(--h-ctl)),1fr)); gap:var(--s-4);
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(4 * var(--h-ctl)),1fr)); gap:var(--s-5);
   padding-top:var(--s-4); border-top:var(--hair) solid var(--line-soft)
 }
-.us-tile{display:flex; flex-direction:column; gap:var(--s-1); padding-left:var(--s-3); border-left:var(--hair) solid var(--line-soft)}
+.us-tile{display:flex;flex-direction:column;gap:var(--s-1)}
 .us-tile dt{display:flex;align-items:center;gap:var(--s-2);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3)}
 .us-tile dd{font:var(--fw-medium) var(--fs-display)/var(--lh-display) var(--sans);color:var(--ink)}
 .us-tile dd.us-note{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4)}
