@@ -38,8 +38,8 @@ t("your chats are in the panel, grouped as threads are: needing you, working, th
   assert.deepEqual(groups.map((g) => [g.k, g.word, g.rows.map((r) => r.go)]), [["needs", "Needs you", ["c:waiting"]], ["recent", "Recent", ["c:idle", "c:old"]]]);
   const idle = groups[1].rows[0];
   assert.equal(idle.title, "A chat in your projects folder");
-  assert.equal(idle.sub, "Plan only", "what isn't a new chat's default");
-  assert.equal(groups[1].rows[1].sub, "Codex", "else its agent");
+  assert.equal(idle.sub, "Codex · Plan only", "what it runs on, then what isn't a new chat's default");
+  assert.equal(groups[1].rows[1].sub, "Codex", "a chat on its agent's defaults names only the agent");
   assert.equal(idle.at, rowTime(plain.created_at));
   assert.equal(idle.on, true, "the open chat is marked");
   assert.match(idle.icon, /agm-openai/, "the agent's mark");

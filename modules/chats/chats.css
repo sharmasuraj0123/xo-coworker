@@ -52,6 +52,8 @@
 .chl-sub{color:var(--ink-4)}
 .chl-a>.is-busy{color:var(--info)}
 .cs-pop{max-height:min(var(--h-chat-picker-max),80vh);overflow-y:auto}
+/* the permission modes are two lines each: shown whole, the picker scrolls if the window is short */
+.cs-pop .iq-list:has(> .cs-mrow){max-height:none;min-height:0}
 .ch-confirm{
   width:min(var(--w-chat-confirm-max),100%); margin:0 auto var(--s-chat-confirm-end); display:flex; flex-direction:column;
   gap:var(--s-2); padding:var(--s-chat-confirm-block) var(--s-4); border-radius:var(--r-lg);
