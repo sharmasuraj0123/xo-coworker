@@ -178,6 +178,13 @@ function remoteHtml(rt, rc) {
     `<button type="button" class="btn btn-lg" ${hooks}${busy}>${on ? "Stop" : "Start"}</button></p>`;
 }
 
+/** An optional extra, not a sign-in: local model servers the runtime can also use. @param {string} name */
+function localModelsHtml(name) {
+  return `<p class="rt-rc"><span class="rt-rcn">Local models</span>` +
+    `<span class="rt-rcs">Optional. Use models from LM Studio, Ollama or llama.cpp.</span>` +
+    `${buttonHtml(name, act("model-servers", "Set up"))}</p>`;
+}
+
 /** @param {string} name @param {RowView} v @param {Flow | null} flow */
 function signInHtml(name, v, flow) {
   if (!flow) return "";
@@ -220,8 +227,7 @@ export function rowHtml(rt, o = {}) {
   const why = settled && (hl.why || hl.fix) ? `<p class="rt-why">${esc(hl.why)}${fix}</p>` : "";
   const more = moreHtml(n, v.menu, menuOpen);
   const pill = `<span class="rt-pill t-${v.pill[1]}">${esc(v.pill[0])}</span>`;
-  const connect = modelServers ? buttonHtml(n, act("model-servers", "Connect")) : "";
-  const acts = `<div class="rt-acts">${pill}${v.next.map((a) => buttonHtml(n, a)).join("")}${connect}${more}</div>`;
+  const acts = `<div class="rt-acts">${pill}${v.next.map((a) => buttonHtml(n, a)).join("")}${more}</div>`;
   const lines = job && job.open ? job.log.slice(-200).join("\n") : "";
   const log = lines ? `<pre class="rt-log" tabindex="0" aria-label="${esc(name)}'s log">${esc(lines)}</pre>` : "";
   const wins = settled ? windowsOf(rt) : [];
@@ -234,7 +240,8 @@ export function rowHtml(rt, o = {}) {
     ? `<p class="rt-sub">Signed in as ${accountIdHtml(account, `${name} account ID`, o.revealedAccount === account)}</p>`
     : v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
   const fail = err ? `<p class="set-err" role="alert">${esc(err)}</p>` : "";
+  const local = modelServers && settled ? localModelsHtml(n) : "";
   return `<li class="rt-card${v.tone === "bad" ? " is-down" : ""}" data-key="rt:${esc(n)}">` +
     `<div class="rt-top"><div class="rt-hd">${head}</div>${acts}</div>` +
-    sub + why + signInHtml(n, v, flow) + log + fail + meters + remoteHtml(rt, remote) + `</li>`;
+    sub + why + signInHtml(n, v, flow) + log + fail + meters + remoteHtml(rt, remote) + local + `</li>`;
 }

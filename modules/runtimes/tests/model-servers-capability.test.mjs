@@ -29,7 +29,7 @@ try {
   assert.deepEqual(connects, ["alpha"], "only the runtime xo-space lists servers for offers Connect");
   root.querySelector('[data-rt-act="model-servers"]').click();
   await settle();
-  assert.match(root.querySelector("h2").textContent, /^Connect alpha$/);
+  assert.match(root.querySelector("h2").textContent, /^Local models$/);
   assert.ok(asked.includes("api/models/status?agent=alpha"), "its status is read for the runtime that opened the page");
   const before = asked.length;
   root.querySelector('[data-ms-action="back"]').click();

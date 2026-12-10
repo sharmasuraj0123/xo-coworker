@@ -1,7 +1,7 @@
 # Agent marks
 
 `rtMark` in `core/services/runtimes.js` displays the mark for a thread's runtime.
-Settings › Runtimes › Connect OpenCode displays `ollama.svg` on Ollama's server card.
+Settings › Runtimes › Local models displays `ollama.svg` on Ollama's server card.
 The artwork comes from LobeHub's `@lobehub/icons-static-svg` 1.104.0 (MIT).
 The marks belong to their respective owners. [LobeHub Icons](https://lobehub.com/icons)
 

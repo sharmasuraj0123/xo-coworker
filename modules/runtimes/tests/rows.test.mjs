@@ -97,3 +97,16 @@ test("a login still being checked reads Checking…, never Not signed in, and la
   assert.equal(landed(checking, "sign_out"), false);
   assert.match(words(rowHtml(checking, { settling: "sign_in" })), /Finishing the sign-in…/);
 });
+
+test("local model servers are an optional row below the sign-in state, never a Connect beside it", () => {
+  const html = rowHtml(rt("opencode", {}), { modelServers: true });
+  const top = html.slice(html.indexOf('class="rt-acts"'), html.indexOf("</div></div>"));
+  assert.doesNotMatch(top, /model-servers/, "the header keeps the sign-in state and its own actions only");
+  assert.doesNotMatch(words(html), /\bConnect\b/, "nothing on a signed-in card reads as a connection still to make");
+  const row = /<p class="rt-rc">(.*?)<\/p>/.exec(html)?.[1] ?? "";
+  assert.match(words(row), /^Local models Optional\. Use models from LM Studio, Ollama or llama\.cpp\. Set up$/);
+  assert.match(row, /data-rt-act="model-servers" data-rt="opencode"/);
+  assert.doesNotMatch(row, /btn-pri/, "an optional extra, not the card's next step");
+  assert.doesNotMatch(rowHtml(rt("opencode", { signed_in: false }), { modelServers: true }), /model-servers/, "until it is signed in, signing in is the step");
+  assert.doesNotMatch(rowHtml(rt("opencode", {})), /Local models/, "only for runtimes that use model servers");
+});

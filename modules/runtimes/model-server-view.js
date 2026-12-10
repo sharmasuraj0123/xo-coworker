@@ -130,7 +130,7 @@ export function modelServerHtml({ runtimeName, saved, found, statuses, checked, 
   const error = listError || statusError;
   return '<div class="ms-view"><header class="set-ph">' +
     `<button type="button" class="ms-back" data-ms-action="back">${ICON.back}Runtimes</button>` +
-    `<h2>Connect ${esc(runtimeName)}</h2><p class="set-intro">Use models from servers like LM Studio, Ollama and llama.cpp. ` +
+    `<h2>Local models</h2><p class="set-intro">Use models from servers like LM Studio, Ollama and llama.cpp in ${esc(runtimeName)}. ` +
     'XO looks for them on the machine that hosts this Space.</p></header>' +
     (error ? `<div class="set-err ms-err" role="alert"><span>${esc(error)}</span>` +
       `${button("retry", "Try again", { disabled: reading || !!busy })}</div>` : "") +

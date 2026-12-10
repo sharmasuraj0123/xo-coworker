@@ -49,7 +49,7 @@ try {
   await settle(); // the row offers Connect once xo-space says the runtime uses model servers
   click('[data-rt-act="model-servers"]');
   await settle();
-  assert.match(root.querySelector("h2").textContent, /^Connect OpenCode$/);
+  assert.match(root.querySelector("h2").textContent, /^Local models$/);
   assert.match(root.textContent, /Found on this machine/);
   assert.match(root.textContent, /Add by address/);
   click('[data-ms-action="found"]');
