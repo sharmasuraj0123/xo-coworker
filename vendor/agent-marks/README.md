@@ -12,6 +12,7 @@ The marks belong to their respective owners. [LobeHub Icons](https://lobehub.com
 | `antigravity.svg` | `antigravity-color.svg` | Original colors |
 | `grok.svg` | `grok.svg` | Monochrome mask |
 | `ollama.svg` | `ollama.svg` | Monochrome mask |
+| `opencode.svg` | `opencode.svg` | Monochrome mask |
 
 The standalone SVGs use 24×24 dimensions and omit inline styles and titles.
 The element displaying each mark supplies its accessible name.

@@ -21,7 +21,7 @@ const PAUSED = "XO paused this runtime because it can't tell whether more usage 
 export const rtName = (name) => NAME[/** @type {string} */ (name)] || String(name || "The agent");
 
 /** @type {Record<string, string>} */
-const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok" };
+const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok", opencode: "opencode" };
 /** The mark's own name, for a list that draws it ("claude"), or "". @param {string | null | undefined} name */
 export const rtMarkName = (name) => (name && MARK[name]) || "";
 /** The mark as HTML, its name on hover and for screen readers, or null; withName writes the name beside it. @param {string} name @param {{ withName?: boolean, lead?: boolean }} [o] */

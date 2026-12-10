@@ -14,6 +14,7 @@ t("each runtime its company's mark; Codex is OpenAI's", () => {
   assert.equal(mark("codex"), "openai");
   assert.equal(mark("antigravity"), "antigravity");
   assert.equal(mark("grok_build"), "grok");
+  assert.equal(mark("opencode"), "opencode");
   assert.equal(mark("something_new"), null);
 });
 t("alone, the mark says its name (role img, aria-label, title)", () => {
@@ -30,7 +31,7 @@ t("a runtime without a mark: null, so its name stays text", () => {
   assert.equal(rtName("other"), "other");
 });
 t("every mark is a local file the stylesheet draws", () => {
-  const masks = ["openai", "grok"];
+  const masks = ["openai", "grok", "ollama", "opencode"];
   for (const mark of ["claude", "antigravity", ...masks]) {
     const properties = masks.includes(mark) ? ["-webkit-mask", "mask"] : ["background-image"];
     for (const property of properties) {
