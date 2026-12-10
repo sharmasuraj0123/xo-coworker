@@ -8,8 +8,8 @@ import { requestChecked } from "./response.js";
 
 const VERCEL = "/connectors/vercel";
 const MAGICPATH = "/connectors/magicpath";
-// The server's install and sign-in run command lines; serve.py waits two minutes for any write.
-const SETUP_MS = 125000;
+// The server's set-up runs two installs of up to five minutes each, and serve.py waits eleven minutes for it.
+const SETUP_MS = 665000;
 const LOGIN_MS = 75000;
 
 const VERCEL_STATES = new Set(["connected", "needs_auth", "failed"]);

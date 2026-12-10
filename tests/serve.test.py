@@ -231,6 +231,10 @@ class HostCheck(unittest.TestCase):
                 "Content-Type": "application/json"}, b'{"repo":"xo/tools"}')
             self.assertEqual(status, 200, body)
             self.assertGreater(connect.call_args.kwargs["timeout"], 300, "a preview may clone for five minutes")
+            status, body = ask("POST", "/api/connectors/magicpath/setup", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin"}, b"")
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 600, "set-up runs two installs of five minutes each")
             status, body = ask("GET", "/api/skills/catalog", local())
             self.assertEqual(status, 200, body)
             self.assertEqual(connect.call_args.kwargs["timeout"], 120)

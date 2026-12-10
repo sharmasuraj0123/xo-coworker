@@ -628,7 +628,9 @@ class Handler(SimpleHTTPRequestHandler):
         target = (_UP.path.rstrip("/") or "") + forwarded
         is_stream = "/stream" in p or (sign_in_route(method, p) and not p.endswith("/callback"))
 
-        timeout = (1800 if p == "/api/skills/install" else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120
+        # MagicPath's set-up runs two installs of up to five minutes each, one after the other.
+        timeout = (1800 if p == "/api/skills/install" else 660 if p == "/api/connectors/magicpath/setup"
+                   else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120
         conn_cls = http.client.HTTPSConnection if _UP.scheme == "https" else http.client.HTTPConnection
         conn = conn_cls(_UP.hostname, _UP.port, timeout=None if is_stream else timeout)
         try:
