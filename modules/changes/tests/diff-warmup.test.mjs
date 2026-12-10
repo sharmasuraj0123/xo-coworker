@@ -12,6 +12,7 @@ async function fixture(t) {
     vendor: Promise.withResolvers(),
     initialized: [],
     workers: 0,
+    fail: null,
   };
   const key = Symbol.for(`diff warmup test ${id}`);
   let now = 0, next = 0;
@@ -44,7 +45,7 @@ async function fixture(t) {
     export function registerCustomTheme() {}
     export function getOrCreateWorkerPoolSingleton({ poolOptions }) {
       poolOptions.workerFactory();
-      return { initialize(languages) { bridge.initialized.push(languages); } };
+      return { initialize(languages) { bridge.initialized.push(languages); if (bridge.fail) throw bridge.fail; } };
     }
   `);
   const hooks = registerHooks({
@@ -120,3 +121,19 @@ for (const reject of [false, true]) {
     assert.equal(f.reports.mock.callCount(), 0);
   });
 }
+
+test("a worker that fails to load during warmup is not an application error", { timeout: 2000 }, async (t) => {
+  const f = await fixture(t);
+  f.bridge.fail = new Error("WorkerPoolManager: worker failed: the worker script failed to load (the error event carries no message)");
+  const warned = t.mock.method(console, "warn", () => {});
+  f.prefetch(["hello.js"]);
+  f.delay();
+  f.runIdle();
+  f.bridge.vendor.resolve();
+  await f.settleVendor();
+  assert.equal(f.bridge.workers, 1);
+  assert.equal(f.reports.mock.callCount(), 0, "the warmup is a head start; the diff itself draws without workers");
+  assert.equal(warned.mock.callCount(), 1, "kept in the console for whoever is debugging");
+  f.prefetch(["hello.js"]);
+  assert.equal(f.timers.size, 1, "its languages are free again, so the next look warms up again");
+});
