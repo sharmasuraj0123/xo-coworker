@@ -1,4 +1,4 @@
-/* Inbox: a page like Automations, its rows in one grid so times, names and actions line up */
+/* Inbox: a page like Automations, its rows in one grid so marks, names, times and actions line up */
 .app[data-view="inbox"] .dock{display:none}
 .ib{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin}
 .ib[hidden]{display:none}
@@ -25,22 +25,21 @@
   font:var(--fw-strong) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
 .ib-group span{font-weight:var(--fw-regular);color:var(--ink-4)}
 .ib-list{list-style:none;margin:0;padding:0;display:grid;
-  grid-template-columns:minmax(calc(var(--h-lg) + var(--s-4)),max-content) auto minmax(0,1fr) auto auto;column-gap:var(--s-4)}
+  grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:var(--s-4)}
 .ib-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:var(--h-row-list);
   padding:var(--s-3) 0;border-bottom:var(--hair) solid var(--line-faint)}
 .ib-row:last-child{border-bottom:0}
-.ib-t{font:var(--fw-medium) var(--fs-title)/var(--lh-title) var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);
-  white-space:nowrap}
-.ib-tile{display:grid;place-items:center;width:var(--h-lg);height:var(--h-lg);border-radius:var(--r-lg);
+.ib-tile{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);
   background:color-mix(in srgb,var(--info) 16%,var(--fill-clear));color:var(--info)}
-.ib-tile svg{width:var(--ic-lg);height:var(--ic-lg)}
+.ib-tile svg{width:var(--ic);height:var(--ic)}
 .ib-n{min-width:0}
-.ib-n b{display:block;font:var(--fw-medium) var(--fs-title)/var(--lh-title) var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;
+.ib-n b{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
 .ib-n small{display:block;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .ib-n small>span+span::before{content:"·";margin:0 var(--s-2);color:var(--ink-5)}
-.ib-n .ib-q{margin-top:var(--s-1);color:var(--ink-3)}
+.ib-t{justify-self:end;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);font-variant-numeric:tabular-nums;
+  color:var(--ink-4);white-space:nowrap}
 .ib-a,.ib-e{justify-self:end;display:flex}
 .ib-x{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);color:var(--ink-4)}
 .ib-x svg{width:var(--ic);height:var(--ic)}
@@ -60,6 +59,5 @@
   .ib-page{padding:var(--s-4) 0 var(--s-12)}
   .ib-top{flex-wrap:wrap}
   .ib-top h1{display:none}
-  .ib-list{grid-template-columns:max-content minmax(0,1fr) auto auto;column-gap:var(--s-3)}
-  .ib-row .ib-tile{display:none}
+  .ib-list{column-gap:var(--s-3)}
 }

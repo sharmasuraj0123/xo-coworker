@@ -45,11 +45,11 @@ function rowHtml(e, s) {
   const tick = `<button type="button" class="ib-x" data-ib="done" aria-label="Done: ${esc(e.title)}" title="Done"` +
     `${wait ? " disabled" : ""}>${xi("check")}</button>`;
   const end = s.view === "done" ? button("Remove", "remove", wait) : e.stored ? tick : "";
-  return `<li class="ib-row" data-ib-id="${esc(e.id)}"><span class="ib-t">${esc(whenOf(e.at, s.now))}</span>` +
-    `<span class="ib-tile" aria-hidden="true">${xi(e.icon)}</span>` +
+  const meta = [...e.detail, e.quote].filter(Boolean);
+  return `<li class="ib-row" data-ib-id="${esc(e.id)}"><span class="ib-tile" aria-hidden="true">${xi(e.icon)}</span>` +
     `<span class="ib-n"><b>${esc(e.title)}</b>` +
-    (e.detail.length ? `<small>${e.detail.map((d) => `<span>${esc(d)}</span>`).join("")}</small>` : "") +
-    (e.quote ? `<small class="ib-q">${esc(e.quote)}</small>` : "") + `</span>` +
+    (meta.length ? `<small>${meta.map((d) => `<span>${esc(d)}</span>`).join("")}</small>` : "") + `</span>` +
+    `<span class="ib-t">${esc(whenOf(e.at, s.now))}</span>` +
     `<span class="ib-a">${s.view === "open" && e.action ? actionHtml(e.action, wait) : ""}</span><span class="ib-e">${end}</span></li>`;
 }
 

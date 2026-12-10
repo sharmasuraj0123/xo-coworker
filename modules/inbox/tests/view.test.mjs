@@ -38,3 +38,12 @@ test("Done lists what was done, each with Remove and no action", () => {
   assert.match(html, /data-ib="remove"/);
   assert.doesNotMatch(html, /data-ib="thread"/);
 });
+
+test("a row is its mark, then its name over one line of where and what, then its time", () => {
+  const html = page({ entries: [entry({ quote: "labels: good first issue" })], openCount: 1 });
+  const row = /<li class="ib-row"[^>]*>(.*?)<\/li>/s.exec(html)?.[1] ?? "";
+  assert.match(row, /^<span class="ib-tile"/, "the mark leads, not the time");
+  assert.match(row, /<small><span>GitHub<\/span><span>sample<\/span><span>labels: good first issue<\/span><\/small>/);
+  assert.equal(row.match(/<small/g)?.length, 1, "two lines, whatever the entry carries");
+  assert.ok(row.indexOf('class="ib-t"') > row.indexOf('class="ib-n"'), "the time sits after the name");
+});
