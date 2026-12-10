@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { declarationsFor } from "./lib/css-snapshot.mjs";
+import { declarationFiles, declarationsFor } from "./lib/css-snapshot.mjs";
 
 const orbit = ".prow.busy .pr-orbit::before";
 const animation = (value) => declarationsFor(orbit, "animation").find((row) => row.value === value);
@@ -21,8 +21,12 @@ test("the busy highlight holds still for reduced motion and is absent in the fol
 });
 
 test("only the selected project shows a busy ring in the light theme", () => {
-  const lightIcons = ':root[data-theme="light"] .nr-ic,:root[data-theme="light"] .pr-ic';
-  assert.deepEqual(declarationsFor(lightIcons, "--pr-orbit-display").map(({ value }) => value), ["none"]);
+  for (const [property, value] of [["--pr-orbit-display", "none"], ["--pr-orbit-outline", "var(--edge-sidebar-icon-on)"]]) {
+    const rules = declarationsFor(".side", property).filter((row) =>
+      row.context.some(({ selector }) => selector === ':root[data-theme="light"]'));
+    assert.deepEqual(rules.map((row) => row.value), [value]);
+    assert.match(declarationFiles.get(rules[0]), /\/shell\/sidebar\.css$/);
+  }
   assert.deepEqual(declarationsFor(".side .prow.is-on.busy .pr-ic", "--pr-orbit-display").map(({ value }) => value), ["block"]);
   assert.deepEqual(declarationsFor(".pr-orbit", "pointer-events").map(({ value }) => value), ["none"]);
 });

@@ -25,7 +25,10 @@
 .prow.is-on.busy{background:color-mix(in srgb,var(--info) 12%,color-mix(in srgb,var(--ink) 7%,var(--sb-side)));border-color:color-mix(in srgb,var(--info) 50%,transparent)}
 .prow.is-on.needs{background:color-mix(in srgb,var(--warn) 13%,color-mix(in srgb,var(--ink) 7%,var(--sb-side)));border-color:transparent}
 :root[data-theme="light"] .prow.is-on{background:var(--surface);border-color:rgba(0,0,0,.07);box-shadow:var(--sb-lift-2)}
-:root[data-theme="light"] .prow.is-on.busy{background:color-mix(in srgb,var(--info) 6%,var(--surface));border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+:root[data-theme="light"]{
+  .side{--pr-orbit-display:none;--pr-orbit-outline:var(--edge-sidebar-icon-on)}
+  .prow.is-on.busy{background:color-mix(in srgb,var(--info) 6%,var(--surface));border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+}
 :root[data-theme="light"] .prow.is-on.needs{background:color-mix(in srgb,var(--warn) 7%,var(--surface));border-color:transparent}
 /* (:root:root: above every state's wash, the light theme's too, whose background shorthand would clear the layer) */
 :root:root .side :is(.prow.busy,.prow.needs,.prow.is-on,.nrow.is-on):hover{background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent),color-mix(in srgb,var(--ink) 6%,transparent))}
