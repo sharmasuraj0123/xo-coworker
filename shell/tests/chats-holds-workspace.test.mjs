@@ -13,7 +13,7 @@ test("Chats holds the Workspace: its row is on there, and its coordinator lights
   const needs = [];
   const scope = createScope();
   const sideRender = createSideRows(scope, ({ view: () => view,
-    world: { state: { threads: [] }, act: { coordinatorBusy: (p) => p === "workspace" && busy } },
+    world: { state: { loaded: true, threads: [] }, act: { coordinatorBusy: (p) => p === "workspace" && busy } },
     CH: { isChats: (v) => v === "chats", live: () => chat }, D: { needItems: () => needs },
     projects: () => [], convThread: () => null, isBusy: () => false, isHeld: () => false, askShort: () => "", projectIcon: () => "", folded: () => false,
   }));
