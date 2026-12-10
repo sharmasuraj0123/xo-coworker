@@ -27,7 +27,10 @@ export const workspaceRendererModule = {
       fallback: () => [requireHtml("#nv-home", "button"), requireHtml("#pb-menu", "button")].find(usable) ?? null,
     });
     ctx.on("app:render", () => {
-      if (!world.state.loaded) return;
+      if (!world.state.loaded) {
+        if (world.state.projects.length) rail.rows([]);
+        return;
+      }
       const needs = decisions.D.needItems();
       decisions.pings(needs);
       const v = view(), page = PAGE_OF[v], app = requireHtml("#app");

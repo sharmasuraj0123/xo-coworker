@@ -20,10 +20,8 @@ export function createSideRows(scope, deps) {
   /** @type {Map<string, number>} */
   let previousNeeds = new Map();
   let signature = "", ready = false, homeCount = -1, chatsLive = "";
-  /** @param {N[]} needs */
-  const sideRender = (needs) => {
-    const current = view();
-    const mine = needs.filter((x) => x.admitted && !x.later);
+  /** @param {N[]} mine @param {string} current */
+  function renderNavigation(mine, current) {
     const n = mine.length;
     const hn = findHtml("#home-n");
     const hnHtml = n ? `<span class="nv-dot" aria-hidden="true"></span>${n}` : "";
@@ -52,17 +50,26 @@ export function createSideRows(scope, deps) {
       else b.removeAttribute("aria-current");
     }
     requireHtml("#nv-more", "button").classList.toggle("is-on", !!findHtml("#side .nav .nrow.is-on[hidden]"));
+  }
+
+  /** @param {N[]} needs */
+  const sideRender = (needs) => {
+    const current = view();
+    const { loaded } = world.state;
+    const mine = needs.filter((x) => x.admitted && !x.later);
+    if (loaded) renderNavigation(mine, current);
+    const threads = loaded ? world.state.threads : [];
     const now = Date.now();
     const rows = projects().map((p) => {
       const on = current === "p:" + p.id || convThread(current)?.project === p.id;
       const asks = mine.filter((x) => x.t.project === p.id);
       const lead = asks.find((x) => x.group !== "stopped" && x.risk !== "destructive") || asks[0];
-      const nBusy = world.state.threads.filter((t) => t.project === p.id && (t.state === "resolved" ? t.busy === true : isBusy(t))).length;
-      const coordBusy = !!world.act.coordinatorBusy(p.id);
+      const nBusy = threads.filter((t) => t.project === p.id && (t.state === "resolved" ? t.busy === true : isBusy(t))).length;
+      const coordBusy = loaded && !!world.act.coordinatorBusy(p.id);
       const busy = nBusy > 0 || coordBusy;
       const needsMe = asks.length > 0;
       const working = busy && !needsMe;
-      const held = !busy && !needsMe ? soonestHeld(/** @type {Hold[]} */ ([...world.state.threads.filter((t) => t.project === p.id && isHeld(t)).map((t) => t.held), world.act.coordinatorHeld && world.act.coordinatorHeld(p.id)])) : null;
+      const held = loaded && !busy && !needsMe ? soonestHeld(/** @type {Hold[]} */ ([...threads.filter((t) => t.project === p.id && isHeld(t)).map((t) => t.held), world.act.coordinatorHeld && world.act.coordinatorHeld(p.id)])) : null;
       const label = needsMe ? askShort(lead) : working ? (nBusy > 1 ? `${nBusy} threads working` : nBusy ? "Working" : "Coordinator working") : held ? heldShort(held) : "";
       const kind = needsMe ? (lead.risk === "destructive" || lead.group === "stopped" ? "red" : "amber") : "";
       const was = previousNeeds.get(p.id) || 0;
@@ -90,7 +97,7 @@ export function createSideRows(scope, deps) {
     reconcile(box, items, { quiet: !ready });
     signature = sig;
     if (from) for (const [el, y] of from) { const dy = el.isConnected ? y - el.getBoundingClientRect().top : 0; if (Math.abs(dy) > 0.5) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: MOVE, easing: EASE }); }
-    ready = true;
+    ready = loaded;
   };
   {
     const side = requireHtml("#side");

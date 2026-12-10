@@ -106,6 +106,7 @@ export function installLoad(ctx) {
         setProjects([...current.values()]);
         chatsAt = Date.now();
         state.error = null; state.errorCode = null;
+        if (!state.loaded && state.projects.length) ctx.emit();
         const fresh = state.projects.filter((p) => p.kind === "project" && !before.has(p.chatId));
         if (state.loaded) await mapLimit(fresh, LOAD_CAP, ctx.loadThreads, signal);
       } catch (err) {
