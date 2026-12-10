@@ -183,16 +183,22 @@ export function createEditorConfiguration(CM, { onLines, onAsk }) {
   const { Compartment, Annotation } = CM;
   const external = Annotation.define();
   const lang = new Compartment(), ro = new Compartment(), pageC = new Compartment();
-  const gutters = new Compartment(), mergeC = new Compartment(), wrap = new Compartment();
+  const mergeC = new Compartment(), wrap = new Compartment();
   const tint = tints(CM);
   const ask = askTip(CM, { onLines, onAsk });
+
+  /** @param {boolean} page @param {PageOptions["pageExt"]} pageExt */
+  function mode(page, pageExt) {
+    const { drawSelection, lineNumbers, highlightActiveLineGutter, foldGutter } = CM;
+    return page ? pageExt : [drawSelection(), lineNumbers(), highlightActiveLineGutter(), foldGutter({ markerDOM: foldMarker }), ask.tip];
+  }
 
   /** @param {PageOptions & EditorEvents} options */
   function prepareExtensions({ name, page, isMd, pageExt, onSave, onKey, onUpdate }) {
     const {
-      EditorState, EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor,
+      EditorState, EditorView, keymap, highlightActiveLine, dropCursor,
       rectangularSelection, crosshairCursor, highlightSpecialChars, history, historyKeymap, defaultKeymap, indentWithTab,
-      searchKeymap, highlightSelectionMatches, search, foldGutter, foldKeymap, bracketMatching, indentOnInput,
+      searchKeymap, highlightSelectionMatches, search, foldKeymap, bracketMatching, indentOnInput,
       syntaxHighlighting, closeBrackets, closeBracketsKeymap, gotoLine, languages, markdown, markdownLanguage,
     } = CM;
     const theme = editorTheme(CM);
@@ -208,15 +214,14 @@ export function createEditorConfiguration(CM, { onLines, onAsk }) {
       ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab,
     ]);
 
-    return (/** @type {boolean} */ readOnly) => [
-      gutters.of(page && isMd ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter({ markerDOM: foldMarker })]),
-      highlightSpecialChars(), history(), drawSelection(), dropCursor(), EditorState.allowMultipleSelections.of(true), indentOnInput(),
+    return (/** @type {boolean} */ readOnly, onPage = page && isMd) => [
+      highlightSpecialChars(), history(), dropCursor(), EditorState.allowMultipleSelections.of(true), indentOnInput(),
       syntaxHighlighting(highlight(CM)), bracketMatching(), closeBrackets(), rectangularSelection(),
       crosshairCursor(), highlightActiveLine(), highlightSelectionMatches(),
       search({ top: true }),
       wrap.of(EditorView.lineWrapping),
       lang.of(isMd ? markdown({ base: markdownLanguage, codeLanguages: languages }) : []),
-      pageC.of(page && isMd ? pageExt : ask.tip),
+      pageC.of(mode(onPage, pageExt)),
       ro.of([EditorState.readOnly.of(!!readOnly), EditorView.editable.of(!readOnly)]),
       mergeC.of([]),
       tint.field, ask.ext, keys, theme,
@@ -228,5 +233,5 @@ export function createEditorConfiguration(CM, { onLines, onAsk }) {
       EditorView.domEventHandlers({ keydown: (/** @type {KeyboardEvent} */ e) => (onKey ? onKey(e) : false) }),
     ];
   }
-  return { external, lang, ro, pageC, gutters, mergeC, tint, prepareExtensions, askTip: ask.tip, askAbout: ask.askAbout };
+  return { external, lang, ro, pageC, mergeC, tint, prepareExtensions, mode, askAbout: ask.askAbout };
 }

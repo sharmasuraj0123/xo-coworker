@@ -27,14 +27,15 @@ const TINT_MS = 2400;
 /** @param {HTMLElement} host @param {EditorMountOptions} options */
 export async function mount(host, { docs, doc, name = "", page = false, onLines = null, onAsk = null, onSave = null, onKey = null }) {
   const [CM, { createEditorConfiguration, loadPageExtension }] = await Promise.all([loadCM(), import("./editor-extensions.js")]);
-  const { EditorState, EditorView, lineNumbers, highlightActiveLineGutter, foldGutter, LanguageDescription, languages } = CM;
+  const { EditorState, EditorView, LanguageDescription, languages } = CM;
   const configuration = createEditorConfiguration(CM, { onLines, onAsk });
-  const { external, lang, ro, pageC, gutters, mergeC, tint, prepareExtensions, askTip, askAbout } = configuration;
+  const { external, lang, ro, pageC, mergeC, tint, prepareExtensions, mode, askAbout } = configuration;
   const isMd = /\.(md|markdown|mdx)$/i.test(name) || doc.kind === "markdown";
   const scope = createScope();
   const { signal } = scope;
   const images = isMd && doc.project && doc.rel && !doc.project.startsWith("att:") ? projectImages(doc.project, doc.rel, scope) : null;
   const pageExt = isMd ? await loadPageExtension(CM, { images, askAbout }) : [];
+  let onPage = page && isMd;
 
   const extensions = prepareExtensions({
     name, page, isMd, pageExt, onSave, onKey,
@@ -108,8 +109,11 @@ export async function mount(host, { docs, doc, name = "", page = false, onLines 
     clearSelection() { const h = view.state.selection.main.head; view.dispatch({ selection: { anchor: h } }); },
     /** Switch Markdown between page and source. @param {boolean} on */
     setPage(on) {
-      if (!isMd) return;
-      view.dispatch({ effects: [pageC.reconfigure(on ? pageExt : askTip), gutters.reconfigure(on ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter()])] });
+      if (!isMd || on === onPage) return;
+      onPage = on;
+      const effects = pageC.reconfigure(mode(onPage, pageExt));
+      if (live) live = live.update({ effects }).state;
+      view.dispatch({ effects });
     },
     get isMarkdown() { return isMd; },
     /** Show a read-only version or restore the live file. @param {string | null} text */
@@ -117,7 +121,7 @@ export async function mount(host, { docs, doc, name = "", page = false, onLines 
       if (text == null) { if (live) { view.setState(live); live = null; viewing = null; } return; }
       if (!live) live = view.state;
       viewing = text;
-      view.setState(EditorState.create({ doc: text, extensions: extensions(true) }));
+      view.setState(EditorState.create({ doc: text, extensions: extensions(true, onPage) }));
     },
     /** Highlight changes since the original version. @param {string | null} original */
     async showChanges(original) {
