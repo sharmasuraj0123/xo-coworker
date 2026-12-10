@@ -12,7 +12,7 @@ import { accountIdButton } from "../../core/ui/account-id.js";
 import { rovingTab, menuKeys, focusOpened } from "../../core/ui/a11y/keynav.js";
 import { MODES, MODE_NAME, MODE_SUB, heldModes, effectiveMode, accountRows, onPaid, creditsWords } from "../../core/services/world/paid.js";
 import { receipts } from "./receipts.js";
-import { rowHtml } from "./rows.js";
+import { rowHtml, signedInAccount } from "./rows.js";
 import { mountModelServers } from "./model-servers.js";
 import { learnModelServers, usesModelServers } from "../../core/services/model-servers.js";
 
@@ -301,8 +301,8 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (reveal) {
       const key = reveal.closest(".rt-card")?.getAttribute("data-key");
       const rt = rts().find((item) => `rt:${item.name}` === key);
-      if (onScreen() && rt?.health?.account) {
-        const account = rt.health.account;
+      const account = rt && signedInAccount(rt)?.value;
+      if (onScreen() && rt && account) {
         if (revealedAccounts.get(rt.name) === account) revealedAccounts.delete(rt.name);
         else revealedAccounts.set(rt.name, account);
         drawList();
@@ -360,7 +360,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
       rtSig = nextRt;
       for (const [name, account] of revealedAccounts) {
         const rt = list?.find((item) => item.name === name);
-        if (rt?.health?.account !== account || !(rt.lifecycle ? rt.lifecycle.signed_in : rt.health.logged_in)) revealedAccounts.delete(name);
+        if (!rt || signedInAccount(rt)?.value !== account) revealedAccounts.delete(name);
       }
       life.sync(list);
       if (onScreen()) drawList();

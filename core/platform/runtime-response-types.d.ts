@@ -32,6 +32,7 @@ export interface Lifecycle {
   state: "not_installed" | "installed" | "signed_in" | "checking" | "installing" | "updating" | "uninstalling" | "failed" | string;
   installed: boolean;
   signed_in: boolean | null;
+  email?: string | null;
   actions: string[];
   job?: string | null;
   version?: string | null;

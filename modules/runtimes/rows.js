@@ -216,6 +216,16 @@ function meterHtml(w) {
     `<span class="rt-wu">${esc(word)}</span><span class="rt-wr">${esc(reset)}</span></li>`;
 }
 
+/** @param {Runtime} rt */
+export function signedInAccount(rt) {
+  const lifecycle = rt.lifecycle;
+  if (!(lifecycle ? lifecycle.installed && lifecycle.signed_in : rt.health?.logged_in)) return null;
+  const email = lifecycle?.email?.trim();
+  if (email) return { value: email, label: "sign-in email" };
+  const account = rt.health?.account;
+  return account ? { value: account, label: "account ID" } : null;
+}
+
 /** A runtime's row: state, next step, menu, sign-in or job, usage and remote control. @param {Runtime} rt @param {RowParts} o */
 export function rowHtml(rt, o = {}) {
   const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "" } = o;
@@ -235,9 +245,10 @@ export function rowHtml(rt, o = {}) {
   const spin = v.busy ? `<i class="spin" aria-hidden="true"></i> ` : "";
   const head = `${rtMark(n) || ""}<b>${esc(name)}</b>${ver ? `<span class="rt-v">${esc(ver)}</span>` : ""}` +
     `${rt.default ? `<span class="rt-v">Preferred</span>` : ""}${extra}`;
-  const account = settled && v.line && h.account;
+  const account = settled && signedInAccount(rt);
+  const identity = account ? accountIdHtml(account.value, `${name} ${account.label}`, o.revealedAccount === account.value) : "";
   const sub = account
-    ? `<p class="rt-sub">Signed in as ${accountIdHtml(account, `${name} account ID`, o.revealedAccount === account)}</p>`
+    ? `<p class="rt-sub">Signed in as ${identity}</p>`
     : v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
   const fail = err ? `<p class="set-err" role="alert">${esc(err)}</p>` : "";
   const local = modelServers && settled ? localModelsHtml(n) : "";

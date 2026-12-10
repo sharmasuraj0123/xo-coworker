@@ -15,13 +15,17 @@ const checkingRuntime = {
   name: "grok_build", default: false, cli: null, error: { code: "slow", message: "Still checking." },
   lifecycle: { name: "grok_build", state: "checking", installed: true, signed_in: null, actions: ["install", "update", "sign_in"] },
 };
+const signedIn = { ...checkingRuntime.lifecycle, state: "signed_in", signed_in: true, email: "runtime@example.test" };
 const nullableModel = {
   id: "catalog-id", name: null, description: null, family: null, family_default: false, efforts: [],
   default_effort: null, context_window: null, is_default: false, takes_effort: true,
 };
 const routes = [
   ["GET", "/chat/runtimes", () => api.runtimes(),
-    { runtimes: [...samples.runtimes.runtimes, unavailableRuntime, checkingRuntime] }, { runtimes: [{ name: "x", health: { installed: "yes" } }] }],
+    { runtimes: [...samples.runtimes.runtimes, unavailableRuntime, checkingRuntime, { ...checkingRuntime, lifecycle: signedIn }] },
+    { runtimes: [{ name: "x", health: { installed: "yes" } }] }],
+  ["GET", "/chat/runtimes/grok_build/lifecycle", () => api.lifecycle("grok_build"),
+    { ...signedIn, email: null }, { ...signedIn, email: [] }],
   ["GET", "/chat/runtimes/codex/models", () => api.models("codex"),
     { models: [...samples.models.models, nullableModel] }, { models: [{ ...nullableModel, description: {} }] }],
   ["GET", "/chat/runtime-policy", () => api.runtimePolicy(), samples.policy, {}],
