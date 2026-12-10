@@ -111,6 +111,41 @@
   border-top:var(--hair) solid var(--line-soft)
 }
 .acct-item{display:flex;flex-direction:column;gap:var(--s-3)}
+.apps-note{margin-top:var(--s-3)}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3);margin:var(--s-3) 0 0;padding:0;list-style:none}
+.apps .rt-hd{align-items:center;gap:var(--s-3)}
+.apps .rt-hd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apps .rt-sub{flex:1}
+.apps .set-fa{justify-content:flex-start}
+.apps .t-ok{color:var(--ok-text)}
+.apps .t-off{color:var(--ink-2)}
+.app-tile[aria-disabled="true"]{opacity:var(--opacity-muted)}
+.apm{
+  display:inline-grid;place-items:center;flex:none;width:var(--ic-lg);height:var(--ic-lg);
+  background:center/contain no-repeat
+}
+.apm-letter{
+  border-radius:var(--r-sm);background:var(--fill-2);color:var(--ink-2);
+  font:var(--fw-strong) var(--fs-meta)/1 var(--sans)
+}
+.apm-gmail{background-image:url(../../vendor/app-marks/gmail.svg)}
+.apm-googlecalendar{background-image:url(../../vendor/app-marks/googlecalendar.svg)}
+.apm-googledocs{background-image:url(../../vendor/app-marks/googledocs.svg)}
+.apm-googlesheets{background-image:url(../../vendor/app-marks/googlesheets.svg)}
+.apm-googleslides{background-image:url(../../vendor/app-marks/googleslides.svg)}
+.apm-googlemeet{background-image:url(../../vendor/app-marks/googlemeet.svg)}
+.apm-notion{background-image:url(../../vendor/app-marks/notion.svg)}
+.apm-slack{background-image:url(../../vendor/app-marks/slack.svg)}
+.apm-figma{background-image:url(../../vendor/app-marks/figma.svg)}
+.apm-telegram{background-image:url(../../vendor/app-marks/telegram.svg)}
+.app-dlg form{gap:var(--s-5)}
+.app-dlg-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4)}
+.app-dlg-sec{display:flex;flex-direction:column;gap:var(--s-2)}
+.app-dlg-sec h3{font:var(--fw-strong) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
+.app-dlg-list,.app-acts{display:flex;flex-direction:column;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.app-acts{max-height:calc(8 * var(--h-ctl));overflow:auto}
+.app-act{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-ui);line-height:var(--lh-ui);color:var(--ink-2)}
+@media (max-width:760px){.apps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.acct-top{flex-direction:column;align-items:stretch}.acct-top .set-fa{justify-content:flex-start}}
 .set-confirm,.wt-confirm{
   display:flex; flex-direction:column; gap:var(--s-2); padding:var(--s-setting-choice-block) var(--s-4);

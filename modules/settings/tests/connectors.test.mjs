@@ -1,4 +1,4 @@
-// Settings › Connectors: each service's row says its state in words and offers what that state allows.
+// Settings › Connectors: each service's row and app's tile says its state in words and offers what that state allows.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createScope } from "../../../core/kernel/scope.js";
@@ -7,6 +7,7 @@ import { createAccounts } from "../../settings/accounts.js";
 import { dom, settle } from "../../../tests/lib/dom.mjs";
 
 const fixtures = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/connector-responses.json", import.meta.url), "utf8"));
+const apps = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/composio-responses.json", import.meta.url), "utf8"));
 let passed = 0;
 const t = async (name, fn) => {
   try { await fn(); passed++; console.log("  ok  " + name); } catch (e) { console.error("  FAIL " + name + "\n" + e.stack); process.exitCode = 1; }
@@ -15,6 +16,15 @@ const t = async (name, fn) => {
 /** A Settings page whose server answers from `routes` ("METHOD path" → body, or a function of the request body). */
 async function page(routes) {
   const { document } = await dom(SETTINGS);
+  const proto = Object.getPrototypeOf(document.createElement("dialog"));
+  proto.showModal = function () { this.setAttribute("open", ""); };
+  proto.close = function () { this.removeAttribute("open"); };
+  const opened = [];
+  globalThis.window.open = () => {
+    const popup = { opener: {}, url: "", closed: false, location: { replace: (url) => { popup.url = url; } }, close() { popup.closed = true; } };
+    opened.push(popup);
+    return routes.blocked ? null : popup;
+  };
   const timers = new Map();
   let timerId = 0;
   const scope = createScope({ timers: {
@@ -53,7 +63,8 @@ async function page(routes) {
     callback();
     await settle();
   };
-  return { document, row, buttons, line, click, submit, tick, timers, sent, notices, accounts };
+  const tile = (id) => document.querySelector(`[data-key="app:${id}"]`);
+  return { document, row, buttons, line, click, submit, tick, timers, sent, notices, accounts, tile, opened };
 }
 
 const out = { status: "needs_auth" };
@@ -63,7 +74,14 @@ const base = {
   "GET /connectors/magicpath/status": { skill_installed: false, cli_installed: false, cli_version: null, logged_in: false, user: null },
   "GET /connectors/gdrive/remotes": { remotes: [] },
   "GET /connectors/onedrive/remotes": { remotes: [] },
+  "GET /connectors/composio/toolkits": apps.toolkits,
 };
+const noKey = {
+  ...apps.toolkits, key_configured: false, key_source: null,
+  toolkits: apps.toolkits.toolkits.map((kit) => ({ ...kit, status: "NEEDS_KEY", connected_account_id: null, account_count: 0 })),
+};
+const tileText = (p, id) => p.tile(id).querySelector(".rt-sub").textContent;
+const tileButtons = (p, id) => [...p.tile(id).querySelectorAll("[data-conn]")].map((b) => b.textContent);
 
 await t("Vercel signed out: Paste a token and Sign in; signed in: who, and Sign out after asking", async () => {
   const p = await page(base);
@@ -165,6 +183,142 @@ await t("rclone missing: the drive row says so and offers Check again", async ()
   const p = await page({ ...base, "GET /connectors/gdrive/remotes": Response.json({ detail: "rclone is not installed." }, { status: 503 }) });
   assert.deepEqual(p.buttons("gdrive"), ["Check again"]);
   assert.equal(p.row("gdrive").querySelector(".acct-s").className, "acct-s t-bad");
+});
+
+await t("No Composio key: the key row asks for one, and every app is dimmed with Connect turned off", async () => {
+  const p = await page({ ...base, "GET /connectors/composio/toolkits": noKey });
+  assert.equal(p.line("composio"), "Not set. Add your Composio API key to connect the apps below.");
+  assert.equal(p.row("composio").querySelector(".acct-s").className, "acct-s t-warn");
+  assert.deepEqual(p.buttons("composio"), ["Add key"]);
+  assert.match(p.document.querySelector(".apps-note").textContent, /once a Composio key is saved/);
+  const tiles = [...p.document.querySelectorAll(".app-tile")];
+  assert.equal(tiles.length, 3);
+  for (const tile of tiles) {
+    assert.equal(tile.getAttribute("aria-disabled"), "true");
+    const connect = tile.querySelector('[data-conn="composio:connect"]');
+    assert.ok(connect.hasAttribute("disabled"));
+    assert.equal(connect.getAttribute("aria-disabled"), "true");
+  }
+  assert.equal(tileText(p, "gmail"), "Email and inbox");
+});
+
+await t("A saved key: Replace and Remove; a connected app On or Off here, an unconnected one its words and Connect", async () => {
+  const p = await page(base);
+  assert.equal(p.line("composio"), "Saved on this machine.");
+  assert.deepEqual(p.buttons("composio"), ["Replace", "Remove"]);
+  assert.equal(p.document.querySelector(".apps-note"), null);
+  assert.equal(p.tile("gmail").getAttribute("aria-disabled"), null);
+  assert.equal(tileText(p, "gmail"), "On here · 1 account");
+  assert.deepEqual(tileButtons(p, "gmail"), ["Actions"]);
+  assert.equal(tileText(p, "notion"), "Off here · Connected on your Composio account, not used in this Space");
+  assert.deepEqual(tileButtons(p, "notion"), ["Turn on here"]);
+  assert.equal(tileText(p, "slack"), "Channels and team messages");
+  assert.deepEqual(tileButtons(p, "slack"), ["Connect"]);
+  assert.match(p.tile("gmail").querySelector(".apm").className, /apm-gmail/);
+});
+
+await t("A key the server's environment sets: no Replace or Remove", async () => {
+  const p = await page({ ...base, "GET /connectors/composio/toolkits": { ...apps.toolkits, key_source: "env" } });
+  assert.equal(p.line("composio"), "Set by the server’s environment.");
+  assert.deepEqual(p.buttons("composio"), []);
+});
+
+await t("Add key sends the key once and reads the apps again; Remove asks first", async () => {
+  let toolkits = noKey;
+  const p = await page({
+    ...base,
+    "GET /connectors/composio/toolkits": () => toolkits,
+    "PUT /connectors/composio/api-key": () => { toolkits = apps.toolkits; return { key_configured: true, key_source: "file" }; },
+    "DELETE /connectors/composio/api-key": () => { toolkits = noKey; return { key_configured: false, key_source: null }; },
+  });
+  await p.click('[data-conn="composio:add"]');
+  assert.equal(p.document.querySelector("#composio-key").type, "password");
+  await p.submit("composio:key", " sample-key ");
+  assert.deepEqual(p.sent.find(([key]) => key === "PUT /connectors/composio/api-key")[1], { api_key: "sample-key" });
+  assert.equal(p.line("composio"), "Saved on this machine.");
+  assert.ok(p.notices.includes("Composio key saved."));
+  await p.click('[data-conn="composio:remove"]');
+  assert.match(p.row("composio").querySelector(".acct-q").textContent, /^Remove the Composio key\?/);
+  assert.ok(!p.sent.some(([key]) => key.startsWith("DELETE")));
+  await p.click('[data-conn="composio:remove-yes"]');
+  assert.equal(p.line("composio"), "Not set. Add your Composio API key to connect the apps below.");
+});
+
+await t("Connect opens Composio's page, asks until it says, then reads the apps again", async () => {
+  let toolkits = apps.toolkits;
+  let status = { status: "INITIATED" };
+  const p = await page({
+    ...base,
+    "GET /connectors/composio/toolkits": () => toolkits,
+    "POST /connectors/composio/slack/connect": { ...apps.connect },
+    "GET /connectors/composio/slack/status": () => status,
+  });
+  await p.click('[data-conn="composio:connect"][data-name="slack"]');
+  assert.deepEqual(p.sent.find(([key]) => key.endsWith("/slack/connect"))[1], { auth_scheme: "OAUTH2" });
+  assert.equal(p.opened.length, 1);
+  assert.equal(p.opened[0].opener, null, "Composio's page can't reach back into XO");
+  assert.equal(p.opened[0].url, apps.connect.auth_url);
+  assert.match(tileText(p, "slack"), /Waiting for Slack/);
+  await p.tick();
+  assert.match(tileText(p, "slack"), /Waiting for Slack/);
+  status = { status: "ACTIVE", connected_account_id: "ca_sample3" };
+  toolkits = { ...apps.toolkits, toolkits: apps.toolkits.toolkits.map((kit) => (kit.id === "slack"
+    ? { ...kit, status: "ACTIVE", account_count: 1, workspace_enabled: true } : kit)) };
+  await p.tick();
+  assert.equal(tileText(p, "slack"), "On here · 1 account");
+  assert.ok(p.notices.includes("Slack connected."));
+  assert.equal(p.timers.size, 0);
+});
+
+await t("Connect with the window blocked: the tile offers the link instead", async () => {
+  const p = await page({ ...base, blocked: true, "POST /connectors/composio/slack/connect": apps.connect,
+    "GET /connectors/composio/slack/status": { status: "FAILED" } });
+  await p.click('[data-conn="composio:connect"][data-name="slack"]');
+  const link = p.tile("slack").querySelector("[data-conn-link]");
+  assert.equal(link.getAttribute("href"), apps.connect.auth_url);
+  await p.tick();
+  assert.equal(p.tile("slack").querySelector(".set-err").textContent, "Slack didn't connect. Try again.");
+  assert.deepEqual(tileButtons(p, "slack"), ["Connect"]);
+});
+
+await t("Turn on here uses the app in this Space", async () => {
+  const p = await page({ ...base, "PUT /connectors/composio/notion/scope": { toolkit: "notion", workspace_enabled: true, pinned_account_ids: [] } });
+  await p.click('[data-conn="composio:on"][data-name="notion"]');
+  assert.deepEqual(p.sent.find(([key]) => key.endsWith("/notion/scope"))[1], { enabled: true });
+  assert.ok(p.notices.includes("Notion is on here."));
+});
+
+await t("A connected app's dialog: its scope, its accounts and the actions agents may use", async () => {
+  const p = await page({
+    ...base,
+    "GET /connectors/composio/gmail/accounts": apps.accounts,
+    "GET /connectors/composio/gmail/tools": apps.tools,
+    "PUT /connectors/composio/gmail/scope": { ...apps.scope, workspace_enabled: false },
+    "PUT /connectors/composio/gmail/prefs": { actions: { GMAIL_FETCH_EMAILS: true } },
+    "POST /connectors/composio/gmail/accounts/ca_sample1/unlink": { ...apps.scope, pinned_account_ids: [] },
+  });
+  await p.click('[data-conn="composio:open"][data-name="gmail"]');
+  const dialog = p.document.querySelector("dialog.app-dlg");
+  assert.ok(dialog.hasAttribute("open"));
+  assert.equal(dialog.querySelector("h2").textContent, "Gmail");
+  assert.equal(dialog.querySelector('[data-app="here"]').getAttribute("aria-checked"), "true");
+  assert.match(dialog.querySelector(".app-dlg-list").textContent, /ca_sample1Used here/);
+  assert.match(dialog.textContent, /1 of 2 actions allowed\./);
+  const fetch = dialog.querySelector('[data-app-act="GMAIL_FETCH_EMAILS"]');
+  fetch.checked = true;
+  fetch.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await settle();
+  assert.deepEqual(p.sent.find(([key]) => key.endsWith("/gmail/prefs"))[1], { actions: { GMAIL_FETCH_EMAILS: true } });
+  assert.match(dialog.textContent, /2 of 2 actions allowed\./);
+  dialog.querySelector('[data-app="here"]').click();
+  await settle();
+  assert.deepEqual(p.sent.find(([key]) => key.endsWith("/gmail/scope"))[1], { enabled: false });
+  assert.equal(dialog.querySelector('[data-app="here"]').getAttribute("aria-checked"), "false");
+  dialog.querySelector('[data-app="unlink"]').click();
+  await settle();
+  assert.ok(p.sent.some(([key]) => key === "POST /connectors/composio/gmail/accounts/ca_sample1/unlink"));
+  dialog.querySelector('[data-app="close"]').click();
+  assert.ok(!dialog.hasAttribute("open"));
 });
 
 console.log(`${passed} passed`);

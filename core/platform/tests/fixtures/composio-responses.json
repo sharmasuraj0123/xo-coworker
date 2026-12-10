@@ -1,0 +1,45 @@
+{
+  "toolkits": {
+    "toolkits": [
+      {
+        "id": "gmail", "slug": "GMAIL", "display_name": "Gmail", "schemes": ["OAUTH2"], "status": "ACTIVE",
+        "connected_account_id": "ca_sample1", "scheme": "OAUTH2", "supports_action_prefs": true, "alias": null,
+        "account_count": 1, "workspace_enabled": true, "pinned_account_ids": ["ca_sample1"]
+      },
+      {
+        "id": "notion", "slug": "NOTION", "display_name": "Notion", "schemes": ["OAUTH2"], "status": "ACTIVE",
+        "connected_account_id": "ca_sample2", "scheme": "OAUTH2", "supports_action_prefs": false, "alias": "work",
+        "account_count": 1, "workspace_enabled": false, "pinned_account_ids": []
+      },
+      {
+        "id": "slack", "slug": "SLACK", "display_name": "Slack", "schemes": ["OAUTH2"], "status": "NEEDS_AUTH",
+        "connected_account_id": null, "scheme": null, "supports_action_prefs": true, "alias": null,
+        "account_count": 0, "workspace_enabled": false, "pinned_account_ids": []
+      }
+    ],
+    "multi_account": { "enable": false },
+    "max_accounts_per_toolkit": 5,
+    "key_configured": true,
+    "key_source": "file"
+  },
+  "connect": { "auth_url": "https://connect.example.org/link/sample", "connection_request_id": "cr_sample", "alias": null },
+  "accounts": {
+    "toolkit": "GMAIL",
+    "accounts": [
+      {
+        "toolkit": "GMAIL", "connected_account_id": "ca_sample1", "status": "ACTIVE", "scheme": "OAUTH2", "alias": null,
+        "created_at": "2026-12-01T09:00:00Z", "is_disabled": false, "pinned": true, "is_default": true
+      }
+    ],
+    "multi_account": { "enable": false },
+    "workspace_enabled": true,
+    "max_accounts_per_toolkit": 5
+  },
+  "scope": { "toolkit": "gmail", "workspace_enabled": true, "pinned_account_ids": ["ca_sample1"] },
+  "tools": {
+    "tools": [
+      { "slug": "GMAIL_SEND_EMAIL", "name": "Send email", "description": "Sends an email.", "parameters": {}, "enabled": true, "category": "write" },
+      { "slug": "GMAIL_FETCH_EMAILS", "name": "Fetch emails", "description": "Lists emails.", "parameters": {}, "enabled": false }
+    ]
+  }
+}

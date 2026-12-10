@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { api } from "../../../core/platform/api.js";
+import { composioApi } from "../../../core/platform/composio-response.js";
 import { driveApi, magicPathApi, vercelApi } from "../../../core/platform/connector-response.js";
 import { coworkerUpdatesApi } from "../../../core/platform/coworker-updates-response.js";
 import { doctorApi } from "../../../core/platform/doctor-response.js";
@@ -11,6 +12,8 @@ import { spaceServerApi } from "../../../core/platform/space-server-response.js"
 /** @type {{ paths: Record<string, string[]> }} */
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
 const fixtures = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/connector-responses.json", import.meta.url), "utf8"));
+const apps = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/composio-responses.json", import.meta.url), "utf8"));
+const composio = "/api/connectors/composio";
 const session = "account-session";
 const code = { user_code: "ABCD-EFGH", verification_uri: "https://github.com/login/device" };
 const github = "/api/connectors/github";
@@ -58,12 +61,22 @@ function connectorReplies() {
     [magicpath + "/login", { login_url: "https://magicpath.example/login", port: 0, cli_installed: true, instructions: "" }],
     [magicpath + "/logout", { ok: true, logged_in: false }],
     ...drives,
+    [composio + "/toolkits", apps.toolkits],
+    [composio + "/api-key", { key_configured: true, key_source: "file" }],
+    [composio + "/gmail/connect", apps.connect],
+    [composio + "/gmail/status", { status: "ACTIVE", connected_account_id: "ca_sample1" }],
+    [composio + "/gmail/accounts", apps.accounts],
+    [composio + "/gmail/accounts/ca_sample1/unlink", apps.scope],
+    [composio + "/gmail/scope", apps.scope],
+    [composio + "/gmail/tools", apps.tools],
+    [composio + "/gmail/prefs", { actions: {} }],
   ];
 }
 /** serve.py sends Space's reads outside /api on without the prefix; the move takes any key. @param {string} path */
 const upstream = (path) => path
   .replace(/^\/api\/space\//, "/space/").replace(/\/runtime-leftovers\/k1\//, "/runtime-leftovers/{key}/")
-  .replace(/\/remotes\/work$/, "/remotes/{name}").replace(/\/sessions\/s1(\/|$)/, "/sessions/{session_id}$1");
+  .replace(/\/remotes\/work$/, "/remotes/{name}").replace(/\/sessions\/s1(\/|$)/, "/sessions/{session_id}$1")
+  .replace(/\/composio\/gmail\//, "/composio/{toolkit}/").replace(/\/accounts\/ca_sample1\//, "/accounts/{connected_account_id}/");
 /** @param {"gdrive" | "onedrive"} kind @returns {[string, string, () => Promise<unknown>][]} */
 function driveRoutes(kind) {
   const drive = driveApi(kind), base = `/api/connectors/${kind}`;
@@ -103,6 +116,16 @@ const routes = [
   ["POST", "/api/connectors/magicpath/logout", () => magicPathApi.signOut()],
   ...driveRoutes("gdrive"),
   ...driveRoutes("onedrive"),
+  ["GET", composio + "/toolkits", () => composioApi.toolkits()],
+  ["PUT", composio + "/api-key", () => composioApi.saveKey("sample-key")],
+  ["DELETE", composio + "/api-key", () => composioApi.removeKey()],
+  ["POST", composio + "/gmail/connect", () => composioApi.connect("gmail", "OAUTH2")],
+  ["GET", composio + "/gmail/status", () => composioApi.connectStatus("gmail", "cr_sample")],
+  ["GET", composio + "/gmail/accounts", () => composioApi.accounts("gmail")],
+  ["POST", composio + "/gmail/accounts/ca_sample1/unlink", () => composioApi.unlink("gmail", "ca_sample1")],
+  ["PUT", composio + "/gmail/scope", () => composioApi.useHere("gmail", true)],
+  ["GET", composio + "/gmail/tools", () => composioApi.tools("gmail")],
+  ["PUT", composio + "/gmail/prefs", () => composioApi.allow("gmail", {})],
 ];
 
 for (const [method, path, call, optional] of routes) {

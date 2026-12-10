@@ -10,6 +10,7 @@ import { busyAttrs } from "../../core/platform/pending.js";
 import { createGithubAccount } from "./github-account.js";
 import { wireAccounts } from "./account-controls.js";
 import { wireConnectors } from "./connector-controls.js";
+import { createApps } from "./apps.js";
 import { createServices } from "./services.js";
 import { canRestoreFocus } from "./control-focus.js";
 
@@ -70,7 +71,7 @@ export function createAccounts({ announce, scope = createScope() }) {
     const el = box();
     if (!el || scope.signal.aborted) return;
     redraw(el, `<section class="set-sec" aria-labelledby="acct-svc-h"><h3 id="acct-svc-h">Services</h3>`
-      + rowHtml(github.get()) + services.html() + "</section>");
+      + rowHtml(github.get()) + services.html() + "</section>" + apps.html());
   };
 
   /** @param {string} sel @param {Element} [from] */
@@ -82,9 +83,10 @@ export function createAccounts({ announce, scope = createScope() }) {
   }
   const github = createGithubAccount({ scope, announce, draw, focus });
   const services = createServices({ scope, announce, draw, focus });
+  const apps = createApps({ scope, announce, draw, focus });
 
   wireAccounts({ scope, box, github, focus, announce });
-  wireConnectors({ scope, box, find: services.get });
+  wireConnectors({ scope, box, find: (who) => (who === "composio" ? apps : services.get(who)) });
 
   return {
     /** The page was opened: read each connector's state again (a GitHub sign-in under way keeps its code). */
@@ -92,6 +94,7 @@ export function createAccounts({ announce, scope = createScope() }) {
       if (!github.get().flow) void github.read();
       else draw();
       void services.read();
+      void apps.read();
     },
     dispose: scope.dispose,
   };

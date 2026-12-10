@@ -83,6 +83,55 @@ export interface DriveMeta {
   icon: string;
 }
 
+/** A Connect under way: the link Composio gave, once it did, and the request to ask about. */
+export interface AppConnecting {
+  url: string;
+  request: string;
+  tries: number;
+}
+
+export interface AppsState {
+  data: import("../../core/platform/composio-response-types.d.ts").ComposioToolkits | null;
+  down: string;
+  keyForm: boolean;
+  confirm: boolean;
+  busy: "" | "key" | "remove";
+  err: string;
+  connecting: Record<string, AppConnecting>;
+  turning: string;
+  tileErr: Record<string, string>;
+}
+
+export interface AppDialogState {
+  toolkit: import("../../core/platform/composio-response-types.d.ts").ComposioToolkit;
+  accounts: import("../../core/platform/composio-response-types.d.ts").ComposioAccount[] | null;
+  tools: import("../../core/platform/composio-response-types.d.ts").ComposioTool[] | null;
+  busy: string;
+  err: string;
+}
+
+export interface AppConnectOptions {
+  scope: ConnectorScope;
+  announce(text: string): void;
+  state: AppsState;
+  set(patch: Partial<AppsState>): void;
+  read(): Promise<void>;
+  focus(selector: string): void;
+  toolkit(id: string): import("../../core/platform/composio-response-types.d.ts").ComposioToolkit | undefined;
+  tileControl(id: string): string;
+}
+
+export type AppWrite<T> = (signal: AbortSignal) => Promise<T>;
+
+export interface AppDialogOptions {
+  scope: ConnectorScope;
+  announce(text: string): void;
+  /** Something changed on the server: the grid reads again. */
+  changed(): void;
+  /** The dialog closed: focus goes back to the tile that opened it. */
+  closed(id: string): void;
+}
+
 export interface ConnectorControls {
   scope: ConnectorScope;
   box(): Element | null;
