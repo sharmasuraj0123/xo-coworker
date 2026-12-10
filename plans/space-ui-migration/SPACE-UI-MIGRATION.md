@@ -11,7 +11,7 @@ The mockups in `mockups/` were made from the real Cowork app in the dark theme a
 | 1 | **Where the Inbox lives** | **A:** inside Home. **B:** its own page in the rail, with a badge. | **B** (mockup 10). Home is what your agents need; the Inbox is what came from outside. Nothing appears in both. |
 | 2 | **New GitHub issues** | *Needs you* (badged, "Start a thread") or *Worth knowing* (no badge) | **Needs you.** It's work arriving from outside. |
 | 3 | **Sharing activity** (shares, fetches, errors, revokes) | At the bottom of each project's Sharing page, or in the Inbox | **On the Sharing page** (mockup 08). Errors also go to the Inbox. |
-| 4 | **Command jobs** (shell commands on a schedule) | In the Automations list as a second kind, or on a separate tab | **The same list** (mockup 07). Create asks "an agent" or "a command"; command rows get a terminal tile and a "Command" chip. |
+| 4 | **Command jobs** (shell commands on a schedule) | In the Automations list as a second kind, or on a separate tab | **Decided (2026-12-10): neither.** Automations stays as it was; its agent jobs are the more robust mechanism. |
 | 5 | **The detailed Agents view** | Spread across Usage and Runtimes, or a page of its own | **Spread** (mockups 06 and 04). Overview, Sessions and Trends become tabs on Settings › Usage. Sources moves into Runtimes › Activity collection. Not called "Agents", because Automations already has an Agents panel. |
 | 6 | **Diagnostics** | Health checks only, or also the Quirq state tree | **Health checks only** (mockup 05): Run checks, one row each, and Move aside for old runtime files. The raw state tree is for debugging xo-space, not for you. |
 | 7 | **Workspace and Secrets** | Two tabs of their own, or folded into General | **Their own tabs** (mockups 02 and 03). General stays about the app. |
@@ -89,14 +89,14 @@ All eight steps follow the decisions above. These are the places where the real 
 
 | Step | What differs, and why |
 |---|---|
-| 1 Plumbing | Writer key also covers `/api/schedules` writes and sharing's share, revoke and apply, since each runs a command or changes who reads a project. |
+| 1 Plumbing | Writer key covers sharing's share, revoke and apply, since each changes who reads a project. |
 | 2 Updates & server | "Up since" comes from the instance id; no uptime field exists. Fine health checks fold under "N more checks are fine". |
 | 3 Connectors | No key ending, no action counts on tiles (neither is returned). MagicPath set-up waits up to 11 min, as its two installs can. |
 | 4 Workspace, Secrets, Activity | Folder sizes and a folder picker are left out. A secret's preview is a fixed mask, not its last four characters. Activity has no per-runtime switch or "last read" time; runtimes that aren't installed are left out. Saving watcher settings sends the saved agent name back, since the route needs all four fields. |
-| 5 Command jobs | No "Weekdays" schedule: command jobs take fixed intervals or one time. Rows show the command line, not a description. |
+| 5 Command jobs | Taken out (decision 4). The Inbox still lists a command job that fails twice in a row, with no action. |
 | 6 Sharing and Project | Spaces with access don't block removal (the removal check ignores them); local collaborators do, and can't be removed from this page yet. Recent activity is in memory on the server, so it empties on restart. No repository row when the API has none. |
-| 7 Usage | Records go back only as far as the runtimes' own files (3 Dec on this machine). No week-on-week cost change. Trends reuse Overview's runtime colours, which have four shades; a fifth runtime gets the chart's default. |
-| 8 Inbox | Hides `timeline` and `todos` items (about 112 of 120 here). Broken connectors are read when the page opens, not for the badge on load, because reading Composio starts a sweep. Rows use a plug icon, not app logos. Inbox joins a sidebar saved before it existed, under Home. |
+| 7 Usage | Records go back only as far as the runtimes' own files (3 Dec on this machine), so every day chart starts at the first record. No week-on-week cost change. Each runtime keeps one colour from the chart palette on every chart and list. A project's Usage tab has the same board, with each runtime's mark and share. |
+| 8 Inbox | Hides `timeline` and `todos` items (about 112 of 120 here). Broken connectors are read when the page opens, not for the badge on load, because reading Composio starts a sweep. Every row is a mark, the name over one line of where and what, the time, then its actions. Inbox joins a sidebar saved before it existed, under Home. |
 
 Once every step has shipped, the Space UI can be removed from xo-space. That is a separate task and isn't part of this plan.
 
