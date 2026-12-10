@@ -138,6 +138,10 @@
 .apm-slack{background-image:url(../../vendor/app-marks/slack.svg)}
 .apm-figma{background-image:url(../../vendor/app-marks/figma.svg)}
 .apm-telegram{background-image:url(../../vendor/app-marks/telegram.svg)}
+.apm-gdrive{background-image:url(../../vendor/app-marks/gdrive.svg)}
+.apm-onedrive{background-image:url(../../vendor/app-marks/onedrive.svg)}
+.apm-vercel{background:currentColor;mask:url(../../vendor/app-marks/vercel.svg) center/contain no-repeat}
+.acct-ic .apm{width:var(--ic);height:var(--ic)}
 .app-dlg form{gap:var(--s-5)}
 .app-dlg-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4)}
 .app-dlg-sec{display:flex;flex-direction:column;gap:var(--s-2)}

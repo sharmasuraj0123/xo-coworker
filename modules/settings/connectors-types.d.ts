@@ -80,7 +80,6 @@ export interface DriveState {
 export interface DriveMeta {
   name: string;
   provider: string;
-  icon: string;
 }
 
 /** A Connect under way: the link Composio gave, once it did, and the request to ask about. */

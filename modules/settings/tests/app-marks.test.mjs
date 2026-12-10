@@ -16,9 +16,10 @@ t("an app's mark is decoration beside its name; one without a mark shows its fir
 });
 
 t("every app mark is a local file the stylesheet draws", () => {
-  assert.equal(marks.length, 10);
+  assert.equal(marks.length, 13);
   for (const mark of marks) {
-    const values = valuesFor(`.apm-${mark}`, "background-image");
+    // A one-colour mark is a mask filled with the text colour, so it follows the theme.
+    const values = valuesFor(`.apm-${mark}`, mark === "vercel" ? "mask" : "background-image");
     assert.equal(values.length, 1, mark);
     const url = /^url\("([^"]+)"\)/.exec(String(values[0]))?.[1];
     assert.ok(url, `${mark} has a published URL`);

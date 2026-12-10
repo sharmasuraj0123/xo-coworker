@@ -5,7 +5,7 @@
 import { esc } from "../../core/platform/util.js";
 
 const MARKS = new Set(["gmail", "googlecalendar", "googledocs", "googlesheets", "googleslides", "googlemeet", "notion", "slack",
-  "figma", "telegram"]);
+  "figma", "telegram", "gdrive", "onedrive", "vercel"]);
 
 /** Decoration beside the app's name, which says it. @param {string} id the toolkit id @param {string} name */
 export function appMark(id, name) {

@@ -4,7 +4,7 @@
 
 import { esc } from "../../core/platform/util.js";
 import { count } from "../../core/platform/words.js";
-import { xi } from "../../core/ui/icons/icon.js";
+import { appMark } from "./app-marks.js";
 import { connButton, confirmHtml, connectorRow, openLink, pasteForm, waitingHtml } from "./connector-row.js";
 
 /** @import { DriveMeta, DriveState, RowAction } from "./connectors-types" */
@@ -57,7 +57,7 @@ function actions(state) {
 
 /** @param {DriveKind} kind @param {DriveMeta} meta @param {DriveState} state */
 export function driveHtml(kind, meta, state) {
-  const base = { who: kind, icon: xi(meta.icon), name: meta.name, err: state.err, more: more(kind, meta, state) };
+  const base = { who: kind, icon: appMark(kind, meta.name), name: meta.name, err: state.err, more: more(kind, meta, state) };
   if (state.down) return connectorRow({ ...base, tone: "bad", line: esc(state.down), actions: [{ id: "check", label: "Check again" }] });
   if (!state.remotes) return connectorRow({ ...base, line: "Checking…", checking: true, actions: [] });
   return connectorRow({ ...base, tone: state.remotes.length ? "ok" : "", line: summary(state.remotes), actions: actions(state) });

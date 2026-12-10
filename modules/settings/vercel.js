@@ -4,7 +4,7 @@
 
 import { vercelApi } from "../../core/platform/connector-response.js";
 import { esc } from "../../core/platform/util.js";
-import { xi } from "../../core/ui/icons/icon.js";
+import { appMark } from "./app-marks.js";
 import { confirmHtml, connectorRow, failureText, httpsUrl, openLink, pasteForm } from "./connector-row.js";
 
 /** @import { Connector, ConnectorOptions, VercelState } from "./connectors-types" */
@@ -125,7 +125,7 @@ export function createVercel({ scope, announce, draw, focus }) {
 
   function html() {
     const { st } = state;
-    const base = { who: WHO, icon: xi("project-deploy"), name: "Vercel", err: state.err, more: more() };
+    const base = { who: WHO, icon: appMark("vercel", "Vercel"), name: "Vercel", err: state.err, more: more() };
     if (!st) return connectorRow({ ...base, line: "Checking…", checking: true, actions: [] });
     if (st.status === "failed") {
       const line = esc(st.error || "Couldn't reach Vercel.");

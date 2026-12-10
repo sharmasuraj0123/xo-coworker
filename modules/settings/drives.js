@@ -17,8 +17,8 @@ const POLL_MS = 2000;
 const SESSION_MS = 6 * 60 * 1000;
 /** @type {Record<DriveKind, DriveMeta>} */
 const DRIVES = {
-  gdrive: { name: "Google Drive", provider: "Google", icon: "folder-shared" },
-  onedrive: { name: "OneDrive", provider: "Microsoft", icon: "cloud" },
+  gdrive: { name: "Google Drive", provider: "Google" },
+  onedrive: { name: "OneDrive", provider: "Microsoft" },
 };
 
 /** @param {DriveKind} kind @param {ConnectorOptions} options @returns {Connector} */
