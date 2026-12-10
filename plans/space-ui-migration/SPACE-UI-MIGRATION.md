@@ -1,6 +1,6 @@
 # Moving the Space UI into Cowork
 
-Each Space UI page, where it goes in Cowork and what it looks like there. This is Cowork-side work only: every endpoint it needs already exists in xo-space. This plan replaces the Dec 9 draft (`SPACE-UI-RETIREMENT.md`). Nothing has been built yet.
+Each Space UI page, where it goes in Cowork and what it looks like there. This is Cowork-side work only: every endpoint it needs already exists in xo-space. This plan replaces the Dec 9 draft (`SPACE-UI-RETIREMENT.md`). All eight steps are built on branch `xo/thread-c08876`, not yet merged or deployed. [Built](#built) lists where the real API differed from this plan.
 
 The mockups in `mockups/` were made from the real Cowork app in the dark theme at 1440 px, with each new page's markup injected into it, using the app's own classes and icons. The scripts that drew them are in `mockup-src/`. They are pictures only and aren't part of the app.
 
@@ -82,6 +82,21 @@ Each step ships on its own. Steps 2 to 7 don't depend on each other.
 6. Project settings › Sharing and Project.
 7. Settings › Usage: Sessions and Trends.
 8. Inbox. It goes last because it links to Connectors, Automations and Sharing.
+
+## Built
+
+All eight steps follow the decisions above. These are the places where the real API made the pages differ from the mockups:
+
+| Step | What differs, and why |
+|---|---|
+| 1 Plumbing | Writer key also covers `/api/schedules` writes and sharing's share, revoke and apply, since each runs a command or changes who reads a project. |
+| 2 Updates & server | "Up since" comes from the instance id; no uptime field exists. Fine health checks fold under "N more checks are fine". |
+| 3 Connectors | No key ending, no action counts on tiles (neither is returned). MagicPath set-up waits up to 11 min, as its two installs can. |
+| 4 Workspace, Secrets, Activity | Folder sizes and a folder picker are left out. A secret's preview is a fixed mask, not its last four characters. Activity has no per-runtime switch or "last read" time; runtimes that aren't installed are left out. Saving watcher settings sends the saved agent name back, since the route needs all four fields. |
+| 5 Command jobs | No "Weekdays" schedule: command jobs take fixed intervals or one time. Rows show the command line, not a description. |
+| 6 Sharing and Project | Spaces with access don't block removal (the removal check ignores them); local collaborators do, and can't be removed from this page yet. Recent activity is in memory on the server, so it empties on restart. No repository row when the API has none. |
+| 7 Usage | Records go back only as far as the runtimes' own files (3 Dec on this machine). No week-on-week cost change. Trends reuse Overview's runtime colours, which have four shades; a fifth runtime gets the chart's default. |
+| 8 Inbox | Hides `timeline` and `todos` items (about 112 of 120 here). Broken connectors are read when the page opens, not for the badge on load, because reading Composio starts a sweep. Rows use a plug icon, not app logos. Inbox joins a sidebar saved before it existed, under Home. |
 
 Once every step has shipped, the Space UI can be removed from xo-space. That is a separate task and isn't part of this plan.
 
