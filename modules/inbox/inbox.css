@@ -33,8 +33,10 @@
   background:color-mix(in srgb,var(--info) 16%,var(--fill-clear));color:var(--info)}
 .ib-tile svg{width:var(--ic);height:var(--ic)}
 .ib-n{min-width:0}
-.ib-n b{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;
+.ib-ttl{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
+a.ib-ttl{text-decoration:none}
+a.ib-ttl:hover{color:var(--ink-hi);text-decoration:underline;text-underline-offset:var(--s-1)}
 .ib-n small{display:block;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .ib-n small>span+span::before{content:"·";margin:0 var(--s-2);color:var(--ink-5)}

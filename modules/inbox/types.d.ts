@@ -32,6 +32,8 @@ export interface Entry {
   group: Group;
   action: Action | null;
   done: boolean;
+  /** Where it came from on the web (a GitHub issue, an app's page), or "": its title opens it. */
+  url: string;
 }
 
 /** What the connector reads gave; a read that failed is left out. */

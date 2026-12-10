@@ -46,6 +46,8 @@ test("a new issue starts a thread in its project with the GitHub panel's ask", (
   assert.deepEqual(e.action, { kind: "thread", project: "sample", ask: "Work on issue #12, “Login loops”: https://example.com/i/12" });
   assert.deepEqual(e.detail, ["GitHub", "sample"]);
   assert.equal(e.quote, "labels: bug");
+  assert.equal(e.url, "https://example.com/i/12", "its title opens the issue");
+  assert.equal(itemEntry(item({ url: "javascript:alert(1)" }), name).url, "", "only a web address opens");
 });
 
 test("an app's item is named by its app", () => {

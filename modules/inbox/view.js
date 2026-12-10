@@ -46,7 +46,8 @@ function rowHtml(e, s) {
   const end = s.view === "done" ? button("Remove", "remove", wait) : e.stored ? tick : "";
   const meta = [...e.detail, e.quote].filter(Boolean);
   return `<li class="ib-row" data-ib-id="${esc(e.id)}"><span class="ib-tile" aria-hidden="true">${xi(e.icon)}</span>` +
-    `<span class="ib-n"><b>${esc(e.title)}</b>` +
+    `<span class="ib-n">${e.url ? `<a class="ib-ttl" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer"`
+      + ` title="${esc(e.title)}">${esc(e.title)}</a>` : `<b class="ib-ttl">${esc(e.title)}</b>`}` +
     (meta.length ? `<small>${meta.map((d) => `<span>${esc(d)}</span>`).join("")}</small>` : "") + `</span>` +
     `<span class="ib-t">${esc(whenOf(e.at, s.now))}</span>` +
     `<span class="ib-a">${s.view === "open" && e.action ? actionHtml(e.action, wait) : ""}</span><span class="ib-e">${end}</span></li>`;

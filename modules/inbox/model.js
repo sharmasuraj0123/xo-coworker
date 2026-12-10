@@ -30,8 +30,11 @@ const firstLine = (text) => text.split("\n").map((line) => line.trim()).find(Boo
 /** @param {InboxItem} item @param {Group} group @param {Source} source @param {Action | null} action @param {string[]} detail */
 function entryOf(item, group, source, action, detail) {
   return { id: item.id, stored: true, at: toMs(item.ts), source, icon: ICON[source], title: item.title,
-    detail: detail.filter(Boolean), quote: firstLine(item.body), group, action, done: item.status === "done" };
+    detail: detail.filter(Boolean), quote: firstLine(item.body), group, action, done: item.status === "done", url: webUrl(item.url) };
 }
+
+/** Only a web address opens from a row. @param {string | null | undefined} url */
+const webUrl = (url) => (/^https?:\/\//i.test(url ?? "") ? String(url) : "");
 
 /** @param {InboxItem} item @returns {Action | null} */
 const opens = (item) => item.url ? { kind: "open", url: item.url } : null;
@@ -77,7 +80,7 @@ export function itemEntry(item, appName) {
 
 /** @param {string} id @param {Source} source @param {string} title @param {string[]} detail @param {string} quote @returns {Entry} */
 const reconnect = (id, source, title, detail, quote) => ({ id: `connector:${id}`, stored: false, at: NaN, source, icon: ICON[source],
-  title, detail, quote, group: "need", action: { kind: "reconnect" }, done: false });
+  title, detail, quote, group: "need", action: { kind: "reconnect" }, done: false, url: "" });
 
 /** A connector that was set up and now needs signing in again. @param {ConnectorReads} reads @returns {Entry[]} */
 export function brokenConnectors(reads) {
@@ -132,7 +135,7 @@ export function failingJobs({ jobs, runs }) {
     const said = ("reason" in last ? last.reason : "") || firstLine("output_tail" in last ? last.output_tail ?? "" : "");
     out.push({ id: `job:${job.id}`, stored: false, at: runAt(last), source: "automations", icon: ICON.automations,
       title: `${job.name} ${failedWords(streak)}`, detail: ["Automations", job.project_id ?? ""].filter(Boolean), quote: said ?? "",
-      group: streak > 1 ? "need" : "know", action: null, done: false });
+      group: streak > 1 ? "need" : "know", action: null, done: false, url: "" });
   }
   return out;
 }
