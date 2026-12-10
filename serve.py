@@ -80,6 +80,10 @@ WRITER_ROUTES = [
     # bringing in Claude Code's agents
     ("POST", re.compile(r"^/api/personas/import$")),
     ("POST", re.compile(r"^/api/coworker/updates/apply$")),
+    # changing or removing a secret, and removing a project from this Space
+    ("PATCH", re.compile(r"^/api/secrets/[^/]+$")),
+    ("DELETE", re.compile(r"^/api/secrets/[^/]+$")),
+    ("DELETE", re.compile(r"^/api/xo-projects/[^/]+$")),
     # installing, granting, updating and removing apps; an agent's curl may read the list, never change it
     ("POST", re.compile(r"^/api/apps/installs(?:/[^/]+/confirm)?$")),
     ("POST", re.compile(r"^/api/apps/[^/]+/(?:update|rollback|stop|start)$")),
@@ -89,6 +93,9 @@ WRITER_ROUTES = [
     ("*", re.compile(r"^/api/coworker/apps/[^/]+/.+$")),
 ]
 _WRITER = {"stamp": None, "key": None}
+
+# Space's reads outside /api that this UI makes: asked for under /api, sent on without it, GET only.
+SPACE_READS = {"/api/models/status", "/api/space/setup/status", "/api/space/server/status", "/api/xo/sessions.json"}
 
 
 def clean_path(path: str) -> str:
@@ -616,7 +623,7 @@ class Handler(SimpleHTTPRequestHandler):
             headers["Content-Length"] = str(len(body))
         p = self.path.split("?", 1)[0]
         forwarded = strip_token(self.path)
-        if method == "GET" and p == "/api/models/status":
+        if method == "GET" and p in SPACE_READS:
             forwarded = forwarded.removeprefix("/api")
         target = (_UP.path.rstrip("/") or "") + forwarded
         is_stream = "/stream" in p or (sign_in_route(method, p) and not p.endswith("/callback"))

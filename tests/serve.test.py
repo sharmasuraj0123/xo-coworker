@@ -203,6 +203,13 @@ class HostCheck(unittest.TestCase):
             ("GET", "/models/status?agent=opencode"), ("POST", "/api/models/status?agent=opencode"),
         ])
 
+    def test_space_reads_outside_api_map_only_get(self):
+        for path in ("/space/setup/status", "/space/server/status", "/xo/sessions.json?days=7"):
+            SEEN.clear()
+            self.assertEqual(ask("GET", "/api" + path, local())[0], 200)
+            self.assertEqual(ask("POST", "/api" + path, local())[0], 200)
+            self.assertEqual([(r["method"], r["path"]) for r in SEEN], [("GET", path), ("POST", "/api" + path)])
+
     def test_127_0_0_1_write_from_its_own_page(self):
         status, body = ask("POST", "/api/schedules", {
             **local("127.0.0.1"), "Origin": f"http://127.0.0.1:{PORT}", "Sec-Fetch-Site": "same-origin",
@@ -534,6 +541,17 @@ class WriterKey(unittest.TestCase):
         for method, path in SPACE_WRITER_ROUTES:
             self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
             self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+
+    def test_secret_edits_and_project_removal_carry_the_key_and_need_the_page(self):
+        for method, path in [("PATCH", "/api/secrets/GITHUB_PAT"), ("DELETE", "/api/secrets/GITHUB_PAT"),
+                             ("DELETE", "/api/xo-projects/demo")]:
+            self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+            SEEN.clear()
+            self.assertEqual(ask(method, path, local(), b"{}")[0], 403, f"an agent's curl: {method} {path}")
+            self.assertEqual(SEEN, [], path)
+        self.assertEqual(ask("GET", "/api/secrets", self.page())[0], 200)
+        self.assertIsNone(self.writer())
 
     def test_only_applying_an_update_carries_the_key(self):
         for path in ("status", "runs/latest"):
