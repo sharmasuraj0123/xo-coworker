@@ -70,10 +70,11 @@
 .cs-mrow .iq-n{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans)}
 .cs-md{font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-3);text-wrap:pretty}
 .cs-mrow .iq-ck{align-self:center}
-/* a segmented choice (thinking, runtime, routing): an 8 px track, its 6 px segments 2 px in (8 − 2) */
-.iq-route{display:flex;gap:2px;margin:0 4px;padding:4px;border-radius:var(--r);background:var(--fill-2)}
+/* a segmented choice (thinking, runtime, routing): a row-high track in the rows' column, its segments concentric inside it */
+.iq-route{--nest-r:var(--r-pop-row);--nest-in:calc((var(--menu-row) - var(--h-sm)) / 2);display:flex;gap:2px;
+  padding:var(--nest-in);border-radius:var(--nest-r);background:var(--fill-2)}
 /* each choice is at least as wide as its mark and name, so a long one never spills into the next */
-.iq-route button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:var(--h-sm);padding:0 6px;border-radius:calc(var(--r) - 4px);color:var(--ink-3);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);white-space:nowrap}
+.iq-route button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:var(--h-sm);padding:0 6px;border-radius:calc(var(--nest-r) - var(--nest-in));color:var(--ink-3);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);white-space:nowrap}
 .iq-route button:hover:not([aria-checked="true"]):not([aria-disabled="true"]){color:var(--ink);background:var(--hover-fill)}
 .iq-route button[aria-checked="true"]{background:var(--float);color:var(--ink);box-shadow:0 0 0 1px var(--line-soft),0 1px 2px rgb(0 0 0 / calc(.18 * var(--sha)))}
 .iq-route button[aria-disabled="true"]{color:var(--ink-5);cursor:default}
@@ -144,7 +145,6 @@
 .iq-mv-acts .iq-rl{flex:1 0 100%;margin:0;padding:0 var(--s-1) var(--s-1);display:flex;align-items:center;gap:var(--s-2)}
 .iq-pop.is-sheet{left:0;right:0;bottom:0;top:auto;width:auto;border-radius:var(--r-2xl) var(--r-2xl) 0 0;padding:15px 15px max(22px,env(safe-area-inset-bottom));transform-origin:50% 100%;animation:sheet-up var(--d-sheet) var(--ease)}
 .iq-pop.is-sheet .iq-row{height:var(--h-hit)}
-.iq-pop.is-sheet .iq-route{margin:0}
 .iq-pop.is-sheet .iq-route button{flex:1 1 auto;height:var(--h-lg);padding:0 6px}
 
 @keyframes float-in{from{opacity:0;transform:translateY(4px) scale(.98)}}
