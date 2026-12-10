@@ -66,7 +66,10 @@
 .us-row:hover,.us-row.is-open{background:var(--hover-fill)}
 .us-tog{display:inline-flex;align-items:center;gap:var(--s-2);color:inherit;font:inherit}
 .us-tog svg{color:var(--ink-3)}
-.us-model{display:inline-flex;align-items:center;gap:var(--s-2)}
+.us-model{display:inline-flex;align-items:center;gap:var(--s-2);max-width:100%}
+/* Long project and model names are cut so the table fits Settings; what still overflows scrolls in its own box. */
+.us-scroll{overflow-x:auto;container-type:inline-size}
+.us-cut{display:inline-block;max-width:calc(5 * var(--h-ctl));overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .us-open>td{padding:0 var(--s-3) var(--s-3);white-space:normal}
 .us-detail{
   --c:var(--accent-fill); display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(6 * var(--h-ctl)),1fr)); gap:var(--s-5);
@@ -82,6 +85,7 @@
 .us-bl{overflow:hidden;color:var(--ink-2);text-overflow:ellipsis;white-space:nowrap}
 .us-trend-head{display:flex;margin-block-end:var(--s-4)}
 .us-board .us-chart + .us-chart{padding-top:var(--s-4);border-top:var(--hair) solid var(--line-soft)}
-@media (max-width:760px){
+/* Duration, turns and sub-agents are in each row's detail too, so a Settings-wide table leaves them there. */
+@container (max-width:860px){
   .us-table .us-wide{display:none}
 }

@@ -76,7 +76,8 @@ function rowHtml(report, s, st, now) {
   return `<tr class="us-row${open ? " is-open" : ""}" data-us-row="${esc(s.key)}">`
     + `<td><button type="button" class="us-tog" aria-expanded="${open}">${open ? ICON.chevron : ICON.right}`
     + `${esc(`${dayOf(ms, now)} ${clock(ms)}`)}</button></td>`
-    + `<td>${esc(s.project)}</td><td><span class="us-model">${mark}${esc(model)}</span></td>`
+    + `<td><span class="us-cut" title="${esc(s.project)}">${esc(s.project)}</span></td>`
+    + `<td><span class="us-model">${mark}<span class="us-cut">${esc(model)}</span></span></td>`
     + `<td class="us-num us-wide">${esc(elapsed(s.duration_sec))}</td><td class="us-num">${esc(tokenWords(s.tokens))}</td>`
     + `<td class="us-num">${esc(costWords(s.cost, s.cost_known))}</td><td class="us-num us-wide">${s.turns}</td>`
     + `<td class="us-num us-wide">${s.subagents.length}</td></tr>${open ? detailHtml(report, s, st) : ""}`;
@@ -102,9 +103,10 @@ function sessionsTabHtml(report, st, days, now) {
   }
   const more = rows.length > shown.length ? ` <button type="button" class="btn" data-us-more>Show more</button>` : "";
   return sumsHtml(rows, days) + find
-    + `<table class="us-table"><thead><tr>${th("Started")}${th("Project")}${th("Model")}${th("Duration", true, true)}`
+    + `<div class="us-scroll"><table class="us-table"><thead><tr>`
+    + `${th("Started")}${th("Project")}${th("Model")}${th("Duration", true, true)}`
     + `${th("Tokens", true)}${th("Cost", true)}${th("Turns", true, true)}${th("Sub-agents", true, true)}</tr></thead>`
-    + `<tbody>${shown.map((s) => rowHtml(report, s, st, now)).join("")}</tbody></table>`
+    + `<tbody>${shown.map((s) => rowHtml(report, s, st, now)).join("")}</tbody></table></div>`
     + `<p class="set-note" role="status">Showing ${shown.length} of ${rows.length}. Open a row to see where its tokens went.${more}</p>`;
 }
 
