@@ -570,6 +570,19 @@ class WriterKey(unittest.TestCase):
             self.assertEqual(ask(method, path, local(), b"{}" if method != "GET" else None)[0], 200, path)
             self.assertIsNone(self.writer(), f"{method} {path}")
 
+    def test_sharing_writes_need_the_page(self):
+        for path in ("/api/xo-projects/demo/share", "/api/xo-projects/demo/revoke", "/api/xo-projects/demo/apply"):
+            self.assertEqual(ask("POST", path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, path)
+            SEEN.clear()
+            self.assertEqual(ask("POST", path, local(), b"{}")[0], 403, f"an agent's curl: {path}")
+            self.assertEqual(SEEN, [], path)
+        for method, path in [("GET", "/api/project-sharing/status"), ("POST", "/api/project-sharing/check"),
+                             ("GET", "/api/xo-projects/demo/members"), ("GET", "/api/xo-projects/demo/commits?limit=20"),
+                             ("GET", "/api/xo-projects/demo/removal")]:
+            self.assertEqual(ask(method, path, local(), b"{}" if method != "GET" else None)[0], 200, path)
+            self.assertIsNone(self.writer(), f"{method} {path}")
+
     def test_only_applying_an_update_carries_the_key(self):
         for path in ("status", "runs/latest"):
             self.assertEqual(ask("GET", "/api/coworker/updates/" + path, self.page())[0], 200)

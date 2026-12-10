@@ -84,6 +84,8 @@ WRITER_ROUTES = [
     ("PATCH", re.compile(r"^/api/secrets/[^/]+$")),
     ("DELETE", re.compile(r"^/api/secrets/[^/]+$")),
     ("DELETE", re.compile(r"^/api/xo-projects/[^/]+$")),
+    # sharing a project with another Space, revoking it, and applying the commits it sent
+    ("POST", re.compile(r"^/api/xo-projects/[^/]+/(?:share|revoke|apply)$")),
     # making, changing, running and removing a scheduled job, which can be a shell command; the time zone is a setting
     ("POST", re.compile(r"^/api/schedules$")),
     ("PUT", re.compile(r"^/api/schedules/(?!time-zone$)[^/]+$")),
