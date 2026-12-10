@@ -5,7 +5,9 @@ import { requireHtml } from "../../core/platform/dom.js";
 import { ApiError } from "../../core/platform/http.js";
 import { clockWords } from "../../core/platform/time.js";
 import { esc } from "../../core/platform/util.js";
+import { plural } from "../../core/platform/words.js";
 import { xi } from "../../core/ui/icons/icon.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
 
 /** @import { ModuleContext } from "../../core/kernel/types.d.ts" */
@@ -29,6 +31,9 @@ const MARKS = {
   FAIL: ["bad", "x-circle", "Failing"],
   ERROR: ["bad", "x-circle", "Couldn’t run"],
 };
+
+/** The checks that need a look, in this order; the fine ones fold away below them. */
+const NEEDS_LOOK = ["FAIL", "WARN", "ERROR"];
 
 /** @param {DoctorLevel | ""} level */
 function mark(level) {
@@ -80,17 +85,25 @@ export function mountHealth(root, scope) {
     const [title, text] = summary();
     const run = `<button type="button" class="btn" data-health="run" aria-busy="${checking}" aria-disabled="${busy}">Run checks</button>`;
     const checks = report?.checks ?? [];
-    const rows = checks.flatMap((check) => [
+    /** @param {DoctorCheck} check */
+    const rowsOf = (check) => [
       row(`check:${check.id}`, check.level, NAMES[check.id] ?? check.id, describe(check)),
       ...check.findings.filter(movable).map((finding) => row(`leftover:${finding.subject}`, finding.level, headline(finding),
         finding.consequence || finding.observed,
         `<button type="button" class="btn" data-move="${esc(finding.subject)}" aria-busy="${moving === finding.subject}"
           aria-disabled="${busy}">Move aside</button>`)),
-    ]);
+    ].join("");
+    const look = NEEDS_LOOK.flatMap((level) => checks.filter((check) => check.level === level)).map(rowsOf).join("");
+    const fine = checks.filter((check) => check.level === "OK");
+    const open = root.querySelector('[data-key="fine"]')?.hasAttribute("open") ? " open" : "";
+    const folded = `${fine.length}${look ? " more" : ""} ${plural(fine.length, "check is", "checks are")} fine`;
+    const fold = fine.length === 0 ? "" : `<details class="set-fold" data-key="fine"${open}>
+      <summary class="set-row set-check">${mark("OK")}<div class="set-l"><b>${folded}</b></div>
+        <span class="set-chev">${ICON.chevron}</span></summary>${fine.map(rowsOf).join("")}</details>`;
     const footer = note || (checks.some((check) => check.findings.some(movable))
       ? "Move aside puts the files in a dated folder instead of deleting them." : "");
     redraw(root, `<h3>Health checks</h3>
-      ${row("summary", checking || !report ? "" : report.level, title, text, run)}${rows.join("")}
+      ${row("summary", checking || !report ? "" : report.level, title, text, run)}${look}${fold}
       ${error ? `<div class="set-err" role="alert">${esc(error)}</div>` : ""}
       <p class="set-note" role="status">${esc(footer)}</p>`);
   }

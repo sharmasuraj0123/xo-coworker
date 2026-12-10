@@ -1,4 +1,4 @@
-// Settings › Health checks run only on request, draw one row per check, and move a leftover aside before checking again.
+// Health checks run on request, list the checks that need a look first, fold the fine ones and move a leftover aside.
 import assert from "node:assert/strict";
 import { createScope } from "../../../core/kernel/scope.js";
 import { deferred, dom, settle } from "../../../tests/lib/dom.mjs";
@@ -19,6 +19,8 @@ const report = (runtime = [leftover, recent]) => ({
     { id: "read", level: "OK", findings: [{ ...leftover, id: "read.recent", level: "OK", subject: "a.json", action: undefined }] },
     { id: "runtime", level: runtime.length ? "WARN" : "OK", findings: runtime },
     { id: "relay", level: "ERROR", findings: [], error: "OSError: no route" },
+    { id: "disk", level: "FAIL", findings: [{ ...leftover, id: "disk.low_space", level: "FAIL", subject: "state root",
+      title: "The disk holding the state folder is nearly full", action: undefined }] },
   ],
   coverage: { complete: true },
 });
@@ -38,16 +40,19 @@ async function setup() {
   };
   const scope = createScope();
   scope.effect(() => mountHealth(root, scope).dispose);
-  const rows = () => [...root.querySelectorAll(".set-check")].map((row) => [
+  /** @param {Element} box */
+  const rowsIn = (box) => [...box.children].filter((row) => row.matches("div.set-check")).map((row) => [
     row.querySelector(".set-mark").getAttribute("aria-label"), row.querySelector("b").textContent, row.querySelector(".set-l span").textContent,
   ]);
+  const rows = () => rowsIn(root);
+  const fold = () => root.querySelector("details");
   async function click(selector) {
     const button = root.querySelector(selector);
     button.focus();
     button.click();
     await settle();
   }
-  return { root, calls, next, scope, rows, click, document };
+  return { root, calls, next, scope, rows, rowsIn, fold, click, document };
 }
 
 {
@@ -57,19 +62,25 @@ async function setup() {
   await s.click('[data-health="run"]');
   assert.deepEqual(s.calls.map(([method, path]) => `${method} ${path}`), ["GET /api/doctor"]);
   const rows = s.rows();
-  assert.equal(rows[0][1], "2 of 4 fine, 2 to look at");
+  assert.equal(rows[0][1], "2 of 5 fine, 3 to look at");
   assert.match(rows[0][2], /^Checked \S/);
   assert.deepEqual(rows.slice(1), [
-    ["Fine", "Folders", "No problems found."],
-    ["Fine", "Saved files", "No problems found."],
+    ["Failing", "Disk", "The disk holding the state folder is nearly full"],
     ["To look at", "Old runtime files", "Runtime data that no project uses · 1 more"],
     ["To look at", "Runtime data that no project uses", "It takes 1.2 MB and is never read."],
     ["Couldn’t run", "Sharing", "This check couldn’t run: OSError: no route"],
+  ], "the checks that need a look come first, each leftover under its check");
+  assert.equal(s.fold().querySelector("summary").textContent.trim(), "2 more checks are fine");
+  assert.equal(s.fold().hasAttribute("open"), false, "the fine checks start folded");
+  assert.deepEqual(s.rowsIn(s.fold()), [
+    ["Fine", "Folders", "No problems found."],
+    ["Fine", "Saved files", "No problems found."],
   ]);
   assert.deepEqual([...s.root.querySelectorAll("[data-move]")].map((b) => b.getAttribute("data-move")), ["k1"],
     "only a leftover that offers the action can be moved");
   assert.match(s.root.textContent, /dated folder instead of deleting/);
 
+  s.fold().setAttribute("open", "");
   s.next.report = () => Response.json(report([recent]));
   await s.click('[data-move="k1"]');
   const [method, path, body] = s.calls[1];
@@ -78,6 +89,7 @@ async function setup() {
   assert.equal(s.calls[2][1], "/api/doctor", "the checks run again after a move");
   assert.equal(s.root.querySelector("[data-move]"), null);
   assert.match(s.root.textContent, /Moved to ~\/state\/quarantine\/k1-1/);
+  assert.equal(s.fold().hasAttribute("open"), true, "an open fold stays open when the checks are drawn again");
   assert.ok(s.document.activeElement === s.root.querySelector('[data-health="run"]'), "focus stays on the page");
   s.scope.dispose();
 }
