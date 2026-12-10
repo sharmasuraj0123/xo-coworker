@@ -91,6 +91,8 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
     const s = session(sid);
     if (!s) return [{ key: "chat-gone", html: `<p class="m-note">This chat isn't here any more.</p>` }];
     const h = C.hist.get(sid) || {};
+    // its first read: its answers wait for its prompts, or an answer shows alone and drops when its question arrives
+    if (h.loading && !h.loaded && !C.local.get(sid)?.length) return [{ key: "chat-load", html: `<p class="m-note">Reading the chat…</p>` }];
     const items = [];
     const mine = [...(h.user || [])];
     // your prompts sent from this tab and not in its history yet; the CLI writes those sent into one turn as one message
