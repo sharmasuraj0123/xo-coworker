@@ -4,7 +4,7 @@
 @import url("../../css/flavours.css");
 @import url("../../css/flavour-swatches.css");
 @import url("./inverse-surfaces.css") layer(tokens);
-@import url("./account-id.css") layer(components);
+@import url("./account-id.css");
 
 @layer reset{
 *{box-sizing:border-box;margin:0;padding:0}
