@@ -39,7 +39,7 @@ const pop = /** @type {HTMLElement} */ (document.getElementById("iq-pop")), anch
 const picker = createIntel({ world, PROJ: String, record: (_s, r) => records.push(r), onChange() {} });
 
 // a thread with no setting of its own follows its project's
-assert.deepEqual(permOf(world, "t:one"), { kind: "thread", own: null, project: "auto_xo", on: "auto_xo" });
+assert.deepEqual(permOf(world, "t:one"), { kind: "thread", own: null, project: "auto_xo", on: "auto_xo", agent: "codex", offers: null });
 assert.equal(permOf(world, "ws"), null, "the Workspace has no permission mode");
 await picker.open("t:one", anchor);
 await flush();
