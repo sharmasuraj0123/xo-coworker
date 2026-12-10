@@ -5,6 +5,7 @@ import { esc } from "../../core/platform/util.js";
 import { untilWords } from "../../core/services/runtimes.js";
 import { ownReply } from "../../core/services/world/conversation.js";
 import { ICON, XO } from "../../core/ui/icons/names.js";
+import { LOADING_SPINNER } from "../../core/ui/icons/icon.js";
 import { renderMarkdown } from "../../core/ui/markdown/markdown.js";
 import { mediaHtml } from "../../core/services/media/render.js";
 import { fromAttachment } from "../../core/services/media/items.js";
@@ -192,7 +193,7 @@ export function createMessageItems({
       } else if (m.who === "system") {
         html = `<div class="ev ev-sys" title="${esc(m.text)}"><span class="ev-ic">${ICON.router}</span><span class="ev-t">${esc(m.text)}</span><time>${clock(m.at)}</time></div>`;
       } else if (m.who === "note") {
-        html = m.load ? `<div class="m-load" role="status"><i class="spin is-load" aria-hidden="true"></i><span class="sr-only">${esc(m.load)}</span></div>` : `<p class="m-note">${esc(m.text)}</p>`;
+        html = m.load ? `<div class="m-load" role="status">${LOADING_SPINNER}<span class="sr-only">${esc(m.load)}</span></div>` : `<p class="m-note">${esc(m.text)}</p>`;
       } else if (m.who === "start") {
         html = startHtml(/** @type {string} */ (m.pid));
       } else if (m.who === "hist") {

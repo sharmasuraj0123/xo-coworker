@@ -2,12 +2,13 @@
 
 import { esc } from "../../core/platform/index.js";
 import { rtName, rtMark } from "../../core/services/runtimes.js";
+import { LOADING_SPINNER } from "../../core/ui/icons/icon.js";
 import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
 
 /** @import { PsCoordinator, PsThreads, PsNote } from "./project-settings-types.js" */
 
 const PREF_MAX = 2000;
-const READING = `<div class="m-load" role="status"><i class="spin is-load" aria-hidden="true"></i>` +
+const READING = `<div class="m-load" role="status">${LOADING_SPINNER}` +
   `<span class="sr-only">Reading…</span></div>`;
 const PREF_EXAMPLE = "Refactors and tests on Codex, UI work on Claude Code.";
 

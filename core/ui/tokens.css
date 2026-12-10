@@ -161,7 +161,8 @@
   --h-touch:36px; --h-hit:44px; --tile-sm:28px; --tile:32px; --tile-lg:36px; --tile-xl:44px;
   --mark-sm:var(--s-3);
   /* Icons use the standard size, with smaller metadata and larger phone-bar sizes. */
-  --mask-working:url(/core/ui/icons/source/xo/e-state-marks/state-working.svg) center/contain no-repeat; --mask-load:url(/core/ui/icons/source/xo/n-people-status-and-time/spinner.svg) center/contain no-repeat; --mask-needs:url(/core/ui/icons/source/xo/e-state-marks/state-needs-you.svg) center/contain no-repeat;
+  --mask-working:url(/core/ui/icons/source/xo/e-state-marks/state-working.svg) center/contain no-repeat; --mask-needs:url(/core/ui/icons/source/xo/e-state-marks/state-needs-you.svg) center/contain no-repeat;
+  --mask-done:url(/core/ui/icons/source/xo/e-state-marks/state-done.svg) center/contain no-repeat; --mask-failed:url(/core/ui/icons/source/xo/e-state-marks/state-failed.svg) center/contain no-repeat;
   --mask-dot:url(/core/ui/icons/source/xo/d-things-and-kinds/step-dot.svg) center/480% no-repeat; --mask-stop:url(/core/ui/icons/source/xo/c-actions/stop.svg) center/200% no-repeat;
   --mask-warn:url(/core/ui/icons/source/xo/d-things-and-kinds/warning.svg) center/contain no-repeat; --mask-next:url(/core/ui/icons/source/xo/b-arrows-and-chevrons/arrow-right.svg) center/contain no-repeat;
   --ic-xs:12px; --ic-sm:14px; --ic-base:16px; --ic:var(--ic-base); --ic-lg:20px;

@@ -4,7 +4,7 @@ import { esc } from "../../core/platform/util.js";
 import { busyAttrs } from "../../core/platform/pending.js";
 import { DAY_MS, formatDate, startOfDay } from "../../core/platform/time.js";
 import { rtMark } from "../../core/services/runtimes.js";
-import { xi } from "../../core/ui/icons/icon.js";
+import { LOADING_SPINNER, xi } from "../../core/ui/icons/icon.js";
 import { renderMarkdown } from "../../core/ui/markdown/markdown.js";
 import { titleOf } from "./agent-file.js";
 import { runsOnWords } from "./agent-views.js";
@@ -127,7 +127,7 @@ export function detailHtml(a, s) {
 
 /** @param {ReportState} r */
 const reportBody = (r) => r.failed ? `<p class="au-none">Couldn't read its report.</p>`
-  : r.text === null ? `<div class="au-loading" role="status"><i class="spin is-load" aria-hidden="true"></i>` +
+  : r.text === null ? `<div class="au-loading" role="status">${LOADING_SPINNER}` +
     `<span class="sr-only">Reading its report</span></div>`
   : r.text.trim() ? `<div class="prose au-report">${renderMarkdown(r.text)}</div>` : `<p class="au-none">This run left no report.</p>`;
 
