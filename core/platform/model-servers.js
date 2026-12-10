@@ -57,5 +57,5 @@ export function modelServersOf(runtime) {
 export const modelStatus = (runtime, signal) =>
   requestChecked("/models/status", isStatus, { query: { agent: runtime }, signal, timeout: STATUS_READ });
 
-/** A status row's model id as the runtime's own list names it: without the leading `<runtime>/`. @param {string} runtime @param {string} id */
+/** A status row's model id without its leading `<runtime>/`. @param {string} runtime @param {string} id */
 export const nativeModel = (runtime, id) => id.startsWith(`${runtime}/`) ? id.slice(runtime.length + 1) : id;

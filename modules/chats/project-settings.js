@@ -140,7 +140,6 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     runtime: (id) => void saving("rt", async () => { await writes.setRuntime(M.session(), id); readModels(); }),
     policy: putPolicy,
   });
-
   /** @param {string} project @param {PsPage} [page] */
   function open(project, page = "coord", from = document.activeElement) {
     if (scope.signal.aborted) return;

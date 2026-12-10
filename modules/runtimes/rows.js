@@ -211,7 +211,8 @@ function meterHtml(w) {
 
 /** A runtime's row: state, next step, menu, sign-in or job, usage and remote control. @param {Runtime} rt @param {RowParts} o */
 export function rowHtml(rt, o = {}) {
-  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "", modelServers = false, now = Date.now() } = o;
+  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "" } = o;
+  const { modelServers = false, now = Date.now() } = o;
   const v = rowView(rt, { flow, job, settling, now }), n = rt.name, name = rtName(n), h = rt.health || {};
   const ver = rt.lifecycle?.version || h.cli_version || rt.cli?.version || null;
   const settled = v.key === "in" || v.key === "legacy", hl = healthOf(rt, now);

@@ -6,9 +6,7 @@ import { rtName } from "../../core/services/runtimes.js";
 
 /** @typedef {import("./intel-types").IntelModel} PickerModel */
 
-/** A runtime's models for the picker. For a runtime that uses model servers, its saved servers' models carry their
- * live status: one that can't run now shows why, and one the runtime didn't list still shows, unavailable.
- * @param {string} runtime @param {AbortSignal} [signal] @returns {Promise<PickerModel[]>} */
+/** @param {string} runtime @param {AbortSignal} [signal] @returns {Promise<PickerModel[]>} model-server models carry live status */
 export async function readRuntimeModels(runtime, signal) {
   const catalog = api.models(runtime, { signal });
   const status = learnModelServers(runtime, signal).then((uses) => uses ? modelStatus(runtime, signal) : null);

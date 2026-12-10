@@ -1,6 +1,6 @@
 // @ts-check
-// Which runtimes use local model servers. xo-space says so itself: a runtime without its `model_servers`
-// capability answers 404 `no_model_servers`; one with it lists its servers. No runtime is named here.
+
+// Which runtimes use model servers: xo-space answers 404 `no_model_servers` for one without the capability.
 import { ApiError } from "../platform/http.js";
 import { modelServersOf } from "../platform/model-servers.js";
 
@@ -12,8 +12,7 @@ const asking = new Map();
 /** Whether a runtime uses model servers: true, false, or undefined while nobody has asked yet. @param {string} runtime */
 export const usesModelServers = (runtime) => known.get(runtime);
 
-/** Ask once per runtime; later calls get the same answer. Undefined when xo-space didn't say (try again later).
- * @param {string} runtime @param {AbortSignal} [signal] @returns {Promise<boolean | undefined>} */
+/** Ask once per runtime. @param {string} runtime @param {AbortSignal} [signal] @returns {Promise<boolean | undefined>} unsure: undefined */
 export function learnModelServers(runtime, signal) {
   if (known.has(runtime)) return Promise.resolve(known.get(runtime));
   let ask = asking.get(runtime);

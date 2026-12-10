@@ -24,8 +24,7 @@ function nameFor(checked, saved) {
 /** @param {unknown} e */
 const message = (e) => e instanceof Error ? e.message : "XO could not read the model servers.";
 
-/** A runtime's model servers page; the runtime is the one whose row opened it.
- * @param {{host: Element, runtime: string, back: () => void, announce: (words: string) => void, changed: () => void, signal: AbortSignal}} deps */
+/** A runtime's model servers page. @param {import("./model-server-view-types").ModelServersDeps} deps */
 export function mountModelServers({ host, runtime, back, announce, changed, signal }) {
   const view = createScope();
   const modelServers = modelServersOf(runtime), runtimeName = rtName(runtime);

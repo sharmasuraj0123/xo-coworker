@@ -85,10 +85,10 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const f = feature(st.rt, "effort");
     return f && f.support !== "unsupported" ? f.values || [] : [];
   }
-  /** A runtime's models changed (its model servers): read them again, now if the setup shows them. @param {string} runtime */
-  function refreshModels(runtime) {
-    invalidate(runtime);
-    if (C.pop.open && setup().agent === runtime) { renderSetup(); void ensureModels(runtime); }
+  /** A runtime's models changed (its model servers): read them again, now if the setup shows them. @param {string} agent */
+  function refreshModels(agent) {
+    invalidate(agent);
+    if (C.pop.open && setup().agent === agent) { renderSetup(); void ensureModels(agent); }
   }
 
   /** @param {Model} m */
