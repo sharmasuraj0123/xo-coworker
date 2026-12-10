@@ -2,7 +2,7 @@
 import { esc, space } from "../../core/platform/index.js";
 import { read, write } from "../../core/platform/storage.js";
 import { PHONE } from "../../core/platform/viewport.js";
-import { api } from "../../core/platform/api.js";
+import { readRuntimeModels } from "./runtime-models.js";
 import { xi } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
@@ -26,8 +26,36 @@ const MODE_ORDER = Object.keys(MODE_WORDS);
 const PREFS = "cv-chat-prefs";
 export const store = { get: () => read(PREFS, JSON.parse, {}), set: (/** @type {Record<string, string | null>} */ v) => write(PREFS, JSON.stringify(v)) };
 
+/** @param {SetupState} C @param {() => void} updated */
+function setupCatalog(C, updated) {
+  let openCodeRevision = 0;
+  /** @param {string | null} agent */
+  async function ensureModels(agent, { again = false } = {}) {
+    if (!agent) return;
+    if (again && C.failed.has(agent)) { C.failed.delete(agent); C.models.delete(agent); }
+    if (C.models.has(agent)) return;
+    C.models.set(agent, []);
+    const revision = openCodeRevision;
+    const current = () => agent !== "opencode" || revision === openCodeRevision;
+    try {
+      const models = await readRuntimeModels(agent);
+      if (!current()) return;
+      C.models.set(agent, models);
+      C.read.add(agent);
+    } catch (err) { if (current()) C.failed.set(agent, (/** @type {Error} */ (err)).message || "no answer"); }
+    updated();
+  }
+  return { ensureModels, invalidateOpenCode() {
+    openCodeRevision++;
+    C.models.delete("opencode");
+    C.read.delete("opencode");
+    C.failed.delete("opencode");
+  } };
+}
+
 /** @param {SetupState} C @param {SetupDependencies} deps */
 export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
+  const { ensureModels, invalidateOpenCode } = setupCatalog(C, () => { renderSetup(); schedule(); });
   /** The modes a runtime offers (never "bypass": plain chat refuses it). @param {Runtime | null} rt */
   const modesOf = (rt) => ((feature(rt, "permissions.mode") || {}).values || []).filter((m) => m !== "bypass");
   function setup() {
@@ -37,14 +65,14 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const modes = modesOf(rt);
     const mode = modes.includes(/** @type {string} */ (p.mode)) ? p.mode : modes.includes("auto") ? "auto" : modes[0] || null;
     let model = p.model || null, gone = null, unsure = null;
-    if (model && !(C.read.has(agent) && offered(agent).some((m) => m.id === model))) {
+    if (model && !(C.read.has(agent) && offered(agent).some((m) => m.id === model && !m.unavailable))) {
       if (C.read.has(agent)) gone = model; else unsure = { model, failed: C.failed.has(agent) };
       model = null;
     }
     return { rt, agent, model, gone, unsure, effort: p.effort || null, mode, modes };
   }
   /** @param {string | null} agent */
-  const offered = (agent) => (C.models.get(agent) || []).filter((m) => !m.is_default && (m.family_default || !m.family));
+  const offered = (agent) => (C.models.get(agent) || []).filter((m) => m.unavailable || !m.is_default && (m.family_default || !m.family));
   /** The efforts for a model (or the agent's default model): its own list, else the runtime's (§2.7). @param {ReturnType<typeof setup>} st */
   function effortsFor(st) {
     const list = C.models.get(st.agent) || [];
@@ -54,14 +82,9 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const f = feature(st.rt, "effort");
     return f && f.support !== "unsupported" ? f.values || [] : [];
   }
-  /** @param {string | null} agent */
-  async function ensureModels(agent, { again = false } = {}) {
-    if (!agent) return;
-    if (again && C.failed.has(agent)) { C.failed.delete(agent); C.models.delete(agent); }
-    if (C.models.has(agent)) return;
-    C.models.set(agent, []);
-    try { C.models.set(agent, (await api.models(agent)).models || []); C.read.add(agent); } catch (err) { C.failed.set(agent, (/** @type {Error} */ (err)).message || "no answer"); /* the agent's default only, said so */ }
-    renderSetup(); schedule();
+  function refreshOpenCode() {
+    invalidateOpenCode();
+    if (C.pop.open && setup().agent === "opencode") { renderSetup(); void ensureModels("opencode"); }
   }
 
   /** @param {Model} m */
@@ -99,7 +122,10 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const effort = efforts.includes(/** @type {string} */ (st.effort)) ? st.effort : null;
     const modes = st.modes;
     /** @param {string} attr @param {string} id @param {string} name @param {string} desc @param {boolean} on @param {boolean} first */
-    const row = (attr, id, name, desc, on, first) => `<div class="iq-row${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, first)} ${attr}="${esc(id)}"${desc ? ` title="${esc(desc)}"` : ""}><span class="iq-n">${esc(name)}</span>${desc ? `<span class="iq-tr">${esc(desc)}</span>` : ""}${CHECK}</div>`;
+    const row = (attr, id, name, desc, on, first, disabled = false) =>
+      `<div class="iq-row${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, first)} ${attr}="${esc(id)}"` +
+      `${disabled ? ' aria-disabled="true" data-model-unavailable' : ""}${desc ? ` title="${esc(desc)}"` : ""}>` +
+      `<span class="iq-n">${esc(name)}</span>${desc ? `<span class="iq-tr">${esc(desc)}</span>` : ""}${CHECK}</div>`;
     const agents = rts.length > 1 ? `<div class="iq-sec"><p class="iq-lab" id="cs-agent-l">Agent</p><div class="iq-opts" role="radiogroup" aria-labelledby="cs-agent-l">${rts.map((r, i) => {
       const on = r.name === st.agent;
       return `<button type="button" class="iq-opt${on ? " is-sel" : ""}" role="radio" aria-checked="${on}"${rovingTab(on, i === 0 && !rts.some((x) => x.name === st.agent))} data-cs-agent="${esc(r.name)}"><span class="iq-mk">${rtMark(r.name) || ""}</span><span class="iq-n">${esc(rtName(r.name))}</span>${CHECK}</button>`;
@@ -110,8 +136,8 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
       : st.unsure ? `Checking that “${esc(st.unsure.model)}” is still offered… until then a new chat uses its default.` : "";
     const models = `<div class="iq-sec"><p class="iq-lab" id="cs-model-l">Model</p><div class="iq-list" role="radiogroup" aria-labelledby="cs-model-l">` +
       (defaultChoice ? "" : row("data-cs-model", "", defaultName, def ? modelDesc(def) : "Model not reported", !st.model, false)) +
-      choices.map((m) => row("data-cs-model", m.id, m.name ?? m.id, modelDesc(m),
-        m.id === st.model || (!st.model && m === defaultChoice), false)).join("") +
+      choices.map((m) => row("data-cs-model", m.id, m.name ?? m.id, m.unavailable || modelDesc(m),
+        m.id === st.model || (!st.model && m === defaultChoice), false, !!m.unavailable)).join("") +
       `</div>${why ? `<p class="iq-rl" role="status">${why}</p>` : ""}</div>`;
     const thinking = efforts.length ? `<div class="iq-sec"><p class="iq-lab" id="cs-e-l">Thinking</p><div class="iq-route iq-depth" role="radiogroup" aria-labelledby="cs-e-l">${efforts.map((e, i) =>
       `<button type="button" role="radio" aria-checked="${e === effort}"${rovingTab(e === effort, i === 0 && !effort)} data-cs-effort="${esc(e)}">${esc(EFFORT_WORD[e] || e)}</button>`).join("")}</div><p class="iq-rl">${esc(effort ? EFFORT_HINT[effort] || "" : "The model's own default until you pick one.")}</p></div>` : "";
@@ -164,6 +190,7 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
   function closeSetup() { C.pop.open = false; const pop = /** @type {HTMLElement} */ (document.getElementById("cs-pop")); pop.hidden = true; C.pop.anchor?.setAttribute("aria-expanded", "false"); C.pop.anchor?.focus?.({ preventScroll: true }); }
   /** @param {string} k @param {string | null} v */
   const setPref = (k, v) => {
+    if (k === "model" && v && offered(setup().agent).some((m) => m.id === v && m.unavailable)) return;
     C.prefs = { ...C.prefs, [k]: v || null };
     // another agent has its own models, efforts and modes: read them, and start from its defaults
     if (k === "agent") { C.prefs.model = null; C.prefs.effort = null; C.prefs.mode = null; ensureModels(C.prefs.agent); }
@@ -174,5 +201,5 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
   /** @param {HTMLElement} anchor @param {string} part */
   function toggleSetup(anchor, part) { if (C.pop.open && C.pop.part === part) closeSetup(); else openSetup(anchor, part); }
 
-  return { setup, effortsFor, ensureModels, openSetup, closeSetup, setPref, renderSetup, toggleSetup };
+  return { setup, effortsFor, ensureModels, refreshOpenCode, openSetup, closeSetup, setPref, renderSetup, toggleSetup };
 }

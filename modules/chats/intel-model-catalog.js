@@ -1,5 +1,5 @@
 // @ts-check
-import { api } from "../../core/platform/api.js";
+import { readRuntimeModels } from "./runtime-models.js";
 import { createLru } from "../../core/platform/cache.js";
 import { once } from "../../core/platform/pending.js";
 
@@ -27,30 +27,34 @@ export function createModelCatalog(runtimes) {
     if (!name) return [];
     const cached = models.get(name);
     if (cached && !fresh) return cached;
-    const key = requestKeys.get(name) ?? Symbol(name);
-    requestKeys.set(name, key);
     for (;;) {
+      const key = requestKeys.get(name) ?? Symbol(name);
+      requestKeys.set(name, key);
       signal.throwIfAborted();
       const items = await once(key, async () => {
         if (signal.aborted) return null;
         try {
-          const data = await api.models(name, { signal });
-          if (signal.aborted) return null;
-          const entries = data.models.map((model) => model.name == null ? { ...model, name: model.id } : model);
+          const data = await readRuntimeModels(name, signal);
+          if (signal.aborted || requestKeys.get(name) !== key) return null;
+          const entries = data.map((model) => model.name == null ? { ...model, name: model.id } : model);
           if (runtimes().some((runtime) => runtime.name === name)) cache.set(name, entries);
           return entries;
         } catch (error) {
-          if (signal.aborted) return null;
+          if (signal.aborted || requestKeys.get(name) !== key) return null;
           throw error;
         }
       });
       signal.throwIfAborted();
-      if (items) return items;
+      if (items && requestKeys.get(name) === key) return items;
+      const latest = models.get(name);
+      if (latest && requestKeys.get(name) !== key) return latest;
     }
   }
 
   /** @param {string} name @param {AbortSignal} signal */
   const warm = (name, signal) => runtimes().some((runtime) => runtime.name === name) ? read(name, { signal }) : Promise.resolve([]);
 
-  return { models, read, warm };
+  /** @param {string} name */
+  const invalidate = (name) => { requestKeys.delete(name); cache.delete(name); };
+  return { models, read, warm, invalidate };
 }

@@ -56,7 +56,8 @@ function modelCtl(m, busy) {
     return `<xo-select class="set-sel ps-sel" data-ps-model aria-labelledby="ps-model" aria-busy="true">${now}</xo-select>`;
   }
   const opts = m.models.map((x) => `<option value="${esc(x.id)}"${!m.auto && x.id === m.model ? " selected" : ""}` +
-    `${x.description ? ` data-desc="${esc(x.description)}"` : ""}>${esc(x.name || x.id)}</option>`).join("");
+    `${x.unavailable ? " disabled" : ""}${x.unavailable || x.description ? ` data-desc="${esc(x.unavailable || x.description)}"` : ""}>` +
+    `${esc(x.name || x.id)}</option>`).join("");
   return `<xo-select class="set-sel ps-sel" data-ps-model aria-labelledby="ps-model"${busy}>` +
     `<option value=""${m.auto ? " selected" : ""} data-desc="XO picks for each turn">Auto</option>${opts}</xo-select>`;
 }

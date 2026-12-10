@@ -70,8 +70,11 @@ export function createIntelPages(P, { world, catalogState, WAIT }) {
   /** The models, one line each, what each is for in one column. @param {string | null} kind @param {Draft} d @param {string} wait */
   function modelList(kind, d, wait) {
     const auto = kind !== "thread" ? opt(named("Auto", "XO picks for each turn"), d.auto, ` data-dmodel=""${wait}`) : "";
-    const row = (/** @type {IntelModel} */ m) => opt(named(m.name || m.id, m.description || ""), !d.auto && d.model === m.id,
-      ` data-dmodel="${esc(m.id)}" title="${esc(m.description || "")}"${wait}`);
+    const row = (/** @type {IntelModel} */ m) => {
+      const words = m.unavailable || m.description || "";
+      return opt(named(m.name || m.id, words), !d.auto && d.model === m.id,
+        ` data-dmodel="${esc(m.id)}" title="${esc(words)}"${m.unavailable ? ` data-model-unavailable${WAIT}` : wait}`);
+    };
     const rows = auto + shown(P.models || []).map(row).join("");
     return `<p class="iq-lab" id="iq-m-l">Model</p>${optsHtml("models", rows, "iq-m-l", " is-cols")}`;
   }

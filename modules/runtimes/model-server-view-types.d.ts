@@ -1,0 +1,17 @@
+import type { CheckedServer, FoundServer, ModelStatus, SavedServer, TriedModel } from "../../core/platform/model-server-types";
+
+export interface ViewState {
+  saved: SavedServer[] | null;
+  found: FoundServer[];
+  statuses: Map<string, ModelStatus>;
+  checked: CheckedServer | null;
+  tried: TriedModel | null;
+  selected: string;
+  listError: string;
+  statusError: string;
+  actionError: string;
+  errorRow: string;
+  busy: string;
+  busyRow: string;
+  reading: boolean;
+}

@@ -219,7 +219,8 @@ export function rowHtml(rt, o = {}) {
   const why = settled && (hl.why || hl.fix) ? `<p class="rt-why">${esc(hl.why)}${fix}</p>` : "";
   const more = moreHtml(n, v.menu, menuOpen);
   const pill = `<span class="rt-pill t-${v.pill[1]}">${esc(v.pill[0])}</span>`;
-  const acts = `<div class="rt-acts">${pill}${v.next.map((a) => buttonHtml(n, a)).join("")}${more}</div>`;
+  const connect = n === "opencode" ? buttonHtml(n, act("model-servers", "Connect")) : "";
+  const acts = `<div class="rt-acts">${pill}${v.next.map((a) => buttonHtml(n, a)).join("")}${connect}${more}</div>`;
   const lines = job && job.open ? job.log.slice(-200).join("\n") : "";
   const log = lines ? `<pre class="rt-log" tabindex="0" aria-label="${esc(name)}'s log">${esc(lines)}</pre>` : "";
   const wins = settled ? windowsOf(rt) : [];

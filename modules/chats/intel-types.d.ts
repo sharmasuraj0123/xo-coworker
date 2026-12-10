@@ -3,7 +3,7 @@ import type { createIntelCatalog } from "./intel-catalog.js";
 import type { Runtime, RuntimePolicy } from "../../core/services/runtime-types.d.ts";
 import type { WorldRouter } from "../../core/services/world/state-types.d.ts";
 
-export type IntelModel = RuntimeModel;
+export type IntelModel = RuntimeModel & { unavailable?: string };
 export type IntelRuntime = Runtime;
 export type Setting = { agent?: string | null; model?: string | null; effort?: string | null };
 export type Routing = WorldRouter;

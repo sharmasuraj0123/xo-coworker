@@ -21,7 +21,11 @@ export function createIntelView(P, { pop, world, simple, catalogState, draftOf, 
   const { runtimePage, modelList, thinkHtml } = createIntelPages(P, { world, catalogState, WAIT });
   /** @param {IntelModel} m @param {string} s @param {string | null} name @param {boolean} sel @param {string | null | undefined} selEffort @param {{row: string}} attrs */
   function modelRow(m, s, name, sel, selEffort, attrs, first = false, wait = false) {
-    return `<div class="iq-row${sel ? " is-sel" : ""}" role="radio" aria-checked="${sel}" tabindex="${sel || first ? 0 : -1}"${wait ? WAIT : ""} ${attrs.row}="${esc(m.id)}" title="${esc(m.description || "")}"><span class="iq-n">${esc(m.name)}</span>${m.description ? `<span class="iq-tr">${esc(m.description)}</span>` : ""}${CHECK}</div>`;
+    const words = m.unavailable || m.description || "";
+    const unavailable = m.unavailable ? " data-model-unavailable" : "";
+    return `<div class="iq-row${sel ? " is-sel" : ""}" role="radio" aria-checked="${sel}" tabindex="${sel || first ? 0 : -1}"` +
+      `${wait || m.unavailable ? WAIT : ""}${unavailable} ${attrs.row}="${esc(m.id)}" title="${esc(words)}">` +
+      `<span class="iq-n">${esc(m.name)}</span>${words ? `<span class="iq-tr">${esc(words)}</span>` : ""}${CHECK}</div>`;
   }
   /** @param {string[]} efs @param {string | null | undefined} sel @param {string} attr */
   function depthHtml(efs, sel, attr, wait = false) {

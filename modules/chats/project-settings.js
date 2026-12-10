@@ -48,7 +48,6 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     if ([7, 30, 90].includes(days)) void usage.select(S.project, days);
     else if (e.target.closest("[data-ps-usage-retry]")) void usage.select(S.project, usage.days);
   });
-
   function draw() {
     if (!d.open || !S.project) return;
     for (const b of d.querySelectorAll("[data-ps-page]")) {
@@ -99,7 +98,9 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   function setModel(id) {
     const s = M.session(), list = S.models || [], c = cat.current(s);
     if (!id) { void saving("model", () => writes.setModel(s, { auto: true }, list)); return; }
-    const m = list.find((x) => x.id === id), efs = m ? cat.effortsOf(m, s).filter((e) => EFFORT_WORD[e]) : [];
+    const m = list.find((x) => x.id === id);
+    if (!m || m.unavailable) return;
+    const efs = cat.effortsOf(m, s).filter((e) => EFFORT_WORD[e]);
     const effort = !efs.length ? null : c.effort && efs.includes(c.effort) ? c.effort
       : m?.default_effort && efs.includes(m.default_effort) ? m.default_effort : efs[Math.floor((efs.length - 1) / 2)];
     void saving("model", () => writes.setModel(s, { auto: false, model: id, effort }, list));
@@ -166,9 +167,9 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     S.back = null;
     if (back instanceof HTMLElement) back.focus({ preventScroll: true });
   });
-
   return {
     open, close, dispose: scope.dispose,
+    refreshOpenCode() { if (d.open && S.page === "coord" && cat.runtimeOf(M.session()) === "opencode") readModels(); },
     get isOpen() { return d.open; },
     /** Every render: the open window draws what changed. */
     sync: draw,

@@ -195,6 +195,14 @@ class HostCheck(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertEqual([r["path"] for r in SEEN], ["/api/status"])
 
+    def test_model_status_maps_only_get_and_preserves_query(self):
+        path = "/api/models/status?agent=opencode&coder_session_token=example"
+        self.assertEqual(ask("GET", path, local())[0], 200)
+        self.assertEqual(ask("POST", path, local())[0], 200)
+        self.assertEqual([(r["method"], r["path"]) for r in SEEN], [
+            ("GET", "/models/status?agent=opencode"), ("POST", "/api/models/status?agent=opencode"),
+        ])
+
     def test_127_0_0_1_write_from_its_own_page(self):
         status, body = ask("POST", "/api/schedules", {
             **local("127.0.0.1"), "Origin": f"http://127.0.0.1:{PORT}", "Sec-Fetch-Site": "same-origin",

@@ -45,3 +45,21 @@
   .rt-top{flex-wrap:wrap}
   .rt-acts{flex-wrap:wrap}
 }
+.ms-view{display:grid;gap:var(--s-6)}
+.ms-view .set-ph{margin:0}
+.ms-back{margin-bottom:var(--s-3)}
+.ms-section .set-row{flex-wrap:wrap}
+.ms-section .set-row>.set-l{flex:1;min-width:0}
+.ms-section .set-l code,.ms-model-id{color:var(--ink-3);overflow-wrap:anywhere}
+.ms-fix{color:var(--warn-text);font-size:var(--fs-ui);line-height:var(--lh-ui);white-space:pre-wrap;overflow-wrap:anywhere}
+.ms-ready{color:var(--ok-text)}
+.ms-form.set-row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.ms-fields{display:grid;grid-template-columns:3fr 2fr;gap:var(--s-3)}
+.ms-fields label,.ms-controls label{display:grid;gap:var(--s-1);min-width:0}
+.ms-fields small{color:var(--ink-3)}
+.ms-form :is(input,select){width:100%;min-width:0;min-height:var(--h-ctl);padding-inline:var(--s-3);
+  border:1px solid var(--field-line);border-radius:var(--r-sm);background:var(--fill-1);color:var(--ink)}
+.ms-controls{display:flex;align-items:end;flex-wrap:wrap;gap:var(--s-3)}
+.ms-controls label{flex:1 1 28%;max-width:100%}
+.ms-actions{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-left:auto}
+@media (max-width:760px){.ms-fields{grid-template-columns:1fr}}

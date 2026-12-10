@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { createScope } from "../../../core/kernel/scope.js";
+import { dom } from "../../../tests/lib/dom.mjs";
+import { createRuntimeSettings } from "../settings.js";
+
+const { document, window } = await dom('<section id="settings"><div data-page="runtimes"><div class="set-live"></div></div></section>');
+globalThis.HTMLInputElement = window.HTMLInputElement;
+globalThis.HTMLSelectElement = window.HTMLSelectElement;
+const root = document.querySelector("#settings");
+const scope = createScope();
+const found = { base_url: "http://127.0.0.1:1234/v1", kind: "lmstudio", title: "LM Studio" };
+const model = { id: "team/model", window: null };
+const fix = "Start it, or check the address. <exact>";
+let saved = [];
+let changed = 0;
+let pendingSave;
+globalThis.fetch = async (url, { method, body }) => {
+  if (url.startsWith("api/models/status")) return Response.json({ models: saved.flatMap((server) => server.models.map(({ id }) => ({ id: `opencode/${server.provider_id}/${id}`, status: "error", fix }))) });
+  if (url.endsWith("/check")) return Response.json({ ...found, models: [{ ...model, fix: null, tools: null }], fix: null });
+  if (url.endsWith("/try")) return Response.json({ model: model.id, tools: true, window: null, fix: null });
+  if (method === "PUT") {
+    await pendingSave;
+    assert.deepEqual(JSON.parse(body), { base_url: found.base_url });
+    const name = url.split("/").at(-1);
+    saved = [{ ...found, name, has_key: false, provider_id: `xo-${name}`, models: [model] }];
+    return Response.json(saved[0]);
+  }
+  if (method === "DELETE") { saved = []; return Response.json(null); }
+  return Response.json({ found: saved.length ? [] : [found], servers: saved });
+};
+const life = { flow() {}, job() {}, settling() {}, err() {}, remote() {}, sync() {}, readRemotes() {}, subscribe() { return () => {}; } };
+const world = { state: { runtimes: [{ name: "opencode", health: { logged_in: true } }] }, act: { loadRuntimes: async () => {} } };
+const screen = createRuntimeSettings({ world, scope, root, life, announce() {}, uninstall() {}, modelsChanged() { changed++; } });
+const click = (selector) => root.querySelector(selector).click();
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+try {
+  screen.open();
+  click('[data-rt-act="model-servers"]');
+  await settle();
+  assert.match(root.textContent, /Found on this machine/);
+  assert.match(root.textContent, /Add a model server/);
+  click('[data-ms-action="found"]');
+  await settle();
+  assert.equal(changed, 1);
+  assert.equal(root.querySelector(".ms-fix").textContent, fix);
+  click('[data-ms-action="remove"]');
+  await settle();
+  assert.equal(changed, 2);
+  assert.equal(root.querySelector(".ms-fix"), null);
+  click('[data-ms-action="back"]');
+  assert.ok(root.querySelector('[data-rt-act="model-servers"]'));
+
+  let finishSave;
+  pendingSave = new Promise((resolve) => { finishSave = resolve; });
+  click('[data-rt-act="model-servers"]');
+  await settle();
+  click('[data-ms-action="found"]');
+  await settle();
+  click('[data-ms-action="back"]');
+  click('[data-rt-act="model-servers"]');
+  await settle();
+  assert.match(root.textContent, /No connected servers/);
+  finishSave();
+  await settle();
+  assert.equal(changed, 3);
+  assert.equal(root.querySelector(".ms-fix")?.textContent, fix);
+} finally { scope.dispose(); }

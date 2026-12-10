@@ -614,8 +614,11 @@ class Handler(SimpleHTTPRequestHandler):
         headers["Accept-Encoding"] = "identity"
         if body is not None:
             headers["Content-Length"] = str(len(body))
-        target = (_UP.path.rstrip("/") or "") + strip_token(self.path)
         p = self.path.split("?", 1)[0]
+        forwarded = strip_token(self.path)
+        if method == "GET" and p == "/api/models/status":
+            forwarded = forwarded.removeprefix("/api")
+        target = (_UP.path.rstrip("/") or "") + forwarded
         is_stream = "/stream" in p or (sign_in_route(method, p) and not p.endswith("/callback"))
 
         timeout = (1800 if p == "/api/skills/install" else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120

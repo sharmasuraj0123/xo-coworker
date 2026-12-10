@@ -14,7 +14,7 @@ const effortWord = (e) => (e ? EFFORT_WORD[e] || e : "");
 
 /** @param {IntelState} P @param {CatalogOptions} options */
 export function createIntelCatalog(P, { world, PROJ, simple }) {
-  const { models: catalogs, read: catalog, warm } = createModelCatalog(() => world.state.runtimes || []);
+  const { models: catalogs, read: catalog, warm, invalidate } = createModelCatalog(() => world.state.runtimes || []);
 
   /** @param {string} s */
   const kindOf = (s) => (s === "ws" ? "workspace" : String(s || "").startsWith("p:") ? "project" : String(s || "").startsWith("t:") ? "thread" : null);
@@ -158,7 +158,7 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
   const moving = (s) => !!(threadOf(s) && P.rt && P.rt !== runtimeChoice(s).on);
 
   /** @param {IntelModel[] | null} models */
-  const shown = (models) => (models || []).filter((m) => !m.is_default && (m.family_default || !m.family));
+  const shown = (models) => (models || []).filter((m) => m.unavailable || !m.is_default && (m.family_default || !m.family));
 
   /** @type {Set<string | null>} */
   const DEEP = new Set(["high", "xhigh", "max"]);
@@ -173,11 +173,11 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
   function deepPick(s) {
     const c = current(s);
     const cands = [modelOf(c.model), (P.models || []).find((m) => m.is_default), ...shown(P.models)].filter(Boolean);
-    for (const m of cands) { const ef = effortsOf(m, s); if (ef.includes("high")) return { model: (/** @type {IntelModel} */ (m)).id, effort: "high" }; }
+    for (const m of cands) { const ef = effortsOf(m, s); if (m && !m.unavailable && ef.includes("high")) return { model: m.id, effort: "high" }; }
     return null;
   }
   return {
-    kindOf, scopeWord, chatOfSession, threadOf, runtimeOf, catalogs, catalog, warm, modelOf, nameOf, current,
+    kindOf, scopeWord, chatOfSession, threadOf, runtimeOf, catalogs, catalog, warm, invalidate, modelOf, nameOf, current,
     running, live, chipHtml, chipTitle, cap, chatPolicy, runtimeChoice, moving, effortsOf, deepPick,
     shown, simpleOf, pendingOf, effortWord,
   };

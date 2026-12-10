@@ -9,6 +9,7 @@ export interface RuntimeSettingsDeps {
   announce(words: string): void;
   life: ReturnType<typeof import("./lifecycle.js").createLifecycle>;
   uninstall(name: string, from: Element | null): void;
+  modelsChanged?(): void;
   scope: Pick<ModuleContext, "listen" | "timeout" | "effect" | "signal">;
   root: HTMLElement;
 }
@@ -60,5 +61,8 @@ type RuntimeSettings = ReturnType<typeof import("./settings.js").createRuntimeSe
 declare module "../../core/kernel/types" {
   interface Services {
     mountRuntimeSettings(host: Pick<RuntimeSettingsDeps, "root" | "scope">): RuntimeSettings;
+  }
+  interface Topics {
+    "app:opencode-model-servers-changed": undefined;
   }
 }

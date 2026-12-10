@@ -13,6 +13,7 @@ import { rovingTab, menuKeys, focusOpened } from "../../core/ui/a11y/keynav.js";
 import { MODES, MODE_NAME, MODE_SUB, heldModes, effectiveMode, accountRows, onPaid, creditsWords } from "../../core/services/world/paid.js";
 import { receipts } from "./receipts.js";
 import { rowHtml } from "./rows.js";
+import { mountModelServers } from "./model-servers.js";
 
 const REFRESH_MS = 30000;
 const PREF_MAX = 2000;
@@ -29,7 +30,7 @@ export function usualOf(policy, rts) {
 }
 
 /** @param {import("./settings-types").RuntimeSettingsDeps} deps */
-export function createRuntimeSettings({ world, announce, scope: lifetime, root, life, uninstall }) {
+export function createRuntimeSettings({ world, announce, scope: lifetime, root, life, uninstall, modelsChanged = () => {} }) {
   const { signal } = lifetime;
   /** @type {SettingsState} */
   const R = { err: null, saved: receipts(lifetime, 1600, () => { if (onScreen()) draw(); }), saving: null, pref: null, next: null };
@@ -39,8 +40,13 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   const page = root.querySelector('[data-page="runtimes"]'), mount = page?.querySelector(".set-live");
   if (!(page instanceof HTMLElement) || !mount) throw new Error("Runtimes page is missing");
   const live = mount;
+  const heading = /** @type {HTMLElement | null} */ (page.querySelector(".set-ph"));
+
+  /** @type {ReturnType<typeof mountModelServers> | null} */
+  let modelServerView = null;
   const onScreen = () => !signal.aborted && !page.hidden && !root.hidden;
   lifetime.effect(() => () => live.replaceChildren());
+  lifetime.effect(() => () => modelServerView?.dispose());
   const rts = () => world.state.runtimes || [];
   const installed = () => rts().filter(isInstalled);
 
@@ -184,10 +190,33 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   }
 
   function draw() {
-    if (signal.aborted) return;
+    if (signal.aborted || modelServerView) return;
     redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml());
   }
   function drawList() { const l = live.querySelector(".rt-live"); if (l) redraw(l, listHtml()); else draw(); }
+  function leaveServers() {
+    if (!modelServerView) return;
+    modelServerView.dispose();
+    modelServerView = null;
+    if (heading) heading.hidden = false;
+    draw();
+  }
+  function openServers() {
+    if (modelServerView) return;
+    if (heading) heading.hidden = true;
+    const view = mountModelServers({ host: live, signal, announce,
+      changed() {
+        modelsChanged();
+        if (modelServerView !== view) void modelServerView?.refresh();
+      },
+      back() {
+        leaveServers();
+        (/** @type {HTMLElement | null} */ (live.querySelector('button[data-rt-act="model-servers"]')))?.focus();
+      },
+    });
+    modelServerView = view;
+    (/** @type {HTMLElement | null} */ (live.querySelector('button[data-ms-action="back"]')))?.focus();
+  }
   /** @type {(() => void) | undefined} */
   let cancelRefresh;
   let refreshing = false;
@@ -226,6 +255,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (b.getAttribute("aria-disabled") === "true") return;
     if (menuFor) setMenu(null);
     switch (id) {
+      case "model-servers": openServers(); return;
       case "open": { const f = life.flow(name); if (f?.code) copy(f.code); life.opened(name); return; }
       case "sign_in": void life.signIn(name); return;
       case "cancel": life.cancelSignIn(name); return;
@@ -335,6 +365,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   }));
   return {
     close() {
+      leaveServers();
       if (!revealedAccounts.size) return;
       revealedAccounts.clear();
       drawList();

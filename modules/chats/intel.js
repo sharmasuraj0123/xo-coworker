@@ -53,13 +53,16 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
   function pickModel(id) {
     const s = (/** @type {string} */ (P.session));
     if (!id) { P.draft = { auto: true, model: null, effort: null }; render(); return; }
-    const m = modelOf(id), efs = effortsOf(m, s), was = draftOf(s).effort;
+    const m = modelOf(id);
+    if (!m || m.unavailable) return;
+    const efs = effortsOf(m, s), was = draftOf(s).effort;
     P.draft = { auto: false, model: id, effort: !efs.length ? null : efs.includes((/** @type {string} */ (was))) ? was : (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort && efs.includes((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort) ? (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort : efs[Math.floor((efs.length - 1) / 2)] };
     render();
   }
   /** Continuing elsewhere: a model there, at its own default depth. @param {string} id */
   function pickMove(id) {
     const m = ((/** @type {IntelMove} */ (P.mv)).models || []).find((x) => x.id === id);
+    if (!m || m.unavailable) return;
     const efs = effortsOf(m, (/** @type {string} */ (P.session)), P.rt);
     (/** @type {IntelMove} */ (P.mv)).model = id; (/** @type {IntelMove} */ (P.mv)).effort = efs.length ? ((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort && efs.includes((/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort) ? (/** @type {IntelModel & { default_effort: string }} */ (m)).default_effort : efs[Math.floor((efs.length - 1) / 2)]) : null;
     render();
@@ -70,7 +73,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
   function commit(s) {
     if (!draftChanged(s)) { P.draft = null; return; }
     const d = (/** @type {Draft} */ (P.draft)); P.draft = null;
-    if (!d.auto && !(P.models || []).some((m) => m.id === d.model)) return; // picked in another runtime's list
+    if (!d.auto && !P.models?.some((m) => m.id === d.model && !m.unavailable)) return;
     // closed by a click outside: it applies as it closes; refused, the choice waits for the next opening
     save(s, d, P.gen);
   }
@@ -96,7 +99,7 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
     const s = (/** @type {string} */ (P.session)), gen = P.gen;
     if (!draftChanged(s)) { close(); return; }
     const d = (/** @type {Draft} */ (P.draft));
-    if (!d.auto && !(P.models || []).some((m) => m.id === d.model)) { close(); return; }
+    if (!d.auto && !P.models?.some((m) => m.id === d.model && !m.unavailable)) { close(); return; }
     P.saving = true; P.saveErr = null;
     const p = save(s, d, gen);
     render();
@@ -334,6 +337,21 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
 
   return {
     current, chipHtml, chipTitle, open, close, activate: reads.activate, dispose: reads.effects.dispose,
+    refreshOpenCode() {
+      catalogState.invalidate("opencode");
+      if (P.open && P.session && catalogState.runtimeOf(P.session) === "opencode") {
+        P.models = null;
+        render();
+        void loadModels(P.session);
+      }
+      if (P.mv && P.rt === "opencode" && !P.mv.busy) {
+        P.mv.models = null;
+        P.mv.model = null;
+        P.mv.effort = null;
+        render();
+        void reads.move("opencode");
+      }
+    },
     routed: () => null, spawnSetup: () => null, set: () => {}, setRouting: () => {},
     get isOpen() { return P.open; },
     /** Did this tab continue that thread elsewhere (so the stream's frame for it needs no herald)? */

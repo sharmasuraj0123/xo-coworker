@@ -1,5 +1,5 @@
-export type { RuntimeModel as Model } from "../../core/platform/runtime-response-types.d.ts";
-import type { RuntimeModel as Model } from "../../core/platform/runtime-response-types.d.ts";
+export type { IntelModel as Model } from "./intel-types";
+import type { IntelModel as Model } from "./intel-types";
 export interface Runtime { name: string }
 export interface Feature { values?: string[]; support?: string | null }
 export interface SetupState {

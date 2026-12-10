@@ -73,7 +73,8 @@ export const ruleApi = {
 export const api = {
   status: engineStatus,
   runtimes: (options) => requestChecked("/chat/runtimes", isRuntimes, options),
-  models: (runtime, options) => requestChecked(`/chat/runtimes/${enc(runtime)}/models`, isModels, options),
+  models: (runtime, options) => requestChecked(`/chat/runtimes/${enc(runtime)}/models`, isModels,
+    runtime === "opencode" ? { ...options, timeout: 50_000 } : options),
   /** {space, effective}: the Space's runtime policy */
   runtimePolicy: (options) => requestChecked("/chat/runtime-policy", isPolicies, options),
   /** Replaces the Space's policy: {allowed, default, preferences, fallback}. */
