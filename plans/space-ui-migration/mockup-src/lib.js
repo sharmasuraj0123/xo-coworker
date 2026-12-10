@@ -34,6 +34,7 @@
     const pb = d.querySelector('.ps-body'); pb.style.display = 'none'; const mine = document.createElement('div'); mine.className = 'ps-body'; pb.after(mine); mine.innerHTML = `<div class="set-page ps-page"><header class="set-ph"><h2>${M.title}</h2><p class="set-intro">${M.intro}</p></header>${html}</div>`;
     { const on = side.querySelector(`[data-ps-page="${M.page}"]`), off = side.querySelector('[data-ps-page="threads"]'); const cs = getComputedStyle(on), co = getComputedStyle(off); const st = document.createElement('style'); st.textContent = `.ps-side .nrow[data-ps-page]{background:${co.backgroundColor} !important;color:${co.color} !important} .ps-side .nrow[data-ps-page="${M.page}"]{background:${cs.backgroundColor} !important;color:${cs.color} !important}`; document.head.append(st); }
     await sleep(1200); for (const b of side.querySelectorAll('[data-ps-page]')) { const on = b.dataset.psPage === M.page; b.classList.toggle('is-on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }
+    if (M.scroll) { const body = d.querySelectorAll('.ps-body'); const mine2 = body[body.length - 1]; if (M.scroll === 'bottom') mine2.scrollTop = 1e6; else mine2.querySelector(M.scroll)?.scrollIntoView({ block: 'end' }); await sleep(300); }
   } else if (M.kind === 'main') {
     if (M.rail) {
       const chats = byText('a, button', 'Chats') || [...document.querySelectorAll('a,button')].find(e => e.textContent.trim().startsWith('Chats'));
@@ -44,8 +45,10 @@
       (M.rail.before === 'Chats' ? chats : chats).before(c);
       if (M.rail.active) { document.querySelectorAll('[aria-current="page"]').forEach(e => e.removeAttribute('aria-current')); for (const e of document.querySelectorAll('.is-on, .is-active')) if (e.closest('nav, .rail, aside')) e.classList.remove('is-on', 'is-active'); c.setAttribute('aria-current', 'page'); c.classList.add('is-on'); }
     } else if (M.go) { byText('a, button', M.go)?.click(); await sleep(3000); }
-    const target = document.querySelector(M.target);
-    if (M.replace) target.outerHTML = html; else target.innerHTML = html;
+    const put = () => { const target = document.querySelector(M.target); if (!target) return; if (M.replace) target.outerHTML = html; else target.innerHTML = html + '<i data-mockmark hidden></i>'; };
+    const gone = () => { const t = document.querySelector(M.target); return !t || (!M.replace && !t.querySelector('[data-mockmark]')); };
+    put(); if (!M.replace) { let busy = false; new MutationObserver(() => { const lost = M.afterMark && !document.querySelector(M.afterMark); if (busy || (!gone() && !lost)) return; busy = true; if (gone()) put(); if (lost && M.after) M.after(xi, sleep); busy = false; }).observe(document.body, { childList: true, subtree: true }); }
+    for (let i = 0; i < 6; i++) { await sleep(700); if (gone()) put(); }
   }
   if (M.after) await M.after(xi, sleep);
   document.activeElement?.blur(); await sleep(400);
