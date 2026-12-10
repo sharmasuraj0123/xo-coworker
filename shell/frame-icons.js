@@ -8,6 +8,7 @@ export function drawPlaceIcons() {
   requireHtml("#brand-mark").innerHTML = XO;
   requireHtml("#sc-ic").innerHTML = ICON.plus;
   requireHtml("#ic-home").innerHTML = ICON.home;
+  requireHtml("#ic-inbox").innerHTML = ICON.inbox;
   requireHtml("#ic-chats").innerHTML = ICON.thread;
   requireHtml("#ic-arts").innerHTML = ICON.stack;
   requireHtml("#ic-auto").innerHTML = ICON.automation;

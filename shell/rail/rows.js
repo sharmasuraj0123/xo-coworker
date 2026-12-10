@@ -52,11 +52,12 @@ export function createSideRows(scope, deps) {
       chatsLive = who + live;
     }
     requireHtml("#nv-home", "button").classList.toggle("is-on", current === "home");
+    requireHtml("#nv-inbox", "button").classList.toggle("is-on", current === "inbox");
     requireHtml("#nv-chats", "button").classList.toggle("is-on", CH.isChats(current) || current === "ws");
     requireHtml("#nv-arts", "button").classList.toggle("is-on", current === "artifacts");
     requireHtml("#nv-auto", "button").classList.toggle("is-on", current === "automations");
     // (aria-current="page": an empty aria-current, as toggleAttribute writes it, reads as false)
-    for (const id of ["nv-home", "nv-chats", "nv-arts", "nv-auto"]) {
+    for (const id of ["nv-home", "nv-inbox", "nv-chats", "nv-arts", "nv-auto"]) {
       const b = requireHtml("#" + id, "button");
       if (b.classList.contains("is-on")) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");

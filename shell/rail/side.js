@@ -40,11 +40,12 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
     BAR,
     CORE: [
       { id: "home", name: "Home", sel: "#nv-home" },
+      { id: "inbox", name: "Inbox", sel: "#nv-inbox" },
       { id: "chats", name: "Chats", sel: "#nv-chats" },
       { id: "arts", name: "Artifacts", sel: "#nv-arts" },
       { id: "automations", name: "Automations", sel: "#nv-auto" },
     ],
-    SHOWN: ["home", "chats", "arts", "automations"],
+    SHOWN: ["home", "inbox", "chats", "arts", "automations"],
     PLACES: [
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
       { set: true, id: "accounts", name: "Connectors", ic: () => ICON.plug },

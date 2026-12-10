@@ -29,6 +29,7 @@ export const ICON = {
   todo: xi("state-idle"),
   plus: xi("plus"),
   home: xi("home"),
+  inbox: xi("inbox"),
   right: xi("chevron-right"),
   clock: xi("clock"),
   brain: xi("brain"),
