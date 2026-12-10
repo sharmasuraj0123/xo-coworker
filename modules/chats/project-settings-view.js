@@ -30,12 +30,12 @@ function seg(id, choices, attr, busy) {
   return `<div class="rt-seg" role="radiogroup" aria-labelledby="ps-${id}">${choices.map(one).join("")}</div>`;
 }
 
-/** @param {string} title @param {string} intro */
-const head = (title, intro) => `<header class="set-ph"><h2 id="ps-title" tabindex="-1">${esc(title)}</h2>` +
+/** A page's title and what it's for. @param {string} title @param {string} intro */
+export const head = (title, intro) => `<header class="set-ph"><h2 id="ps-title" tabindex="-1">${esc(title)}</h2>` +
   `<p class="set-intro">${intro}</p></header>`;
 
 /** @param {string} id @param {string} title @param {string} rows */
-const section = (id, title, rows) => `<section class="set-sec" aria-labelledby="ps-${id}-h">` +
+export const section = (id, title, rows) => `<section class="set-sec" aria-labelledby="ps-${id}-h">` +
   `<h3 id="ps-${id}-h">${esc(title)}</h3>${rows}</section>`;
 
 /** @param {PsCoordinator} m @param {string} busy */

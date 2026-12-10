@@ -3,6 +3,40 @@ import type { IntelModel, IntelWorld } from "./intel-types.js";
 import type { createIntel } from "./intel.js";
 import type { CatalogInstall, CatalogSkill, GithubInstall, ProjectSkills, SkillPreview,
   SkillScope } from "../../core/platform/skills-types.js";
+import type { ProjectCommits, ProjectMembers, ProjectRemoval, SharingStatus } from "../../core/platform/project-sharing-types.js";
+
+/** What Sharing draws from: the relay's status, the project's commits and, once it's shared, who has access. */
+export interface SharingView {
+  name: string;
+  status: SharingStatus | null;
+  commits: ProjectCommits | null;
+  members: ProjectMembers | null;
+  /** The server's words for a read that failed, by what was read. */
+  errors: { status?: string; commits?: string; members?: string };
+  /** The write under way: check, apply, share or the Space being revoked. */
+  busy: string;
+  /** The Space whose Revoke is being confirmed. */
+  asking: string;
+  draft: string;
+  shareErr: string;
+  /** What the last write did, or the server's words for why it didn't. */
+  note: string;
+  failed: string;
+}
+
+/** What Project draws from: the removal check, the folder, whether other Spaces have access, and the typed name. */
+export interface RemovalView {
+  project: string;
+  removal: ProjectRemoval | null;
+  error: string;
+  path: string | null;
+  /** Other Spaces with access, from the relay's status; null when it doesn't say. */
+  others: number | null;
+  typed: string;
+  busy: string;
+  note: string;
+  failed: string;
+}
 
 export interface SkillInventoryView {
   data: ProjectSkills | null;
@@ -36,7 +70,7 @@ export interface SkillFormEvents {
 }
 
 export type PsNote = { saving?: boolean; err?: string } | undefined;
-export type PsPage = "coord" | "threads" | "usage" | "skills";
+export type PsPage = "coord" | "threads" | "usage" | "skills" | "sharing" | "project";
 export type PsRuntimeOption = { id: string; label: string; usable: boolean; why: string };
 export type PsRoute = { id: string; label: string; on: boolean };
 

@@ -9,12 +9,14 @@ import { coordinatorHtml, threadsHtml } from "./project-settings-view.js";
 import { psModels, BLANK } from "./project-settings-models.js";
 import { createProjectUsage } from "./project-usage.js";
 import { createProjectSkills } from "./project-skills.js";
+import { createProjectSharing } from "./project-sharing.js";
+import { createProjectRemoval } from "./project-removal.js";
 
 /** @import { ProjectSettingsOptions, PsActions, PsPage, PsPolicy, PsState } from "./project-settings-types.js" */
 
 const SAVED_MS = 1600;
 const PAGES = [["coord", "Coordinator", "agent"], ["threads", "New threads", "threads"], ["usage", "Usage", "chart-bar"],
-  ["skills", "Skills", "package-up"]];
+  ["skills", "Skills", "package-up"], ["sharing", "Sharing", "share"], ["project", "Project", "folder"]];
 
 const FRAME = `<nav class="ps-side nav" aria-label="Project settings"><div class="nrow ps-me"><span class="nr-ic"></span>` +
   `<span><b></b><small>Project settings</small></span></div>` +
@@ -23,7 +25,7 @@ const FRAME = `<nav class="ps-side nav" aria-label="Project settings"><div class
   `</nav><div class="ps-main"><div class="ps-body" tabindex="-1"></div>` +
   `<button type="button" class="ps-x" data-ps-close aria-label="Close" title="Close (Esc)">${ICON.close}</button></div>`;
 
-/** A project's settings, in a window: its coordinator, and its new threads. @param {ProjectSettingsOptions} options */
+/** A project's settings, in a window, one page each. @param {ProjectSettingsOptions} options */
 export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   const scope = createScope();
   const cat = writes.catalog;
@@ -38,15 +40,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   const body = /** @type {HTMLElement} */ (d.querySelector(".ps-body"));
   scope.effect(() => () => { reads.dispose(); if (d.open) d.close(); d.remove(); });
   const M = psModels({ world, cat, PROJ, state: S });
-  const usage = createProjectUsage(draw);
-  const skills = createProjectSkills(scope, body, draw);
-  scope.effect(() => usage.stop);
-  scope.listen(d, "click", (e) => {
-    if (!(e.target instanceof Element) || !S.project || S.page !== "usage") return;
-    const days = Number(e.target.closest("[data-ps-days]")?.getAttribute("data-ps-days"));
-    if ([7, 30, 90].includes(days)) void usage.select(S.project, days);
-    else if (e.target.closest("[data-ps-usage-retry]")) void usage.select(S.project, usage.days);
-  });
+  const pages = ownPages(scope, d, S, { draw, PROJ, removed: () => { close(); void world.act.refresh?.(); } });
   function draw() {
     if (!d.open || !S.project) return;
     for (const b of d.querySelectorAll("[data-ps-page]")) {
@@ -54,8 +48,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
       if (b.getAttribute("data-ps-page") !== S.page) b.removeAttribute("aria-current");
       else b.setAttribute("aria-current", "page");
     }
-    const html = S.page === "usage" ? usage.html() : S.page === "skills" ? skills.html()
-      : S.page === "coord" ? coordinatorHtml(M.coordinator()) : threadsHtml(M.threads());
+    const html = pages.html(S.page) ?? (S.page === "coord" ? coordinatorHtml(M.coordinator()) : threadsHtml(M.threads()));
     redraw(body, `<div class="set-page ps-page" data-key="${S.page}">${html}</div>`);
   }
 
@@ -123,11 +116,9 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   }
   /** @param {PsPage} page */
   function go(page) {
-    usage.stop();
-    skills.stop();
+    pages.stop();
     S.page = page;
-    if (page === "usage" && S.project) void usage.select(S.project, usage.days);
-    if (page === "skills" && S.project) skills.open(S.project);
+    if (S.project) pages.start(S.project, page);
     draw();
     const h = d.querySelector("#ps-title");
     if (h instanceof HTMLElement) h.focus({ preventScroll: true });
@@ -149,9 +140,8 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
     if (icon) icon.innerHTML = iconOf(project) || "";
     if (name) name.textContent = PROJ(project);
     if (!d.open) d.showModal();
-    usage.stop(); skills.stop();
-    if (page === "usage") void usage.select(project, usage.days);
-    else if (page === "skills") { reads.dispose(); skills.open(project); }
+    pages.stop();
+    if (pages.start(project, page)) reads.dispose();
     else readModels();
     draw();
     body.focus({ preventScroll: true });
@@ -159,8 +149,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   const close = () => { if (d.open) d.close(); };
   scope.listen(d, "close", () => {
     reads.dispose();
-    usage.stop();
-    skills.stop();
+    pages.stop();
     const back = S.back?.isConnected ? S.back : null;
     S.back = null;
     if (back instanceof HTMLElement) back.focus({ preventScroll: true });
@@ -178,6 +167,39 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
 
 /** @typedef {ReturnType<typeof createScope>} Scope */
 
+/** @typedef {{ draw: () => void, PROJ: (project: string) => string, removed: () => void }} PageHooks */
+
+/** The pages that read for themselves. @param {Scope} scope @param {HTMLDialogElement} d @param {PsState} state @param {PageHooks} hooks */
+function ownPages(scope, d, state, { draw, PROJ, removed }) {
+  const body = /** @type {HTMLElement} */ (d.querySelector(".ps-body"));
+  const usage = createProjectUsage(draw);
+  const skills = createProjectSkills(scope, body, draw);
+  const sharing = createProjectSharing(scope, body, draw);
+  const removal = createProjectRemoval(scope, body, draw, removed);
+  scope.effect(() => usage.stop);
+  scope.listen(d, "click", (e) => {
+    if (!(e.target instanceof Element) || !state.project || state.page !== "usage") return;
+    const days = Number(e.target.closest("[data-ps-days]")?.getAttribute("data-ps-days"));
+    if ([7, 30, 90].includes(days)) void usage.select(state.project, days);
+    else if (e.target.closest("[data-ps-usage-retry]")) void usage.select(state.project, usage.days);
+  });
+  return {
+    stop() { usage.stop(); skills.stop(); sharing.stop(); removal.stop(); },
+    /** Starts the reads a page draws from; false for a page that isn't one of these. @param {string} project @param {PsPage} page */
+    start(project, page) {
+      if (page === "usage") void usage.select(project, usage.days);
+      else if (page === "skills") skills.open(project);
+      else if (page === "sharing") sharing.open(project, PROJ(project));
+      else if (page === "project") removal.open(project, PROJ(project));
+      else return false;
+      return true;
+    },
+    /** @param {PsPage} page @returns {string | null} */
+    html: (page) => (page === "usage" ? usage.html() : page === "skills" ? skills.html() : page === "sharing" ? sharing.html()
+      : page === "project" ? removal.html() : null),
+  };
+}
+
 /** Clicks, choices and keys in the window. @param {Scope} scope @param {HTMLDialogElement} d @param {PsState} state @param {PsActions} A */
 function bindProjectSettings(scope, d, state, A) {
   scope.listen(d, "click", (e) => {
@@ -186,8 +208,11 @@ function bindProjectSettings(scope, d, state, A) {
     if (!(t instanceof Element) || t.closest('[aria-disabled="true"]')) return;
     const pick = (/** @type {string} */ a) => t.closest(`[${a}]`)?.getAttribute(a) ?? null;
     const page = pick("data-ps-page");
-    if (page === "coord" || page === "threads" || page === "usage" || page === "skills") { A.go(page); return; }
-    if (t.closest("[data-ps-close]")) { A.close(); return; }
+    if (page === "coord" || page === "threads" || page === "usage" || page === "skills" || page === "sharing" || page === "project") {
+      A.go(page); return;
+    }
+    // Settings opens over the page, so this window steps aside for it.
+    if (t.closest("[data-ps-close],[data-set-open]")) { A.close(); return; }
     const effort = pick("data-ps-effort"), route = pick("data-ps-route"), def = pick("data-ps-default"), fb = pick("data-ps-fallback");
     if (effort != null) A.setEffort(effort);
     else if (route != null) A.route(route);

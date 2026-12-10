@@ -119,6 +119,25 @@ li.pss-runtime-logos.is-warn{color:var(--warn-text)}
 .pss-form>.btn,.ps-page[data-key="skills"]>.btn{justify-self:start;align-self:flex-start}
 .pss-result ul,.ps-page[data-key="skills"]>.rt-ferr ul{padding-inline-start:var(--s-4)}
 
+/* Sharing and Project: Settings' rows and lists; a status line over the page, commits under their row, numbered steps */
+.ps-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.ps-bar .set-err{flex-basis:100%;overflow-wrap:anywhere}
+.ps-tone{flex:none;display:inline-flex;color:var(--ink-3)}
+.ps-tone.t-ok{color:var(--ok-text)}
+.ps-tone.t-warn{color:var(--warn-text)}
+.ps-commits{list-style:none;display:flex;flex-direction:column;font-size:var(--fs-meta);line-height:var(--lh-meta)}
+.ps-commits>li{display:flex;align-items:center;gap:var(--s-2);padding-block:var(--s-2);border-top:var(--hair) solid var(--line-faint)}
+.ps-sub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ps-share{gap:var(--s-3)}
+.ps-share>.field{flex:1;min-width:0}
+.ps-steps{list-style:none;display:flex;flex-direction:column}
+.ps-step{display:flex;align-items:flex-start;gap:var(--s-3);padding-block:var(--s-3);border-top:var(--hair) solid var(--line-faint)}
+.ps-n{flex:none;display:grid;place-items:center;width:var(--ic-lg);height:var(--ic-lg);border-radius:50%;
+  font:var(--fw-strong) var(--fs-meta)/1 var(--sans);color:var(--ink);background:var(--danger-fill)}
+.ps-step.is-done .ps-n{background:var(--fill-1);color:var(--ok-text)}
+.ps-step-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2);overflow-wrap:anywhere}
+.ps-step-b .set-fa{justify-content:flex-start}
+
 /* a phone: a sheet from the foot, its pages a row along its top and each row's control under its words */
 @media (max-width:760px){
   .dlg.ps{width:100vw;height:calc(100dvh - var(--s-10));margin:auto 0 0;border-radius:var(--r-xl) var(--r-xl) 0 0;border-bottom:0}
