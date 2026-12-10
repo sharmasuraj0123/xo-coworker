@@ -1,6 +1,7 @@
 // @ts-check
 
 import { api } from "../../core/platform/api.js";
+import { sessionsApi } from "../../core/platform/sessions-response.js";
 import { usageApi } from "../../core/platform/usage-response.js";
 import { createUsagePage } from "./page.js";
 import { createUsageSource } from "./source.js";
@@ -11,7 +12,8 @@ export const usageModule = {
   activate(ctx) {
     const settings = ctx.use("settings");
     const source = createUsageSource({
-      world: ctx.use("world"), fetchRuntimes: (signal) => api.runtimes({ signal }), readUsage: usageApi.runtime,
+      world: ctx.use("world"), fetchRuntimes: (signal) => api.runtimes({ signal }),
+      readUsage: usageApi.runtime, readSessions: sessionsApi.report,
     });
     const page = createUsagePage(settings, source);
     ctx.effect(() => page.dispose);

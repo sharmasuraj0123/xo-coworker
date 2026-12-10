@@ -3,6 +3,7 @@ export interface SettingsPage {
   click(target: Element): boolean;
   clickFirst?(target: Element): boolean;
   change?(target: Element): void;
+  input?(target: Element): void;
   submit?(event: Event): void;
 }
 

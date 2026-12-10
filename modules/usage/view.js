@@ -3,8 +3,9 @@
 import { esc } from "../../core/platform/index.js";
 import { modelWord, rtName } from "../../core/services/runtimes.js";
 import { chartHtml, fmt } from "../../core/ui/markdown/chart.js";
+import { sessionsHtml } from "./sessions-view.js";
 
-/** @import {UsageDay, UsageTokens} from "../../core/platform/usage-types" @import {UsagePart, UsageState} from "./types" */
+/** @import {UsageDay, UsageTokens} from "../../core/platform/usage-types" @import {UsagePart, UsageState, UsageTab} from "./types" */
 
 export const RANGES = [7, 30, 90];
 const MODELS_SHOWN = 6;
@@ -59,6 +60,15 @@ function sumTokens(parts) {
 function rangeHtml(days) {
   return `<div class="rt-seg us-range" role="radiogroup" aria-label="Period">${RANGES.map((n) =>
     `<button type="button" role="radio" data-us-days="${n}" aria-checked="${n === days}">${n} days</button>`).join("")}</div>`;
+}
+
+/** @type {[UsageTab, string][]} */
+const TABS = [["overview", "Overview"], ["sessions", "Sessions"], ["trends", "Trends"]];
+
+/** @param {UsageTab} tab */
+function tabsHtml(tab) {
+  return `<div class="rt-seg" role="radiogroup" aria-label="View">${TABS.map(([id, label]) =>
+    `<button type="button" role="radio" data-us-tab="${id}" aria-checked="${id === tab}">${label}</button>`).join("")}</div>`;
 }
 
 /** @param {UsagePart[]} parts @param {UsageTokens} total @param {number} days */
@@ -126,8 +136,10 @@ function costNote(parts) {
   return `<p class="set-lead">${esc(who)} report a cost, so none is shown for ${silent.length === 1 ? "it" : "them"}.</p>`;
 }
 
-/** The Usage page: every runtime's tokens over the chosen days, in the flavour's colours. @param {UsageState} state */
-export function usageHtml(state) {
+/** The Usage page: every runtime's tokens over the chosen days, in the flavour's colours. @param {UsageState} state @param {number} now */
+export function usageHtml(state, now) {
+  const tabs = `<div class="us-head">${tabsHtml(state.tab)}${rangeHtml(state.days)}</div>`;
+  if (state.tab !== "overview") return tabs + sessionsHtml(state.tab, state.sessions, state.days, now);
   const lead = "<p class=\"set-lead\">What each runtime on this machine used, read from its own records: "
     + "XO's threads and anything you ran yourself.</p>";
   const failed = state.failed.map((f) => {
@@ -141,7 +153,7 @@ export function usageHtml(state) {
     return `<p class="set-note">${note}</p>`;
   }).join("");
   const retrying = state.codexRetrying ? `<p class="set-note" role="status">Can't check Codex's usage right now. Trying again…</p>` : "";
-  const head = `<div class="us-head">${lead}${rangeHtml(state.days)}</div>${retrying}${failed}${signInNotes}`;
+  const head = `${tabs}${lead}${retrying}${failed}${signInNotes}`;
   const reading = `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading each runtime's usage…</p>`;
   if (!state.parts) return `${head}${reading}`;
   const parts = usedParts(state.parts);
