@@ -1,6 +1,6 @@
 // @ts-check
 
-// Which runtimes use model servers: xo-space answers 404 `no_model_servers` for one without the capability.
+// Which runtimes use model servers: xo-space answers 404 for one without the capability, or one it doesn't know.
 import { ApiError } from "../platform/http.js";
 import { modelServersOf } from "../platform/model-servers.js";
 
@@ -18,7 +18,7 @@ export function learnModelServers(runtime, signal) {
   let ask = asking.get(runtime);
   if (!ask) {
     ask = modelServersOf(runtime).list().then(() => true, (error) => {
-      if (error instanceof ApiError && error.code === "no_model_servers") return false;
+      if (error instanceof ApiError && error.status === 404) return false; // no_model_servers, or a runtime it doesn't know
       return undefined;
     }).then((answer) => {
       asking.delete(runtime);
