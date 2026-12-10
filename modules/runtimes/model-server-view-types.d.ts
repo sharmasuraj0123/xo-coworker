@@ -14,4 +14,6 @@ export interface ViewState {
   busy: string;
   busyRow: string;
   reading: boolean;
+  /** the saved server whose Remove is asking to be confirmed */
+  confirming: string;
 }

@@ -45,53 +45,28 @@
   .rt-top{flex-wrap:wrap}
   .rt-acts{flex-wrap:wrap}
 }
-/* Settings › Runtimes › Connect OpenCode: connected servers, servers found here, add one by address */
-.ms-view{display:grid;gap:var(--s-7)}
+/* Settings › Runtimes › Connect OpenCode: Settings' own parts; only what they don't already say lives here */
+.ms-view{display:flex;flex-direction:column;gap:var(--s-8)}
 .ms-view .set-ph{margin:0}
-.ms-back{display:inline-flex;align-items:center;gap:var(--s-1);margin:0 0 var(--s-3) calc(-1 * var(--s-1));padding:var(--s-1);
-  border-radius:var(--r-sm);font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3);
-  transition:color var(--d-hover) var(--ease)}
-.ms-back:hover{color:var(--ink)}
-.ms-back svg{width:var(--ic-sm);height:var(--ic-sm)}
-.ms-section{display:grid;gap:var(--s-3)}
-.ms-hint{margin:0;font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--ink-4)}
+/* the back step reads as Automations' (.au-back) */
+.ms-back{display:inline-flex;align-items:center;gap:var(--s-1);height:var(--h-ctl);margin:0 0 var(--s-3) calc(-1 * var(--s-2));
+  padding:0 var(--s-2);border-radius:var(--r-sm);font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3)}
+.ms-back:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill));color:var(--ink)}
+.ms-back svg{width:var(--ic);height:var(--ic)}
 .ms-url{min-width:0;overflow-wrap:anywhere}
-.ms-actions .btn{flex:none}
-.ms-quiet.btn{background:var(--palette-transparent);border-color:var(--line-soft);color:var(--ink-2)}
-.ms-chips{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0;padding:0;list-style:none}
-.ms-chip{display:inline-flex;align-items:baseline;gap:var(--s-2);padding:var(--hair) var(--s-2);border-radius:var(--r-sm);
-  background:var(--fill-2);font-size:var(--fs-meta);line-height:var(--lh-meta)}
-.ms-chip.is-warn{background:var(--warn-subtle)}
-.ms-model-id{color:var(--ink-2);font-family:var(--mono);overflow-wrap:anywhere}
-.ms-win{color:var(--ink-4);white-space:nowrap}
-.ms-fix{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.ms-model-fix{display:grid;gap:var(--s-1)}
-.ms-model-fix>.ms-model-id{font-size:var(--fs-meta)}
-.ms-busy{display:flex;align-items:center;gap:var(--s-2);margin:0;line-height:var(--lh-ui)}
-.ms-busy .spin{flex:none;width:var(--ic-xs);height:var(--ic-xs)}
-.ms-empty{display:block}
-.ms-link{display:inline;padding:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:calc(2 * var(--hair))}
-.ms-link:hover{color:var(--ink)}
-.ms-alert{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);padding:var(--s-3) var(--s-4);
-  border-radius:var(--r-lg);background:var(--err-subtle);color:var(--err-ink);font-size:var(--fs-ui);line-height:var(--lh-ui)}
-.ms-form.rt-card{gap:var(--s-4)}
-.ms-fields{display:grid;grid-template-columns:3fr 2fr;gap:var(--s-4)}
+.ms-models{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:0;padding:0;list-style:none;line-height:var(--lh-ui)}
+.ms-win{color:var(--ink-4)}
+.ms-fix{white-space:pre-wrap;overflow-wrap:anywhere}
+.ms-model-fix{display:flex;flex-direction:column;gap:var(--s-1)}
+.ms-err{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4)}
+.ms-err .btn{flex:none}
+.set-empty .ms-again{justify-content:flex-start;margin-top:var(--s-3)}
+.ms-fields{display:grid;grid-template-columns:3fr 2fr;gap:var(--s-3)}
 .ms-fields .field{min-width:0}
-.ms-picked{display:grid;gap:var(--s-2)}
-.ms-sub{margin:0;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
-.ms-picks{display:grid;margin:0;padding:0;list-style:none;border:1px solid var(--line-soft);border-radius:var(--r)}
-.ms-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-2) var(--s-3);
-  min-height:var(--h-lg);padding:var(--s-2) var(--s-3)}
-.ms-pick+.ms-pick{border-top:1px solid var(--line-faint)}
-.ms-pick.is-on{background:var(--fill-1)}
-.ms-pick label{display:flex;align-items:center;gap:var(--s-3);min-width:0;font-size:var(--fs-ui);line-height:var(--lh-ui);cursor:pointer}
-.ms-pick input{flex:none;margin:0;accent-color:var(--accent)}
-.ms-pick .ms-win{font-size:var(--fs-meta)}
-.ms-pick>.ms-fix{grid-column:1/-1;font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--warn-text)}
-.ms-pick-act .btn{height:var(--h-sm);padding:0 var(--s-3);font-size:var(--fs-meta)}
-.ms-ok{display:inline-flex;align-items:center;gap:var(--s-1);font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--ok-text)}
-.ms-ok svg{width:var(--ic-sm);height:var(--ic-sm)}
-.ms-foot{display:flex;align-items:center;gap:var(--s-4);flex-wrap:wrap}
-.ms-foot>p{flex:1 1 16rem}
-.ms-actions{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-left:auto}
-@media (max-width:760px){.ms-fields{grid-template-columns:1fr}}
+.ms-choose{display:flex;flex-direction:column;gap:var(--s-2)}
+.ms-label{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
+.ms-choose .set-choices{margin-top:0}
+.ms-choose .set-choice{width:100%}
+.ms-choose .sc-b .ms-fix{color:var(--warn-text)}
+.ms-ok{color:var(--ok-text)}
+@media (max-width:760px){.ms-fields{grid-template-columns:1fr}.ms-err{flex-direction:column;align-items:flex-start}}

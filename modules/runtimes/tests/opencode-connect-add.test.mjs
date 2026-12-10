@@ -3,7 +3,7 @@ import { createScope } from "../../../core/kernel/scope.js";
 import { dom } from "../../../tests/lib/dom.mjs";
 import { createRuntimeSettings } from "../settings.js";
 
-// Add by address: Check lists the models, picking one keeps the list, Test tool calling marks it, Connect saves.
+// Add by address: Check lists the models as choices, picking one keeps the list, Test tool calling marks it, Connect saves.
 const { document, window } = await dom('<section id="settings"><div data-page="runtimes"><div class="set-live"></div></div></section>');
 globalThis.HTMLInputElement = window.HTMLInputElement;
 globalThis.HTMLSelectElement = window.HTMLSelectElement;
@@ -58,23 +58,21 @@ try {
   fire($('[name="ms-url"]'), "input");
   $('[data-ms-action="check"]').click();
   await settle();
-  const picks = [...root.querySelectorAll('[name="ms-model"]')];
-  assert.deepEqual(picks.map((p) => p.value), ["big", "small"]);
-  assert.equal($(".ms-pick .ms-fix").textContent, narrowFix);
+  const picks = [...root.querySelectorAll('[role="radio"]')];
+  assert.deepEqual(picks.map((p) => p.dataset.msId), ["big", "small"]);
+  assert.equal(picks[0].getAttribute("aria-checked"), "true");
+  assert.equal($(".set-choice .ms-fix").textContent, narrowFix);
   assert.ok(!!$('[data-ms-action="connect"].btn-pri'), "Connect is the next step after Check");
 
-  const small = picks[1];
-  small.checked = true;
-  fire(small, "input");
-  fire(small, "change");
-  assert.equal(root.querySelectorAll('[name="ms-model"]').length, 2, "choosing a model keeps the checked list");
-  assert.equal($('.ms-pick.is-on [name="ms-model"]').value, "small");
+  picks[1].click();
+  assert.equal(root.querySelectorAll('[role="radio"]').length, 2, "choosing a model keeps the checked list");
+  assert.equal($('[role="radio"][aria-checked="true"]').dataset.msId, "small");
 
   keep();
   $('[data-ms-action="try"]').click();
   await settle();
   assert.deepEqual(tries, [{ base_url: url, model: "small" }]);
-  assert.match($(".ms-pick.is-on").textContent, /Tool calling passed/);
+  assert.match($('[role="radio"][aria-checked="true"]').textContent, /Tool calling passed/);
 
   keep();
   $('[data-ms-action="connect"]').click();
@@ -82,5 +80,5 @@ try {
   await settle();
   assert.equal(changed, 1);
   assert.match($('[aria-label="Saved models"]').textContent, /big.*131,072 tokens/);
-  assert.ok(!$('[name="ms-model"]'), "the form starts over after Connect");
+  assert.ok(!$('[role="radio"]'), "the form starts over after Connect");
 } finally { scope.dispose(); }

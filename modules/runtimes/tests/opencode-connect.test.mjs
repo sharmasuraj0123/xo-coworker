@@ -77,6 +77,12 @@ try {
   await settle();
   mock.timers.reset();
   assert.equal(root.querySelector(".ms-fix").textContent, fix);
+  click('[data-ms-action="ask-remove"]');
+  assert.match(root.querySelector('[role="alertdialog"]').textContent, /Remove LM Studio\?/);
+  click('[data-ms-action="keep"]');
+  assert.ok(!root.querySelector('[role="alertdialog"]'), "Keep it closes the question and removes nothing");
+  assert.equal(changed, 1);
+  click('[data-ms-action="ask-remove"]');
   click('[data-ms-action="remove"]');
   await settle();
   assert.equal(changed, 2);

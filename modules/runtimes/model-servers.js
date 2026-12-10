@@ -3,7 +3,8 @@ import { createScope } from "../../core/kernel/scope.js";
 import { ApiError, interruptedRequest } from "../../core/platform/http.js";
 import { modelServers, nativeOpenCodeModel } from "../../core/platform/model-servers.js";
 import { redraw } from "../../core/ui/redraw.js";
-import { modelServerHtml } from "./model-server-view.js";
+import { radioKeys } from "../../core/ui/a11y/keynav.js";
+import { modelServerHtml, TESTING } from "./model-server-view.js";
 
 /** @import { Address, CheckedServer, FoundServer, SavedServer, TriedModel, ModelStatus } from "../../core/platform/model-server-types" */
 
@@ -39,7 +40,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
 
   /** @type {TriedModel | null} */
   let tried = null;
-  let listError = "", statusError = "", actionError = "", errorRow = "", busy = "", busyRow = "", selected = "";
+  let listError = "", statusError = "", actionError = "", errorRow = "", busy = "", busyRow = "", selected = "", confirming = "";
   let reading = false, inputs = 0, reads = 0;
 
   /** @param {string} name */
@@ -56,7 +57,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
   function draw() {
     if (view.signal.aborted) return;
     redraw(host, modelServerHtml({ saved, found, statuses, checked, tried, selected, listError, statusError,
-      actionError, errorRow, busy, busyRow, reading }));
+      actionError, errorRow, busy, busyRow, reading, confirming }));
   }
   async function refresh() {
     if (view.signal.aborted) return;
@@ -88,7 +89,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
     actionError = "";
     errorRow = id;
     busyRow = id;
-    busy = action === "remove" ? "Removing…" : action === "try" ? "Testing tool calling…" : "Checking…";
+    busy = action === "remove" ? "Removing…" : action === "try" ? TESTING : "Checking…";
     let writing = false;
     draw();
     try {
@@ -98,6 +99,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
       } else if (action === "remove") {
         writing = true;
         await modelServers.remove(id, signal);
+        confirming = "";
         saved = saved?.filter((server) => server.name !== id) ?? null;
         changed();
         announce("Model server removed.");
@@ -147,21 +149,35 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
   view.listen(host, "click", (e) => {
     const target = e.target instanceof Element ? e.target.closest("[data-ms-action]") : null;
     if (!(target instanceof HTMLElement) || target.getAttribute("aria-disabled") === "true") return;
-    const action = target.dataset.msAction;
+    const action = target.dataset.msAction, id = target.dataset.msId || "";
     if (action === "back") back();
-    else if (action) void run(action, target.dataset.msId || "");
+    else if (action === "model") choose(id);
+    else if (action === "ask-remove" || action === "keep") ask(action === "keep" ? "" : id, id);
+    else if (action) void run(action, id);
   });
+  /** Remove asks first, as Routing's Disconnect does. @param {string} name @param {string} from */
+  function ask(name, from) {
+    if (busy) return;
+    confirming = name;
+    if (name) actionError = "";
+    draw();
+    const to = [...host.querySelectorAll(name ? '[data-ms-action="keep"]' : '[data-ms-action="ask-remove"]')]
+      .find((el) => el instanceof HTMLElement && el.dataset.msId === from);
+    if (to instanceof HTMLElement) to.focus();
+  }
+  /** @param {string} id */
+  function choose(id) {
+    if (busy || id === selected) return;
+    selected = id;
+    tried = null;
+    draw();
+  }
+  view.effect(() => radioKeys(host));
   view.listen(host, "input", (e) => {
-    if (!(e.target instanceof HTMLInputElement) || e.target.name === "ms-model") return;
+    if (!(e.target instanceof HTMLInputElement)) return;
     inputs++;
     checked = tried = null;
     if (!errorRow) actionError = "";
-    draw();
-  });
-  view.listen(host, "change", (e) => {
-    if (!(e.target instanceof HTMLInputElement) || e.target.name !== "ms-model") return;
-    selected = e.target.value;
-    tried = null;
     draw();
   });
   void refresh();
