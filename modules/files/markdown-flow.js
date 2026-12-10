@@ -28,11 +28,15 @@ function softBreaksIn(state, from, to) {
 function breaksOf(state, syntaxTree, page) {
   /** @type {[number, number][]} */
   const breaks = [];
+  const { blocks, frontTo } = page;
+  let blockIndex = 0;
   syntaxTree(state).iterate({
     enter({ name, from, to }) {
       if (name !== "Paragraph") return OPEN.has(name);
-      const drawn = from <= page.frontTo || page.blocks.some((block) => block.from <= to && block.to >= from);
-      if (!drawn) breaks.push(...softBreaksIn(state, from, to));
+      if (from <= frontTo) return false;
+      // Both paragraphs and drawn blocks start in document order.
+      while (blockIndex < blocks.length && blocks[blockIndex].to < from) blockIndex++;
+      if (blockIndex === blocks.length || blocks[blockIndex].from > to) breaks.push(...softBreaksIn(state, from, to));
       return false;
     },
   });
