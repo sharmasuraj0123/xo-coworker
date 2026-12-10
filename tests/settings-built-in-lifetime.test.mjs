@@ -102,7 +102,7 @@ test("the Settings surface retires focus, views and listeners and mounts one rep
     el: root, side: opener, phoneButton: find("#set-phone"), closeButton: find("#set-x"),
     phone: matchMedia("(max-width: 760px)"), focusIn: (node) => node.focus(), fallback: () => opener,
     preferences: { THEME: createTheme(createScope(), () => {}).THEME, webPictures: "xo:conversation/webpics" },
-    at: () => ({}), mountRuntimes: () => ({ open() {} }), shape: { mount: () => ({ apply() {}, open() {} }) }, beforeOpen() {}, onHidden() {},
+    at: () => ({}), mountRuntimes: () => ({ open() {}, close() {} }), shape: { mount: () => ({ apply() {}, open() {} }) }, beforeOpen() {}, onHidden() {},
   };
   const id = "test.settings-frame";
   kernel.register(settingsModule);

@@ -2,10 +2,12 @@
 
 import assert from "node:assert/strict";
 import { createScope } from "../../../core/kernel/scope.js";
+import { accountIdHtml } from "../../../core/ui/account-id.js";
 import { dom, same } from "../../../tests/lib/dom.mjs";
 
 const { document, window } = await dom(`
   <main id="home"><div id="hm-next"><article class="next" data-key="current" tabindex="-1">
+    ${accountIdHtml("acct-example")}
     <button data-nx-opt="0">Blue</button><button data-nx-back>Send back</button>
     <div class="nx-note" hidden><textarea id="nx-note-in"></textarea>
       <button data-nx-send>Send</button><button data-nx-cancel>Cancel</button>
@@ -29,10 +31,20 @@ const home = document.getElementById("home");
 const card = home.querySelector(".next"), note = home.querySelector("textarea");
 const back = home.querySelector("[data-nx-back]"), option = home.querySelector("[data-nx-opt]");
 const decisions = [], details = [];
-const need = { key: "current", ask: { options: ["Blue"] }, effort: "glance" };
+const need = { key: "current", ask: { options: ["Blue"], item: { paid: { account: "acct-example" } } }, effort: "glance" };
 bindHomeDecisionControls(home, {
   next: () => need, isBinary: () => false, decide: (...args) => decisions.push(args), details: (key) => details.push(key),
 }, scope);
+
+const reveal = card.querySelector("[data-account-id]");
+assert.doesNotMatch(card.innerHTML, /acct-example/);
+reveal.focus();
+reveal.click();
+assert.equal(card.querySelector(".account-id-value").textContent, "acct-example");
+same(document.activeElement, reveal, "revealing the account keeps focus");
+reveal.click();
+assert.doesNotMatch(card.innerHTML, /acct-example/);
+assert.equal(decisions.length, 0, "viewing the ID never answers the decision");
 
 option.click();
 assert.deepEqual(decisions, [[{ option: "Blue" }]]);

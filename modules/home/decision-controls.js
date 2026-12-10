@@ -2,6 +2,7 @@
 
 import { is } from "../../core/platform/keys.js";
 import { morph } from "../../core/ui/motion.js";
+import { accountIdButton, toggleAccountId } from "../../core/ui/account-id.js";
 
 /** @import { DecisionControls } from "./decision-control-types.d.ts" */
 
@@ -13,6 +14,13 @@ export function bindHomeDecisionControls(home, { next, isBinary, decide, details
     if (!(target instanceof Element)) return;
     const card = target.closest("#hm-next .next");
     if (!(card instanceof HTMLElement)) return;
+    const reveal = accountIdButton(target);
+    if (reveal) {
+      const need = next();
+      const account = need?.ask.item?.paid?.account;
+      if (account && need.key === card.dataset.key) toggleAccountId(reveal, account);
+      return;
+    }
     const answer = target.closest("[data-nx-opt]");
     if (answer) {
       const option = next()?.ask.options?.[Number(answer.getAttribute("data-nx-opt"))];

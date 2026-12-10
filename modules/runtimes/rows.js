@@ -1,6 +1,7 @@
 // @ts-check
 import { esc } from "../../core/platform/util.js";
 import { clockWords } from "../../core/platform/time.js";
+import { accountIdHtml } from "../../core/ui/account-id.js";
 import { rtName, rtMark, healthOf, windowsOf, resetWords } from "../../core/services/runtimes.js";
 
 /** @import { Runtime } from "../../core/services/runtime-types" */
@@ -106,8 +107,7 @@ function rowView(rt, { flow = null, job = null, settling = "", now = Date.now() 
   if (job && job.status === "failed") return failedView(rt, job, now);
   if (lc && lc.state === "failed") return failedView(rt, { action: "", status: "failed", log: [] }, now);
   const hl = healthOf(rt, now);
-  const as = h.account ? ` as ${h.account}` : "";
-  if (!lc) return view("legacy", [hl.word, hl.tone], h.logged_in ? `Signed in${as}.` : "");
+  if (!lc) return view("legacy", [hl.word, hl.tone], h.logged_in ? "Signed in." : "");
   /** @type {[string, string]} */
   const absent = ["Not installed", "off"];
   /** @type {[string, string]} */
@@ -127,7 +127,7 @@ function rowView(rt, { flow = null, job = null, settling = "", now = Date.now() 
   if (!lc.signed_in) return view("out", out, term, { tone: "warn", menu: menuOf(rt, []) });
   const upd = !!lc.needs_update && offers("update");
   const update = act("update", lc.update ? `Update to ${lc.update}` : "Update", { pri: true });
-  return view("in", [hl.word, hl.tone], `Signed in${as}.`, { next: upd ? [update] : [], menu: menuOf(rt, upd ? ["update"] : []) });
+  return view("in", [hl.word, hl.tone], "Signed in.", { next: upd ? [update] : [], menu: menuOf(rt, upd ? ["update"] : []) });
 }
 
 /** The ··· menu: what it offers minus what shows as buttons. @param {Runtime} rt @param {string[]} shown */
@@ -227,7 +227,10 @@ export function rowHtml(rt, o = {}) {
   const spin = v.busy ? `<i class="spin" aria-hidden="true"></i> ` : "";
   const head = `${rtMark(n) || ""}<b>${esc(name)}</b>${ver ? `<span class="rt-v">${esc(ver)}</span>` : ""}` +
     `${rt.default ? `<span class="rt-v">Preferred</span>` : ""}${extra}`;
-  const sub = v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
+  const account = settled && v.line && h.account;
+  const sub = account
+    ? `<p class="rt-sub">Signed in as ${accountIdHtml(account, `${name} account ID`, o.revealedAccount === account)}</p>`
+    : v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
   const fail = err ? `<p class="set-err" role="alert">${esc(err)}</p>` : "";
   return `<li class="rt-card${v.tone === "bad" ? " is-down" : ""}" data-key="rt:${esc(n)}">` +
     `<div class="rt-top"><div class="rt-hd">${head}</div>${acts}</div>` +

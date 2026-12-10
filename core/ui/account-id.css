@@ -1,0 +1,14 @@
+.account-id{
+  display:inline-flex;align-items:center;vertical-align:middle;max-inline-size:100%;
+  background:var(--fill-2);border:var(--hair) solid var(--line);border-radius:var(--r-sm);color:var(--ink-2)
+}
+.account-id-toggle{
+  display:inline-flex;flex:none;align-items:center;gap:var(--s-1);min-block-size:var(--h-sm);
+  padding-inline:var(--s-2);border-radius:inherit;color:var(--ink-3)
+}
+.account-id-toggle:hover{background:var(--hover-fill);color:var(--ink)}
+.account-id-toggle[aria-expanded="true"]{order:1}
+.account-id-mask,.account-id-value{font:var(--fw-regular) var(--fs-meta)/var(--lh-ui) var(--mono)}
+.account-id-mask{filter:blur(var(--blur-sm));user-select:none}
+.account-id-readout{min-inline-size:0}
+.account-id-value{padding-inline-start:var(--s-2);overflow-wrap:anywhere;user-select:text}
