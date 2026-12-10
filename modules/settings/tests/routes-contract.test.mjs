@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { api } from "../../../core/platform/api.js";
 import { coworkerUpdatesApi } from "../../../core/platform/coworker-updates-response.js";
+import { doctorApi } from "../../../core/platform/doctor-response.js";
+import { spaceServerApi } from "../../../core/platform/space-server-response.js";
 
 /** @type {{ paths: Record<string, string[]> }} */
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
@@ -23,7 +25,14 @@ const replies = new Map([
   [updates + "/status", { space: repo, coworker: repo, update_available: true, running: false }],
   [updates + "/apply", { run_id: "run-1" }],
   [updates + "/runs/latest", { run_id: "run-1", phase: "starting", message: "Starting the update", at: null }],
+  ["/api/space/server/status", { status: "on", instance_id: "1765353120000000000", restart_mode: "managed" }],
+  ["/api/runtime-config/restart", { ok: true, restarting: true, mode: "managed", instance_id: "1765353120000000000" }],
+  ["/api/doctor", { checked_at: "2026-12-10T10:41:00Z", level: "OK", checks: [] }],
+  ["/api/doctor/runtime-leftovers/k1/move-aside", { moved: true, key: "k1", to: "~/state/quarantine/k1" }],
 ]);
+// serve.py sends Space's reads outside /api on without the prefix, and the move takes any leftover's key.
+const upstream = (/** @type {string} */ path) => path
+  .replace(/^\/api\/space\//, "/space/").replace(/\/runtime-leftovers\/k1\//, "/runtime-leftovers/{key}/");
 /** @type {[string, string, () => Promise<unknown>, boolean?][]} */
 const routes = [
   ["GET", "/api/connectors/github/status", () => api.githubStatus()],
@@ -35,6 +44,10 @@ const routes = [
   ["GET", updates + "/status", () => coworkerUpdatesApi.status(branches)],
   ["POST", updates + "/apply", () => coworkerUpdatesApi.apply(branches)],
   ["GET", updates + "/runs/latest", () => coworkerUpdatesApi.latest()],
+  ["GET", "/api/space/server/status", () => spaceServerApi.status()],
+  ["POST", "/api/runtime-config/restart", () => spaceServerApi.restart()],
+  ["GET", "/api/doctor", () => doctorApi.report()],
+  ["POST", "/api/doctor/runtime-leftovers/k1/move-aside", () => doctorApi.moveAside("k1")],
 ];
 
 for (const [method, path, call, optional] of routes) {
@@ -48,7 +61,7 @@ for (const [method, path, call, optional] of routes) {
     assert.ok(replies.has(path), path);
     return Response.json(replies.get(path));
   };
-  assert.equal(snapshot.paths[path]?.includes(method) ?? false, !optional, `${method} ${path} in OpenAPI`);
+  assert.equal(snapshot.paths[upstream(path)]?.includes(method) ?? false, !optional, `${method} ${upstream(path)} in OpenAPI`);
   if (optional) await assert.rejects(call(), { status: 404 });
   else await call();
   assert.deepEqual(seen, [[method, path]]);
