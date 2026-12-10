@@ -11,6 +11,7 @@ import { createSettingsSections } from "./sections.js";
 import { mountHealth } from "./health.js";
 import { mountServer } from "./server.js";
 import { mountUpdates } from "./updates.js";
+import { createSecrets } from "./secrets.js";
 import { createWorkspace } from "./workspace.js";
 
 /** @import { ModuleContext } from "../../core/kernel/types.d.ts" */
@@ -32,6 +33,7 @@ export function mountSettingsSurface(ctx, host) {
   ctx.effect(() => () => { keys.dispose(); box.replaceChildren(); });
   const accounts = createAccounts({ announce });
   const workspace = createWorkspace({ announce });
+  const secrets = createSecrets({ announce });
   const updatesRoot = el.querySelector('[data-page="updates"] .set-live');
   const updates = updatesRoot instanceof HTMLElement ? mountUpdates(updatesRoot, ctx) : null;
   ctx.effect(() => updates?.dispose);
@@ -49,6 +51,10 @@ export function mountSettingsSurface(ctx, host) {
     workspace.dispose();
     el.querySelector('[data-page="workspace"] .set-live')?.replaceChildren();
   });
+  ctx.effect(() => () => {
+    secrets.dispose();
+    el.querySelector('[data-page="secrets"] .set-live')?.replaceChildren();
+  });
   const sections = createSettingsSections({
     places: ctx.places, nav, pages, at, pick: (id) => frame.setPage(id), isOpen: () => !el.hidden, onTabs: shape.apply,
   });
@@ -63,6 +69,7 @@ export function mountSettingsSurface(ctx, host) {
       if (id !== "runtimes") runtimes.close();
       if (id === "accounts") accounts.open();
       if (id === "workspace") workspace.open();
+      if (id === "secrets") secrets.open();
       if (id === "shape") shape.open();
       sections.show(id);
     },
@@ -71,6 +78,7 @@ export function mountSettingsSurface(ctx, host) {
       if (id === "runtimes") runtimes.open();
       if (id === "updates") server?.open();
       if (id === "workspace") workspace.open();
+      if (id === "secrets") secrets.open();
     },
     beforeClose() { keys.cancel(); updates?.closeConfirm(); server?.closeConfirm(); runtimes.close(); sections.hide(); },
   });

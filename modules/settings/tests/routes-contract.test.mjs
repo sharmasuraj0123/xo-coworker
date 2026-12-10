@@ -8,6 +8,7 @@ import { driveApi, magicPathApi, vercelApi } from "../../../core/platform/connec
 import { coworkerUpdatesApi } from "../../../core/platform/coworker-updates-response.js";
 import { doctorApi } from "../../../core/platform/doctor-response.js";
 import { runtimeConfigApi } from "../../../core/platform/runtime-config-response.js";
+import { secretsApi } from "../../../core/platform/secrets-response.js";
 import { spaceServerApi } from "../../../core/platform/space-server-response.js";
 import { spaceSetupApi } from "../../../core/platform/space-setup-response.js";
 
@@ -39,6 +40,9 @@ const replies = new Map([
   ["/api/space/setup/status", setup],
   ["/api/runtime-config", config],
   ["/api/runtime-config/roots", { ok: true, saved: config.roots.configured, status: config }],
+  ["/api/secrets", { items: [{ key: "SAMPLE_KEY", is_set: true, preview: "••••••" }], total: 1 }],
+  ["PATCH /api/secrets/SAMPLE_KEY", { key: "SAMPLE_KEY", is_set: true, preview: "••••••" }],
+  ["DELETE /api/secrets/SAMPLE_KEY", { key: "SAMPLE_KEY", deleted: true }],
   ["/api/doctor", { checked_at: "2026-12-10T10:41:00Z", level: "OK", checks: [] }],
   ["/api/doctor/runtime-leftovers/k1/move-aside", { moved: true, key: "k1", to: "~/state/quarantine/k1" }],
   ...connectorReplies(),
@@ -82,6 +86,7 @@ function connectorReplies() {
 /** serve.py sends Space's reads outside /api on without the prefix; the move takes any key. @param {string} path */
 const upstream = (path) => path
   .replace(/^\/api\/space\//, "/space/").replace(/\/runtime-leftovers\/k1\//, "/runtime-leftovers/{key}/")
+  .replace(/\/secrets\/SAMPLE_KEY$/, "/secrets/{key}")
   .replace(/\/remotes\/work$/, "/remotes/{name}").replace(/\/sessions\/s1(\/|$)/, "/sessions/{session_id}$1")
   .replace(/\/composio\/gmail\//, "/composio/{toolkit}/").replace(/\/accounts\/ca_sample1\//, "/accounts/{connected_account_id}/");
 /** @param {"gdrive" | "onedrive"} kind @returns {[string, string, () => Promise<unknown>][]} */
@@ -113,6 +118,9 @@ const routes = [
   ["GET", "/api/space/setup/status", () => spaceSetupApi.status()],
   ["GET", "/api/runtime-config", () => runtimeConfigApi.read()],
   ["PUT", "/api/runtime-config/roots", () => runtimeConfigApi.saveRoots(config.roots.configured)],
+  ["GET", "/api/secrets", () => secretsApi.list()],
+  ["PATCH", "/api/secrets/SAMPLE_KEY", () => secretsApi.set("SAMPLE_KEY", "sample-value")],
+  ["DELETE", "/api/secrets/SAMPLE_KEY", () => secretsApi.remove("SAMPLE_KEY")],
   ["GET", "/api/doctor", () => doctorApi.report()],
   ["POST", "/api/doctor/runtime-leftovers/k1/move-aside", () => doctorApi.moveAside("k1")],
   ["GET", "/api/connectors/vercel/status", () => vercelApi.status()],
