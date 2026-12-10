@@ -23,6 +23,8 @@ const workingHtml = (words) => `<p class="set-note" role="status">${SPIN}${esc(w
 /** @param {number | null} window */
 const windowText = (window) => window === null ? "Window unknown" : `${window.toLocaleString()} tokens`;
 
+/** A server kind's mark, drawn beside its name like a runtime's; kinds without one show the name alone. @type {Record<string, string>} */
+const MARK = { ollama: '<i class="agm agm-ollama" aria-hidden="true"></i>' };
 /** @param {string} text @param {string} tone */
 const pill = (text, tone) => `<span class="rt-pill t-${tone || "none"}">${text}</span>`;
 
@@ -87,7 +89,7 @@ export function modelServerHtml({ saved, found, statuses, checked, tried, select
       `<div class="set-fa">${button("keep", "Keep it", { id, disabled: !!busy })}` +
       `${button("remove", mine ? "Removing…" : "Remove", { id, cls: "btn-danger", busy: mine, disabled: !!busy })}</div></div>` : "";
     return `<li class="rt-card" data-key="ms:${esc(id)}"><div class="rt-top">` +
-      `<div class="rt-hd"><b>${esc(server.title)}</b><span class="rt-v ms-url">${esc(server.base_url)}</span></div>` +
+      `<div class="rt-hd">${MARK[server.kind] || ""}<b>${esc(server.title)}</b><span class="rt-v ms-url">${esc(server.base_url)}</span></div>` +
       `<div class="rt-acts">${state}${act}</div></div>` + body +
       (mine && action === "found" ? `<p class="rt-sub" role="status">${SPIN}${esc(busy)}</p>` : "") +
       (errorRow === id && actionError ? `<p class="set-err ms-fix" role="alert">${esc(actionError)}</p>` : "") + confirm + "</li>";
