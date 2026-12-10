@@ -27,5 +27,14 @@ for (const [path, method, body, answer, call] of requests) {
   assert.deepEqual(await call(), answer);
 }
 
-globalThis.fetch = async () => Response.json({ detail: { code: "not_ready", message: fix } }, { status: 400 });
-await assert.rejects(modelServers.connect(saved.name, address), { code: "not_ready", message: fix });
+for (const [models, code, message] of [
+  [undefined, "not_ready", fix],
+  [[model.id, "no-tools"], "not_ready", "Use a model that calls tools."],
+  [[], "unknown_model", "Choose at least one model."],
+]) {
+  globalThis.fetch = async (_url, { body }) => {
+    assert.deepEqual(JSON.parse(body), models ? { ...address, models } : address);
+    return Response.json({ detail: { code, message } }, { status: 400 });
+  };
+  await assert.rejects(modelServers.connect(saved.name, { ...address, models }), { status: 400, code, message });
+}

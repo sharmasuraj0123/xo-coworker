@@ -88,7 +88,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
     actionError = "";
     errorRow = id;
     busyRow = id;
-    busy = action === "remove" ? "Removing…" : action === "try" ? "Trying model…" : action === "check" ? "Checking…" : "Connecting…";
+    busy = action === "remove" ? "Removing…" : action === "try" ? "Trying model…" : "Checking…";
     let writing = false;
     draw();
     try {
@@ -119,6 +119,8 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
         } else {
           writing = true;
           const { base_url } = result;
+          busy = "Testing models and connecting… This can take up to 100 seconds.";
+          draw();
           const server = await modelServers.connect(nameFor(result, saved ?? []), { ...body, base_url }, signal);
           saved = [...(saved ?? []).filter((item) => item.name !== server.name), server];
           found = found.filter((item) => item.base_url !== server.base_url);
@@ -129,6 +131,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
           }
           changed();
           announce(`${server.title} connected. ${server.models.length} ${server.models.length === 1 ? "model" : "models"} saved.`);
+          busy = "Refreshing model servers…";
           await refresh();
         }
       }

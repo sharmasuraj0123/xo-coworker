@@ -51,6 +51,7 @@
 .ms-section .set-row{flex-wrap:wrap}
 .ms-section .set-row>.set-l{flex:1;min-width:0}
 .ms-section .set-l code,.ms-model-id{color:var(--ink-3);overflow-wrap:anywhere}
+.ms-models{margin:0;padding:0;list-style:none;color:var(--ink-3)}
 .ms-fix{color:var(--warn-text);font-size:var(--fs-ui);line-height:var(--lh-ui);white-space:pre-wrap;overflow-wrap:anywhere}
 .ms-ready{color:var(--ok-text)}
 .ms-form.set-row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}

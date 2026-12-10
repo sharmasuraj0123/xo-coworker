@@ -40,7 +40,7 @@ export const modelServers = {
   check: (body, signal) => requestChecked(`${BASE}/check`, isChecked, { method: "POST", body, signal }),
   /** @param {Address & {model: string}} body @param {AbortSignal} [signal] */
   try: (body, signal) => requestChecked(`${BASE}/try`, isTried, { method: "POST", body, signal, timeout: LONG_WRITE }),
-  /** @param {string} name @param {Address} body @param {AbortSignal} [signal] */
+  /** @param {string} name @param {Address & {models?: string[]}} body @param {AbortSignal} [signal] */
   connect: (name, body, signal) => requestChecked(`${BASE}/${encodeURIComponent(name)}`, isSaved,
     { method: "PUT", body, signal, timeout: LONG_WRITE }),
   /** @param {string} name @param {AbortSignal} [signal] */

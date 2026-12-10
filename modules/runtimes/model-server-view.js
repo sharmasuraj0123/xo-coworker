@@ -14,14 +14,21 @@ const fixHtml = (value) => `<p class="ms-fix" role="status">${esc(value)}</p>`;
 /** @param {string} value */
 const note = (value) => `<p class="set-note">${value}</p>`;
 
+/** @param {number | null} window */
+const windowText = (window) => window === null ? "Window unknown" : `${window.toLocaleString()} tokens`;
+
 /** @param {SavedServer} server @param {Map<string, ModelStatus>} statuses @param {boolean} reading */
 function health(server, statuses, reading) {
-  const rows = server.models.map(({ id }) => ({ id, status: statuses.get(`${server.provider_id}/${id}`) }));
-  const faults = rows.flatMap(({ id, status }) => status?.status === "error" ? [{ id, fix: status.fix }] : []);
-  if (faults.length === rows.length && faults.length && new Set(faults.map(({ fix }) => fix)).size === 1) return fixHtml(faults[0].fix);
-  if (faults.length) return faults.map(({ id, fix }) => `<span class="ms-model-id">${esc(id)}</span>${fixHtml(fix)}`).join("");
-  return rows.length && rows.every(({ status }) => status?.status === "ok")
-    ? '<p class="ms-ready">Ready</p>' : note(reading ? "Checking status…" : "Status unavailable");
+  const rows = server.models.map((model) => ({ ...model, status: statuses.get(`${server.provider_id}/${model.id}`) }));
+  const first = rows[0]?.status;
+  const sharedFix = first?.status === "error" && rows.every(({ status }) => status?.status === "error" && status.fix === first.fix);
+  let summary = "";
+  if (sharedFix) summary = fixHtml(first.fix);
+  else if (rows.length && rows.every(({ status }) => status?.status === "ok")) summary = '<p class="ms-ready">Ready</p>';
+  else if (!rows.some(({ status }) => status?.status === "error")) summary = note(reading ? "Checking status…" : "Status unavailable");
+  const models = rows.map(({ id, window, status }) => `<li><span class="ms-model-id">${esc(id)}</span> · ${windowText(window)}` +
+    (!sharedFix && status?.status === "error" ? fixHtml(status.fix) : "") + '</li>').join("");
+  return summary + (models ? `<ul class="ms-models" role="list" aria-label="Saved models">${models}</ul>` : "");
 }
 
 /** @param {string} id @param {string} title @param {string} inner */
@@ -36,7 +43,7 @@ function previewHtml(checked, selected, tried) {
   const window = preview?.window ?? model.window;
   const choice = '<label>Model to try<select name="ms-model">' + checked.models.map(({ id }) =>
     `<option value="${esc(id)}"${id === selected ? " selected" : ""}>${esc(id)}</option>`).join("") + '</select></label>';
-  const status = note((window == null ? "Window unknown" : `${window.toLocaleString()} tokens`) +
+  const status = note(windowText(window) +
     (preview?.tools && !preview.fix ? ' <span class="ms-ready">Tool calling passed</span>' : ""));
   return { choice, status, fix: (preview ? preview.fix : model.fix) || "" };
 }
