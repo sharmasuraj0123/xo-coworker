@@ -148,11 +148,11 @@
   --r-note:calc(var(--r) + var(--s-4));
   /* Focus and interaction fills extend past bare labels and stay within flush bar cells. */
   --halo:8px; --cell-in:4px;
-  --halo-row:12px;
   --float-inset:var(--s-3); --h-phonebar:52px; --rail-w:44px; --grip-w:8px; --grab-w:36px; --grab-h:4px;
   --side-rail-w:calc(var(--h-row) + 2 * var(--s-3));
   /* Standard controls use the middle height. Inline and primary controls use adjacent steps. */
   --h-sm:24px; --h-ctl:32px; --h-lg:40px; --h-bar:56px;
+  --top-in:14px; /* a page's top bar: its controls sit this far below the window's edge */
   --blur-sm:3px;
   --note-h:var(--h-ctl); --note-btn:var(--h-sm);
   --pop-x:10px;
