@@ -13,7 +13,13 @@ import { redraw } from "../../core/ui/redraw.js";
 import { focusOpened } from "../../core/ui/a11y/keynav.js";
 import { listenSide } from "./side-events.js";
 
-/** @import { SideDeps, Place, Side } from "./side-types.d.ts" */
+/** @import { SideDeps, Place, Side, Bar } from "./side-types.d.ts" */
+
+/** Puts a place in a bar after another, and keeps it there. @param {Bar} b @param {string} prev @param {string} id */
+function arrive(b, prev, id) {
+  b.order.splice(b.order.indexOf(prev) + 1, 0, id);
+  b.shown.splice(b.shown.indexOf(prev) + 1, 0, id);
+}
 
 /** The sidebar's fold, bar and More, wired to its markup in index.html. @param {SideDeps} deps */
 export function createSide({ shape: SHAPE, keys: K = keys, announce, render, toggleJump, scope }) {
@@ -46,6 +52,8 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
       { id: "automations", name: "Automations", sel: "#nv-auto" },
     ],
     SHOWN: ["home", "inbox", "chats", "arts", "automations"],
+    // in everyone's bar: missing from a saved bar, it goes in after the place before it
+    ARRIVES: ["inbox"],
     PLACES: [
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
       { set: true, id: "accounts", name: "Connectors", ic: () => ICON.plug },
@@ -69,8 +77,11 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
         const pins = placeIds(readLegacy(SIDE.PINS));
         return { order: def.order, shown: [...def.shown, ...pins.filter((x) => ids.includes(x))] };
       }
-      const order = [...v.order.filter((x) => ids.includes(x)), ...ids.filter((x) => !v.order.includes(x))];
-      return { order: [...new Set(order)], shown: v.shown.filter((x) => ids.includes(x)) };
+      const late = ids.filter((x) => !v.order.includes(x));
+      const order = [...v.order.filter((x) => ids.includes(x)), ...late.filter((x) => !SIDE.ARRIVES.includes(x))];
+      const made = { order: [...new Set(order)], shown: v.shown.filter((x) => ids.includes(x)) };
+      for (const id of late.filter((x) => SIDE.ARRIVES.includes(x))) arrive(made, ids[ids.indexOf(id) - 1], id);
+      return made;
     },
     save(b) { SHAPE.patchMine({ layout: { side: { order: b.order, shown: b.shown } } }); clearLegacy(); SIDE.apply(); },
     isDefault(b = SIDE.bar()) { const d = SIDE.all().map((p) => p.id); return b.order.join() === d.join() && b.shown.join() === SIDE.SHOWN.join(); },

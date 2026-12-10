@@ -74,12 +74,22 @@ SIDE.move("home", 0, ""); assert.equal(SIDE.bar().order.at(-1), "home");
 assert.deepEqual(mine.layout.side.shown, ["home", "inbox", "arts", "automations", "runtimes", "worktrees"]);
 assert.ok(!store.has("xo-side-bar"));
 
-// what's saved is made whole: an unknown place is dropped, a new one joins at the end, hidden
+// what's saved is made whole: an unknown place is dropped, a new one joins at the end, hidden (the Inbox aside, below)
 mine.layout.side = { order: ["arts", "nope", "home"], shown: ["arts", "nope"] };
 const b = SIDE.bar();
-assert.deepEqual(b.order.slice(0, 2), ["arts", "home"]);
+assert.deepEqual(b.order.slice(0, 3), ["arts", "home", "inbox"]);
 assert.equal(b.order.length, ids.length);
-assert.deepEqual(b.shown, ["arts"]);
+assert.deepEqual(b.shown.filter((x) => x !== "inbox"), ["arts"]);
+
+// the Inbox, new to a sidebar saved before it existed, arrives in the bar under Home, not hidden in More
+mine.layout.side = { order: ["home", "chats", "arts"], shown: ["home", "chats"] };
+const withInbox = SIDE.bar();
+assert.deepEqual(withInbox.order.slice(0, 3), ["home", "inbox", "chats"]);
+assert.deepEqual(withInbox.shown, ["home", "inbox", "chats"]);
+assert.ok(b.shown.includes("inbox"), "even when the place before it is in More");
+// once it's in what you saved, your choice stands
+mine.layout.side = { order: ["home", "chats", "inbox"], shown: ["home"] };
+assert.deepEqual(SIDE.bar().shown, ["home"]);
 
 // Reset to default
 SIDE.reset(); assert.ok(SIDE.isDefault()); assert.equal(mine.layout.side, undefined);
