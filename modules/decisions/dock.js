@@ -6,10 +6,21 @@ import { stateMark } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { morph, RM, wait, hold } from "../../core/ui/motion.js";
 import { EFFORT } from "./rank.js";
+import { COMMIT_MS } from "./kit.js";
 import { goneLine } from "./cardparts.js";
 import { dockEdges, fitDock, revealDockAnswers } from "./dock-layout.js";
 
 /** @import { Mount, DockDeps, Thread, Need, Gone } from "./dock-types.d.ts" */
+
+/** @param {HTMLElement} frame @param {string} verb @param {boolean} sentBack */
+function showReceipt(frame, verb, sentBack) {
+  const had = frame.contains(document.activeElement);
+  morph(frame, () => {
+    frame.className = "card is-dock r-done";
+    frame.innerHTML = `<p class="hr hr-ev has-undo k-${sentBack ? "calm" : "done"}" role="status"><span class="hr-ic ${sentBack ? "k-calm" : "k-ok"}">${sentBack ? ICON.rewind : ICON.check}</span><span class="hr-t" title="${esc(verb)}.">${esc(verb)}.</span><span class="hr-s">${sentBack ? "It's taking another route." : "It's back at work."}</span><button type="button" class="hr-undo" data-dock-undo>Undo</button></p>`;
+    if (had && !frame.contains(document.activeElement)) frame.querySelector("button")?.focus({ preventScroll: true });
+  }, { duration: 300 });
+}
 
 /** @param {Mount} mount @param {DockDeps} deps */
 export function createDock({ scope, el: tdock, view, region }, {
@@ -96,20 +107,22 @@ export function createDock({ scope, el: tdock, view, region }, {
         if (scope.signal.aborted) return;
         TD.busy = true;
         const gen = TD.gen;
-        if (!RM.matches && how !== "later") { frame.classList.add(`st-${how}`); await wait(380, scope); if (TD.gen !== gen) return; }
+        const answered = how === "allow" && n.ask.kind === "question";
+        const stamp = !RM.matches && how !== "later" && !answered;
+        if (stamp) {
+          frame.classList.add(`st-${how}`);
+          await wait(380, scope);
+          if (TD.gen !== gen) return;
+        }
         if (how !== "later") {
           // one calm line in place of the card, then it folds away
           const e = D.decisions()[0];
           const verb = e && e.verb === "Answered" ? `Answered “${e.said}”` : e ? e.verb : "Done";
 
-          const had = frame.contains(document.activeElement);
-          morph(frame, () => {
-            frame.className = "card is-dock r-done"; frame.innerHTML = `<p class="hr hr-ev has-undo k-${how === "back" ? "calm" : "done"}" role="status"><span class="hr-ic ${how === "back" ? "k-calm" : "k-ok"}">${how === "back" ? ICON.rewind : ICON.check}</span><span class="hr-t" title="${esc(verb)}.">${esc(verb)}.</span><span class="hr-s">${how === "back" ? "It's taking another route." : "It's back at work."}</span><button type="button" class="hr-undo" data-dock-undo>Undo</button></p>`;
-            if (had && !frame.contains(document.activeElement)) (/** @type {HTMLElement} */ (frame.querySelector("[data-dock-undo]"))).focus({ preventScroll: true });
-          }, { duration: 300 });
+          showReceipt(frame, verb, how === "back");
           // Keep the receipt for the Undo window and remove it as soon as it is undone.
           let undone = false;
-          await /** @type {Promise<void>} */ (new Promise((end) => { TD.undone = { key: n.key, end: () => { undone = true; end(); } }; hold(RM.matches ? 3000 : 2700, scope).then(end); }));
+          await /** @type {Promise<void>} */ (new Promise((end) => { TD.undone = { key: n.key, end: () => { undone = true; end(); } }; hold(stamp ? 2700 : COMMIT_MS, scope).then(end); }));
           if (TD.gen !== gen) return;
           TD.undone = null;
           if (undone) { TD.busy = false; TD.key = null; dockRender(D.needItems()); schedule(); return; }
