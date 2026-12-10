@@ -58,8 +58,8 @@ function setupCatalog(C, updated) {
 /** @param {SetupState} C @param {SetupDependencies} deps */
 export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
   const { ensureModels, invalidate } = setupCatalog(C, () => { renderSetup(); schedule(); });
-  /** The modes a runtime offers (never "bypass": plain chat refuses it). @param {Runtime | null} rt */
-  const modesOf = (rt) => ((feature(rt, "permissions.mode") || {}).values || []).filter((m) => m !== "bypass");
+  /** The modes a runtime offers that this picker can name (never "bypass": plain chat refuses it). @param {Runtime | null} rt */
+  const modesOf = (rt) => ((feature(rt, "permissions.mode") || {}).values || []).filter((m) => Object.hasOwn(MODE_WORDS, m));
   function setup() {
     const p = C.prefs;
     const rt = runtime(p.agent) || runtime(null);
