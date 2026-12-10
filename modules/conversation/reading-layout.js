@@ -2,8 +2,7 @@
 
 import { isHtml } from "../../core/platform/dom.js";
 import { arrive, still, EASE, MOVE } from "../../core/ui/motion.js";
-
-/** @typedef {HTMLElement & {_h?: string}} RenderedRow */
+import { hasRowMarkup } from "../../core/ui/reconcile.js";
 
 /** @typedef {HTMLElement & {parentElement: HTMLElement}} FoldPart */
 
@@ -42,12 +41,12 @@ export function createReadingLayout({ takeFoldChange, MAIN }) {
   /** @param {Conversation} C @param {{key: string, html: string}[]} items */
   function foldsBefore(C, items) {
     const out = [];
-    /** @type {Map<string, RenderedRow>} */
+    /** @type {Map<string, HTMLElement>} */
     const now = new Map();
     for (const el of C.msgs.children) if (isHtml(el) && el.dataset.k) now.set(el.dataset.k, el);
     for (const it of items) {
       const el = now.get(it.key);
-      if (!el || el._h === it.html || !el.querySelector("[data-tb]")) continue;
+      if (!el || hasRowMarkup(el, it.html) || !el.querySelector("[data-tb]")) continue;
       /** @type {Map<string, number>} */
       const parts = new Map();
       if (el.classList.contains("m-turn")) for (const x of /** @type {NodeListOf<HTMLElement>} */ (el.querySelectorAll("[data-b],[data-r]"))) parts.set(x.dataset.b ? `b:${x.dataset.b}` : `r:${x.dataset.r}`, x.offsetHeight);
