@@ -28,6 +28,6 @@ export const runtimeSettingsModule = {
       pushLayer: (layer) => ctx.pushLayer(layer),
     });
     ctx.provide("mountRuntimeSettings", (host) => createRuntimeSettings({ ...host, world, announce, life, uninstall: dialog.ask,
-      modelsChanged: () => ctx.emit("app:opencode-model-servers-changed") }));
+      modelsChanged: (runtime) => ctx.emit("app:model-servers-changed", { runtime }) }));
   },
 };

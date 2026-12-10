@@ -4,8 +4,10 @@ import { requestChecked } from "./response.js";
 
 /** @import { Address, FoundServer, Model, SavedServer, CheckedServer, TriedModel, ModelStatus } from "./model-server-types" */
 
-const BASE = "/chat/runtimes/opencode/model-servers";
+/** Connect and Test tool calling: xo-space answers within 100 s (the contract's deadline); wait a little past it. */
 const LONG_WRITE = 110_000;
+/** The status read asks each saved server for its models; wait past the default so its own answer arrives. */
+const STATUS_READ = 50_000;
 /** @param {unknown} v */
 const nullableText = (v) => v === null || typeof v === "string";
 /** @param {unknown} v */
@@ -33,21 +35,27 @@ const isStatus = (v) => isRecord(v) && Array.isArray(v.models)
 /** @param {unknown} v @returns {v is null} */
 const isEmpty = (v) => v === null;
 
-export const modelServers = {
-  /** @param {AbortSignal} [signal] */
-  list: (signal) => requestChecked(BASE, isList, { signal }),
-  /** @param {Address} body @param {AbortSignal} [signal] */
-  check: (body, signal) => requestChecked(`${BASE}/check`, isChecked, { method: "POST", body, signal }),
-  /** @param {Address & {model: string}} body @param {AbortSignal} [signal] */
-  try: (body, signal) => requestChecked(`${BASE}/try`, isTried, { method: "POST", body, signal, timeout: LONG_WRITE }),
-  /** @param {string} name @param {Address & {models?: string[]}} body @param {AbortSignal} [signal] */
-  connect: (name, body, signal) => requestChecked(`${BASE}/${encodeURIComponent(name)}`, isSaved,
-    { method: "PUT", body, signal, timeout: LONG_WRITE }),
-  /** @param {string} name @param {AbortSignal} [signal] */
-  remove: (name, signal) => requestChecked(`${BASE}/${encodeURIComponent(name)}`, isEmpty, { method: "DELETE", signal }),
-  /** @param {AbortSignal} [signal] */
-  status: (signal) => requestChecked("/models/status", isStatus, { query: { agent: "opencode" }, signal, timeout: 50_000 }),
-};
+/** A runtime's local model servers, for a runtime whose `model_servers` capability xo-space has. @param {string} runtime */
+export function modelServersOf(runtime) {
+  const base = `/chat/runtimes/${encodeURIComponent(runtime)}/model-servers`;
+  return {
+    /** @param {AbortSignal} [signal] */
+    list: (signal) => requestChecked(base, isList, { signal }),
+    /** @param {Address} body @param {AbortSignal} [signal] */
+    check: (body, signal) => requestChecked(`${base}/check`, isChecked, { method: "POST", body, signal }),
+    /** @param {Address & {model: string}} body @param {AbortSignal} [signal] */
+    try: (body, signal) => requestChecked(`${base}/try`, isTried, { method: "POST", body, signal, timeout: LONG_WRITE }),
+    /** @param {string} name @param {Address & {models?: string[]}} body @param {AbortSignal} [signal] */
+    connect: (name, body, signal) => requestChecked(`${base}/${encodeURIComponent(name)}`, isSaved,
+      { method: "PUT", body, signal, timeout: LONG_WRITE }),
+    /** @param {string} name @param {AbortSignal} [signal] */
+    remove: (name, signal) => requestChecked(`${base}/${encodeURIComponent(name)}`, isEmpty, { method: "DELETE", signal }),
+  };
+}
 
-/** @param {string} id */
-export const nativeOpenCodeModel = (id) => id.startsWith("opencode/") ? id.slice("opencode/".length) : id;
+/** A runtime's models with their live status (`/models/status?agent=`). @param {string} runtime @param {AbortSignal} [signal] */
+export const modelStatus = (runtime, signal) =>
+  requestChecked("/models/status", isStatus, { query: { agent: runtime }, signal, timeout: STATUS_READ });
+
+/** A status row's model id as the runtime's own list names it: without the leading `<runtime>/`. @param {string} runtime @param {string} id */
+export const nativeModel = (runtime, id) => id.startsWith(`${runtime}/`) ? id.slice(runtime.length + 1) : id;

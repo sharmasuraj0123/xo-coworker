@@ -10,7 +10,7 @@ export { clockWords, untilWords };
 /** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy */
 
 /** How people say a runtime's name (shown only, never branched on); one not listed shows as the server names it. @type {Record<string, string>} */
-const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build" };
+const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build", opencode: "OpenCode" };
 /** The login command a runtime's CLI takes, where we know it (shown as a fix, never run). @type {Record<string, string>} */
 const LOGIN = { codex: "codex login" };
 /** A usage window's name as people say it. @type {Record<string, string>} */

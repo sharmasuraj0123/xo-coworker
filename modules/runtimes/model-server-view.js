@@ -72,7 +72,7 @@ function modelsHtml(checked, selected, tried, busy) {
 }
 
 /** @param {import("./model-server-view-types").ViewState} state */
-export function modelServerHtml({ saved, found, statuses, checked, tried, selected, listError, statusError,
+export function modelServerHtml({ runtimeName, saved, found, statuses, checked, tried, selected, listError, statusError,
   actionError, errorRow, busy, busyRow, reading, confirming }) {
   /** @param {FoundServer} server @param {string} action @param {string} id @param {{state?: string, body?: string}} [extra] */
   function card(server, action, id, { state = "", body = "" } = {}) {
@@ -83,7 +83,7 @@ export function modelServerHtml({ saved, found, statuses, checked, tried, select
       : asking ? "" : button("ask-remove", "Remove", { id, cls: "btn-lg", disabled: !!busy });
     const confirm = asking ? `<div class="set-confirm" role="alertdialog" aria-labelledby="msc-${esc(id)}">` +
       `<p id="msc-${esc(id)}"><b>Remove ${esc(server.title)}?</b> ` +
-      "OpenCode stops offering its models, and its saved key is removed from this machine.</p>" +
+      `${esc(runtimeName)} stops offering its models, and its saved key is removed from this machine.</p>` +
       `<div class="set-fa">${button("keep", "Keep it", { id, disabled: !!busy })}` +
       `${button("remove", mine ? "Removing…" : "Remove", { id, cls: "btn-danger", busy: mine, disabled: !!busy })}</div></div>` : "";
     return `<li class="rt-card" data-key="ms:${esc(id)}"><div class="rt-top">` +
@@ -130,7 +130,7 @@ export function modelServerHtml({ saved, found, statuses, checked, tried, select
   const error = listError || statusError;
   return '<div class="ms-view"><header class="set-ph">' +
     `<button type="button" class="ms-back" data-ms-action="back">${ICON.back}Runtimes</button>` +
-    '<h2>Connect OpenCode</h2><p class="set-intro">Use models from servers like LM Studio, Ollama and llama.cpp. ' +
+    `<h2>Connect ${esc(runtimeName)}</h2><p class="set-intro">Use models from servers like LM Studio, Ollama and llama.cpp. ` +
     'XO looks for them on the machine that hosts this Space.</p></header>' +
     (error ? `<div class="set-err ms-err" role="alert"><span>${esc(error)}</span>` +
       `${button("retry", "Try again", { disabled: reading || !!busy })}</div>` : "") +

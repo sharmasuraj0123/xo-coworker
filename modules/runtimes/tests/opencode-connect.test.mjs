@@ -17,6 +17,7 @@ const fix = "Start it, or check the address. <exact>";
 const notReady = "Use a model that calls tools. <model>";
 let saved = [];
 let changed = 0;
+const changedFor = new Set();
 let pendingSave;
 let pendingList;
 let refuseSave = true;
@@ -40,13 +41,15 @@ globalThis.fetch = async (url, { method, body }) => {
 };
 const life = { flow() {}, job() {}, settling() {}, err() {}, remote() {}, sync() {}, readRemotes() {}, subscribe() { return () => {}; } };
 const world = { state: { runtimes: [{ name: "opencode", health: { logged_in: true } }] }, act: { loadRuntimes: async () => {} } };
-const screen = createRuntimeSettings({ world, scope, root, life, announce() {}, uninstall() {}, modelsChanged() { changed++; } });
+const screen = createRuntimeSettings({ world, scope, root, life, announce() {}, uninstall() {}, modelsChanged(runtime) { changed++; changedFor.add(runtime); } });
 const click = (selector) => root.querySelector(selector).click();
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 try {
   screen.open();
+  await settle(); // the row offers Connect once xo-space says the runtime uses model servers
   click('[data-rt-act="model-servers"]');
   await settle();
+  assert.match(root.querySelector("h2").textContent, /^Connect OpenCode$/);
   assert.match(root.textContent, /Found on this machine/);
   assert.match(root.textContent, /Add by address/);
   click('[data-ms-action="found"]');
@@ -103,5 +106,6 @@ try {
   finishSave();
   await settle();
   assert.equal(changed, 3);
+  assert.deepEqual([...changedFor], ["opencode"], "the change names the runtime whose servers changed");
   assert.equal(root.querySelector(".ms-fix")?.textContent, fix);
 } finally { mock.timers.reset(); scope.dispose(); }

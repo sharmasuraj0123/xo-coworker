@@ -28,15 +28,16 @@ export const store = { get: () => read(PREFS, JSON.parse, {}), set: (/** @type {
 
 /** @param {SetupState} C @param {() => void} updated */
 function setupCatalog(C, updated) {
-  let openCodeRevision = 0;
+  /** @type {Map<string, number>} each runtime's read count: a read that started before its models changed is dropped */
+  const revisions = new Map();
   /** @param {string | null} agent */
   async function ensureModels(agent, { again = false } = {}) {
     if (!agent) return;
     if (again && C.failed.has(agent)) { C.failed.delete(agent); C.models.delete(agent); }
     if (C.models.has(agent)) return;
     C.models.set(agent, []);
-    const revision = openCodeRevision;
-    const current = () => agent !== "opencode" || revision === openCodeRevision;
+    const revision = revisions.get(agent) || 0;
+    const current = () => revision === (revisions.get(agent) || 0);
     try {
       const models = await readRuntimeModels(agent);
       if (!current()) return;
@@ -45,17 +46,19 @@ function setupCatalog(C, updated) {
     } catch (err) { if (current()) C.failed.set(agent, (/** @type {Error} */ (err)).message || "no answer"); }
     updated();
   }
-  return { ensureModels, invalidateOpenCode() {
-    openCodeRevision++;
-    C.models.delete("opencode");
-    C.read.delete("opencode");
-    C.failed.delete("opencode");
-  } };
+  /** @param {string} agent */
+  function invalidate(agent) {
+    revisions.set(agent, (revisions.get(agent) || 0) + 1);
+    C.models.delete(agent);
+    C.read.delete(agent);
+    C.failed.delete(agent);
+  }
+  return { ensureModels, invalidate };
 }
 
 /** @param {SetupState} C @param {SetupDependencies} deps */
 export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
-  const { ensureModels, invalidateOpenCode } = setupCatalog(C, () => { renderSetup(); schedule(); });
+  const { ensureModels, invalidate } = setupCatalog(C, () => { renderSetup(); schedule(); });
   /** The modes a runtime offers (never "bypass": plain chat refuses it). @param {Runtime | null} rt */
   const modesOf = (rt) => ((feature(rt, "permissions.mode") || {}).values || []).filter((m) => m !== "bypass");
   function setup() {
@@ -82,9 +85,10 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const f = feature(st.rt, "effort");
     return f && f.support !== "unsupported" ? f.values || [] : [];
   }
-  function refreshOpenCode() {
-    invalidateOpenCode();
-    if (C.pop.open && setup().agent === "opencode") { renderSetup(); void ensureModels("opencode"); }
+  /** A runtime's models changed (its model servers): read them again, now if the setup shows them. @param {string} runtime */
+  function refreshModels(runtime) {
+    invalidate(runtime);
+    if (C.pop.open && setup().agent === runtime) { renderSetup(); void ensureModels(runtime); }
   }
 
   /** @param {Model} m */
@@ -201,5 +205,5 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
   /** @param {HTMLElement} anchor @param {string} part */
   function toggleSetup(anchor, part) { if (C.pop.open && C.pop.part === part) closeSetup(); else openSetup(anchor, part); }
 
-  return { setup, effortsFor, ensureModels, refreshOpenCode, openSetup, closeSetup, setPref, renderSetup, toggleSetup };
+  return { setup, effortsFor, ensureModels, refreshModels, openSetup, closeSetup, setPref, renderSetup, toggleSetup };
 }

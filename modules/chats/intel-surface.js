@@ -64,7 +64,7 @@ function mountIntelligence(ctx) {
 
   ctx.effect(() => () => { lines.dispose(); intelligence.dispose(); settings.dispose(); });
   ctx.on("app:view-preparing", () => intelligence.close({ restore: false }));
-  ctx.on("app:opencode-model-servers-changed", () => { intelligence.refreshOpenCode(); settings.refreshOpenCode(); });
+  ctx.on("app:model-servers-changed", ({ runtime }) => { intelligence.refreshModels(runtime); settings.refreshModels(runtime); });
   return { intelligence, toggle, openAlternate, activate, undoRecord: lines.undoRecord };
 }
 

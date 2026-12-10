@@ -211,7 +211,7 @@ function meterHtml(w) {
 
 /** A runtime's row: state, next step, menu, sign-in or job, usage and remote control. @param {Runtime} rt @param {RowParts} o */
 export function rowHtml(rt, o = {}) {
-  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "", now = Date.now() } = o;
+  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "", modelServers = false, now = Date.now() } = o;
   const v = rowView(rt, { flow, job, settling, now }), n = rt.name, name = rtName(n), h = rt.health || {};
   const ver = rt.lifecycle?.version || h.cli_version || rt.cli?.version || null;
   const settled = v.key === "in" || v.key === "legacy", hl = healthOf(rt, now);
@@ -219,7 +219,7 @@ export function rowHtml(rt, o = {}) {
   const why = settled && (hl.why || hl.fix) ? `<p class="rt-why">${esc(hl.why)}${fix}</p>` : "";
   const more = moreHtml(n, v.menu, menuOpen);
   const pill = `<span class="rt-pill t-${v.pill[1]}">${esc(v.pill[0])}</span>`;
-  const connect = n === "opencode" ? buttonHtml(n, act("model-servers", "Connect")) : "";
+  const connect = modelServers ? buttonHtml(n, act("model-servers", "Connect")) : "";
   const acts = `<div class="rt-acts">${pill}${v.next.map((a) => buttonHtml(n, a)).join("")}${connect}${more}</div>`;
   const lines = job && job.open ? job.log.slice(-200).join("\n") : "";
   const log = lines ? `<pre class="rt-log" tabindex="0" aria-label="${esc(name)}'s log">${esc(lines)}</pre>` : "";

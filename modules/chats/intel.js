@@ -337,19 +337,20 @@ export function createIntel({ world, PROJ, onChange, record, onMoved, onProject 
 
   return {
     current, chipHtml, chipTitle, open, close, activate: reads.activate, dispose: reads.effects.dispose,
-    refreshOpenCode() {
-      catalogState.invalidate("opencode");
-      if (P.open && P.session && catalogState.runtimeOf(P.session) === "opencode") {
+    /** A runtime's models changed (its model servers): what shows them reads them again. @param {string} runtime */
+    refreshModels(runtime) {
+      catalogState.invalidate(runtime);
+      if (P.open && P.session && catalogState.runtimeOf(P.session) === runtime) {
         P.models = null;
         render();
         void loadModels(P.session);
       }
-      if (P.mv && P.rt === "opencode" && !P.mv.busy) {
+      if (P.mv && P.rt === runtime && !P.mv.busy) {
         P.mv.models = null;
         P.mv.model = null;
         P.mv.effort = null;
         render();
-        void reads.move("opencode");
+        void reads.move(runtime);
       }
     },
     routed: () => null, spawnSetup: () => null, set: () => {}, setRouting: () => {},

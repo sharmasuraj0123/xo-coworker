@@ -1,7 +1,8 @@
 // @ts-check
 import { createScope } from "../../core/kernel/scope.js";
 import { ApiError, interruptedRequest } from "../../core/platform/http.js";
-import { modelServers, nativeOpenCodeModel } from "../../core/platform/model-servers.js";
+import { modelServersOf, modelStatus, nativeModel } from "../../core/platform/model-servers.js";
+import { rtName } from "../../core/services/runtimes.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { radioKeys } from "../../core/ui/a11y/keynav.js";
 import { modelServerHtml, TESTING } from "./model-server-view.js";
@@ -23,9 +24,11 @@ function nameFor(checked, saved) {
 /** @param {unknown} e */
 const message = (e) => e instanceof Error ? e.message : "XO could not read the model servers.";
 
-/** @param {{host: Element, back: () => void, announce: (words: string) => void, changed: () => void, signal: AbortSignal}} deps */
-export function mountModelServers({ host, back, announce, changed, signal }) {
+/** A runtime's model servers page; the runtime is the one whose row opened it.
+ * @param {{host: Element, runtime: string, back: () => void, announce: (words: string) => void, changed: () => void, signal: AbortSignal}} deps */
+export function mountModelServers({ host, runtime, back, announce, changed, signal }) {
   const view = createScope();
+  const modelServers = modelServersOf(runtime), runtimeName = rtName(runtime);
   /** @type {[SavedServer[] | null, FoundServer[], Map<string, ModelStatus>, CheckedServer | null, TriedModel | null]} */
   let [saved, found, statuses, checked, tried] = [null, [], new Map(), null, null];
   let listError = "", statusError = "", actionError = "", errorRow = "", busy = "", busyRow = "", selected = "", confirming = "";
@@ -44,7 +47,7 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
   };
   function draw() {
     if (view.signal.aborted) return;
-    redraw(host, modelServerHtml({ saved, found, statuses, checked, tried, selected, listError, statusError,
+    redraw(host, modelServerHtml({ runtimeName, saved, found, statuses, checked, tried, selected, listError, statusError,
       actionError, errorRow, busy, busyRow, reading, confirming }));
   }
   async function refresh() {
@@ -58,8 +61,8 @@ export function mountModelServers({ host, back, announce, changed, signal }) {
       modelServers.list(view.signal).then((list) => {
         if (current()) { saved = list.servers; found = list.found; draw(); }
       }, (e) => { if (current()) { listError = message(e); draw(); } }),
-      modelServers.status(view.signal).then(({ models }) => {
-        if (current()) { statuses = new Map(models.map((model) => [nativeOpenCodeModel(model.id), model])); draw(); }
+      modelStatus(runtime, view.signal).then(({ models }) => {
+        if (current()) { statuses = new Map(models.map((model) => [nativeModel(runtime, model.id), model])); draw(); }
       }, (e) => { if (current()) { statuses.clear(); statusError = message(e); draw(); } }),
     ]);
     if (!current()) return;

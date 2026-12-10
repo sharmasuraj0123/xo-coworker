@@ -7,7 +7,7 @@ const root = document.querySelector("#root");
 const ollama = { base_url: "http://127.0.0.1:11434/v1", kind: "ollama", title: "Ollama" };
 const lmstudio = { base_url: "http://127.0.0.1:1234/v1", kind: "lmstudio", title: "LM Studio" };
 const saved = [{ ...ollama, name: "ollama-11434", provider_id: "xo-ollama-11434", key_env: "", has_key: false, models: [] }];
-root.innerHTML = modelServerHtml({ saved, found: [lmstudio], statuses: new Map(), checked: null, tried: null, selected: "",
+root.innerHTML = modelServerHtml({ runtimeName: "OpenCode", saved, found: [lmstudio], statuses: new Map(), checked: null, tried: null, selected: "",
   listError: "", statusError: "", actionError: "", errorRow: "", busy: "", busyRow: "", reading: false, confirming: "" });
 
 const head = (title) => [...root.querySelectorAll(".rt-hd")].find((hd) => hd.querySelector("b")?.textContent === title);

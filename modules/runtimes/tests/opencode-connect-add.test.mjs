@@ -39,6 +39,7 @@ const fire = (el, type) => el.dispatchEvent(new window.Event(type, { bubbles: tr
 const keep = () => { $('[name="ms-url"]').value = url; };
 try {
   screen.open();
+  await settle(); // the row offers Connect once xo-space says the runtime uses model servers
   saved = [{ ...server, base_url: "http://127.0.0.1:9000/v1", name: "kept", provider_id: "xo-kept", has_key: false, models: [] }];
   $('[data-rt-act="model-servers"]').click();
   const typing = $('[name="ms-url"]');

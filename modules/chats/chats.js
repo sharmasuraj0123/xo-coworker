@@ -39,7 +39,7 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
   /** @param {Runtime | null} rt @param {string} key */
   const feature = (rt, key) => (rt && rt.features && rt.features.features && rt.features.features[key]) || null;
 
-  const { setup, effortsFor, ensureModels, refreshOpenCode, openSetup, closeSetup, setPref, renderSetup, toggleSetup } = createSetup(C, { world, schedule, runtime, feature, cliName });
+  const { setup, effortsFor, ensureModels, refreshModels, openSetup, closeSetup, setPref, renderSetup, toggleSetup } = createSetup(C, { world, schedule, runtime, feature, cliName });
 
   const { loadList, loadChat } = createChatReads(C, { world, sessions, session, schedule, ensureModels, titles: titleList, signal: scope.signal });
   /** @param {Session} s */
@@ -305,7 +305,7 @@ export function createChats({ world, announce, heraldShow, go, schedule, view, r
     working: (v) => { const s = v && v.startsWith("c:") ? session(v.slice(2)) : null; return !!(s && inTurn(s) && !waiting(s)); },
     /** Why this chat can't take a message, if it can't. @param {string} v */
     blocked: (v) => { const s = v && v.startsWith("c:") ? session(v.slice(2)) : null; return s && s.retired_at ? "This chat has ended" : ""; },
-    send, openSetup, closeSetup, setPref, renderSetup, chipHtml, chipTitle, refreshOpenCode,
+    send, openSetup, closeSetup, setPref, renderSetup, chipHtml, chipTitle, refreshModels,
     permHtml,
     toggleSetup,
     /** @param {string} id */

@@ -14,6 +14,7 @@ import { MODES, MODE_NAME, MODE_SUB, heldModes, effectiveMode, accountRows, onPa
 import { receipts } from "./receipts.js";
 import { rowHtml } from "./rows.js";
 import { mountModelServers } from "./model-servers.js";
+import { learnModelServers, usesModelServers } from "../../core/services/model-servers.js";
 
 const REFRESH_MS = 30000;
 const PREF_MAX = 2000;
@@ -60,6 +61,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     remote: life.remote(rt.name), menuOpen: menuFor === rt.name,
     revealedAccount: revealedAccounts.get(rt.name),
     extra: onPaid(paidRows, rt.name) ? `<span class="rt-v rt-paid">On paid usage</span>` : "",
+    modelServers: usesModelServers(rt.name) === true,
   });
   function listHtml() {
     if (!world.state.runtimes) return `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading…</p>`;
@@ -192,8 +194,21 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   function draw() {
     if (signal.aborted || modelServerView) return;
     redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml());
+    learnServers();
   }
-  function drawList() { const l = live.querySelector(".rt-live"); if (l) redraw(l, listHtml()); else draw(); }
+  function drawList() {
+    const l = live.querySelector(".rt-live");
+    if (!l) { draw(); return; }
+    redraw(l, listHtml());
+    learnServers();
+  }
+  /** Ask xo-space once which listed runtimes use model servers; a row offers Connect when its runtime does. */
+  function learnServers() {
+    for (const rt of rts()) {
+      if (usesModelServers(rt.name) !== undefined) continue;
+      void learnModelServers(rt.name, signal).then((uses) => { if (uses && onScreen() && !modelServerView) drawList(); }, () => {});
+    }
+  }
   function leaveServers() {
     if (!modelServerView) return;
     modelServerView.dispose();
@@ -201,17 +216,18 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (heading) heading.hidden = false;
     draw();
   }
-  function openServers() {
+  /** @param {string} runtime */
+  function openServers(runtime) {
     if (modelServerView) return;
     if (heading) heading.hidden = true;
-    const view = mountModelServers({ host: live, signal, announce,
+    const view = mountModelServers({ host: live, runtime, signal, announce,
       changed() {
-        modelsChanged();
+        modelsChanged(runtime);
         if (modelServerView !== view) void modelServerView?.refresh();
       },
       back() {
         leaveServers();
-        (/** @type {HTMLElement | null} */ (live.querySelector('button[data-rt-act="model-servers"]')))?.focus();
+        (/** @type {HTMLElement | null} */ (live.querySelector(`button[data-rt-act="model-servers"][data-rt="${CSS.escape(runtime)}"]`)))?.focus();
       },
     });
     modelServerView = view;
@@ -255,7 +271,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (b.getAttribute("aria-disabled") === "true") return;
     if (menuFor) setMenu(null);
     switch (id) {
-      case "model-servers": openServers(); return;
+      case "model-servers": openServers(name); return;
       case "open": { const f = life.flow(name); if (f?.code) copy(f.code); life.opened(name); return; }
       case "sign_in": void life.signIn(name); return;
       case "cancel": life.cancelSignIn(name); return;

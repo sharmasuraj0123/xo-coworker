@@ -58,6 +58,8 @@ export interface RowParts {
   menuOpen?: boolean;
   revealedAccount?: string;
   extra?: string;
+  /** xo-space says this runtime uses local model servers: its row offers Connect */
+  modelServers?: boolean;
   now?: number;
 }
 export type LifecycleApi = Pick<import("../../core/platform/api-types").Api,

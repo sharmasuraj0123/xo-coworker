@@ -1,6 +1,8 @@
 import type { CheckedServer, FoundServer, ModelStatus, SavedServer, TriedModel } from "../../core/platform/model-server-types";
 
 export interface ViewState {
+  /** the runtime's name as people say it ("OpenCode") */
+  runtimeName: string;
   saved: SavedServer[] | null;
   found: FoundServer[];
   statuses: Map<string, ModelStatus>;

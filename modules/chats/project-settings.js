@@ -169,7 +169,8 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   });
   return {
     open, close, dispose: scope.dispose,
-    refreshOpenCode() { if (d.open && S.page === "coord" && cat.runtimeOf(M.session()) === "opencode") readModels(); },
+    /** @param {string} runtime */
+    refreshModels(runtime) { if (d.open && S.page === "coord" && cat.runtimeOf(M.session()) === runtime) readModels(); },
     get isOpen() { return d.open; },
     /** Every render: the open window draws what changed. */
     sync: draw,
