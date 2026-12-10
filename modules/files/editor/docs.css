@@ -6,7 +6,6 @@
 /* The caret marks focus while editing. */
 .vw-body.vw-doc:focus-visible{outline:none}
 .vw-doc .cm-md-resting .cm-cursorLayer{visibility:hidden}
-.vw-doc .cm-md-resting .cm-content{caret-color:var(--fill-clear)}
 .vw-doc .cm-gutters{padding-left:var(--cell-in)}
 .vw-doc .cm-lineNumbers .cm-gutterElement{padding:0 var(--s-3) 0 var(--s-2);font:var(--font-file-meta-code)}
 .vw-doc .cm-content{padding-bottom:var(--h-bar)}
@@ -35,9 +34,10 @@
 }
 /* A wide table or drawing scrolls inside its own box; the page keeps the panel's width. */
 .vw-doc .cm-xo-page .cm-content{
-  box-sizing:border-box;min-width:0;max-width:var(--w-md-page);margin:0 auto;
+  box-sizing:border-box;min-width:0;max-width:var(--w-md-page);margin:0 auto;caret-color:var(--fill-clear);
   padding:var(--s-8) clamp(var(--s-5),6cqi,var(--s-10)) calc(var(--h-bar) * 2)
 }
+.vw-doc .cm-xo-page .cm-content :focus{caret-color:auto}
 .vw-doc .cm-xo-page .cm-activeLine{background:var(--fill-clear)}
 .vw-doc .cm-xo-page .cm-line{padding:var(--md-line-padding,0)}
 .cm-md-selection{background-color:var(--fill-selection)}

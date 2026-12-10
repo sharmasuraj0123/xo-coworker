@@ -187,10 +187,12 @@ export function createEditorConfiguration(CM, { onLines, onAsk }) {
   const tint = tints(CM);
   const ask = askTip(CM, { onLines, onAsk });
 
-  /** @param {boolean} page @param {PageOptions["pageExt"]} pageExt */
-  function mode(page, pageExt) {
+  /** @param {boolean} page @param {PageOptions["pageExt"]} pageExt @param {boolean} [switching] */
+  function mode(page, pageExt, switching = false) {
     const { drawSelection, lineNumbers, highlightActiveLineGutter, foldGutter } = CM;
-    return page ? pageExt : [drawSelection(), lineNumbers(), highlightActiveLineGutter(), foldGutter({ markerDOM: foldMarker }), ask.tip];
+    if (page) return pageExt;
+    const fold = switching ? foldGutter() : foldGutter({ markerDOM: foldMarker });
+    return [drawSelection(), lineNumbers(), highlightActiveLineGutter(), fold, ask.tip];
   }
 
   /** @param {PageOptions & EditorEvents} options */
@@ -214,14 +216,14 @@ export function createEditorConfiguration(CM, { onLines, onAsk }) {
       ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab,
     ]);
 
-    return (/** @type {boolean} */ readOnly, onPage = page && isMd) => [
+    return (/** @type {boolean} */ readOnly) => [
       highlightSpecialChars(), history(), dropCursor(), EditorState.allowMultipleSelections.of(true), indentOnInput(),
       syntaxHighlighting(highlight(CM)), bracketMatching(), closeBrackets(), rectangularSelection(),
       crosshairCursor(), highlightActiveLine(), highlightSelectionMatches(),
       search({ top: true }),
       wrap.of(EditorView.lineWrapping),
       lang.of(isMd ? markdown({ base: markdownLanguage, codeLanguages: languages }) : []),
-      pageC.of(mode(onPage, pageExt)),
+      pageC.of(mode(page && isMd, pageExt)),
       ro.of([EditorState.readOnly.of(!!readOnly), EditorView.editable.of(!readOnly)]),
       mergeC.of([]),
       tint.field, ask.ext, keys, theme,
