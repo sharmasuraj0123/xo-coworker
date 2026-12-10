@@ -1,32 +1,14 @@
 // @ts-check
 
 import { requireHtml } from "../../core/platform/dom.js";
-import { composioApi } from "../../core/platform/composio-response.js";
-import { driveApi, vercelApi } from "../../core/platform/connector-response.js";
-import { githubAuthApi } from "../../core/platform/github-auth-response.js";
-import { inboxApi } from "../../core/platform/inbox-response.js";
-import { projectSharingApi } from "../../core/platform/project-sharing-response.js";
-import { scheduleApi } from "../../core/platform/schedule-response.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
+import { inboxApis as apis } from "./apis.js";
 import { badgeCount } from "./model.js";
 import { createInboxPage } from "./page.js";
 import { createInboxStore } from "./store.js";
 
 /** @import { ModuleDef } from "../../core/kernel/types" */
-
-/** @import { InboxApis } from "./store-types" */
-
-/** @type {InboxApis} */
-const apis = {
-  inbox: inboxApi, schedules: scheduleApi, sharing: projectSharingApi,
-  connectors: {
-    github: (signal) => githubAuthApi.githubStatus({ signal }),
-    vercel: vercelApi.status,
-    drive: (kind, signal) => driveApi(kind).remotes(signal),
-    apps: composioApi.toolkits,
-  },
-};
 
 /** @type {ModuleDef} */
 export const inboxModule = {
