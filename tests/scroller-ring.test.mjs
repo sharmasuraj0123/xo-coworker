@@ -43,8 +43,7 @@ const SCROLLERS = {
   ".home": ["inner", "Home's column carries the room"], ".arts": ["inner", "Artifacts' column carries the room"],
   ".au-main": ["inner", "Automations' column carries the room"],
   ".au-side": ["inner", "an automation beside the list: its sheet and form pad their controls"],
-  ".ib": ["inner", "the Inbox's column carries the room"], ".au-cmd": ["text", "a command job's command"],
-  ".au-out": ["text", "a command job's last output"], ".app-acts": ["room", "an app's actions in its dialog"],
+  ".ib": ["inner", "the Inbox's column carries the room"], ".app-acts": ["room", "an app's actions in its dialog"],
   ".us-scroll": ["room", "Usage › Sessions' table, wider than Settings"],
 
   ".ps-body": ["room", "Project settings' page"],

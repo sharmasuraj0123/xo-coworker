@@ -78,9 +78,6 @@
 .au-n small>.au-wk{display:inline-flex;gap:0;padding:0;font-size:var(--fs-meta)}
 .au-n small>.au-wk>*{display:inline-grid;place-items:center;width:var(--s-3)}
 .au-n small:has(>.au-what){white-space:normal}
-.au-kind{display:inline-flex;align-items:center;gap:var(--s-1);margin-right:var(--s-2);padding:0 var(--s-2);border-radius:var(--r-sm);
-  background:var(--fill-1);font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);font-style:normal;color:var(--ink-3)}
-.au-kind svg{width:var(--ic-sm);height:var(--ic-sm)}
 .au-what{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .au-intro{margin:var(--s-6) 0 0;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4)}
 .au-intro+.au-list{margin-top:var(--s-4)}
@@ -112,13 +109,6 @@
 .au-menu button:is(:hover,:focus-visible),.au-days button:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill))}
 .au-menu .is-danger,.au-menu .is-danger svg{color:var(--err-ink)}
 .au-sep{margin:var(--s-1) 0;border-top:var(--hair) solid var(--line-faint)}
-.au-create{position:relative;display:flex}
-.au-create .au-menu{top:calc(100% + var(--s-1))}
-.au-kinds button{align-items:flex-start;height:auto;padding:var(--s-2) var(--s-3);white-space:normal}
-.au-kinds button svg{flex:none;margin-top:calc((var(--lh-ui) - var(--ic)) / 2)}
-.au-kinds span{display:flex;flex-direction:column}
-.au-kinds b{font-weight:var(--fw-medium);color:var(--ink)}
-.au-kinds small{font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
 
 .au-loading{display:grid;place-items:center;min-height:calc(4 * var(--h-lg));color:var(--ink-4)}
 .au-report{animation:rise-in var(--d-in) var(--ease)}
@@ -173,10 +163,6 @@
   text-overflow:ellipsis}
 .au-kv b .agm{margin-right:var(--s-2)}
 .au-runs li{border-bottom:var(--hair) solid var(--line-faint)}
-.au-cmd,.au-out{margin:0;padding:var(--s-3) var(--s-4);border-radius:var(--r);background:var(--fill-1);overflow:auto;
-  white-space:pre-wrap;overflow-wrap:anywhere;font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--mono);color:var(--ink-2)}
-.au-cmd{margin-bottom:var(--s-2);font-size:var(--fs-ui);line-height:var(--lh-ui);color:var(--ink)}
-.au-out{max-height:calc(12 * var(--lh-meta) + 2 * var(--s-3));margin-bottom:var(--s-3)}
 .au-run{display:grid;grid-template-columns:var(--ic) minmax(0,1fr) auto;column-gap:var(--s-3);align-items:start;width:100%;
   padding:var(--s-3) var(--s-2);margin:0 calc(-1 * var(--s-2));
   border-radius:var(--r);text-align:left;color:inherit}
@@ -211,9 +197,6 @@ button.au-run:hover{background:var(--fill-1)}
   border-radius:var(--r-sm);background:var(--fill-2);font:inherit;color:var(--ink)}
 .au-chip .dd-btn>svg{display:none}
 .au-chip-in{field-sizing:content;min-width:2ch;font-variant-numeric:tabular-nums}
-/* A chip input inside a form field stays a chip, not the field's full-width input. */
-.field .au-say>input.au-chip-in{width:auto;height:auto;padding:var(--s-1) var(--s-2);border-color:var(--fill-clear);
-  background:var(--fill-2);font:inherit;line-height:inherit;color:var(--ink)}
 .au-kv .au-chip{margin-left:auto;--dd-fill:var(--fill-clear);--dd-line:var(--fill-clear)}
 .au-kv .au-chip .dd-btn{color:var(--ink);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
 .au-kv .au-chip .dd-btn>svg{display:block}
@@ -227,7 +210,6 @@ button.au-run:hover{background:var(--fill-1)}
 .au-say-text::placeholder{color:var(--ink-5)}
 .au-form .field{margin:0}
 .au-form textarea{resize:vertical}
-.au-form textarea.au-code{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--mono)}
 .au-days{display:flex;gap:var(--s-1)}
 .au-days button{flex:1;height:var(--h-ctl);border:var(--hair) solid var(--line-faint);border-radius:var(--r-pill);
   font:var(--fw-medium) var(--fs-meta)/1 var(--sans);color:var(--ink-5)}
@@ -259,8 +241,7 @@ div.au-problem{margin-top:var(--s-4)}
   .au-top>div{grid-row:2;margin-top:var(--s-4)}
   .au-top p{margin:0}
   .au-mode{grid-row:1;grid-column:1;margin-top:0}
-  .au-cta,.au-create{grid-row:1;grid-column:2}
-  .au-cta{width:var(--h-touch);padding:0}
+  .au-cta{grid-row:1;grid-column:2;width:var(--h-touch);padding:0}
   .au-cta span{display:none}
   .au-side{position:absolute;inset:0;width:auto;border:0;z-index:var(--z-panel);transition:none}
   .au-side>*{min-width:0}

@@ -11,33 +11,16 @@ import { refKeyOf } from "./agent-file.js";
 import { agendaOf, dayMonth, hhmm, noticedOf, weekOf } from "./model.js";
 import { emptyHtml, foundHtml, listHtml, offHtml, agendaHtml, weekHtml } from "./views.js";
 
-/** @import { Automation, AutomationsState, PageDeps, RowState, Side, Tab } from "./types" */
-
-/** @import { AgentSide } from "./agent-side.js" */
+/** @import { Automation, AutomationsState, PageDeps, RowState, Tab } from "./types" */
 
 const TABS = /** @type {const} */ ([["upcoming", "Upcoming"], ["found", "Found something"], ["off", "Off"]]);
-const LEADS = { automations: "Agents and commands that run on their own, in your projects.",
+const LEADS = { automations: "Agents that run on their own, in your projects.",
   agents: "Who threads and automations run as. A project's own agent replaces the Space's of the same name." };
 const CREATE = { automations: "Create automation", agents: "Create agent" };
 /** On a phone it is its + alone. @param {string} words @param {string} shut */
-const createHtml = (words, shut, open = false) =>
-  `<button type="button" class="btn btn-pri au-cta" data-au-act="new" aria-label="${words}"${shut}` +
-  `${open ? ' aria-haspopup="menu" aria-expanded="true"' : ""}>${xi("plus")}<span>${words}</span></button>`;
-
-const KINDS = [["new-agent", "sparkles", "An agent", "Runs a prompt in a project and reports back"],
-  ["new-command", "terminal", "A command", "Runs a shell command on this machine"]];
-
-/** What a new automation runs: an agent or a command. */
-const kindMenuHtml = () => `<span class="au-menu au-kinds" role="menu" tabindex="-1" aria-label="New automation">` +
-  `${KINDS.map(([act, icon, words, about]) => `<button type="button" role="menuitem" data-au-act="${act}">${xi(icon)}` +
-    `<span><b>${words}</b><small>${about}</small></span></button>`).join("")}</span>`;
-
-/** The menu that asks what to make. */
-const NEW = "new";
-
-/** Create: on Automations it asks what to make first. @param {"automations" | "agents"} mode @param {string} shut @param {boolean} open */
-const ctaHtml = (mode, shut, open) => mode === "agents" ? createHtml(CREATE.agents, shut)
-  : `<span class="au-create">${createHtml(CREATE.automations, shut, open)}${open ? kindMenuHtml() : ""}</span>`;
+const createHtml = (words, shut) =>
+  `<button type="button" class="btn btn-pri au-cta" data-au-act="new" aria-label="${words}"${shut}>${xi("plus")}` +
+  `<span>${words}</span></button>`;
 const MODES = /** @type {const} */ ([["automations", "Automations"], ["agents", "Agents"]]);
 
 /** @returns {string | null} */
@@ -79,17 +62,6 @@ function bodyHtml({ list, loaded, failed }, tab, s, t) {
 /** What a row needs from the store. @param {AutomationsState} state */
 const pick = ({ deleting, turning }) => ({ deleting, turning });
 
-/** How a row names projects: an agent job's by its chat, a command job's by its id. @param {PageDeps} deps */
-const namesOf = (deps) => ({ projectName: deps.projectName,
-  idName: (/** @type {string} */ id) => deps.projects().find((p) => p.id === id)?.name ?? id });
-
-/** True when New asks first. @param {string} what @param {string} mode @param {Side} side @param {AgentSide} ag @param {string} chat */
-function startNew(what, mode, side, ag, chat) {
-  if (what === "new" && mode === "automations") return true;
-  if (what === "new") ag.create(); else if (what === "new-command") side.createCommand(); else side.create(chat);
-  return false;
-}
-
 /** A project's id from its chat. @param {PageDeps} deps @param {string} chat */
 const idOf = (deps, chat) => deps.projects().find((p) => p.chat === chat)?.id ?? "";
 
@@ -124,14 +96,16 @@ export function createAutomationsPage(deps) {
   let main = /** @type {HTMLElement | null} */ (null), aside = main, agentAside = main;
   const side = deps.side({ shown(id) { selected = id; showSide(aside, id !== null); paint(); },
     openAgent(persona, chat) { setMode("agents"); agentSide.open(refKeyOf(persona, idOf(deps, chat))); } });
-  const agentSide = deps.agentSide({ shown(key) { agentKey = key; showSide(agentAside, key !== null); paint(); },
-    openJob(id) { setMode("automations"); side.open(id); } });
+  const agentSide = deps.agentSide({
+    shown(key) { agentKey = key; showSide(agentAside, key !== null); paint(); },
+    openJob(id) { setMode("automations"); side.open(id); },
+  });
   const agents = deps.agentList({ selected: () => agentKey, menu: () => menu, shown: () => mode === "agents", changed: () => paint() });
   const unwatch = deps.store.watch(() => paint());
   /** @type {(() => void)[]} */
   const undo = [];
 
-  const rowState = () => ({ menu, confirm, selected, ...pick(deps.store.state), ...namesOf(deps) });
+  const rowState = () => ({ menu, confirm, selected, ...pick(deps.store.state), projectName: deps.projectName });
 
   function pageHtml() {
     const { list } = deps.store.state;
@@ -144,7 +118,7 @@ export function createAutomationsPage(deps) {
     const shut = mode === "agents" || deps.projects().length ? "" : " disabled";
     return `<div class="au-page"><header class="au-top"><div><h1 id="auto-h" tabindex="-1">Automations</h1>` +
       `<p>${esc(LEADS[mode])}</p></div>` +
-      `${ctaHtml(mode, shut, menu === NEW)}</header>` +
+      `${createHtml(CREATE[mode], shut)}</header>` +
       `<div class="rt-seg au-mode" role="radiogroup" aria-label="Page">${modes}</div>` +
       (mode === "automations" ? `<div class="rt-seg au-tabs" role="radiogroup" aria-label="Show">${tabs}</div>` : "") +
       `<div class="au-body">${mode === "agents" ? agents.html() : bodyHtml(deps.store.state, tab, rowState(), now())}</div></div>`;
@@ -155,7 +129,7 @@ export function createAutomationsPage(deps) {
     if (!main) return;
     drawPage(main, pageHtml(), drawn === (drawn = `${mode}:${tab}`));
     startUndoRings(main);
-    const opened = menu ? main.querySelector(`${menu === NEW ? ".au-create" : ".au-row"} .au-menu:not([data-own])`) : null;
+    const opened = menu ? main.querySelector(".au-row .au-menu:not([data-own])") : null;
     if (opened instanceof HTMLElement && !opened.contains(document.activeElement)) focusOpened(opened);
   }
 
@@ -184,7 +158,7 @@ export function createAutomationsPage(deps) {
     const what = target.getAttribute("data-au-act"), id = target.getAttribute("data-au-id") ?? "";
     const a = deps.store.find(id);
     menu = null;
-    if (what?.startsWith("new") && startNew(what, mode, side, agentSide, deps.here()?.chat ?? "")) menu = wasMenu === NEW ? null : NEW;
+    if (what === "new") { if (mode === "agents") agentSide.create(); else side.create(deps.here()?.chat ?? ""); return; }
     if (what === "reload") { void deps.store.refresh(); return; }
     if (what === "undo") { deps.store.undoRemove(id); deps.announce("Kept"); return; }
     if (!a) { paint(); return; }
@@ -240,7 +214,7 @@ export function createAutomationsPage(deps) {
         const was = menu;
         menu = null;
         paint();
-        focusIn(was === NEW ? ".au-cta" : `.au-more[data-au-id="${CSS.escape(was ?? "")}"]`);
+        focusIn(`.au-more[data-au-id="${CSS.escape(was ?? "")}"]`);
       };
       undo.push(menuKeys(box, { close: closeMenu }), radioKeys(box));
     },
@@ -256,8 +230,6 @@ export function createAutomationsPage(deps) {
       if (agentSide.key !== null) { agentSide.close(); return true; }
       return agents.escape();
     },
-    /** @param {string} id */
-    openJob(id) { setMode("automations"); side.open(id); },
     get busy() {
       return !!(menu || confirm || side.id !== null || side.editing || agentSide.key !== null || agentSide.editing || agents.importing);
     },

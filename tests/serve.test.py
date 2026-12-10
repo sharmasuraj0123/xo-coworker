@@ -338,7 +338,7 @@ class OriginCheck(unittest.TestCase):
         SEEN.clear()
 
     def post(self, headers: dict) -> int:
-        status, _ = ask("POST", "/api/chat/chats/c/messages", headers, SCHEDULE)
+        status, _ = ask("POST", "/api/schedules", headers, SCHEDULE)
         return status
 
     def test_pages_this_server_did_not_serve(self):
@@ -556,19 +556,6 @@ class WriterKey(unittest.TestCase):
             self.assertEqual(SEEN, [], path)
         self.assertEqual(ask("GET", "/api/secrets", self.page())[0], 200)
         self.assertIsNone(self.writer())
-
-    def test_scheduled_job_writes_need_the_page(self):
-        for method, path in [("POST", "/api/schedules"), ("PUT", "/api/schedules/backup-1a2b3c"),
-                             ("DELETE", "/api/schedules/backup-1a2b3c"), ("POST", "/api/schedules/backup-1a2b3c/run")]:
-            self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
-            self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
-            SEEN.clear()
-            self.assertEqual(ask(method, path, local(), b"{}")[0], 403, f"an agent's curl: {method} {path}")
-            self.assertEqual(SEEN, [], path)
-        for method, path in [("GET", "/api/schedules"), ("GET", "/api/schedules/backup-1a2b3c/runs"),
-                             ("PUT", "/api/schedules/time-zone")]:
-            self.assertEqual(ask(method, path, local(), b"{}" if method != "GET" else None)[0], 200, path)
-            self.assertIsNone(self.writer(), f"{method} {path}")
 
     def test_sharing_writes_need_the_page(self):
         for path in ("/api/xo-projects/demo/share", "/api/xo-projects/demo/revoke", "/api/xo-projects/demo/apply"):

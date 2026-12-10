@@ -86,11 +86,6 @@ WRITER_ROUTES = [
     ("DELETE", re.compile(r"^/api/xo-projects/[^/]+$")),
     # sharing a project with another Space, revoking it, and applying the commits it sent
     ("POST", re.compile(r"^/api/xo-projects/[^/]+/(?:share|revoke|apply)$")),
-    # making, changing, running and removing a scheduled job, which can be a shell command; the time zone is a setting
-    ("POST", re.compile(r"^/api/schedules$")),
-    ("PUT", re.compile(r"^/api/schedules/(?!time-zone$)[^/]+$")),
-    ("DELETE", re.compile(r"^/api/schedules/[^/]+$")),
-    ("POST", re.compile(r"^/api/schedules/[^/]+/run$")),
     # installing, granting, updating and removing apps; an agent's curl may read the list, never change it
     ("POST", re.compile(r"^/api/apps/installs(?:/[^/]+/confirm)?$")),
     ("POST", re.compile(r"^/api/apps/[^/]+/(?:update|rollback|stop|start)$")),

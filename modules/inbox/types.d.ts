@@ -16,7 +16,6 @@ export type Action =
   | { kind: "check" }
   | { kind: "thread"; project: string; ask: string }
   | { kind: "reconnect" }
-  | { kind: "runs"; job: string }
   | { kind: "open"; url: string };
 
 export interface Entry {
@@ -56,7 +55,6 @@ export interface PageDeps {
   store: InboxStore;
   startThread(project: string, ask: string): void;
   addProject(): void;
-  openJob(id: string): void;
   now?: () => number;
 }
 

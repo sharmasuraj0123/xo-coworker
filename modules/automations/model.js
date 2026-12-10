@@ -24,53 +24,32 @@ const atOf = (r) => toMs("at" in r ? r.at : "started_at" in r ? r.fire_at ?? r.s
 const threadOf = (r) => "thread" in r && r.thread ? { chat: r.thread.chat_id, ts: r.thread.ts }
   : "chat_id" in r && r.chat_id && r.thread_ts ? { chat: r.chat_id, ts: r.thread_ts } : null;
 
-/** Why a command's run failed, when XO Space says it only by its status. */
-const FAILED = new Map([["failed", ""], ["lost", "XO Space stopped while it ran"], ["timed_out", "It ran past its time limit"],
-  ["missing_binary", "Its program wasn't found"], ["error", "It couldn't start"]]);
-
 /** @param {ScheduleResult | ScheduleRun | AgentFire | AgentRun} result @returns {LastRun} */
 function runOf(result) {
   const skipped = result.status === "skipped";
-  const failed = FAILED.has(result.status ?? "");
-  const said = "returncode" in result ? result : null;
-  return { at: atOf(result), status: skipped ? "skipped" : failed ? "failed" : "ok", found: foundOf(result),
-    reason: result.reason || (failed && FAILED.get(result.status ?? "")) || "",
+  const failed = result.status === "failed" || result.status === "lost";
+  return { at: atOf(result), status: skipped ? "skipped" : failed ? "failed" : "ok", found: foundOf(result), reason: result.reason ?? "",
     summary: result.summary ?? "", thread: threadOf(result), manual: result.trigger === "manual",
-    count: typeof result.found_count === "number" ? result.found_count : null,
-    exit: Number.isInteger(said?.returncode) ? Number(said?.returncode) : null,
-    seconds: Number.isFinite(said?.duration_seconds) ? Number(said?.duration_seconds) : null, output: said?.output_tail ?? "" };
+    count: typeof result.found_count === "number" ? result.found_count : null };
 }
 
 /** @param {ScheduledJob} job @returns {job is Extract<ScheduledJob, { kind: "agent" }>} */
 const isAgentJob = (job) => job.kind === "agent";
 
 /** @param {ScheduledJob[]} jobs @returns {Automation[]} */
-export const automationsOf = (jobs) => jobs.map((job) => isAgentJob(job) ? automationOf(job) : commandOf(job));
-
-/** A command job, read as an automation that no agent runs. @param {Exclude<ScheduledJob, { kind: "agent" }>} job @returns {Automation} */
-function commandOf(job) {
-  const { argv, cwd, timeout, env } = job.command;
-  return {
-    kind: "command", id: job.id, name: job.name, about: job.description ?? "", project: "", prompt: "", on: job.enabled,
-    running: job.running, every: job.every_seconds, rule: null, upcoming: [], anchor: toMs(job.first_run_at),
-    since: toMs(job.created_at ?? job.first_run_at), next: job.enabled ? toMs(job.next_run) : NaN,
-    last: job.last_result ? runOf(job.last_result) : null, offReason: job.enabled ? "" : "Turned off", runtime: null, model: null,
-    effort: null, askedBy: "you", approved: false, persona: null, notify: null, onFailure: null, icon: "terminal",
-    command: { argv, cwd: cwd ?? "", timeout, env: env ?? null }, projectId: job.project_id, job,
-  };
-}
+export const automationsOf = (jobs) => jobs.filter(isAgentJob).map(automationOf);
 
 /** @param {Extract<ScheduledJob, { kind: "agent" }>} job @returns {Automation} */
 function automationOf(job) {
   const rule = job.schedule && !("every_seconds" in job.schedule) ? job.schedule : null;
   return {
-    kind: "agent", id: job.id, name: job.name, about: job.description ?? "", project: job.chat, prompt: job.prompt,
+    id: job.id, name: job.name, about: job.description ?? "", project: job.chat, prompt: job.prompt,
     on: job.enabled, running: job.running, every: job.every_seconds, rule, upcoming: (job.upcoming ?? []).map(toMs),
     anchor: toMs(job.first_run_at), since: toMs(job.created_at ?? job.first_run_at), next: job.enabled ? toMs(job.next_run) : NaN,
     last: job.last_result ? runOf(job.last_result) : null,
     offReason: job.enabled ? "" : offWords(job), runtime: job.agent, model: job.model, effort: job.effort,
     askedBy: job.created_by?.kind === "person" ? "you" : "agent", approved: !!job.approved_by, persona: job.persona ?? null,
-    icon: iconOf(job), notify: job.notify ?? null, onFailure: job.on_failure ?? null, command: null, projectId: null, job,
+    icon: iconOf(job), notify: job.notify ?? null, onFailure: job.on_failure ?? null, job,
   };
 }
 
@@ -149,7 +128,7 @@ function daysWords(days) {
 /** How often, in words: "Every day", "Weekdays", "Mondays", "Every 6 hours". @param {Automation} a */
 export function cadenceWords(a) {
   const { kind, at, step, days, dom } = cadenceOf(a);
-  if (kind === "once") return Number.isFinite(at) ? `Once, ${dateWords(at)}` : a.kind === "command" ? "When you run it" : "Once";
+  if (kind === "once") return Number.isFinite(at) ? `Once, ${dateWords(at)}` : "Once";
   if (kind === "month") return `Monthly, on the ${dom === "last" ? "last day" : ordinal(Number(dom))}`;
   if (kind === "days") return daysWords(days);
   if (kind === "week") {

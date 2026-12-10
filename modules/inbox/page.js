@@ -54,7 +54,6 @@ export function createInboxPage(deps) {
     else if (what === "apply" && action?.kind === "apply") void deps.store.apply(id, action.project);
     else if (what === "check") void deps.store.recheck(id);
     else if (what === "add") deps.addProject();
-    else if (what === "runs" && action?.kind === "runs") deps.openJob(action.job);
     else if (what === "thread" && action?.kind === "thread") {
       deps.startThread(action.project, action.ask);
       void deps.store.done(id);

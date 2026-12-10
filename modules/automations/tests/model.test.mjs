@@ -22,22 +22,8 @@ const automations = (jobs) => automationsOf(/** @type {never} */ (jobs));
 const one = (over) => automations([job(over)])[0];
 
 const list = automations([job(), command]);
-assert.deepEqual(list.map((a) => a.kind), ["agent", "command"], "command jobs are automations of their own kind");
+assert.equal(list.length, 1, "command jobs aren't automations");
 assert.equal(list[0].project, "chat_a");
-assert.deepEqual([list[1].icon, list[1].command?.argv, list[1].command?.cwd, list[1].command?.timeout, list[1].projectId],
-  ["terminal", ["x"], "", 5, null], "a command job has the terminal's tile and its command");
-assert.equal(cadenceWords(automations([{ ...command, every_seconds: null }])[0]), "When you run it", "one with no time runs by hand");
-const cmdRun = (/** @type {Record<string, unknown>} */ over) => automations([{ ...command, last_result: { started_at: at(0, 7),
-  finished_at: at(0, 7), trigger: "schedule", status: "ok", returncode: 0, duration_seconds: 4.2, output_tail: "done", ...over } }])[0].last;
-assert.deepEqual([cmdRun({})?.status, cmdRun({})?.exit, cmdRun({})?.seconds, cmdRun({})?.output], ["ok", 0, 4.2, "done"], "its exit, time and output");
-assert.deepEqual([cmdRun({ status: "failed", returncode: 1 })?.status, cmdRun({ status: "failed", returncode: 1 })?.exit], ["failed", 1]);
-for (const [status, why] of [["timed_out", "It ran past its time limit"], ["missing_binary", "Its program wasn't found"],
-  ["lost", "XO Space stopped while it ran"], ["error", "It couldn't start"]]) {
-  assert.deepEqual([cmdRun({ status, returncode: null, duration_seconds: null })?.status, cmdRun({ status, returncode: null })?.reason],
-    ["failed", why], `${status} is a failure, said in words`);
-}
-assert.equal(cmdRun({ status: "lost", reason: "the server stopped" })?.reason, "the server stopped", "XO Space's own words first");
-assert.equal(automations([job({ last_result: { at: at(0, 9), status: "ok" } })])[0].last?.exit, null, "an agent's run has no exit code");
 assert.equal(list[0].icon, "automation", "no icon from XO Space: the automation icon");
 
 const [daily] = list;

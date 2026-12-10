@@ -118,7 +118,7 @@ test("a command job that failed once is worth knowing; twice in a row it needs y
     command: { argv: ["npm", "audit"], timeout: 60 }, ...over });
   const once = failingJobs({ jobs: [job({})], runs: new Map([["j1", { job_id: "j1", log_path: null,
     runs: [run("failed", "2026-12-10T09:00:00Z"), run("ok", "2026-12-10T08:00:00Z")] }]]) });
-  assert.deepEqual(once.map((e) => [e.title, e.group, e.action]), [["npm audit failed", "know", { kind: "runs", job: "j1" }]]);
+  assert.deepEqual(once.map((e) => [e.title, e.group, e.action]), [["npm audit failed", "know", null]]);
   const twice = failingJobs({ jobs: [job({})], runs: new Map([["j1", { job_id: "j1", log_path: null,
     runs: [run("timed_out", "2026-12-10T09:00:00Z"), run("failed", "2026-12-10T08:00:00Z"), run("ok", "2026-12-10T07:00:00Z")] }]]) });
   assert.deepEqual(twice.map((e) => [e.title, e.group, e.detail]), [["npm audit failed twice in a row", "need", ["Automations", "sample"]]]);

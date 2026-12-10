@@ -133,10 +133,6 @@ await t("New is one sentence in a dialog; it asks for what's missing, then saves
   assert.equal(cta?.textContent, "Create automation");
   last = "beta";
   await click('[data-au-act="new"]');
-  assert.deepEqual([...host.querySelectorAll('.au-kinds [role="menuitem"] b')].map((b) => b.textContent), ["An agent", "A command"],
-    "it asks what to make first");
-  await click('[data-au-act="new-agent"]');
-  assert.equal(host.querySelector(".au-kinds"), null, "and the menu goes");
   last = "alpha";
   const box = /** @type {HTMLElement} */ (document.querySelector("dialog.au-dlg"));
   assert.ok(box?.hasAttribute("open") && box.querySelector("form[data-au-form] .au-say"), "the sentence opens over the page");

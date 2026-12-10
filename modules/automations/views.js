@@ -5,7 +5,6 @@ import { DAY_MS, formatDate, startOfDay } from "../../core/platform/time.js";
 import { xi } from "../../core/ui/icons/icon.js";
 import { undoRingHtml } from "../../core/ui/undo-ring.js";
 import { busyAttrs } from "../../core/platform/pending.js";
-import { durationWords, lineOf } from "./command.js";
 import { cadenceOf, cadenceWords, dateWords, dayAt, foundWords, hhmm, longDate, ruleWeek } from "./model.js";
 import { UNDO_MS } from "./store.js";
 
@@ -20,24 +19,11 @@ export const NOTIFY = [["found", "When it finds something", "only when it finds 
   ["always", "After every run", "after every run"], ["never", "Never", "never"]];
 export const ON_FAILURE = [["tell", "Tells you", "tell me"], ["silent", "Says nothing", "say nothing"]];
 
-/** "Done", or a command's "Done · 4 s". @param {LastRun} last */
-const tookWords = (last) => last.seconds === null ? "Done" : `Done · ${durationWords(last.seconds)}`;
-
-/** How its last run ended: a class, an icon and the words; a command's with its exit code or how long it took. @param {LastRun} last */
-export const endOf = (last) => last.status === "failed"
-  ? ["is-err", "x-circle", last.exit && last.exit > 0 ? `Failed · exit ${last.exit}` : "Failed"]
+/** How its last run ended: a class, an icon and the words. @param {LastRun} last */
+export const endOf = (last) => last.status === "failed" ? ["is-err", "x-circle", "Failed"]
   : last.status === "skipped" ? ["", "run-skipped", "Skipped"]
   : last.found === true ? ["is-need", "found", foundWords(last)]
-  : ["is-ok", "check-circle", last.found === false ? "Nothing new" : tookWords(last)];
-
-/** Where it runs: an agent job's project, or the project a command job was made for, if any. @param {Automation} a @param {RowState} s */
-const placeHtml = (a, s) => {
-  const name = a.kind === "agent" ? s.projectName(a.project) : a.projectId ? s.idName(a.projectId) : "";
-  return name ? `<span>${esc(name)}</span>` : "";
-};
-
-/** A command row says so. @param {Automation} a */
-const kindHtml = (a) => a.command ? `<i class="au-kind">${xi("terminal")}Command</i>` : "";
+  : ["is-ok", "check-circle", last.found === false ? "Nothing new" : "Done"];
 
 /** @param {LastRun | null} last */
 function resultHtml(last) {
@@ -61,7 +47,7 @@ export const menuWrap = (items, id) => `<span class="au-menu" role="menu" tabind
 function menuHtml(a) {
   const rows = MENU.map(([act, icon, words]) => act === "toggle"
     ? menuItem(act, a.id, a.on ? "pause" : "play", a.on ? "Pause" : "Turn on")
-    : act === "run" && a.running || act === "duplicate" && a.kind === "command" ? "" : menuItem(act, a.id, icon, words));
+    : act === "run" && a.running ? "" : menuItem(act, a.id, icon, words));
   return menuWrap(rows.join(""), a.id);
 }
 
@@ -70,7 +56,7 @@ export function confirmHtml(a) {
   const id = esc(a.id);
   return `<div class="wt-confirm au-confirm" role="alertdialog" aria-labelledby="au-q-${id}">` +
     `<p class="wt-q" id="au-q-${id}"><b>Delete "${esc(a.name)}"?</b> ` +
-    `It stops running${a.kind === "command" ? "" : ". Its past runs stay in Threads"}, and you can undo for a few seconds.</p>` +
+    `It stops running. Its past runs stay in Threads, and you can undo for a few seconds.</p>` +
     `<div class="set-fa"><button type="button" class="btn" data-au-act="keep" data-au-id="${id}">Keep it</button>` +
     `<button type="button" class="btn btn-danger" data-au-act="delete-now" data-au-id="${id}">Delete</button></div></div>`;
 }
@@ -104,8 +90,7 @@ function rowHtml(a, lead, s, sub) {
   const until = s.deleting.get(a.id);
   if (until) return deletedHtml(a, until);
   const id = esc(a.id), name = esc(a.name), open = s.menu === a.id;
-  const what = a.command ? `<span>${esc(lineOf(a.command.argv))}</span>` : "";
-  const line = kindHtml(a) + (sub ?? `${what}${oftenHtml(a)}${placeHtml(a, s)}`);
+  const line = sub ?? `${oftenHtml(a)}<span>${esc(s.projectName(a.project))}</span>`;
   const side = a.on ? resultHtml(a.last) : switchHtml(a, s.turning);
   return `<li class="au-row${a.on ? "" : " is-off"}${s.selected === a.id ? " is-on" : ""}" data-au-row="${id}">` +
     `<button type="button" class="au-open" data-au-act="open" data-au-id="${id}" aria-label="${name}, ${esc(cadenceWords(a))}"></button>` +
@@ -164,7 +149,7 @@ export function foundHtml(list, s, now = Date.now()) {
 
 /** Automations that don't run, each with why and its switch. @param {Automation[]} list @param {RowState} s */
 export const offHtml = (list, s) => `<ul class="au-list">${list.map((a) => rowHtml(a, timeLead(a), s,
-  `<span>${esc(a.offReason)}</span>${placeHtml(a, s)}`)).join("")}</ul>`;
+  `<span>${esc(a.offReason)}</span><span>${esc(s.projectName(a.project))}</span>`)).join("")}</ul>`;
 
 /** @param {string} title @param {string} words */
 export const emptyHtml = (title, words) => `<div class="au-empty"><span class="au-empty-ic" aria-hidden="true">${xi("automation")}</span>` +

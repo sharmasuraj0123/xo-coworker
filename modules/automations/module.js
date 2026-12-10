@@ -148,10 +148,6 @@ export const automationsModule = {
     }));
     ctx.effect(() => page.dispose);
     ctx.contribute("page", { id: "automations", mount: page.mount, render: page.render });
-    ctx.on("app:open-automation", (id) => {
-      if (view() !== "automations") nav.go("automations");
-      ctx.frame(() => page.openJob(id));
-    });
     const close = () => view() === "automations" && page.escape();
     ctx.pushLayer({ id: "automations", open: () => view() === "automations" && page.busy, back: close, escape: close });
   },

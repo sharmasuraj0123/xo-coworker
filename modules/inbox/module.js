@@ -33,7 +33,6 @@ export const inboxModule = {
         });
       },
       addProject() { ctx.optional("createProject")?.open(); },
-      openJob: (id) => ctx.emit("app:open-automation", id),
     });
     ctx.contribute("page", { id: "inbox", mount: page.mount, render: page.render });
 

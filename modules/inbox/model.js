@@ -121,7 +121,7 @@ function streakOf(history) {
 /** @param {number} n */
 const failedWords = (n) => n === 1 ? "failed" : n === 2 ? "failed twice in a row" : `failed ${n} times in a row`;
 
-/** A command job whose last run failed: once is worth knowing, twice in a row needs you. @param {JobReads} reads @returns {Entry[]} */
+/** A failed command job, no action (Automations lists agents): twice in a row needs you. @param {JobReads} reads @returns {Entry[]} */
 export function failingJobs({ jobs, runs }) {
   /** @type {Entry[]} */
   const out = [];
@@ -132,7 +132,7 @@ export function failingJobs({ jobs, runs }) {
     const said = ("reason" in last ? last.reason : "") || firstLine("output_tail" in last ? last.output_tail ?? "" : "");
     out.push({ id: `job:${job.id}`, stored: false, at: runAt(last), source: "automations", icon: ICON.automations,
       title: `${job.name} ${failedWords(streak)}`, detail: ["Automations", job.project_id ?? ""].filter(Boolean), quote: said ?? "",
-      group: streak > 1 ? "need" : "know", action: { kind: "runs", job: job.id }, done: false });
+      group: streak > 1 ? "need" : "know", action: null, done: false });
   }
   return out;
 }

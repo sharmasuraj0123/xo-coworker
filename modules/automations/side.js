@@ -4,14 +4,12 @@ import { once } from "../../core/platform/pending.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { drawLeaving } from "../../core/ui/motion.js";
 import { menuKeys, focusOpened, radioKeys } from "../../core/ui/a11y/keynav.js";
-import { commandDetailHtml } from "./command-detail.js";
-import { commandBodyOf, commandFormHtml, commandProblem, commandValuesOf, readCommand } from "./command-form.js";
 import { detailHtml, reportHtml } from "./detail.js";
 import { createDraft, optionsOf, redraws } from "./draft.js";
 import { createReport } from "./report.js";
 import { bodyOf, copyName, formHtml, problemOf, readForm, valuesOf, withDay } from "./form.js";
 
-/** @import { Automation, CommandValues, FormValues, SideControl, SideDeps, SideState } from "./types" */
+/** @import { Automation, FormValues, SideControl, SideDeps, SideState } from "./types" */
 
 /** @param {ParentNode | null} root @param {string} selector */
 const focusIn = (root, selector) => {
@@ -70,52 +68,6 @@ async function saveEdit(x, now) {
   });
 }
 
-/** Saves a command job, new or edited, then shows it. @param {SideControl} x @param {number} now */
-async function saveCommand(x, now) {
-  const { st, deps } = x, a = st.id ? deps.store.find(st.id) : null;
-  if (!st.cmd || (st.id && !a)) return;
-  const v = st.cmd = commandTyped(st.host, st.cmd);
-  st.problem = commandProblem(v, a, now);
-  if (st.problem) { x.paint(); return; }
-  const body = commandBodyOf(v, a, now);
-  await once(`au-save:${a?.id ?? "new"}`, async () => {
-    x.paint();
-    try {
-      const id = await deps.store.save(a?.id ?? null, body);
-      deps.announce(`${body.name} saved`);
-      st.runs = noRuns();
-      x.show(id, false);
-    } catch (error) {
-      st.problem = error instanceof Error ? error.message : "Couldn't save it.";
-      deps.failed(error, "");
-      x.paint();
-    }
-  });
-}
-
-/** A command job's values as typed so far. @param {HTMLElement | null} host @param {CommandValues} v */
-function commandTyped(host, v) {
-  const form = host?.querySelector("form[data-au-form]");
-  return form instanceof HTMLElement ? readCommand(form, v) : v;
-}
-
-/** A command job that has run since its runs were read, so they are read again. @param {Automation | null} a @param {SideState} st */
-const ranSince = (a, st) => a?.kind === "command" && !st.editing && !a.running && st.runs.id === a.id && !!st.runs.rows && !!a.last
-  && a.last.at > (st.runs.rows[0]?.at ?? -Infinity);
-
-/** The project a job runs in, by name. @param {SideDeps} deps @param {Automation} a */
-const placeOf = (deps, a) => a.kind === "agent" ? deps.projectName(a.project)
-  : a.projectId ? deps.projects().find((p) => p.id === a.projectId)?.name ?? a.projectId : "";
-
-/** A click on a command's form or runs; true when it was one. @param {string} what @param {Element} target @param {SideState} st */
-function commandAct(what, target, st) {
-  if (what === "cmd-on" && st.cmd) { st.cmd = { ...commandTyped(st.host, st.cmd), on: !st.cmd.on }; return true; }
-  if (what !== "output") return false;
-  const key = target.getAttribute("data-au-key") ?? "", open = st.out ?? st.runs.rows?.[0]?.key ?? "";
-  st.out = open === key ? "" : key;
-  return true;
-}
-
 /** The values as typed so far. @param {HTMLElement | null} host @param {FormValues} v */
 function typedIn(host, v) {
   const form = host?.querySelector("form[data-au-form]");
@@ -126,18 +78,16 @@ function typedIn(host, v) {
 export function createSide(deps) {
   const now = deps.now ?? Date.now;
   /** @type {SideState} */
-  const st = { host: null, id: null, editing: false, menu: false, confirm: false, problem: "", values: null, cmd: null, out: null,
+  const st = { host: null, id: null, editing: false, menu: false, confirm: false, problem: "", values: null,
     runs: noRuns() };
   let reading = /** @type {AbortController | null} */ (null);
-  const unwatch = deps.store.watch(() => { const a = current(); if (a && ranSince(a, st)) void readRuns(a.id); paint(); });
+  const unwatch = deps.store.watch(() => paint());
   const draft = createDraft(deps, (id) => { st.runs = noRuns(); if (deps.made) deps.made(id); else show(id, false); });
   const unwatchAgents = deps.watchAgents?.(() => { if (st.editing) paint(); draft.repaint(); });
   const current = () => st.id ? deps.store.find(st.id) : null;
   const report = createReport(deps, () => paint());
   /** @param {FormValues} v */
   const typed = (v) => typedIn(st.host, v);
-  /** @type {SideControl} */
-  const control = { st, deps, show, duplicate, close, paint, readRuns };
 
   /** @param {string} which */
   async function readRuns(which) {
@@ -158,7 +108,6 @@ export function createSide(deps) {
     const { host, runs } = st, a = current();
     if (!host) return;
     if (st.id && (!a || deps.store.state.deleting.has(st.id))) { close(); return; }
-    if (st.editing && st.cmd) { redraw(host, commandFormHtml(st.cmd, a, st.problem, `au-save:${a?.id ?? "new"}`)); return; }
     if (st.editing && st.values && a) {
       redraw(host, formHtml(st.values, a, optionsOf(deps, st.values, st.problem, `au-save:${a.id}`, paint), deps.projectName(a.project)));
       return;
@@ -167,41 +116,39 @@ export function createSide(deps) {
     if (report.run) { redraw(host, reportHtml(a, report.run, report)); return; }
     const mine = runs.id === a.id;
     const s = { runs: mine ? runs.rows : null, runsFailed: mine && runs.failed, menu: st.menu, confirm: st.confirm,
-      projectName: placeOf(deps, a), where: deps.where, turning: deps.store.state.turning, out: st.out };
-    drawLeaving(host, ".au-menu", () => redraw(host, a.kind === "command" ? commandDetailHtml(a, s) : detailHtml(a, s)));
+      projectName: deps.projectName(a.project), where: deps.where, turning: deps.store.state.turning };
+    drawLeaving(host, ".au-menu", () => redraw(host, detailHtml(a, s)));
     const opened = st.menu ? host.querySelector(".au-menu:not([data-own])") : null;
     if (opened instanceof HTMLElement && !opened.contains(document.activeElement)) focusOpened(opened);
   }
 
   /** A run's report, or back to its automation. @param {string | null} key */
   const openReport = (key) => {
-    const r = st.runs.rows?.find((row) => row.key === key);
+    const r = st.runs.rows?.find((x) => x.key === key);
     if (r) report.open(r); else { report.close(); paint(); }
     focusIn(st.host, "#au-det-h");
   };
 
-  /** @param {string | null} next @param {boolean} edit @param {Automation["kind"]} [making] what a new one runs */
-  function show(next, edit, making = "agent") {
+  /** @param {string | null} next @param {boolean} edit */
+  function show(next, edit) {
     report.close();
     Object.assign(st, { id: next, editing: edit, menu: false, confirm: false, problem: "" });
-    const a = current(), command = (a?.kind ?? making) === "command";
-    if (st.runs.id !== a?.id) st.out = null;
-    st.values = edit && !command ? valuesOf(a, a?.project ?? deps.here()?.chat ?? "", now()) : null;
-    st.cmd = edit && command ? commandValuesOf(a, now()) : null;
+    const a = current();
+    st.values = edit ? valuesOf(a, a?.project ?? deps.here()?.chat ?? "", now()) : null;
     if (a && !edit && st.runs.id !== a.id) void readRuns(a.id);
     deps.shown(st.id ?? (edit ? "" : null));
     paint();
-    focusIn(st.host, !edit ? "#au-det-h" : command && !a ? "textarea[name=line]" : "input[name=name]");
+    focusIn(st.host, edit ? "input[name=name]" : "#au-det-h");
   }
 
   /** A new automation, filled in from one that exists. @param {string} from */
   function duplicate(from) {
     const a = deps.store.find(from);
-    if (a?.kind === "agent") draft.open({ ...valuesOf(a, a.project, now()), name: copyName(a.name) });
+    if (a) draft.open({ ...valuesOf(a, a.project, now()), name: copyName(a.name) });
   }
 
   function close() {
-    Object.assign(st, { id: null, editing: false, values: null, cmd: null, menu: false, confirm: false });
+    Object.assign(st, { id: null, editing: false, values: null, menu: false, confirm: false });
     reading?.abort();
     deps.shown(null);
     if (st.host) redraw(st.host, "");
@@ -215,24 +162,23 @@ export function createSide(deps) {
     if (day !== null && st.values) { st.values = withDay(typed(st.values), Number(day)); paint(); return; }
     if (what === "detail-menu") { st.menu = !st.menu; paint(); return; }
     st.menu = false;
-    if (commandAct(what, target, st)) { paint(); return; }
     if (what === "cancel") { if (st.id) show(st.id, false); else close(); }
     else if (what === "report" || what === "report-back") openReport(target.getAttribute("data-au-key"));
     else if (what === "thread") deps.openThread(target.getAttribute("data-chat") ?? "", target.getAttribute("data-ts") ?? "");
     else if (what === "all") deps.showAll?.();
     else if (what === "close") close();
-    else { const a = current(); if (a) actOn(what, a, control); }
+    else { const a = current(); if (a) actOn(what, a, { st, deps, show, duplicate, close, paint, readRuns }); }
   }
 
   /** @param {Event} e */
   function onInput(e) {
-    if (!redraws(e.target) || !(st.cmd || st.values)) return;
-    if (st.cmd) st.cmd = commandTyped(st.host, st.cmd); else if (st.values) st.values = typed(st.values);
+    if (!st.values || !redraws(e.target)) return;
+    st.values = typed(st.values);
     paint();
   }
 
   /** @param {Event} e */
-  const onSubmit = (e) => { e.preventDefault(); void (st.cmd ? saveCommand(control, now()) : saveEdit(control, now())); };
+  const onSubmit = (e) => { e.preventDefault(); void saveEdit({ st, deps, show, duplicate, close, paint, readRuns }, now()); };
   /** @type {(() => void)[]} */
   const undo = [];
   return {
@@ -256,7 +202,6 @@ export function createSide(deps) {
       const told = deps.store.state.list.some((x) => x.notify !== null), v = valuesOf(null, chat || deps.here()?.chat || "", now());
       draft.open(told ? { ...v, notify: "found", onFailure: "tell" } : v);
     },
-    createCommand: () => show(null, true, "command"),
     close,
     get id() { return st.id; },
     get editing() { return st.editing; },

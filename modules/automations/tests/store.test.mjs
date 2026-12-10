@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { createAutomationsStore, UNDO_MS } from "../store.js";
-import { commandJob, fakeApi, fakeTimers, job } from "./fakes.mjs";
+import { fakeApi, fakeTimers, job } from "./fakes.mjs";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 let passed = 0;
@@ -129,50 +129,6 @@ await t("a list that can't be read says so, and keeps what it had", async () => 
   assert.equal(store.state.failed, true);
   assert.equal(store.state.list.length, 2);
   assert.equal(errors.length, 1);
-});
-
-await t("turning a command job off sends its own definition back, its command as XO Space keeps it", async () => {
-  const command = { argv: ["tar", "-czf", "/tmp/b.tgz", "data"], timeout: 300, cwd: "/srv", env: { MODE: "fast" } };
-  const { store, calls } = await setup([commandJob({ project_id: "alpha", command })]);
-  const a = store.find("c1");
-  assert.ok(a);
-  await store.setOn(a, false);
-  assert.deepEqual(calls.find((c) => c.name === "updateSchedule")?.args, ["c1", { name: "Back up", description: null, project_id: "alpha",
-    command, every_seconds: 86400, first_run_at: "2026-11-20T16:00:00+00:00", enabled: false }]);
-  assert.equal(store.find("c1")?.on, false);
-});
-
-await t("a command run by hand is read again until it has finished, so its result shows", async () => {
-  const jobs = [commandJob()];
-  const { store, timers, calls } = await setup(jobs);
-  const a = store.find("c1");
-  assert.ok(a);
-  await store.runNow(a);
-  assert.equal(store.find("c1")?.running, true);
-  assert.equal(timers.size, 1);
-  jobs[0] = commandJob({ running: true });
-  timers.fire();
-  await settle();
-  assert.equal(timers.size, 1, "still running: it looks again");
-  jobs[0] = commandJob({ last_result: { started_at: "2026-11-26T08:00:00Z", finished_at: "2026-11-26T08:00:01Z", trigger: "manual",
-    status: "failed", returncode: 2, duration_seconds: 1, output_tail: "boom" } });
-  timers.fire();
-  await settle();
-  assert.equal(timers.size, 0, "done: it stops looking");
-  assert.equal(calls.filter((c) => c.name === "schedule").length, 2);
-  assert.deepEqual([store.find("c1")?.running, store.find("c1")?.last?.exit], [false, 2]);
-});
-
-await t("an agent run by hand isn't polled, and closing the app stops a command's polling", async () => {
-  const { store, timers } = await setup([job(), commandJob()]);
-  const agent = store.find("j1"), command = store.find("c1");
-  assert.ok(agent && command);
-  await store.runNow(agent);
-  assert.equal(timers.size, 0);
-  await store.runNow(command);
-  assert.equal(timers.size, 1);
-  store.dispose();
-  assert.equal(timers.size, 0);
 });
 
 console.log(`\n${passed} passed`);

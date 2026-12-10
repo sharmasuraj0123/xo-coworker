@@ -34,7 +34,6 @@ function actionHtml(a, wait) {
     case "check": return button("Check again", "check", wait);
     case "thread": return button("Start a thread", "thread", wait);
     case "reconnect": return `<button type="button" class="btn" data-set-open="accounts">Reconnect</button>`;
-    case "runs": return button("See runs", "runs", wait);
     case "open": return `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Open</a>`;
   }
 }
