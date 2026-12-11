@@ -9,7 +9,7 @@ const { createIntel } = await import("../intel.js");
 const { permOf } = await import("../intel-perm.js");
 
 /** @type {{ chatId: string, permissionMode: string | null }} */
-const project = { chatId: "chat", permissionMode: "auto_xo" };
+const project = { chatId: "chat", permissionMode: "skip" };
 /** @type {typeof project & { id: string, project: string, session: { agent: string } }} */
 const thread = { id: "one", project: "demo", chatId: "chat", session: { agent: "codex" }, permissionMode: null };
 const runtimes = [{ name: "codex", health: { installed: true, logged_in: true } }];
@@ -39,11 +39,11 @@ const pop = /** @type {HTMLElement} */ (document.getElementById("iq-pop")), anch
 const picker = createIntel({ world, PROJ: String, record: (_s, r) => records.push(r), onChange() {} });
 
 // a thread with no setting of its own follows its project's
-assert.deepEqual(permOf(world, "t:one"), { kind: "thread", own: null, project: "auto_xo", on: "auto_xo", agent: "codex", offers: null });
+assert.deepEqual(permOf(world, "t:one"), { kind: "thread", own: null, project: "skip", on: "skip", agent: "codex", offers: null });
 assert.equal(permOf(world, "ws"), null, "the Workspace has no permission mode");
 await picker.open("t:one", anchor);
 await flush();
-assert.match(pop.querySelector('[data-lpage="perm"]')?.textContent || "", /Auto \+ XO \(project default\)/);
+assert.match(pop.querySelector('[data-lpage="perm"]')?.textContent || "", /Dangerously Skip \(project default\)/);
 pop.querySelector('[data-lpage="perm"]')?.click();
 assert.equal(pop.querySelector('[data-lperm=""]')?.getAttribute("aria-checked"), "true", "Use project setting is the choice");
 assert.match(pop.querySelector('[data-lperm="skip"] .iq-n')?.className || "", /is-danger/);
@@ -58,7 +58,7 @@ pop.querySelector('[data-lpage="perm"]')?.click();
 pop.querySelector('[data-lperm=""]')?.click();
 await flush();
 assert.deepEqual(sent.at(-1)?.body, { permission_mode: null });
-assert.match(records.at(-1)?.text || "", /follows its project again: Auto \+ XO/);
+assert.match(records.at(-1)?.text || "", /follows its project again: Dangerously Skip/);
 
 // refused (422): nothing changes, and it says why
 refuse = { status: 422, code: "invalid", message: "Not a permission mode" };
@@ -69,12 +69,12 @@ assert.equal(thread.permissionMode, null);
 assert.deepEqual(records.at(-1), { text: "Nothing changed: Not a permission mode", refused: true });
 picker.close({ apply: false });
 
-// a project's Auto clears its setting; its page has just the three modes
+// a project's Auto clears its setting; its page has just the two modes
 refuse = null;
 await picker.open("p:demo", anchor);
 await flush();
 pop.querySelector('[data-lpage="perm"]')?.click();
-assert.equal(pop.querySelectorAll("[data-lperm]").length, 3, "just the three modes");
+assert.equal(pop.querySelectorAll("[data-lperm]").length, 2, "just the two modes");
 assert.equal(pop.querySelector('[data-lperm=""]'), null, "a project has nothing to follow");
 pop.querySelector('[data-lperm="auto"]')?.click();
 await flush();

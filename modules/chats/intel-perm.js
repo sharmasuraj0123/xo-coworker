@@ -9,12 +9,11 @@ import { rtName } from "../../core/services/runtimes.js";
 /** A project's and a thread's permission modes (XO's own, not plain Chat's per-request ones). */
 const PERM_MODES = [
   { id: "auto", name: "Auto", danger: false },
-  { id: "auto_xo", name: "Auto + XO", danger: false },
   { id: "skip", name: "Dangerously Skip", danger: true },
 ];
 const MODE = new Map(PERM_MODES.map((m) => [m.id, m]));
 /** Each mode as the runtimes list it in their permissions.mode. @type {Record<string, string>} */
-const WIRE = { auto: "auto", auto_xo: "auto_reviewed", skip: "bypass" };
+const WIRE = { auto: "auto", skip: "bypass" };
 /** @param {string | null | undefined} id */
 export const permMode = (id) => MODE.get(id || "auto") || PERM_MODES[0];
 
@@ -39,7 +38,7 @@ export function permOf(world, s) {
     const own = known(t.permissionMode), project = known(world.project(t.project)?.permissionMode) || "auto";
     const agent = t.session?.agent || null, rt = (world.state.runtimes || []).find((r) => r.name === agent);
     const values = rt?.features?.features?.["permissions.mode"]?.values;
-    // the modes its runtime takes; a runtime that lists none is offered all three
+    // the modes its runtime takes; a runtime that lists none is offered both
     const offers = values ? PERM_MODES.map((m) => m.id).filter((id) => values.includes(WIRE[id])) : null;
     return /** @type {PermOf} */ ({ kind: "thread", own, project, on: own || project, agent, offers });
   }
