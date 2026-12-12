@@ -32,7 +32,7 @@ export interface WorldThread {
   /** Its own permission mode, or null: it follows its project's. */
   permissionMode: string | null;
   outputs: { name?: string; path?: string; type?: string; title?: string | null; bytes?: number | null }[];
-  card: { title?: string; happened?: string; needs_you?: string; updated_at?: string };
+  card: { title?: string; happened?: string; needs_you?: string; updated_at?: string; seq?: number };
   git: import("../../platform/record-response-types.d.ts").BranchReceipt | null;
   canDelete: boolean;
   movedTo: { to?: string; at?: string; text?: string; agent?: string; reason?: string } | null;

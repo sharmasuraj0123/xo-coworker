@@ -83,7 +83,7 @@ export interface ThreadRecord {
   continued_from?: string | null;
   continued_in?: string | null;
   agent_ms?: number | null;
-  card?: { title?: string; happened?: string; needs_you?: string; updated_at?: string } | null;
+  card?: { title?: string; happened?: string; needs_you?: string; updated_at?: string; seq?: number } | null;
   runs?: { running?: number; waiting?: number; total?: number } | null;
   outputs?: { name?: string; path?: string; type?: string; title?: string | null; bytes?: number | null }[] | null;
   git?: import("./record-response-types.d.ts").BranchReceipt | null;

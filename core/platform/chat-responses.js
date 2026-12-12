@@ -60,7 +60,7 @@ const isThreadOutput = (value) => isResponseObject(value) && [value.name, value.
 
 /** @param {unknown} value @returns {value is NonNullable<Wire.ThreadRecord["card"]>} */
 export const isThreadCard = (value) => isResponseObject(value)
-  && [value.title, value.happened, value.needs_you, value.updated_at].every(optionalText);
+  && [value.title, value.happened, value.needs_you, value.updated_at].every(optionalText) && optionalNumber(value.seq);
 
 /** @param {unknown} value @returns {value is Wire.ThreadRecord} */
 export function isThread(value) {

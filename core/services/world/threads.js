@@ -2,7 +2,7 @@
 
 /** @import { ReviewRecord } from "../../platform/review-response-types.d.ts" */
 
-/** @typedef {{ needs_you?: string; updated_at?: string }} AskCard */
+/** @typedef {{ needs_you?: string; updated_at?: string; seq?: number }} AskCard */
 
 /** @typedef {{ id: string; state: string; lastAt: number; happened?: string; frozen?: boolean; paused?: unknown; card?: AskCard }} AskThread */
 
@@ -61,7 +61,9 @@ export function stormAsks(t, items = []) {
   if (t.state === "needs_reply") {
     const full = String((t.card && t.card.needs_you) || t.happened || "").trim();
     const { title, rest } = askText(full);
-    asks.push({ id: `${t.id}:${(t.card && t.card.updated_at) || t.lastAt}`, kind: "question", title: title || "It's waiting for your reply", detail: clip(rest, 220), full, risk: "notable", options: null, replyOnly: true, live: true });
+    // keyed by the card's own seq: a thread update that leaves the card alone keeps its draft and focus
+    const at = t.card && t.card.seq != null ? `card:${t.card.seq}` : (t.card && t.card.updated_at) || t.lastAt;
+    asks.push({ id: `${t.id}:${at}`, kind: "question", title: title || "It's waiting for your reply", detail: clip(rest, 220), full, risk: "notable", options: null, replyOnly: true, live: true });
   } else if (t.state === "paused" && !t.frozen) {
     // a thread continued elsewhere is frozen, not waiting on you
     const why = String(t.paused || "it was stuck on a denied step");
