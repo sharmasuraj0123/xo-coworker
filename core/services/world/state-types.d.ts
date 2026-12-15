@@ -32,7 +32,7 @@ export interface WorldThread {
   /** Its own permission mode, or null: it follows its project's. */
   permissionMode: string | null;
   outputs: { name?: string; path?: string; type?: string; title?: string | null; bytes?: number | null }[];
-  card: { title?: string; happened?: string; needs_you?: string; updated_at?: string };
+  card: { title?: string; happened?: string; needs_you?: string; updated_at?: string; seq?: number };
   git: import("../../platform/record-response-types.d.ts").BranchReceipt | null;
   canDelete: boolean;
   movedTo: { to?: string; at?: string; text?: string; agent?: string; reason?: string } | null;
@@ -47,7 +47,7 @@ export interface WorldThread {
   worktree: string | null;
   cwd: string | null;
   sessionId: string | null;
-  session: Pick<WorldSession, "agent" | "model" | "effort"> & { live_runs?: number } | null;
+  session: Pick<WorldSession, "agent" | "model" | "effort" | "effort_label"> & { live_runs?: number } | null;
   busy: boolean;
   held: Hold | null;
   frozen: boolean;
@@ -88,6 +88,8 @@ export interface WorldSession extends Session {
   agent?: string | null;
   model?: string | null;
   effort?: string | null;
+  /** The CLI's word for effort ("Ultra"), or null: then the effort id is shown. */
+  effort_label?: string | null;
   role?: string;
   state?: string;
   created_at?: string;

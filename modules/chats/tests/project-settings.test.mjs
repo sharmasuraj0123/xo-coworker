@@ -9,6 +9,7 @@ const g = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (global
 g.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
 g.HTMLInputElement = window.HTMLInputElement;
 g.HTMLTextAreaElement = window.HTMLTextAreaElement;
+const tenDaysAgo = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
 const dialog = Object.getPrototypeOf(document.createElement("dialog"));
 if (!dialog.showModal) {
   dialog.showModal = function () { this.open = true; };
@@ -71,12 +72,12 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
         ...(installed ? [{ ...skill, name: "Project ship", level: "project", seen_by: [], source: { repo: "xo/tools", commit: "1234567890" } }] : [])] });
   }
   if (String(url).includes("/usage/summary")) return Response.json({ input: 10, output: 20, cacheRead: 70, cacheWrite: 0,
-    totalTokens: 100, sessionCount: 1, dailyBreakdown: [{ date: "2026-12-03", tokens: 100 }],
+    totalTokens: 100, sessionCount: 1, dailyBreakdown: [{ date: tenDaysAgo, tokens: 100 }],
     sessions: [{ sessionId: "codex:work:storm:s1", totalTokens: 100 }] });
   if (options?.method === "PATCH") { patches.push(JSON.parse(String(options.body))); return Response.json({}); }
   if (String(url).includes("/router/models")) return Response.json({ models: [] });
   if (holdModels) return new Promise(() => {});
-  return Response.json({ models: [{ id: "m1", name: "Model one" }] });
+  return Response.json({ models: [{ id: "m1", name: "Model one", offered: true }] });
 };
 const intel = createIntel({ world, PROJ: (p) => p, record() {}, onChange() {} });
 const settings = createProjectSettings({ world, writes: intel.writes, PROJ: (p) => p, iconOf: () => "" });
@@ -138,7 +139,7 @@ try {
   click('[data-ps-days="30"]');
   await settle();
   assert.equal(box.querySelector('[data-ps-days="30"]')?.getAttribute("aria-checked"), "true");
-  assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 30, "the graph includes all days in the selected window");
+  assert.equal(box.querySelectorAll('.mc-data tbody tr').length, 11, "the 30-day graph runs from the first day of work to today");
   assert.equal(skillCalls.length, 0, "visiting other pages does not fetch skills");
   const settingsPane = /** @type {HTMLElement} */ (box.querySelector(".ps-body"));
   settingsPane.scrollTop = 120;
@@ -224,5 +225,6 @@ try {
 const { threadsHtml } = await import("../project-settings-view.js");
 const reading = document.createElement("div");
 reading.innerHTML = threadsHtml(/** @type {import("../project-settings-types.js").PsThreads} */ (/** @type {unknown} */ ({ ready: false })));
-assert.ok(reading.querySelector('.m-load[role="status"] > .spin.is-load'), "while it reads, it shows the threads' loader");
+assert.ok(reading.querySelector('.m-load[role="status"] > svg.spin.is-load[data-xi="spinner"][aria-hidden="true"]'),
+  "while it reads, it draws the shared spinner's spokes directly");
 assert.equal(reading.querySelector(".set-note"), null, "not a line of words with a small spinner");

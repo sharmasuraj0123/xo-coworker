@@ -20,6 +20,8 @@ export interface Side {
   editing: boolean;
   CORE: Place[];
   SHOWN: string[];
+  /** In everyone's bar: missing from a saved bar, it goes in after the place before it. */
+  ARRIVES: string[];
   PLACES: Place[];
   extras: Map<string, HTMLElement>;
   fold(on: boolean, options?: { quiet?: boolean }): void;

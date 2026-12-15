@@ -42,6 +42,7 @@ export const chatModelModule = {
       },
     }, { turnHtml, turnAv, cliName, chatOrder, heldShort, heldBadge, rowTime });
     ctx.effect(() => chats.dispose);
+    ctx.on("app:model-servers-changed", ({ runtime }) => chats.refreshModels(runtime));
     ownLayer(ctx, { id: "chat-setup", open: () => chats.setupOpen, close: () => { chats.closeSetup(); } });
     ctx.provide("chats", chats);
   },

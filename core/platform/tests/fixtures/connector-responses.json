@@ -15,5 +15,25 @@
       "labels": null, "updated_at": null, "adopted": false, "workitem_id": null, "in_progress": false
     }],
     "tracked": 0, "untracked": 1, "state": "ok"
-  }
+  },
+  "vercel": {
+    "status": "connected", "valid": true, "auth_method": "api_token", "username": "sample-user", "name": "Sample User",
+    "email": "sample@example.org", "avatar_url": ""
+  },
+  "vercelSignIn": {
+    "auth_url": "https://vercel.example/oauth/authorize?state=sample", "state": "sample",
+    "redirect_uri": "http://127.0.0.1:5002/callback", "reachable_callback": false, "instructions": "Copy the address.",
+    "exchange_url": "/api/connectors/vercel/oauth/exchange"
+  },
+  "magicpath": {
+    "skill_installed": true, "cli_installed": true, "cli_version": "1.0.0", "logged_in": true,
+    "user": { "id": "sample-id", "name": "Sample", "email": "sample@example.org" }
+  },
+  "driveRemotes": {
+    "remotes": [
+      { "name": "work", "type": "drive", "scope": "drive.file", "complete": true },
+      { "name": "personal", "type": "drive", "scope": "drive.file", "complete": true }
+    ]
+  },
+  "driveSession": { "status": "awaiting_oauth", "auth_url": "https://accounts.example.org/o/oauth2/auth", "needs_manual_code": true }
 }

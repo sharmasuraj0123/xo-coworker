@@ -195,6 +195,21 @@ class HostCheck(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertEqual([r["path"] for r in SEEN], ["/api/status"])
 
+    def test_model_status_maps_only_get_and_preserves_query(self):
+        path = "/api/models/status?agent=opencode&coder_session_token=example"
+        self.assertEqual(ask("GET", path, local())[0], 200)
+        self.assertEqual(ask("POST", path, local())[0], 200)
+        self.assertEqual([(r["method"], r["path"]) for r in SEEN], [
+            ("GET", "/models/status?agent=opencode"), ("POST", "/api/models/status?agent=opencode"),
+        ])
+
+    def test_space_reads_outside_api_map_only_get(self):
+        for path in ("/space/setup/status", "/space/server/status", "/xo/sessions.json?days=7"):
+            SEEN.clear()
+            self.assertEqual(ask("GET", "/api" + path, local())[0], 200)
+            self.assertEqual(ask("POST", "/api" + path, local())[0], 200)
+            self.assertEqual([(r["method"], r["path"]) for r in SEEN], [("GET", path), ("POST", "/api" + path)])
+
     def test_127_0_0_1_write_from_its_own_page(self):
         status, body = ask("POST", "/api/schedules", {
             **local("127.0.0.1"), "Origin": f"http://127.0.0.1:{PORT}", "Sec-Fetch-Site": "same-origin",
@@ -216,6 +231,10 @@ class HostCheck(unittest.TestCase):
                 "Content-Type": "application/json"}, b'{"repo":"xo/tools"}')
             self.assertEqual(status, 200, body)
             self.assertGreater(connect.call_args.kwargs["timeout"], 300, "a preview may clone for five minutes")
+            status, body = ask("POST", "/api/connectors/magicpath/setup", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin"}, b"")
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 600, "set-up runs two installs of five minutes each")
             status, body = ask("GET", "/api/skills/catalog", local())
             self.assertEqual(status, 200, body)
             self.assertEqual(connect.call_args.kwargs["timeout"], 120)
@@ -526,6 +545,30 @@ class WriterKey(unittest.TestCase):
         for method, path in SPACE_WRITER_ROUTES:
             self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
             self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+
+    def test_secret_edits_and_project_removal_carry_the_key_and_need_the_page(self):
+        for method, path in [("PATCH", "/api/secrets/GITHUB_PAT"), ("DELETE", "/api/secrets/GITHUB_PAT"),
+                             ("DELETE", "/api/xo-projects/demo")]:
+            self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+            SEEN.clear()
+            self.assertEqual(ask(method, path, local(), b"{}")[0], 403, f"an agent's curl: {method} {path}")
+            self.assertEqual(SEEN, [], path)
+        self.assertEqual(ask("GET", "/api/secrets", self.page())[0], 200)
+        self.assertIsNone(self.writer())
+
+    def test_sharing_writes_need_the_page(self):
+        for path in ("/api/xo-projects/demo/share", "/api/xo-projects/demo/revoke", "/api/xo-projects/demo/apply"):
+            self.assertEqual(ask("POST", path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, path)
+            SEEN.clear()
+            self.assertEqual(ask("POST", path, local(), b"{}")[0], 403, f"an agent's curl: {path}")
+            self.assertEqual(SEEN, [], path)
+        for method, path in [("GET", "/api/project-sharing/status"), ("POST", "/api/project-sharing/check"),
+                             ("GET", "/api/xo-projects/demo/members"), ("GET", "/api/xo-projects/demo/commits?limit=20"),
+                             ("GET", "/api/xo-projects/demo/removal")]:
+            self.assertEqual(ask(method, path, local(), b"{}" if method != "GET" else None)[0], 200, path)
+            self.assertIsNone(self.writer(), f"{method} {path}")
 
     def test_only_applying_an_update_carries_the_key(self):
         for path in ("status", "runs/latest"):

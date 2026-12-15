@@ -45,3 +45,28 @@
   .rt-top{flex-wrap:wrap}
   .rt-acts{flex-wrap:wrap}
 }
+/* Settings › Runtimes › Connect OpenCode: Settings' own parts; only what they don't already say lives here */
+.ms-view{display:flex;flex-direction:column;gap:var(--s-8)}
+.ms-view .set-ph{margin:0}
+/* the back step reads as Automations' (.au-back) */
+.ms-back{display:inline-flex;align-items:center;gap:var(--s-1);height:var(--h-ctl);margin:0 0 var(--s-3) calc(-1 * var(--s-2));
+  padding:0 var(--s-2);border-radius:var(--r-sm);font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3)}
+.ms-back:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill));color:var(--ink)}
+.ms-back svg{width:var(--ic);height:var(--ic)}
+.ms-url{min-width:0;overflow-wrap:anywhere}
+.ms-models{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:0;padding:0;list-style:none;line-height:var(--lh-ui)}
+.ms-win{color:var(--ink-4)}
+.ms-fix{white-space:pre-wrap;overflow-wrap:anywhere}
+.ms-model-fix{display:flex;flex-direction:column;gap:var(--s-1)}
+.ms-err{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4)}
+.ms-err .btn{flex:none}
+.set-empty .ms-again{justify-content:flex-start;margin-top:var(--s-3)}
+.ms-fields{display:grid;grid-template-columns:3fr 2fr;gap:var(--s-3)}
+.ms-fields .field{min-width:0}
+.ms-choose{display:flex;flex-direction:column;gap:var(--s-2)}
+.ms-label{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
+.ms-choose .set-choices{margin-top:0}
+.ms-choose .set-choice{width:100%}
+.ms-choose .sc-b .ms-fix{color:var(--warn-text)}
+.ms-ok{color:var(--ok-text)}
+@media (max-width:760px){.ms-fields{grid-template-columns:1fr}.ms-err{flex-direction:column;align-items:flex-start}}

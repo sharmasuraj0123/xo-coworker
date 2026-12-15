@@ -51,6 +51,15 @@ test("the model picker's footer buttons sit in its inset corner", () => {
   for (const selector of [".iq-back", ".iq-done"]) hasDeclarations(selector, { "border-radius": NEST });
 });
 
+test("the Thinking track sits in the rows' column and nests its segments", () => {
+  hasDeclarations(".iq-route", {
+    "--nest-r": "var(--r-pop-row)", "--nest-in": "calc((var(--menu-row) - var(--h-sm)) / 2)",
+    padding: "var(--nest-in)", "border-radius": "var(--nest-r)",
+  });
+  assert.equal(declarationsFor(".iq-route", "margin").length, 0, "the track lines up with the rows, no extra inset");
+  hasDeclarations(".iq-route button", { "border-radius": NEST });
+});
+
 test("menus use the shared padding, height and corner tokens", () => {
   for (const [box, row] of [
     [".tw-menu", ".tw-menu button"], [".vw-menu", ".vw-menu :is([role=menuitem],[role=menuitemradio])"],

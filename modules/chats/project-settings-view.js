@@ -2,12 +2,12 @@
 
 import { esc } from "../../core/platform/index.js";
 import { rtName, rtMark } from "../../core/services/runtimes.js";
-import { EFFORT_WORD, EFFORT_HINT } from "./effort.js";
+import { LOADING_SPINNER } from "../../core/ui/icons/icon.js";
 
 /** @import { PsCoordinator, PsThreads, PsNote } from "./project-settings-types.js" */
 
 const PREF_MAX = 2000;
-const READING = `<div class="m-load" role="status"><i class="spin is-load" aria-hidden="true"></i>` +
+const READING = `<div class="m-load" role="status">${LOADING_SPINNER}` +
   `<span class="sr-only">Reading…</span></div>`;
 const PREF_EXAMPLE = "Refactors and tests on Codex, UI work on Claude Code.";
 
@@ -30,12 +30,12 @@ function seg(id, choices, attr, busy) {
   return `<div class="rt-seg" role="radiogroup" aria-labelledby="ps-${id}">${choices.map(one).join("")}</div>`;
 }
 
-/** @param {string} title @param {string} intro */
-const head = (title, intro) => `<header class="set-ph"><h2 id="ps-title" tabindex="-1">${esc(title)}</h2>` +
+/** A page's title and what it's for. @param {string} title @param {string} intro */
+export const head = (title, intro) => `<header class="set-ph"><h2 id="ps-title" tabindex="-1">${esc(title)}</h2>` +
   `<p class="set-intro">${intro}</p></header>`;
 
 /** @param {string} id @param {string} title @param {string} rows */
-const section = (id, title, rows) => `<section class="set-sec" aria-labelledby="ps-${id}-h">` +
+export const section = (id, title, rows) => `<section class="set-sec" aria-labelledby="ps-${id}-h">` +
   `<h3 id="ps-${id}-h">${esc(title)}</h3>${rows}</section>`;
 
 /** @param {PsCoordinator} m @param {string} busy */
@@ -55,7 +55,8 @@ function modelCtl(m, busy) {
     return `<xo-select class="set-sel ps-sel" data-ps-model aria-labelledby="ps-model" aria-busy="true">${now}</xo-select>`;
   }
   const opts = m.models.map((x) => `<option value="${esc(x.id)}"${!m.auto && x.id === m.model ? " selected" : ""}` +
-    `${x.description ? ` data-desc="${esc(x.description)}"` : ""}>${esc(x.name || x.id)}</option>`).join("");
+    `${x.unavailable ? " disabled" : ""}${x.unavailable || x.description ? ` data-desc="${esc(x.unavailable || x.description)}"` : ""}>` +
+    `${esc(x.name || x.id)}</option>`).join("");
   return `<xo-select class="set-sel ps-sel" data-ps-model aria-labelledby="ps-model"${busy}>` +
     `<option value=""${m.auto ? " selected" : ""} data-desc="XO picks for each turn">Auto</option>${opts}</xo-select>`;
 }
@@ -63,8 +64,8 @@ function modelCtl(m, busy) {
 /** The coordinator: what it runs on, and who reads a new message first. @param {PsCoordinator} m */
 export function coordinatorHtml(m) {
   const busy = m.busy ? ' aria-busy="true"' : "";
-  const efforts = m.efforts.map((e) => choice(e, EFFORT_WORD[e] || e, e === m.effort));
-  const thinkSub = esc(EFFORT_HINT[m.effort || ""] || "How long it thinks before it answers.");
+  const efforts = m.efforts.map((o) => choice(o.id, o.label, o.id === m.effort));
+  const thinkSub = esc(m.efforts.find((o) => o.id === m.effort)?.description || "How long it thinks before it answers.");
   const thinkSeg = seg("think", efforts, "data-ps-effort", m.busy);
   const think = efforts.length ? row("think", "Thinking", thinkSub, thinkSeg, m.notes.think, true) : "";
   const rtSub = `From its next pause, and for its new threads.${m.rtNote ? ` ${esc(m.rtNote)}` : ""}`;

@@ -8,6 +8,7 @@ export function drawPlaceIcons() {
   requireHtml("#brand-mark").innerHTML = XO;
   requireHtml("#sc-ic").innerHTML = ICON.plus;
   requireHtml("#ic-home").innerHTML = ICON.home;
+  requireHtml("#ic-inbox").innerHTML = ICON.inbox;
   requireHtml("#ic-chats").innerHTML = ICON.thread;
   requireHtml("#ic-arts").innerHTML = ICON.stack;
   requireHtml("#ic-auto").innerHTML = ICON.automation;
@@ -22,7 +23,7 @@ export function drawFrameIcons() {
   requireHtml("#set-x", "button").innerHTML = ICON.close;
   requireHtml("#set-side-ic").innerHTML = ICON.gear;
   {
-    const IC = /** @type {Record<string, string>} */ ( { general: ICON.sliders, appearance: ICON.contrast, shape: ICON.shape, routing: ICON.router, runtimes: ICON.runtime, accounts: ICON.person, usage: ICON.chart, rules: ICON.rule, worktrees: ICON.branch, night: ICON.moon, keys: ICON.key, updates: ICON.retry });
+    const IC = /** @type {Record<string, string>} */ ( { general: ICON.sliders, workspace: ICON.grid, appearance: ICON.contrast, shape: ICON.shape, routing: ICON.router, runtimes: ICON.runtime, accounts: ICON.plug, secrets: ICON.lock, usage: ICON.chart, rules: ICON.rule, worktrees: ICON.branch, night: ICON.moon, keys: ICON.key, updates: ICON.server });
     for (const b of $$("[data-set]")) b.innerHTML = `<span class="sn-ic" aria-hidden="true">${IC[b.getAttribute("data-set") || ""] || ""}</span><span class="sn-t">${esc(b.textContent)}</span>`;
   }
   requireHtml("#set-phone", "button").innerHTML = ICON.gear;

@@ -10,7 +10,7 @@ import { rtName } from "../runtimes.js";
 /** @type {Set<string | null | undefined>} */
 const STORM_DOWN = new Set(["engine_not_running", "engine_elsewhere", "engine_failed", "store_refused", "store_failed", "stream_not_running"]);
 /** @type {Record<string, string>} */
-const CLI_NAME = { claude_code: "Claude", codex: "Codex", antigravity: "Antigravity" };
+const CLI_NAME = { claude_code: "Claude", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build", opencode: "OpenCode" };
 /** @param {string | null} [name] */
 export const cliName = (name) => CLI_NAME[/** @type {string} */ (name)] || String(name || "The agent");
 

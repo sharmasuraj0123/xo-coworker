@@ -79,6 +79,7 @@
 
 .projects{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:var(--s-1);
   padding:var(--ring-room) var(--s-3) 14px;scrollbar-width:thin;scrollbar-color:var(--sb-g2A) transparent}
+.projects[data-settling-startup] .prow{height:var(--h-row);padding-block:0}
 .pr-ic svg{width:var(--ic);height:var(--ic)}
 .pr-sep{flex:none;height:1px;margin:var(--s-1) var(--s-2);background:var(--sb-line)}
 .prow.is-on .pr-ic{color:var(--ink);background:var(--sb-g26)}
@@ -101,13 +102,34 @@
 .pr-t{min-width:0;font-size:var(--fs-meta);line-height:var(--lh-meta);color:var(--ink-4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:rise-in var(--d-move) var(--ease)}
 
 .prow.busy{background:color-mix(in srgb,var(--info) 5%,var(--row-bg));border-color:color-mix(in srgb,var(--info) 20%,var(--row-line))}
-.prow.busy .pr-ic{background:color-mix(in srgb,var(--info) 12%,var(--sb-g1C));border-color:color-mix(in srgb,var(--info) 28%,var(--sb-g26));color:var(--info)}
+.prow.busy .pr-ic{
+  --pr-fill:color-mix(in srgb,var(--info) 12%,var(--sb-g1C));
+  --pr-edge:color-mix(in srgb,var(--info) 26%,var(--sb-g26));
+  background:none;border-color:transparent;color:var(--info);
+  box-shadow:0 0 10px -3px color-mix(in srgb,var(--info) 45%,transparent)
+}
 .prow.busy .pr-t{color:color-mix(in srgb,var(--info) 70%,var(--ink-3))}
 
 @property --pr-a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes pr-orbit{to{--pr-a:360deg}}
-.prow.busy .pr-ic{border-color:transparent;background:linear-gradient(color-mix(in srgb,var(--info) 12%,var(--sb-g1C)),color-mix(in srgb,var(--info) 12%,var(--sb-g1C))) padding-box,conic-gradient(from var(--pr-a),transparent 0deg,color-mix(in srgb,var(--info) 95%,transparent) 70deg,transparent 140deg) border-box,linear-gradient(color-mix(in srgb,var(--info) 26%,var(--sb-g26)),color-mix(in srgb,var(--info) 26%,var(--sb-g26))) border-box;box-shadow:0 0 10px -3px color-mix(in srgb,var(--info) 45%,transparent);animation:pr-orbit 2.8s linear infinite}
-@media (prefers-reduced-motion:reduce){.prow.busy .pr-ic{animation:none}}
+
+.pr-orbit{
+  display:var(--pr-orbit-display,block);position:absolute;inset:calc(-1 * var(--hair));
+  border-radius:inherit;overflow:hidden;background:var(--pr-edge);pointer-events:none
+}
+/* The gradient extends past the corners at every angle so only its layer needs to turn. */
+.prow.busy .pr-orbit::before{
+  content:"";position:absolute;inset:-25%;
+  background:conic-gradient(var(--fill-clear) 0deg,color-mix(in srgb,var(--info) 95%,var(--fill-clear)) 70deg,var(--fill-clear) 140deg);
+  animation:pr-ring-turn 2.8s linear infinite
+}
+.pr-orbit::after{
+  content:"";position:absolute;inset:0;border:var(--hair) solid var(--pr-orbit-outline,var(--fill-clear));
+  border-radius:inherit;background:var(--pr-fill) padding-box
+}
+.prow.busy .pr-ic svg{position:relative}
+@keyframes pr-ring-turn{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.prow.busy .pr-orbit::before{animation:none}}
 
 .prow.needs .pr-ic{background:color-mix(in srgb,var(--warn) 13%,var(--sb-g1C));border-color:transparent;color:var(--warn)}
 .prow.needs .pr-name{--project-name-ink:var(--ink-project-attention)}
@@ -124,7 +146,7 @@
 .main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--canvas);overflow:clip}
 
 .main{--rp:0px;--gut-min:28px;--col-max:calc(24 * var(--h-ctl))}
-:is(.home,.conv,.arts,.auto,.dock){container-type:inline-size;--col-w:min(var(--col-max),100cqw - 2 * var(--gut-min));--col-x:calc((100cqw - var(--col-w)) / 2);--measure:max(calc(var(--col-w) - var(--s-12)), min(100%, var(--measure-min)))}
+:is(.home,.conv,.arts,.auto,.ib,.dock){container-type:inline-size;--col-w:min(var(--col-max),100cqw - 2 * var(--gut-min));--col-x:calc((100cqw - var(--col-w)) / 2);--measure:max(calc(var(--col-w) - var(--s-12)), min(100%, var(--measure-min)))}
 .main :is(.home,.conv,.arts,.auto,.dock,.toast-wrap){right:var(--rp)}
 @media (min-width:761px){
   body.panel-open .main{--rp:var(--pw)}

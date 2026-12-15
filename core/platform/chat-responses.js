@@ -38,7 +38,8 @@ export const isChats = (value) => isResponseObject(value) && Array.isArray(value
 /** @param {unknown} value @returns {value is Wire.SessionFields} */
 function isSessionFields(value) {
   return isResponseObject(value) && isPin(value) && optionalText(value.state)
-    && optionalFlag(value.busy) && optionalNumber(value.live_runs) && recordOrNone(value.waiting);
+    && optionalFlag(value.busy) && optionalNumber(value.live_runs) && recordOrNone(value.waiting)
+    && textOrNone(value.effort_label);
 }
 
 /** @param {unknown} value @returns {value is Wire.SessionRecord} */
@@ -59,7 +60,7 @@ const isThreadOutput = (value) => isResponseObject(value) && [value.name, value.
 
 /** @param {unknown} value @returns {value is NonNullable<Wire.ThreadRecord["card"]>} */
 export const isThreadCard = (value) => isResponseObject(value)
-  && [value.title, value.happened, value.needs_you, value.updated_at].every(optionalText);
+  && [value.title, value.happened, value.needs_you, value.updated_at].every(optionalText) && optionalNumber(value.seq);
 
 /** @param {unknown} value @returns {value is Wire.ThreadRecord} */
 export function isThread(value) {

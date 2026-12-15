@@ -29,6 +29,7 @@ export const ICON = {
   todo: xi("state-idle"),
   plus: xi("plus"),
   home: xi("home"),
+  inbox: xi("inbox"),
   right: xi("chevron-right"),
   clock: xi("clock"),
   brain: xi("brain"),
@@ -36,6 +37,7 @@ export const ICON = {
   warn: xi("warning"),
   menu: xi("menu"),
   eye: xi("eye"),
+  eyeOff: xi("eye-off"),
   clip: xi("attach"),
   doc: xi("doc"),
   image: xi("image"),
@@ -108,9 +110,9 @@ export const ICON = {
   ask: xi("question"),
   dot: xi("step-dot"),
   github: xi("github"),
-  person: xi("person"),
   container: xi("container"),
   server: xi("server"),
+  grid: xi("grid"),
 };
 
 export const DOTS = `<i class="dots" aria-hidden="true"><i></i><i></i><i></i></i>`;

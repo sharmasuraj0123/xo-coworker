@@ -1,0 +1,65 @@
+/* Inbox: a page like Automations, its rows in one grid so marks, names, times and actions line up */
+.app[data-view="inbox"] .dock{display:none}
+.ib{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin}
+.ib[hidden]{display:none}
+.ib-page{width:var(--col-w);margin-left:var(--col-x);padding:var(--s-12) 0}
+
+.ib-top{display:flex;align-items:flex-start;gap:var(--s-4)}
+.ib-top>div:first-child{flex:1;min-width:0}
+.ib-top h1{margin:0;font:var(--fw-strong) var(--fs-display)/var(--lh-display) var(--sans);letter-spacing:var(--tr-28);color:var(--ink);
+  outline:none}
+.ib-top p{margin:var(--s-1) 0 0;font:var(--fw-regular) var(--fs-read)/var(--lh-read) var(--sans);color:var(--ink-4)}
+.ib-acts{flex:none;display:flex;gap:var(--s-2)}
+.ib-acts .btn svg{width:var(--ic);height:var(--ic)}
+
+.ib-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-8)}
+.ib-bar .rt-seg i,.ib-src i{margin-left:var(--s-1);font-style:normal;color:var(--ink-5)}
+.ib-src{display:flex;flex-wrap:wrap;gap:var(--s-1)}
+.ib-src button{height:var(--h-ctl);padding:0 var(--s-3);border-radius:var(--r-pill);font:var(--fw-regular) var(--fs-ui)/1 var(--sans);
+  color:var(--ink-3)}
+.ib-src button:hover{color:var(--ink)}
+.ib-src button[aria-checked="true"]{background:var(--hover-fill);color:var(--ink);font-weight:var(--fw-medium)}
+.ib-failed{margin:var(--s-6) 0 0;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--err)}
+
+.ib-group{display:flex;align-items:baseline;gap:var(--s-2);margin:var(--s-8) 0 var(--s-1);
+  font:var(--fw-strong) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
+.ib-group span{font-weight:var(--fw-regular);color:var(--ink-4)}
+.ib-list{list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:var(--s-4)}
+.ib-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:var(--h-row-list);
+  padding:var(--s-3) 0;border-bottom:var(--hair) solid var(--line-faint)}
+.ib-row:last-child{border-bottom:0}
+.ib-tile{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);
+  background:color-mix(in srgb,var(--info) 16%,var(--fill-clear));color:var(--info)}
+.ib-tile svg{width:var(--ic);height:var(--ic)}
+.ib-n{min-width:0}
+.ib-ttl{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+a.ib-ttl{text-decoration:none}
+a.ib-ttl:hover{color:var(--ink-hi);text-decoration:underline;text-underline-offset:var(--s-1)}
+.ib-n small{display:block;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ib-n small>span+span::before{content:"·";margin:0 var(--s-2);color:var(--ink-5)}
+.ib-t{justify-self:end;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);font-variant-numeric:tabular-nums;
+  color:var(--ink-4);white-space:nowrap}
+.ib-a,.ib-e{justify-self:end;display:flex}
+.ib-x{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);color:var(--ink-4)}
+.ib-x svg{width:var(--ic);height:var(--ic)}
+.ib-x:hover{background:var(--fill-2);color:var(--ink)}
+
+.ib-none{margin:var(--s-8) 0 0;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4)}
+.ib-empty{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);margin-top:var(--s-12);text-align:center;color:var(--ink-4);
+  font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);animation:rise-in var(--d-in) var(--ease)}
+.ib-empty b{font:var(--fw-strong) var(--fs-title)/var(--lh-title) var(--sans);color:var(--ink)}
+.ib-empty p{margin:0}
+.ib-empty-ic{display:grid;place-items:center;width:var(--h-lg);height:var(--h-lg);border-radius:var(--r-lg);background:var(--fill-1);
+  color:var(--ink-3)}
+.ib-empty-ic svg{width:var(--ic-lg);height:var(--ic-lg)}
+
+@media (max-width:760px){
+  .ib{top:var(--h-phonebar)}
+  .ib-page{padding:var(--s-4) 0 var(--s-12)}
+  .ib-top{flex-wrap:wrap}
+  .ib-top h1{display:none}
+  .ib-list{column-gap:var(--s-3)}
+}

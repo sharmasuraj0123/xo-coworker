@@ -29,7 +29,7 @@ function repoRow(repo) {
 }
 
 const panel = `
-  <div class="set-sec">${repos.map(repoRow).join("")}</div>
+  <div class="set-sec"><h3>Updates</h3>${repos.map(repoRow).join("")}</div>
   <div class="set-update-actions">
     <p class="set-note" role="status" data-update="status">Check for updates to load branches and versions.</p>
     <div class="set-fa">

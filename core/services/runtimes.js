@@ -7,10 +7,10 @@ export { clockWords, untilWords };
 
 /** @import { RuntimeModel } from "../platform/runtime-response-types" */
 
-/** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy */
+/** @typedef {Row | null | undefined} Rt @typedef {RuntimePolicy | null | undefined} Policy @typedef {string | null | undefined} Id */
 
 /** How people say a runtime's name (shown only, never branched on); one not listed shows as the server names it. @type {Record<string, string>} */
-const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build" };
+const NAME = { claude_code: "Claude Code", codex: "Codex", antigravity: "Antigravity", grok_build: "Grok Build", opencode: "OpenCode" };
 /** The login command a runtime's CLI takes, where we know it (shown as a fix, never run). @type {Record<string, string>} */
 const LOGIN = { codex: "codex login" };
 /** A usage window's name as people say it. @type {Record<string, string>} */
@@ -21,7 +21,15 @@ const PAUSED = "XO paused this runtime because it can't tell whether more usage 
 export const rtName = (name) => NAME[/** @type {string} */ (name)] || String(name || "The agent");
 
 /** @type {Record<string, string>} */
-const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok" };
+const MARK = { claude_code: "claude", codex: "openai", antigravity: "antigravity", grok_build: "grok", opencode: "opencode",
+  hermes: "hermes", openclaw: "openclaw", grokbot: "grokbot" };
+/** Each runtime's colour in the chart palette (--viz-1…8), the same on every chart and list. @type {Record<string, number>} */
+const HUE = { codex: 1, claude_code: 2, antigravity: 3, hermes: 4, opencode: 5, grokbot: 6, grok_build: 7, openclaw: 8 };
+/** A runtime's colour as CSS; one not listed takes a colour from its name, so it stays put too. @param {string} name */
+export function rtHue(name) {
+  const known = HUE[name];
+  return `var(--viz-${known ?? 1 + [...String(name)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 8})`;
+}
 /** The mark's own name, for a list that draws it ("claude"), or "". @param {string | null | undefined} name */
 export const rtMarkName = (name) => (name && MARK[name]) || "";
 /** The mark as HTML, its name on hover and for screen readers, or null; withName writes the name beside it. @param {string} name @param {{ withName?: boolean, lead?: boolean }} [o] */
@@ -44,10 +52,26 @@ export function sessionThreads(sessions, st) {
     return { id: s, title: "A session XO doesn't list", where: s.slice(0, 8), go: null };
   });
 }
-/** One model per family, without the catalog's "default" stand-in. @template {RuntimeModel} M @param {readonly M[]} models */
-export const offeredModels = (models) => models.filter((m) => !m.is_default && (m.family_default || !m.family));
-/** How people say a thinking effort. @type {Record<string, string>} */
-export const EFFORT_WORD = { low: "Quick", medium: "Balanced", high: "Deep", xhigh: "Deeper", max: "Deepest" };
+/** The models a person picks from, as the server offers them. @template {RuntimeModel} M @param {readonly M[]} models */
+export const offeredModels = (models) => models.filter((m) => m.offered);
+/** The model whose aliases hold an id, else the row with it. @template {RuntimeModel} M @param {readonly M[]} models @param {Id} id */
+export const modelFor = (models, id) => (id && (models.find((m) => m.aliases && Object.hasOwn(m.aliases, id))
+  || models.find((m) => m.id === id))) || null;
+/** The model a pin names, and the effort an alias of it implies. @param {readonly RuntimeModel[]} models @param {Id} id */
+export function pinOf(models, id) {
+  const m = modelFor(models, id);
+  return { model: m ? m.id : id || null, implied: (m && id && m.id !== id && m.aliases?.[id]) || null };
+}
+/** The efforts a model takes, in its CLI's order and words. @param {RuntimeModel | null | undefined} m */
+export const effortOptions = (m) => (m && m.takes_effort && m.effort_options) || [];
+/** The model's option, else another model's. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */
+export function effortOption(models, model, effort) {
+  if (!effort) return null;
+  const own = effortOptions(model ? modelFor(models, model) : models.find((m) => m.is_default));
+  return own.find((o) => o.id === effort) || models.flatMap(effortOptions).find((o) => o.id === effort) || null;
+}
+/** An effort's name as its CLI says it, else its id. @param {readonly RuntimeModel[]} models @param {Id} model @param {Id} effort */
+export const effortLabel = (models, model, effort) => (effort ? effortOption(models, model, effort)?.label || effort : "");
 /** A model id as people read it: "gpt-6.1-terra" is "GPT-6.1 Terra" (shown only). @param {string | null | undefined} id */
 export function modelWord(id) {
   const parts = String(id || "").trim().replace(/^claude-/i, "").split(/[-_\s]+/).filter((p) => p && !/^\d{8}$/.test(p));

@@ -4,6 +4,7 @@
 
 import { esc } from "../../../core/platform/util.js";
 import { ICON } from "../../../core/ui/icons/names.js";
+import { accountIdHtml } from "../../../core/ui/account-id.js";
 import { resetWords } from "../../../core/services/runtimes.js";
 import { creditsWords } from "../../../core/services/world/paid.js";
 
@@ -14,7 +15,7 @@ export function paidHtml(it) {
   const when = P.resetsAt ? resetWords(P.resetsAt) : "";
   const credits = P.credits != null ? creditsWords(P.credits) : "";
   const used = P.used != null ? `${Math.round(P.used * 100)}% of its window used` : "";
-  return `<div class="lim">${P.account ? `<p class="lim-acct">${esc(P.account)}</p>` : ""}` +
+  return `<div class="lim">${P.account ? `<p class="lim-acct">${accountIdHtml(P.account)}</p>` : ""}` +
     (used ? `<p class="lim-credits">${esc(used)}</p>` : "") +
     (when ? `<p class="lim-when">${ICON.clock}<span>Its window resets ${esc(when)}</span></p>` : "") +
     (credits ? `<p class="lim-credits">${esc(credits)} left</p>` : "") +

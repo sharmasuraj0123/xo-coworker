@@ -83,7 +83,7 @@ export function createMessageDetails({
   const setupOfThread = (t) => {
     if (!t) return null;
     const s = t.session || (t.sessionId ? world.state.sessions?.[t.sessionId] : null) || {};
-    return { agent: agentOf(t), model: s.model || null, effort: s.effort || null };
+    return { agent: agentOf(t), model: s.model || null, effort: s.effort || null, effortLabel: s.effort_label || null };
   };
 
   /** @param {Message} m @param {MessageThread | null} here */
@@ -112,7 +112,12 @@ export function createMessageDetails({
   }
 
   /** A coordinator's change_thread_setup line, on the same runtime. @param {Message} m @param {MessageThread | null} here */
-  const setupBannerHtml = (m, here) => (m.setup ? setupHtml(m.setup, here ? agentOf(here) : null, m.at) : "");
+  const setupBannerHtml = (m, here) => {
+    if (!m.setup) return "";
+    // the thread's session names the CLI's word for the effort it now runs at
+    const now = setupOfThread(here), effortLabel = now && now.effort === m.setup.effort ? now.effortLabel : null;
+    return setupHtml({ ...m.setup, effortLabel }, here ? agentOf(here) : null, m.at);
+  };
 
   /** When a thread last handed its result back: its newest result hop, else its last change. @param {MessageThread} t */
   function handedAt(t) {

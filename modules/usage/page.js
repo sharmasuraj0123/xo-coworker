@@ -3,11 +3,14 @@
 import { createScope } from "../../core/kernel/scope.js";
 import { ApiError } from "../../core/platform/http.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
+import { ROWS, createSessionsTabs } from "./sessions-page.js";
 import { RANGES, usageHtml, usedParts } from "./view.js";
 
-/** @import {UsageHost, UsagePart, UsageSource, UsageState} from "./types" */
+/** @import {UsageHost, UsagePart, UsageSource, UsageState, UsageTab} from "./types" */
 
 const PAGE = "usage";
+/** @type {UsageTab[]} */
+const TABS = ["overview", "sessions", "trends"];
 
 /** @param {unknown} error */
 const aborted = (error) => error instanceof Error && error.name === "AbortError";
@@ -16,9 +19,23 @@ const aborted = (error) => error instanceof Error && error.name === "AbortError"
 export function createUsagePage(host, source) {
   const scope = createScope();
   /** @type {UsageState} */
-  const state = { days: 30, shown: 30, refreshing: false, parts: null, failed: [], signInNotes: [], waiting: [], stale: [] };
+  const state = {
+    tab: "overview", days: 30, shown: 30, refreshing: false, parts: null, failed: [], signInNotes: [], waiting: [], stale: [],
+    sessions: { report: null, error: "", query: "", open: "", limit: ROWS, copied: "", copyRefused: false, table: false },
+  };
 
-  const render = () => { if (!scope.signal.aborted) host.paint(PAGE, usageHtml(state)); };
+  const render = () => { if (!scope.signal.aborted) host.paint(PAGE, usageHtml(state, Date.now())); };
+
+  const tabs = createSessionsTabs(state, source, scope, render);
+
+  /** @param {UsageTab} tab */
+  function showTab(tab) {
+    if (tab === state.tab) return;
+    state.tab = tab;
+    if (tab === "overview" && (!state.parts || state.shown !== state.days)) void load();
+    else if (tab !== "overview") tabs.show();
+    else render();
+  }
 
   /** @type {AbortController | null} */
   let reading = null;
@@ -105,15 +122,22 @@ export function createUsagePage(host, source) {
   }
 
   return {
-    open: load,
+    open: () => (state.tab === "overview" ? load() : tabs.read()),
     dispose: scope.dispose,
     /** @param {Element} target */
     click(target) {
       if (target.closest("[data-us-retry]")) { void load(); return true; }
+      const tab = TABS.find((t) => t === target.closest("[data-us-tab]")?.getAttribute("data-us-tab"));
+      if (tab) { showTab(tab); return true; }
       const days = Number(target.closest("[data-us-days]")?.getAttribute("data-us-days"));
-      if (!RANGES.includes(days)) return false;
-      if (days !== state.days) { state.days = days; void load(); }
+      if (!RANGES.includes(days)) return tabs.click(target);
+      if (days === state.days) return true;
+      state.days = days;
+      state.sessions.limit = ROWS;
+      if (state.tab === "overview") void load();
+      else render();
       return true;
     },
+    input: tabs.input,
   };
 }

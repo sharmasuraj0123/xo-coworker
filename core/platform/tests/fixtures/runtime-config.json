@@ -1,0 +1,41 @@
+{
+  "usage_reporting": null,
+  "configured": { "agent_name": "claude_code", "watcher_enabled": true, "watcher_interval_seconds": 2, "watcher_source_mode": "all" },
+  "applied": { "agent_name": "claude_code", "watcher_enabled": true, "watcher_interval_seconds": 2, "watcher_source_mode": "all" },
+  "restart_required": false,
+  "restart_reasons": [],
+  "restart_supported": true,
+  "restart_mode": "managed",
+  "managed_container": false,
+  "network": { "listen_port": 5002, "public_url": "" },
+  "roots": {
+    "applied": { "xo_projects_root": "/home/sample", "quirq_state_root": "/home/sample/.quirq" },
+    "configured": { "xo_projects_root": "/home/sample", "quirq_state_root": "/home/sample/.quirq" },
+    "change_required": false,
+    "applied_on_restart": true,
+    "apply_command": "cd \"/opt/xo-space\" && ./install.sh",
+    "config_file": "/home/sample/.quirq/settings/roots.env"
+  },
+  "agents": [
+    {
+      "name": "antigravity", "active": false, "watched": true, "binary": "antigravity", "binary_available": false,
+      "bootstrap_available": true, "install_url": null,
+      "home": { "container_path": "/home/sample/.gemini/antigravity", "host_path": "", "exists": false, "readable": false, "writable": false },
+      "session_files": 0, "latest_session_file": null, "secrets": []
+    },
+    {
+      "name": "claude_code", "active": true, "watched": true, "binary": "claude", "binary_available": true,
+      "bootstrap_available": true, "install_url": null,
+      "home": { "container_path": "/home/sample/.claude", "host_path": "", "exists": true, "readable": true, "writable": true },
+      "session_files": 412, "latest_session_file": "/home/sample/.claude/projects/a/s.jsonl",
+      "secrets": [{ "key": "ANTHROPIC_API_KEY", "label": "Anthropic API key", "description": "", "configured": true }]
+    },
+    {
+      "name": "codex", "active": false, "watched": true, "binary": "codex", "binary_available": true,
+      "bootstrap_available": true, "install_url": null,
+      "home": { "container_path": "/home/sample/.codex", "host_path": "", "exists": true, "readable": true, "writable": true },
+      "session_files": 96, "latest_session_file": null, "secrets": []
+    }
+  ],
+  "paths": {}
+}

@@ -37,7 +37,8 @@ const people = fakePersonaApi(agentLists, importable);
 const personas = createPersonasStore({ api: people.api, report() {} });
 /** @type {string[]} */
 const opened = [];
-const catalog = [{ id: "claude-opus-5-5", name: "Opus 5.5", description: "For the hardest work" }, { id: "claude-sonnet-5-5", name: "Sonnet 5.5" }];
+const catalog = [{ id: "claude-opus-5-5", name: "Opus 5.5", description: "For the hardest work", offered: true },
+  { id: "claude-sonnet-5-5", name: "Sonnet 5.5", offered: true }];
 /** @type {Map<string, typeof catalog | null>} */
 const modelLists = new Map();
 /** @param {string} rt @param {() => void} loaded */

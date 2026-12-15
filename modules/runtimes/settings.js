@@ -8,10 +8,14 @@ import { esc, reportFailure } from "../../core/platform/util.js";
 import { clockWords, rtName, isInstalled, allowedOf, defaultOf, errorField } from "../../core/services/runtimes.js";
 import { once, isPending, busyAttrs } from "../../core/platform/index.js";
 import { redraw } from "../../core/ui/redraw.js";
+import { accountIdButton } from "../../core/ui/account-id.js";
 import { rovingTab, menuKeys, focusOpened } from "../../core/ui/a11y/keynav.js";
 import { MODES, MODE_NAME, MODE_SUB, heldModes, effectiveMode, accountRows, onPaid, creditsWords } from "../../core/services/world/paid.js";
 import { receipts } from "./receipts.js";
-import { rowHtml } from "./rows.js";
+import { rowHtml, signedInAccount } from "./rows.js";
+import { mountModelServers } from "./model-servers.js";
+import { learnModelServers, usesModelServers } from "../../core/services/model-servers.js";
+import { createActivity } from "./activity.js";
 
 const REFRESH_MS = 30000;
 const PREF_MAX = 2000;
@@ -28,7 +32,7 @@ export function usualOf(policy, rts) {
 }
 
 /** @param {import("./settings-types").RuntimeSettingsDeps} deps */
-export function createRuntimeSettings({ world, announce, scope: lifetime, root, life, uninstall }) {
+export function createRuntimeSettings({ world, announce, scope: lifetime, root, life, uninstall, modelsChanged = () => {} }) {
   const { signal } = lifetime;
   /** @type {SettingsState} */
   const R = { err: null, saved: receipts(lifetime, 1600, () => { if (onScreen()) draw(); }), saving: null, pref: null, next: null };
@@ -38,18 +42,28 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   const page = root.querySelector('[data-page="runtimes"]'), mount = page?.querySelector(".set-live");
   if (!(page instanceof HTMLElement) || !mount) throw new Error("Runtimes page is missing");
   const live = mount;
+  const heading = /** @type {HTMLElement | null} */ (page.querySelector(".set-ph"));
+
+  /** @type {ReturnType<typeof mountModelServers> | null} */
+  let modelServerView = null;
   const onScreen = () => !signal.aborted && !page.hidden && !root.hidden;
   lifetime.effect(() => () => live.replaceChildren());
+  lifetime.effect(() => () => modelServerView?.dispose());
   const rts = () => world.state.runtimes || [];
   const installed = () => rts().filter(isInstalled);
+  const activity = createActivity({ scope: lifetime, announce, changed: () => { if (onScreen()) draw(); } });
 
   /** @type {string | null} */
   let menuFor = null;
+  /** @type {Map<string, string>} */
+  const revealedAccounts = new Map();
   /** @param {Runtime} rt @param {PaidRow[]} paidRows */
   const cardHtml = (rt, paidRows) => rowHtml(rt, {
     flow: life.flow(rt.name), job: life.job(rt.name), settling: life.settling(rt.name), err: life.err(rt.name),
     remote: life.remote(rt.name), menuOpen: menuFor === rt.name,
+    revealedAccount: revealedAccounts.get(rt.name),
     extra: onPaid(paidRows, rt.name) ? `<span class="rt-v rt-paid">On paid usage</span>` : "",
+    modelServers: usesModelServers(rt.name) === true,
   });
   function listHtml() {
     if (!world.state.runtimes) return `<p class="set-note"><i class="spin" aria-hidden="true"></i> Reading…</p>`;
@@ -180,10 +194,42 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   }
 
   function draw() {
-    if (signal.aborted) return;
-    redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml());
+    if (signal.aborted || modelServerView) return;
+    redraw(live, `<section class="set-sec" aria-labelledby="rtl-h"><h3 id="rtl-h">On this machine</h3><div class="rt-live">${listHtml()}</div></section>` + paidHtml() + defaultsHtml()
+      + activity.html());
   }
   function drawList() { const l = live.querySelector(".rt-live"); if (l) redraw(l, listHtml()); else draw(); }
+  /** After a runtimes read answers: ask xo-space once which runtimes use model servers; their rows offer Connect. */
+  function learnServers() {
+    for (const rt of rts()) {
+      if (usesModelServers(rt.name) !== undefined) continue;
+      void learnModelServers(rt.name, signal).then((uses) => { if (uses && onScreen() && !modelServerView) drawList(); }, () => {});
+    }
+  }
+  function leaveServers() {
+    if (!modelServerView) return;
+    modelServerView.dispose();
+    modelServerView = null;
+    if (heading) heading.hidden = false;
+    draw();
+  }
+  /** @param {string} runtime */
+  function openServers(runtime) {
+    if (modelServerView) return;
+    if (heading) heading.hidden = true;
+    const view = mountModelServers({ host: live, runtime, signal, announce,
+      changed() {
+        modelsChanged(runtime);
+        if (modelServerView !== view) void modelServerView?.refresh();
+      },
+      back() {
+        leaveServers();
+        (/** @type {HTMLElement | null} */ (live.querySelector(`button[data-rt-act="model-servers"][data-rt="${CSS.escape(runtime)}"]`)))?.focus();
+      },
+    });
+    modelServerView = view;
+    (/** @type {HTMLElement | null} */ (live.querySelector('button[data-ms-action="back"]')))?.focus();
+  }
   /** @type {(() => void) | undefined} */
   let cancelRefresh;
   let refreshing = false;
@@ -191,7 +237,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     cancelRefresh?.();
     if (!onScreen() || refreshing) return;
     refreshing = true;
-    try { await world.act.loadRuntimes(); }
+    try { await world.act.loadRuntimes(); learnServers(); }
     catch (error) { if (!signal.aborted) reportFailure(error); }
     finally { refreshing = false; }
     if (!onScreen()) return;
@@ -222,6 +268,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (b.getAttribute("aria-disabled") === "true") return;
     if (menuFor) setMenu(null);
     switch (id) {
+      case "model-servers": openServers(name); return;
       case "open": { const f = life.flow(name); if (f?.code) copy(f.code); life.opened(name); return; }
       case "sign_in": void life.signIn(name); return;
       case "cancel": life.cancelSignIn(name); return;
@@ -253,6 +300,19 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   });
   lifetime.listen(live, "click", (e) => {
     const target = e.target instanceof Element ? e.target : null;
+    if (activity.click(target)) return;
+    const reveal = accountIdButton(target);
+    if (reveal) {
+      const key = reveal.closest(".rt-card")?.getAttribute("data-key");
+      const rt = rts().find((item) => `rt:${item.name}` === key);
+      const account = rt && signedInAccount(rt)?.value;
+      if (onScreen() && rt && account) {
+        if (revealedAccounts.get(rt.name) === account) revealedAccounts.delete(rt.name);
+        else revealedAccounts.set(rt.name, account);
+        drawList();
+      }
+      return;
+    }
     const ra = target?.closest("[data-rt-act]");
     if (ra instanceof HTMLElement) { if (ra.dataset.rtAct !== "open") e.preventDefault(); rowAct(ra); return; }
     const pd = target?.closest("[data-paid-val]");
@@ -300,7 +360,15 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
   lifetime.effect(() => world.subscribe?.(() => {
     const list = world.state.runtimes;
     const nextRt = JSON.stringify(list || null);
-    if (nextRt !== rtSig) { rtSig = nextRt; life.sync(list); if (onScreen()) drawList(); }
+    if (nextRt !== rtSig) {
+      rtSig = nextRt;
+      for (const [name, account] of revealedAccounts) {
+        const rt = list?.find((item) => item.name === name);
+        if (!rt || signedInAccount(rt)?.value !== account) revealedAccounts.delete(name);
+      }
+      life.sync(list);
+      if (onScreen()) drawList();
+    }
     if (!onScreen()) return;
     const st = world.state;
     const rows = paidRows().map((r) => [r.pool, r.name, r.plan, r.possible, r.inUse, r.credits, r.why, r.state, r.note]);
@@ -310,6 +378,12 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
     if (!isPending(POLICY) && R.pref == null) draw();
   }));
   return {
+    close() {
+      leaveServers();
+      if (!revealedAccounts.size) return;
+      revealedAccounts.clear();
+      drawList();
+    },
     open() {
       if (signal.aborted) return;
       R.err = null;
@@ -319,6 +393,7 @@ export function createRuntimeSettings({ world, announce, scope: lifetime, root, 
       const reportLive = (/** @type {unknown} */ error) => { if (!signal.aborted) reportFailure(error); };
       world.act.loadPolicies?.().then(redrawOpen, reportLive);
       world.act.loadPaid?.().then(redrawOpen, reportLive);
+      void activity.open();
       const keys = [POLICY, paidKey("space"), ...paidRows().map((row) => paidKey(row.pool))];
       for (const key of keys) if (isPending(key)) once(key, () => {}).then(redrawOpen, reportLive);
     },

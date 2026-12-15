@@ -8,7 +8,7 @@ import { stageFixture } from "./lib/stage-fixture.mjs";
 const value = (selector, property) => declarationsFor(selector, property).find((row) =>
   !row.context.some((scope) => scope.at === "media"))?.value;
 
-test("pages cover the underlying sections and the shared header stays at the standard height", () => {
+test("pages cover the underlying sections and the shared header stays as tall as a page's top bar", () => {
   const hidden = ".stage.is-covered .stg-frames";
   assert.equal(value(hidden, "visibility"), "hidden");
   assert.equal(value(hidden, "content-visibility"), "hidden");
@@ -18,11 +18,12 @@ test("pages cover the underlying sections and the shared header stays at the sta
 
   const properties = {
     position: "relative", "z-index": "2", flex: "none", "box-sizing": "border-box",
-    display: "flex", "align-items": "center", gap: "4px", height: "40px",
+    display: "flex", "align-items": "center", gap: "4px",
   };
   for (const [property, expected] of Object.entries(properties)) {
     assert.equal(resolveValue(value(".stg-bar", property)), expected, property);
   }
+  assert.equal(value(".stg-bar", "height"), "calc(2 * var(--top-in) + var(--h-ctl) + var(--hair))");
   const bars = declarationsFor(".stg-bar", "height").filter((row) => !row.context.some((scope) => scope.at === "media"));
   assert.equal(bars.length, 1);
   assert.ok(declarationsFor((selector) => /(?:\.stage |\.stg-).*\[data-page\]|\.stg-tabs?\b/.test(selector)).length === 0);

@@ -32,6 +32,7 @@ export interface Lifecycle {
   state: "not_installed" | "installed" | "signed_in" | "checking" | "installing" | "updating" | "uninstalling" | "failed" | string;
   installed: boolean;
   signed_in: boolean | null;
+  email?: string | null;
   actions: string[];
   job?: string | null;
   version?: string | null;
@@ -72,7 +73,19 @@ export interface RuntimeModel {
   is_default?: boolean;
   takes_effort?: boolean;
   efforts?: string[];
+  /** The efforts this model takes, in its CLI's order and words. */
+  effort_options?: EffortOption[];
   default_effort?: string | null;
+  /** One of the models a person picks from (the server decides which). */
+  offered?: boolean;
+  /** Other ids that name this model, each with the effort it implies or null. */
+  aliases?: Record<string, string | null>;
+}
+
+export interface EffortOption {
+  id: string;
+  label: string;
+  description?: string | null;
 }
 
 export interface Router {

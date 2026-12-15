@@ -23,6 +23,9 @@ export function settingsPageEvents(context, root) {
     if (page.change) scope.listen(root, "change", ({ target }) => {
       if (target instanceof Element && owns(target)) page.change?.(target);
     });
+    if (page.input) scope.listen(root, "input", ({ target }) => {
+      if (target instanceof Element && owns(target)) page.input?.(target);
+    });
     if (page.submit) scope.listen(root, "submit", (event) => { if (owns(event.target)) page.submit?.(event); });
     return scope.dispose;
   };

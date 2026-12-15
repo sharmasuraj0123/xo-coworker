@@ -80,6 +80,12 @@ WRITER_ROUTES = [
     # bringing in Claude Code's agents
     ("POST", re.compile(r"^/api/personas/import$")),
     ("POST", re.compile(r"^/api/coworker/updates/apply$")),
+    # changing or removing a secret, and removing a project from this Space
+    ("PATCH", re.compile(r"^/api/secrets/[^/]+$")),
+    ("DELETE", re.compile(r"^/api/secrets/[^/]+$")),
+    ("DELETE", re.compile(r"^/api/xo-projects/[^/]+$")),
+    # sharing a project with another Space, revoking it, and applying the commits it sent
+    ("POST", re.compile(r"^/api/xo-projects/[^/]+/(?:share|revoke|apply)$")),
     # installing, granting, updating and removing apps; an agent's curl may read the list, never change it
     ("POST", re.compile(r"^/api/apps/installs(?:/[^/]+/confirm)?$")),
     ("POST", re.compile(r"^/api/apps/[^/]+/(?:update|rollback|stop|start)$")),
@@ -89,6 +95,9 @@ WRITER_ROUTES = [
     ("*", re.compile(r"^/api/coworker/apps/[^/]+/.+$")),
 ]
 _WRITER = {"stamp": None, "key": None}
+
+# Space's reads outside /api that this UI makes: asked for under /api, sent on without it, GET only.
+SPACE_READS = {"/api/models/status", "/api/space/setup/status", "/api/space/server/status", "/api/xo/sessions.json"}
 
 
 def clean_path(path: str) -> str:
@@ -614,11 +623,16 @@ class Handler(SimpleHTTPRequestHandler):
         headers["Accept-Encoding"] = "identity"
         if body is not None:
             headers["Content-Length"] = str(len(body))
-        target = (_UP.path.rstrip("/") or "") + strip_token(self.path)
         p = self.path.split("?", 1)[0]
+        forwarded = strip_token(self.path)
+        if method == "GET" and p in SPACE_READS:
+            forwarded = forwarded.removeprefix("/api")
+        target = (_UP.path.rstrip("/") or "") + forwarded
         is_stream = "/stream" in p or (sign_in_route(method, p) and not p.endswith("/callback"))
 
-        timeout = (1800 if p == "/api/skills/install" else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120
+        # MagicPath's set-up runs two installs of up to five minutes each, one after the other.
+        timeout = (1800 if p == "/api/skills/install" else 660 if p == "/api/connectors/magicpath/setup"
+                   else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120
         conn_cls = http.client.HTTPSConnection if _UP.scheme == "https" else http.client.HTTPConnection
         conn = conn_cls(_UP.hostname, _UP.port, timeout=None if is_stream else timeout)
         try:

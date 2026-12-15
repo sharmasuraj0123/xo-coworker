@@ -62,9 +62,9 @@ function mockApi(W) {
       // W.modelsFor(name): a runtime's catalog as the test answers it (null: the usual Claude list)
       if (W.modelsFor) { const name = decodeURIComponent(p.split("/")[4]); const b = await W.modelsFor(name); if (b) return json(b); }
       return json({ name: "claude_code", models: W.models || [
-        { id: "default", name: "Default", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: true, takes_effort: true, family: null, family_default: false, description: "The CLI's own choice" },
-        { id: "opus", name: "Opus", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "opus", family_default: true, description: "For complex work" },
-        { id: "sonnet", name: "Sonnet", efforts: ["low", "medium", "high"], default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "sonnet", family_default: true, description: "Efficient" } ] });
+        { id: "default", name: "Default", efforts: ["low", "medium", "high"], effort_options: ["low", "medium", "high"].map((id) => ({ id, label: id, description: null })), offered: false, default_effort: null, context_window: null, is_default: true, takes_effort: true, family: null, family_default: false, description: "The CLI's own choice" },
+        { id: "opus", name: "Opus", efforts: ["low", "medium", "high"], effort_options: ["low", "medium", "high"].map((id) => ({ id, label: id, description: null })), offered: true, default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "opus", family_default: true, description: "For complex work" },
+        { id: "sonnet", name: "Sonnet", efforts: ["low", "medium", "high"], effort_options: ["low", "medium", "high"].map((id) => ({ id, label: id, description: null })), offered: true, default_effort: null, context_window: null, is_default: false, takes_effort: true, family: "sonnet", family_default: true, description: "Efficient" } ] });
     }
     if (/^\/api\/chat\/chats\/[^/]+$/.test(p) && m === "PATCH") {
       W.patches = (W.patches || 0) + 1;

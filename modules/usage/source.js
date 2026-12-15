@@ -10,9 +10,10 @@ const installed = (runtimes) => runtimes
   .map(({ name, lifecycle, health }) => ({ name, signedIn: lifecycle ? lifecycle.signed_in : health?.logged_in }));
 
 /** The app's own runtimes list, read here only before the app has it. @param {UsageSourceDeps} deps @returns {UsageSource} */
-export function createUsageSource({ world, fetchRuntimes, readUsage }) {
+export function createUsageSource({ world, fetchRuntimes, readUsage, readSessions }) {
   return {
     runtimes: async (signal) => installed(world.state.runtimes ?? (await fetchRuntimes(signal)).runtimes),
     usage: readUsage,
+    sessions: readSessions,
   };
 }

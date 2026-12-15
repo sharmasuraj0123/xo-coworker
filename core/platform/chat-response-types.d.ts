@@ -27,7 +27,7 @@ export interface ChatRecord {
   routing?: Router | null;
   pin?: Pin | null;
   seen?: Seen | null;
-  /** auto | auto_xo | skip: the project's permission mode ("auto" when unset). */
+  /** auto | skip: the project's permission mode ("auto" when unset). */
   permission_mode?: string | null;
 }
 
@@ -35,6 +35,8 @@ export interface SessionFields extends Pin {
   state?: string;
   busy?: boolean;
   live_runs?: number;
+  /** The CLI's word for the effort ("Ultra"), or null. */
+  effort_label?: string | null;
   paused?: unknown;
   waiting?: unknown;
 }
@@ -57,7 +59,7 @@ export interface SessionRecord extends SessionFields {
 
 export interface ThreadRecord {
   ts: string;
-  /** auto | auto_xo | skip, or null: it follows its project's. */
+  /** auto | skip, or null: it follows its project's. */
   permission_mode?: string | null;
   chat_id?: string;
   title?: string | null;
@@ -81,7 +83,7 @@ export interface ThreadRecord {
   continued_from?: string | null;
   continued_in?: string | null;
   agent_ms?: number | null;
-  card?: { title?: string; happened?: string; needs_you?: string; updated_at?: string } | null;
+  card?: { title?: string; happened?: string; needs_you?: string; updated_at?: string; seq?: number } | null;
   runs?: { running?: number; waiting?: number; total?: number } | null;
   outputs?: { name?: string; path?: string; type?: string; title?: string | null; bytes?: number | null }[] | null;
   git?: import("./record-response-types.d.ts").BranchReceipt | null;

@@ -16,7 +16,7 @@ button:disabled{cursor:default}
   background:radial-gradient(closest-side,currentColor 92%,var(--fill-clear));mask:var(--mask-working);animation:spin 1.6s linear infinite
 }
 .spin.is-load{
-  width:var(--ic-lg);height:var(--ic-lg);mask:var(--mask-load);
+  width:var(--ic-lg);height:var(--ic-lg);background:none;mask:none;
   animation-duration:calc(var(--d-land) * 2);animation-timing-function:steps(8)
 }
 button .spin,.btn .spin{color:inherit}

@@ -54,7 +54,9 @@ export const threads = {
     const r = ctx.rawThreads.get(d.ts);
     if (d.card != null && !isThreadCard(d.card)) return rejectFrame(ctx, "card", "card");
     if (!r) return;
-    ctx.threadRecords.write(d.ts, { card: d.card, updated_at: env.ts || r.updated_at });
+    // the card's own seq keys it, so a later thread update doesn't redraw it
+    const card = d.card && env.seq != null ? { ...d.card, seq: env.seq } : d.card;
+    ctx.threadRecords.write(d.ts, { card, updated_at: env.ts || r.updated_at });
     ctx.soon();
   },
 };

@@ -1,0 +1,25 @@
+window.MOCK = { kind: 'settings', page: 'usage', title: 'Usage', intro: 'What your agents spent, from every runtime on this machine.',
+  html: (xi) => {
+    const th = (t, r) => `<th style="text-align:${r ? 'right' : 'left'};font-weight:500;font-size:var(--fs-meta);color:var(--ink-3);padding:8px 10px;border-bottom:var(--hair) solid var(--line);white-space:nowrap">${t}</th>`;
+    const td = (t, r, x = '') => `<td style="text-align:${r ? 'right' : 'left'};padding:10px;border-bottom:var(--hair) solid var(--line-soft);white-space:nowrap;font-variant-numeric:tabular-nums;${x}">${t}</td>`;
+    const stat = (k, v, d) => `<div style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:12px;background:var(--fill-1)"><span style="font-size:var(--fs-meta);color:var(--ink-3)">${k}</span><b style="font-size:var(--fs-heading);font-weight:600;font-variant-numeric:tabular-nums">${v}</b><span style="font-size:var(--fs-meta);color:var(--ink-3)">${d}</span></div>`;
+    const rows = [
+      ['Today 10:02', 'xo-coworker', 'claude', 'Opus 5.5', '18.4M', '$9.12', '41', '3', 1],
+      ['Today 09:47', 'xo-space', 'openai', 'GPT-5.5', '6.1M', '$2.40', '22', '0'],
+      ['Today 09:15', 'xo-coworker', 'claude', 'Opus 5.5', '11.9M', '$5.88', '30', '2'],
+      ['Yesterday 18:30', 'xo-swarm', 'claude', 'Sonnet 5.5', '3.3M', '$0.96', '14', '1'],
+      ['Yesterday 16:05', 'xo-space', 'grok', 'Grok 5', '1.2M', '$0.31', '9', '0'],
+      ['Yesterday 11:40', 'lost+found', 'antigravity', 'Gemini 3.5', '0.4M', '—', '6', '0'],
+    ];
+    const bar = (label, pct, v) => `<div style="display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;font-size:var(--fs-meta)"><span style="color:var(--ink-2)">${label}</span><span style="height:6px;border-radius:3px;background:var(--line);overflow:hidden"><span style="display:block;height:100%;width:${pct}%;background:var(--accent)"></span></span><span style="text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums">${v}</span></div>`;
+    const open = `<tr><td colspan="8" style="padding:0 10px 14px;border-bottom:var(--hair) solid var(--line-soft)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:14px 16px;border-radius:12px;background:var(--fill-1)">
+      <div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:var(--fs-meta);color:var(--ink-3);font-weight:500">Tokens</b>${bar('Cache read', 78, '14.3M')}${bar('Input', 12, '2.2M')}${bar('Cache write', 7, '1.3M')}${bar('Output', 3, '0.6M')}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><b style="font-size:var(--fs-meta);color:var(--ink-3);font-weight:500">Sub-agents and tools</b>${bar('3 sub-agents', 34, '6.2M')}${bar('Bash', 46, '212')}${bar('Edit', 22, '98')}${bar('Read', 18, '81')}</div>
+      <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-meta);color:var(--ink-3)"><span>Claude Code session in /home/coder/xo-coworker · ran 1 h 12 min · 41 turns</span><button type="button" class="btn">${xi('copy')}Copy session ID</button></div></div></td></tr>`;
+    const tr = (r) => `<tr style="${r[8] ? 'background:var(--hover-fill)' : ''}">${td(`<span style="display:inline-flex;color:var(--ink-3);margin-right:6px;vertical-align:-3px">${xi(r[8] ? 'chevron-down' : 'chevron-right', '', 'sm')}</span>${r[0]}`)}${td(r[1])}${td(`<i class="agm agm-${r[2]}" style="margin-right:6px"></i>${r[3]}`)}${td(r[4], 1)}${td(r[5], 1)}${td(r[6], 1)}${td(r[7], 1)}</tr>` + (r[8] ? open : '');
+    return `<div class="us-head"><div class="rt-seg"><button type="button" role="radio" aria-checked="false">Overview</button><button type="button" role="radio" aria-checked="true">Sessions</button><button type="button" role="radio" aria-checked="false">Trends</button></div><div class="rt-seg us-range"><button type="button" role="radio" aria-checked="true">7 days</button><button type="button" role="radio" aria-checked="false">30 days</button><button type="button" role="radio" aria-checked="false">90 days</button></div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0">${stat('Sessions', '508', '72 a day')}${stat('Tokens', '312M', '84% from cache')}${stat('Cost', '$148.20', 'up 12% on last week')}${stat('Sub-agents', '61', 'in 38 sessions')}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin:0 0 6px"><label class="field" style="flex:1"><input placeholder="Search by project, model or thread"></label><button type="button" class="btn">${xi('filter')}All projects</button><button type="button" class="btn">${xi('download')}Export CSV</button></div>
+    <table style="width:100%;border-collapse:collapse;font-size:var(--fs-ui)"><thead><tr>${th('Started')}${th('Project')}${th('Model')}${th('Tokens', 1)}${th('Cost', 1)}${th('Turns', 1)}${th('Sub-agents', 1)}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>
+    <p class="set-note" style="margin-top:12px">Showing 6 of 508. Open a row to see where its tokens went.</p>`;
+  } };

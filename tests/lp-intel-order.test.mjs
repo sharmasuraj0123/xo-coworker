@@ -24,7 +24,7 @@ const world = {
 const writes = [];
 const modelWrite = Promise.withResolvers();
 globalThis.fetch = async (_url, options) => {
-  if (options?.method !== "PATCH") return Response.json({ models: [{ id: "picked", name: "Picked" }] });
+  if (options?.method !== "PATCH") return Response.json({ models: [{ id: "picked", name: "Picked", offered: true }] });
   const body = JSON.parse(options.body);
   writes.push(body);
   if (body.model) await modelWrite.promise;

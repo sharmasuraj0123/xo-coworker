@@ -49,6 +49,7 @@ const hasFeatures = (value) => isResponseObject(value) && optional(value.feature
 /** @param {unknown} value @returns {value is Lifecycle} */
 export const isLifecycle = (value) => isResponseObject(value) && string(value.name) && string(value.state)
   && boolean(value.installed) && nullable(value.signed_in, boolean) && strings(value.actions)
+  && nullable(value.email, string)
   && nullable(value.job, string) && nullable(value.version, string) && optional(value.needs_update, boolean)
   && nullable(value.update, string);
 
@@ -61,12 +62,20 @@ const isRuntime = (value) => isResponseObject(value) && string(value.name) && op
 /** @param {unknown} value @returns {value is { runtimes: Runtime[] }} */
 export const isRuntimes = (value) => isResponseObject(value) && Array.isArray(value.runtimes) && value.runtimes.every(isRuntime);
 
+/** @param {unknown} value */
+const isEffortOption = (value) => isResponseObject(value) && string(value.id) && string(value.label)
+  && nullable(value.description, string);
+
+/** @param {unknown} value */
+const isAliases = (value) => isResponseObject(value) && Object.values(value).every((effort) => nullable(effort, string));
+
 /** @param {unknown} value @returns {value is RuntimeModel} */
 const isModel = (value) => isResponseObject(value) && string(value.id) && (value.name === null || string(value.name))
   && [value.family, value.default_effort, value.description].every((field) => nullable(field, string))
   && nullable(value.context_window, number)
-  && [value.family_default, value.is_default, value.takes_effort].every((flag) => optional(flag, boolean))
-  && optional(value.efforts, strings);
+  && [value.family_default, value.is_default, value.takes_effort, value.offered].every((flag) => optional(flag, boolean))
+  && optional(value.efforts, strings) && optional(value.aliases, isAliases)
+  && optional(value.effort_options, (options) => Array.isArray(options) && options.every(isEffortOption));
 
 /** @param {unknown} value @returns {value is { models: RuntimeModel[] }} */
 export const isModels = (value) => isResponseObject(value) && Array.isArray(value.models) && value.models.every(isModel);

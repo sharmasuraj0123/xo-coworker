@@ -3,6 +3,7 @@
 // The page's hidden layers: Settings over the main area, then Create a project, the sheets and the popovers.
 
 export const PAGE_REGIONS = `
+      <section class="ib" id="inbox" aria-labelledby="inbox-h" tabindex="-1" hidden></section>
       <section class="arts" id="arts" aria-labelledby="arts-h" tabindex="-1" hidden></section>
       <section class="auto" id="auto" aria-labelledby="auto-h" tabindex="-1" hidden></section>
 `;
@@ -33,23 +34,31 @@ export const SETTINGS = `
   <div class="set-body">
     <nav class="set-nav" aria-label="Settings" role="tablist" aria-orientation="vertical">
       <button type="button" role="tab" id="set-t-general" data-set="general" aria-selected="true" aria-controls="set-p-general">General</button>
+      <button type="button" role="tab" id="set-t-workspace" data-set="workspace" aria-selected="false"
+        aria-controls="set-p-workspace" tabindex="-1">Workspace</button>
       <button type="button" role="tab" id="set-t-appearance" data-set="appearance" aria-selected="false" aria-controls="set-p-appearance" tabindex="-1">Appearance</button>
       <button type="button" role="tab" id="set-t-shape" data-set="shape" aria-selected="false" aria-controls="set-p-shape" tabindex="-1">Shape</button>
       <button type="button" role="tab" id="set-t-routing" data-set="routing" aria-selected="false" aria-controls="set-p-routing" tabindex="-1">Routing</button>
       <button type="button" role="tab" id="set-t-runtimes" data-set="runtimes" aria-selected="false" aria-controls="set-p-runtimes" tabindex="-1">Runtimes</button>
-      <button type="button" role="tab" id="set-t-accounts" data-set="accounts" aria-selected="false" aria-controls="set-p-accounts" tabindex="-1">Accounts</button>
+      <button type="button" role="tab" id="set-t-accounts" data-set="accounts" aria-selected="false" aria-controls="set-p-accounts" tabindex="-1">Connectors</button>
+      <button type="button" role="tab" id="set-t-secrets" data-set="secrets" aria-selected="false"
+        aria-controls="set-p-secrets" tabindex="-1">Secrets</button>
       <button type="button" role="tab" id="set-t-usage" data-set="usage" aria-selected="false" aria-controls="set-p-usage"
         tabindex="-1">Usage</button>
       <button type="button" role="tab" id="set-t-rules" data-set="rules" aria-selected="false" aria-controls="set-p-rules" tabindex="-1">Rules</button>
       <button type="button" role="tab" id="set-t-worktrees" data-set="worktrees" aria-selected="false" aria-controls="set-p-worktrees" tabindex="-1">Worktrees</button>
       <button type="button" role="tab" id="set-t-keys" data-set="keys" aria-selected="false" aria-controls="set-p-keys" tabindex="-1">Keyboard</button>
       <button type="button" role="tab" id="set-t-updates" data-set="updates" data-set-advanced
-        aria-selected="false" aria-controls="set-p-updates" tabindex="-1">Updates</button>
+        aria-selected="false" aria-controls="set-p-updates" tabindex="-1">Updates &amp; server</button>
     </nav>
     <div class="set-page" role="tabpanel" id="set-p-general" aria-labelledby="set-t-general" data-page="general"><header class="set-ph"><h2>General</h2><p class="set-intro">How the conversation shows what happens behind it.</p></header>
       <div class="set-row"><div class="set-l"><b id="hops-l">Show how messages travel</b><span>Inside a thread, a quiet line each time a message passes between the workspace, a project's coordinator and the thread. Off unless you turn it on.</span></div><button type="button" class="switch" id="hops-tog" role="switch" aria-checked="false" aria-labelledby="hops-l"><span class="th-track" aria-hidden="true"><span class="th-knob"></span></span></button></div>
       <div class="set-row"><div class="set-l"><b id="webpics-l">Show pictures from the web</b><span>A picture an agent links to shows in the conversation, read straight from its site, which can tell someone looked. Off, it's a link. Only on this device.</span></div><button type="button" class="switch" id="webpics-tog" role="switch" aria-checked="true" aria-labelledby="webpics-l"><span class="th-track" aria-hidden="true"><span class="th-knob"></span></span></button></div>
     </div>
+    <div class="set-page" role="tabpanel" id="set-p-workspace" aria-labelledby="set-t-workspace" data-page="workspace" hidden>
+      <header class="set-ph"><h2>Workspace</h2>
+        <p class="set-intro">This Space: who it belongs to, how others reach it, and where it keeps projects and its own data.</p></header>
+      <div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-appearance" aria-labelledby="set-t-appearance" data-page="appearance" hidden><header class="set-ph"><h2>Appearance</h2><p class="set-intro">How XO looks on this device.</p></header>
       <div class="set-row"><div class="set-l"><b id="mode-l">Mode</b><span>Dark, light, or whichever your system is set to. Only on this device.</span></div><div class="rt-seg is-paid" id="mode-seg" role="radiogroup" aria-labelledby="mode-l"></div></div>
       <div class="set-row is-stack"><div class="set-l"><b id="flavour-l">Flavour</b><span>Each after a well-loved palette: its surfaces, words, accent and status colours, in dark and in light. The XO mark stays as it is. Only on this device.</span></div><div class="set-choices fl-grid" id="flavour-seg" role="radiogroup" aria-labelledby="flavour-l"></div></div>
@@ -58,14 +67,22 @@ export const SETTINGS = `
     <div class="set-page" role="tabpanel" id="set-p-shape" aria-labelledby="set-t-shape" data-page="shape" hidden><header class="set-ph"><h2>Shape</h2><p class="set-intro">What XO shows you, and in which words. It changes only when you change it.</p></header><div class="shp"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-routing" aria-labelledby="set-t-routing" data-page="routing" hidden><header class="set-ph"><h2>Routing</h2></header><div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-runtimes" aria-labelledby="set-t-runtimes" data-page="runtimes" hidden><header class="set-ph"><h2>Runtimes</h2><p class="set-intro">The agents XO can run threads on, and where each project's work may go.</p></header><div class="set-live"></div></div>
-    <div class="set-page" role="tabpanel" id="set-p-accounts" aria-labelledby="set-t-accounts" data-page="accounts" hidden><header class="set-ph"><h2>Accounts</h2><p class="set-intro">The accounts XO works with for you. Each signs in once, for the whole Space.</p></header><div class="set-live"></div></div>
+    <div class="set-page" role="tabpanel" id="set-p-accounts" aria-labelledby="set-t-accounts" data-page="accounts" hidden><header class="set-ph"><h2>Connectors</h2><p class="set-intro">The services and apps XO works with for you. Each signs in once, for the whole Space.</p></header><div class="set-live"></div></div>
+    <div class="set-page" role="tabpanel" id="set-p-secrets" aria-labelledby="set-t-secrets" data-page="secrets" hidden>
+      <header class="set-ph"><h2>Secrets</h2>
+        <p class="set-intro">Keys your agents and tools read, kept on this machine. Once saved, a value never shows again.</p></header>
+      <div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-usage" aria-labelledby="set-t-usage" data-page="usage" hidden>
       <header class="set-ph"><h2>Usage</h2></header><div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-rules" aria-labelledby="set-t-rules" data-page="rules" hidden><header class="set-ph"><h2>Rules</h2></header><div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-worktrees" aria-labelledby="set-t-worktrees" data-page="worktrees" hidden><header class="set-ph"><h2>Worktrees</h2></header><div class="set-live"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-keys" aria-labelledby="set-t-keys" data-page="keys" hidden><header class="set-ph"><h2>Keyboard</h2></header><div id="set-keys-list"></div></div>
     <div class="set-page" role="tabpanel" id="set-p-updates" aria-labelledby="set-t-updates" data-page="updates" hidden>
-      <header class="set-ph"><h2>Updates</h2></header><div class="set-live"></div></div>
+      <header class="set-ph"><h2>Updates &amp; server</h2>
+        <p class="set-intro">Keep XO current, restart its server, and check this machine is healthy.</p></header>
+      <div class="set-live"></div>
+      <div class="set-live">
+        <section class="set-sec" data-live="server"></section><section class="set-sec" data-live="health"></section></div></div>
   </div>
 </section>
 `;

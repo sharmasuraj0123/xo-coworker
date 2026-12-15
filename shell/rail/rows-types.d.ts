@@ -19,7 +19,7 @@ export interface SideNeed {
 export interface SideRowsDeps<N extends SideNeed> {
   view: () => string;
   world: {
-    state: { threads: SideThread[] };
+    state: { loaded: boolean; threads: SideThread[] };
     act: { coordinatorBusy: (project: string) => unknown; coordinatorHeld?: (project: string) => Hold | null };
   };
   CH: { isChats: (view: string) => boolean; live: () => "waiting" | "working" | "" };

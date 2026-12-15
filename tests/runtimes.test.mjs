@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { stormAsks } from "../core/services/world/threads.js";
 import { uiMsg } from "../core/services/world/rows.js";
 import { asksOf } from "../modules/decisions/kit.js";
-import { humanize, limitItem, isLimitItem } from "../core/services/runtimes.js";
+import { humanize, limitItem, isLimitItem, rtHue, modelFor, pinOf, effortOption } from "../core/services/runtimes.js";
 import { rtName, manyRuntimes, healthOf, windowsOf, allowedOf, defaultOf, policyWords, moveTargets, canMove, policyErrors, errorField, untilWords, isInstalled } from "../core/services/runtimes.js";
 
 let passed = 0;
@@ -122,6 +122,31 @@ t("a limit item in the owner's terms; its move hidden where no waiting thread ma
   assert.deepEqual(some.options.map((o) => o.decision), ["wait", "move"]);
   const none = limitItem(it, rts, () => ({ allowed: ["claude_code"] }), now);
   assert.deepEqual(none.options.map((o) => o.decision), ["wait"]);
+});
+
+t("each runtime keeps one chart colour, a new one too", () => {
+  assert.equal(rtHue("codex"), "var(--viz-1)");
+  assert.equal(rtHue("claude_code"), "var(--viz-2)");
+  assert.equal(rtHue("openclaw"), "var(--viz-8)");
+  assert.equal(rtHue("someday"), rtHue("someday"), "a runtime not listed keeps its colour");
+  assert.match(rtHue("someday"), /^var\(--viz-[1-8]\)$/);
+});
+t("an alias id names its model and the effort it implies", () => {
+  const levels = [{ id: "low", label: "Low", description: null }, { id: "high", label: "High", description: null }];
+  const models = [
+    { id: "hydrogen", name: "Hydrogen", aliases: { "hydrogen-low": "low", "hydrogen-auto": null }, takes_effort: true, effort_options: levels },
+    { id: "hydrogen-low", name: "Hydrogen", offered: false, takes_effort: true, effort_options: [levels[0]] },
+    { id: "plain", name: "Plain" },
+  ];
+  assert.equal(modelFor(models, "hydrogen-low")?.id, "hydrogen", "the aliases map wins over a leftover alias row");
+  assert.equal(modelFor(models, "plain")?.id, "plain");
+  assert.equal(modelFor(models, "gone"), null);
+  assert.equal(modelFor(models, null), null);
+  assert.deepEqual(pinOf(models, "hydrogen-low"), { model: "hydrogen", implied: "low" });
+  assert.deepEqual(pinOf(models, "hydrogen-auto"), { model: "hydrogen", implied: null });
+  assert.deepEqual(pinOf(models, "hydrogen"), { model: "hydrogen", implied: null });
+  assert.deepEqual(pinOf(models, "gone"), { model: "gone", implied: null }, "an unknown pin stays as it was saved");
+  assert.equal(effortOption(models, "hydrogen-low", "high")?.label, "High", "an alias reads its model's efforts");
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

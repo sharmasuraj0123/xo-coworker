@@ -34,11 +34,14 @@
 }
 /* A wide table or drawing scrolls inside its own box; the page keeps the panel's width. */
 .vw-doc .cm-xo-page .cm-content{
-  box-sizing:border-box;min-width:0;max-width:var(--w-md-page);margin:0 auto;
+  box-sizing:border-box;min-width:0;max-width:var(--w-md-page);margin:0 auto;caret-color:var(--fill-clear);
   padding:var(--s-8) clamp(var(--s-5),6cqi,var(--s-10)) calc(var(--h-bar) * 2)
 }
+.vw-doc .cm-xo-page .cm-content :focus{caret-color:auto}
 .vw-doc .cm-xo-page .cm-activeLine{background:var(--fill-clear)}
 .vw-doc .cm-xo-page .cm-line{padding:var(--md-line-padding,0)}
+.cm-md-selection{background-color:var(--fill-selection)}
+.vw-doc .cm-xo-page:not(.cm-focused) :is(.cm-line,.cm-line *)::selection{background-color:var(--fill-clear)}
 .cm-md-h,.cm-md-h *{font-weight:var(--fw-strong);color:var(--ink)}
 .cm-md-h1{font-size:var(--fs-display);line-height:var(--lh-display);letter-spacing:var(--tr-28);--md-line-padding:var(--s-2) 0 var(--s-2)}
 .cm-md-h2{font-size:var(--fs-heading);line-height:var(--lh-heading);letter-spacing:var(--tr-20);--md-line-padding:var(--s-6) 0 var(--s-1)}

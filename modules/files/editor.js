@@ -27,9 +27,9 @@ const TINT_MS = 2400;
 /** @param {HTMLElement} host @param {EditorMountOptions} options */
 export async function mount(host, { docs, doc, name = "", page = false, onLines = null, onAsk = null, onSave = null, onKey = null }) {
   const [CM, { createEditorConfiguration, loadPageExtension }] = await Promise.all([loadCM(), import("./editor-extensions.js")]);
-  const { EditorState, EditorView, lineNumbers, highlightActiveLineGutter, foldGutter, LanguageDescription, languages } = CM;
+  const { EditorState, EditorView, LanguageDescription, languages } = CM;
   const configuration = createEditorConfiguration(CM, { onLines, onAsk });
-  const { external, lang, ro, pageC, gutters, mergeC, tint, prepareExtensions, askTip, askAbout } = configuration;
+  const { external, lang, ro, pageC, mergeC, tint, prepareExtensions, mode, askAbout } = configuration;
   const isMd = /\.(md|markdown|mdx)$/i.test(name) || doc.kind === "markdown";
   const scope = createScope();
   const { signal } = scope;
@@ -109,7 +109,7 @@ export async function mount(host, { docs, doc, name = "", page = false, onLines 
     /** Switch Markdown between page and source. @param {boolean} on */
     setPage(on) {
       if (!isMd) return;
-      view.dispatch({ effects: [pageC.reconfigure(on ? pageExt : askTip), gutters.reconfigure(on ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter()])] });
+      view.dispatch({ effects: pageC.reconfigure(mode(on, pageExt, true)) });
     },
     get isMarkdown() { return isMd; },
     /** Show a read-only version or restore the live file. @param {string | null} text */

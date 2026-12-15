@@ -5,6 +5,7 @@ import { findHtml } from "../../core/platform/dom.js";
 import * as K from "../../core/platform/keys.js";
 import { itemParts } from "../../core/services/review.js";
 import { radioKeys } from "../../core/ui/a11y/keynav.js";
+import { accountIdButton } from "../../core/ui/account-id.js";
 import * as Kit from "./kit.js";
 
 /** @import { CardFrame, NoteMode } from "./card-events-types.d.ts" */
@@ -25,7 +26,8 @@ export function wireDecisionKeyboard({ panel, stage, F, undo, onOpenThread, clos
       return false;
     }
     if (inField || e.metaKey || e.ctrlKey || e.altKey) return false;
-    if ((/** @type {Element} */ (e.target)).closest?.(".b-hold") && (e.key === "Enter" || e.key === " ")) return false;
+    const target = e.target instanceof Element ? e.target : null;
+    if ((e.key === "Enter" || e.key === " ") && (target?.closest(".b-hold") || accountIdButton(target))) return false;
     if (e.repeat && state?.need) { e.preventDefault(); e.stopPropagation(); return true; }
     const n = state?.need;
     if (!card || !n) return false;

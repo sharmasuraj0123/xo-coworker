@@ -27,6 +27,7 @@ export const runtimeSettingsModule = {
       run: (name, force) => life.run(name, "uninstall", { force }), state: () => world.state, go, scope: ctx,
       pushLayer: (layer) => ctx.pushLayer(layer),
     });
-    ctx.provide("mountRuntimeSettings", (host) => createRuntimeSettings({ ...host, world, announce, life, uninstall: dialog.ask }));
+    ctx.provide("mountRuntimeSettings", (host) => createRuntimeSettings({ ...host, world, announce, life, uninstall: dialog.ask,
+      modelsChanged: (runtime) => ctx.emit("app:model-servers-changed", { runtime }) }));
   },
 };

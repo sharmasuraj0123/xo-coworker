@@ -1,7 +1,6 @@
 // @ts-check
 
 import { createScope } from "../../core/kernel/scope.js";
-import { reportFailure } from "../../core/platform/util.js";
 
 /** @import { DiffOptions } from "./types.d.ts" */
 
@@ -105,7 +104,8 @@ async function warmup(langs) {
     await workers(P).initialize(langs);
     initialized = true;
   } catch (error) {
-    if (!scope.signal.aborted) reportFailure(error);
+    // only a head start: the diff itself loads again, and draws without workers when they can't start
+    if (!scope.signal.aborted) console.warn("diff warmup:", error);
   } finally {
     if (!initialized) for (const lang of langs) loadedLangs.delete(lang);
     scope.dispose();

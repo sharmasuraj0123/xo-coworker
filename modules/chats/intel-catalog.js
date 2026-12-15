@@ -4,17 +4,16 @@ import * as K from "../../core/platform/keys.js";
 import { esc } from "../../core/platform/index.js";
 import { mainRuntime } from "../../core/services/world/sessions.js";
 import { rtName, rtMark, usable, allowedOf, moveTargets, findRt, healthOf, manyRuntimes } from "../../core/services/runtimes.js";
-import { EFFORT_WORD } from "./effort.js";
+import { effortOptions, effortOption, modelFor, pinOf } from "../../core/services/runtimes.js";
 import { createModelCatalog } from "./intel-model-catalog.js";
 
 /** @import { CatalogOptions, IntelChat, IntelCurrent, IntelModel, IntelState } from "./intel-types.js" */
 
-/** @param {string | null | undefined} e */
-const effortWord = (e) => (e ? EFFORT_WORD[e] || e : "");
+/** @typedef {string | null | undefined} Id */
 
 /** @param {IntelState} P @param {CatalogOptions} options */
 export function createIntelCatalog(P, { world, PROJ, simple }) {
-  const { models: catalogs, read: catalog, warm } = createModelCatalog(() => world.state.runtimes || []);
+  const { models: catalogs, read: catalog, warm, invalidate } = createModelCatalog(() => world.state.runtimes || []);
 
   /** @param {string} s */
   const kindOf = (s) => (s === "ws" ? "workspace" : String(s || "").startsWith("p:") ? "project" : String(s || "").startsWith("t:") ? "thread" : null);
@@ -34,33 +33,34 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
     return (rts.find((r) => r.name === agent) || mainRuntime(rts) || {}).name || null;
   };
 
-  /** @param {IntelModel | null | undefined} m @param {string} s @param {string | null} [name] */
-  const effortsOf = (m, s, name = runtimeOf(s)) => {
-    if (!m || !m.takes_effort) return [];
-    if (m.efforts && m.efforts.length) return m.efforts;
-    const rt = (world.state.runtimes || []).find((r) => r.name === name);
-    const f = rt && rt.features && rt.features.features && rt.features.features.effort;
-    return f && f.support !== "unsupported" && Array.isArray(f.values) ? f.values : [];
-  };
+  /** The ids of the efforts a model takes, as its CLI lists them. @param {IntelModel | null | undefined} m */
+  const effortsOf = (m) => effortOptions(m).map((o) => o.id);
+  /** The models an effort is looked up in: the runtime's when it is known, else every one read. @param {string | null | undefined} rt */
+  const listOf = (rt) => (rt && catalogs.get(rt)) || [...catalogs.values()].flat();
+  /** An effort in its CLI's words, for the model that runs it. @param {Id} e @param {Id} model @param {string | null} [rt] */
+  const effortWord = (e, model, rt) => (e ? effortOption(listOf(rt), model, e)?.label || e : "");
+  /** What the CLI says an effort does, or "". @param {Id} e @param {Id} model @param {string | null} [rt] */
+  const effortHint = (e, model, rt) => effortOption(listOf(rt), model, e)?.description || "";
   /** @param {string | null | undefined} id */
-  const modelOf = (id) => (P.models || []).find((x) => x.id === id) || null;
+  const modelOf = (id) => modelFor(P.models || [], id);
   /** @param {string | null | undefined} id */
-  const nameOf = (id) => { for (const list of catalogs.values()) { const m = list.find((x) => x.id === id); if (m) return m.name; } return id; };
+  const nameOf = (id) => { for (const list of catalogs.values()) { const m = modelFor(list, id); if (m) return m.name; } return id; };
 
   /** What a conversation runs on now: {pinned, model, effort, routing, by}. @param {string} s @returns {IntelCurrent} */
   function current(s) {
     const t = threadOf(s);
     if (t) {
-      const pin = t.pin || {};
+      const pin = t.pin || {}, at = pinOf(listOf(runtimeOf(s)), pin.model);
       const se = t.session || {};
-      return { pinned: !!(pin.model || pin.effort), model: pin.model || se.model || null, effort: pin.effort || se.effort || null, routing: null, by: "the router" };
+      return { pinned: !!(pin.model || pin.effort), model: at.model || se.model || null, effort: pin.effort || at.implied || se.effort || null, routing: null, by: "the router" };
     }
     const c = chatOfSession(s) || (/** @type {Partial<IntelChat>} */ ({}));
     const pin = c.pin || {};
     const space = world.state.router || { mode: "agent" };
     const own = c.routing && c.routing.mode ? c.routing : null;
     const r = own || space;
-    return { pinned: !!(pin.model || pin.effort), model: pin.model || null, effort: pin.effort || null, routing: r, ownRouting: !!own, by: r.mode === "decision" ? r.decision_model ?? undefined : "coordinator" };
+    const at = pinOf(listOf(runtimeOf(s)), pin.model);
+    return { pinned: !!(pin.model || pin.effort), model: at.model, effort: pin.effort || at.implied, routing: r, ownRouting: !!own, by: r.mode === "decision" ? r.decision_model ?? undefined : "coordinator" };
   }
 
   /** What a thread's session is running right now (the router's choice or a pin it already took). @param {string} s */
@@ -80,7 +80,7 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
     if (!r || !r.model || !c.pinned) return null;
     const model = c.model || r.model, effort = c.effort || r.effort || null;
     if (model === r.model && (effort || null) === (r.effort || null)) return null;
-    return { model, effort, words: `${nameOf(model)}${effort ? ` · ${effortWord(effort)}` : ""}` };
+    return { model, effort, words: `${nameOf(model)}${effort ? ` · ${effortWord(effort, model, runtimeOf(s))}` : ""}` };
   }
   /** @param {string} s @param {boolean} [phone] */
   function chipHtml(s, phone) {
@@ -98,7 +98,7 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
     if (next) words.push(`<span class="iq-a">Next turn</span>`);
     // a thread never runs on Auto: a session that names no model runs its runtime's default
     words.push(model ? `<span class="iq-t">${esc(nameOf(model))}</span>` : threadOf(s) ? `<span class="iq-a">Default</span>` : `<span class="iq-a">Auto</span>`);
-    if (effort) words.push(`<span class="iq-e">${esc(effortWord(effort))}</span>`);
+    if (effort) words.push(`<span class="iq-e">${esc(effortWord(effort, model, rtn))}</span>`);
     const p = !next ? pendingOf(s) : null;
     const now = words.join(`<span class="iq-sep" aria-hidden="true">·</span>`);
     // Keep the pending setting visible at every width.
@@ -112,14 +112,15 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
     const c = current(s);
     if (kindOf(s) === "thread") {
       const r = (/** @type {NonNullable<ReturnType<typeof running>>} */ (running(s))), { model, effort, next } = shownSetting(s);
-      const what = `${model ? nameOf(model) : "its default model"}${effort ? ` · ${effortWord(effort)}` : ""}`;
+      const rt = runtimeOf(s), said = effort ? ` · ${effortWord(effort, model, rt)}` : "";
+      const what = `${model ? nameOf(model) : "its default model"}${said}`;
       if (next) return `Its session hasn't reported which model it runs. From its next turn: ${what}. Change it${K.hint("intel")}`;
-      if (!r.model) return `Its session names no model, so it runs its runtime's default${effort ? ` · ${effortWord(effort)}` : ""}. Change it${K.hint("intel")}`;
+      if (!r.model) return `Its session names no model, so it runs its runtime's default${said}. Change it${K.hint("intel")}`;
       const p = pendingOf(s);
       return `${r.working ? "Running" : "Runs"} ${what}${p ? `; next turn: ${p.words}` : ""}. Change it${K.hint("intel")}`;
     }
     const r = c.routing || {};
-    return `${c.pinned ? `Its coordinator runs ${nameOf(c.model)}${c.effort ? ` · ${effortWord(c.effort)}` : ""}` : "Auto: its coordinator runs its default model"}; ${r.mode === "off" ? "routing is off" : r.mode === "decision" ? `${cap(r.decision_model)} routes new messages` : "the coordinator routes new messages"}. Change it${K.hint("intel")}`;
+    return `${c.pinned ? `Its coordinator runs ${nameOf(c.model)}${c.effort ? ` · ${effortWord(c.effort, c.model, runtimeOf(s))}` : ""}` : "Auto: its coordinator runs its default model"}; ${r.mode === "off" ? "routing is off" : r.mode === "decision" ? `${cap(r.decision_model)} routes new messages` : "the coordinator routes new messages"}. Change it${K.hint("intel")}`;
   }
   /** @param {string | null | undefined} x */
   const cap = (x) => String(x || "").replace(/^\w/, (m) => m.toUpperCase());
@@ -157,8 +158,8 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
   /** @param {string} s */
   const moving = (s) => !!(threadOf(s) && P.rt && P.rt !== runtimeChoice(s).on);
 
-  /** @param {IntelModel[] | null} models */
-  const shown = (models) => (models || []).filter((m) => !m.is_default && (m.family_default || !m.family));
+  /** The models offered, and the ones XO knows it can't use now. @param {IntelModel[] | null} models */
+  const shown = (models) => (models || []).filter((m) => m.unavailable || m.offered);
 
   /** @type {Set<string | null>} */
   const DEEP = new Set(["high", "xhigh", "max"]);
@@ -173,12 +174,12 @@ export function createIntelCatalog(P, { world, PROJ, simple }) {
   function deepPick(s) {
     const c = current(s);
     const cands = [modelOf(c.model), (P.models || []).find((m) => m.is_default), ...shown(P.models)].filter(Boolean);
-    for (const m of cands) { const ef = effortsOf(m, s); if (ef.includes("high")) return { model: (/** @type {IntelModel} */ (m)).id, effort: "high" }; }
+    for (const m of cands) { const ef = effortsOf(m); if (m && !m.unavailable && ef.includes("high")) return { model: m.id, effort: "high" }; }
     return null;
   }
   return {
-    kindOf, scopeWord, chatOfSession, threadOf, runtimeOf, catalogs, catalog, warm, modelOf, nameOf, current,
+    kindOf, scopeWord, chatOfSession, threadOf, runtimeOf, catalogs, catalog, warm, invalidate, modelOf, nameOf, current,
     running, live, chipHtml, chipTitle, cap, chatPolicy, runtimeChoice, moving, effortsOf, deepPick,
-    shown, simpleOf, pendingOf, effortWord,
+    shown, simpleOf, pendingOf, effortWord, effortHint,
   };
 }

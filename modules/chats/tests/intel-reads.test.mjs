@@ -22,6 +22,8 @@ const requests = [];
 const pending = [];
 globalThis.fetch = async (url, options) => {
   const path = String(url);
+  // as xo-space answers: neither runtime uses local model servers (asked once each, not a catalog read)
+  if (path.endsWith("/model-servers")) return Response.json({ detail: { code: "no_model_servers", message: "None." } }, { status: 404 });
   requests.push(path);
   if (!path.includes("/claude_code/")) return Response.json({ models: [{ id: "current", name: "Current model" }] });
   const { promise, resolve, reject } = Promise.withResolvers();
@@ -47,7 +49,7 @@ try {
   assert.equal(pop.classList.contains("is-sheet"), true);
   assert.equal(pending.length, 1);
   pending[0].resolve(Response.json({ models: [
-    { id: "move", name: "Move model" }, { id: "unnamed-model", name: null, description: null },
+    { id: "move", name: "Move model", offered: true }, { id: "unnamed-model", name: null, description: null, offered: true },
   ] }));
   await new Promise(setImmediate);
   assert.equal(pop.querySelector('[data-mvm="move"]')?.textContent, "Move model");

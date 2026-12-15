@@ -16,6 +16,11 @@ function moveRow(box, row, before) {
 const rowMarkup = new WeakMap();
 /** @import {ReconcileOptions, Row, Redraw} from "./redraw-types.d.ts" */
 
+/** @param {HTMLElement} row @param {string} html */
+export function hasRowMarkup(row, html) {
+  return rowMarkup.get(row) === html;
+}
+
 /** @param {Redraw} redraw @param {HTMLElement} box @param {Row[]} items @param {ReconcileOptions} [opts] */
 export function reconcileRows(redraw, box, items, { quiet = false, fallback = null } = {}) {
   /** @type {Map<string, HTMLElement>} */
@@ -36,7 +41,7 @@ export function reconcileRows(redraw, box, items, { quiet = false, fallback = nu
   }
   items.forEach((it, i) => {
     let el = old.get(it.key);
-    if (el && rowMarkup.get(el) !== it.html) {
+    if (el && !hasRowMarkup(el, it.html)) {
       tpl.innerHTML = it.html.trim();
       const fresh = /** @type {HTMLElement | null} */ (tpl.content.firstElementChild);
       if (!fresh) throw new TypeError("A list row needs an element");

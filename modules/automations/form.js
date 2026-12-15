@@ -202,8 +202,10 @@ function modelPicks(v, { models }, inRow = true) {
   const pick = (/** @type {string} */ name, /** @type {string} */ label, /** @type {string} */ opts, busy = false) =>
     `<xo-select name="${name}" class="au-chip" data-mark="check" aria-label="${label}"${busy ? ' aria-busy="true"' : ""}>` +
     `${opts}</xo-select>`;
+  const efforts = inRow ? effortOpts(v.effort, v.model, models)
+    : effortOpts(v.effort, v.model, models, "Default thinking", (w) => `${w} thinking`);
   return [pick("model", "Model", modelOpts(v.model, models, inRow ? "Default" : "Default model"), !models),
-    pick("effort", "Thinking", inRow ? effortOpts(v.effort) : effortOpts(v.effort, "Default thinking", (w) => `${w} thinking`))];
+    efforts ? pick("effort", "Thinking", efforts) : ""];
 }
 
 /** When it tells you and what a failure does, as two choices; nothing where XO Space doesn't keep them. @param {FormValues} v */
@@ -245,7 +247,8 @@ export function formHtml(v, a, o, projectName) {
     `<label class="field"><span>${v.repeat === "hours" ? "Starting at" : "Time"}</span>${timeIn(v, "au-time-in")}</label>` + repeat +
     `<label class="field"><span>Each time</span><textarea name="prompt" rows="4">${esc(v.prompt)}</textarea></label>` +
     `<ul class="au-kv"><li>${xi("agent")}<span>Agent</span>${agentPick(v, o)}</li>` +
-    (model ? `<li>${xi("sparkles")}<span>Model</span>${model}</li><li>${xi("effort-think")}<span>Thinking</span>${effort}</li>` : "") +
+    (model ? `<li>${xi("sparkles")}<span>Model</span>${model}</li>` : "") +
+    (model && effort ? `<li>${xi("effort-think")}<span>Thinking</span>${effort}</li>` : "") +
     `<li>${xi("project")}<span>Project</span><b>${esc(projectName)}</b></li>${tells(v)}</ul>` +
     (a.askedBy === "agent" && a.approved ? `<p class="au-note">${AGENT_NOTE}</p>` : "") + problemHtml(problem) + `</form>`;
 }

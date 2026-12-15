@@ -1,6 +1,7 @@
 // @ts-check
 import { esc } from "../../core/platform/util.js";
 import { clockWords } from "../../core/platform/time.js";
+import { accountIdHtml } from "../../core/ui/account-id.js";
 import { rtName, rtMark, healthOf, windowsOf, resetWords } from "../../core/services/runtimes.js";
 
 /** @import { Runtime } from "../../core/services/runtime-types" */
@@ -106,8 +107,7 @@ function rowView(rt, { flow = null, job = null, settling = "", now = Date.now() 
   if (job && job.status === "failed") return failedView(rt, job, now);
   if (lc && lc.state === "failed") return failedView(rt, { action: "", status: "failed", log: [] }, now);
   const hl = healthOf(rt, now);
-  const as = h.account ? ` as ${h.account}` : "";
-  if (!lc) return view("legacy", [hl.word, hl.tone], h.logged_in ? `Signed in${as}.` : "");
+  if (!lc) return view("legacy", [hl.word, hl.tone], h.logged_in ? "Signed in." : "");
   /** @type {[string, string]} */
   const absent = ["Not installed", "off"];
   /** @type {[string, string]} */
@@ -127,7 +127,7 @@ function rowView(rt, { flow = null, job = null, settling = "", now = Date.now() 
   if (!lc.signed_in) return view("out", out, term, { tone: "warn", menu: menuOf(rt, []) });
   const upd = !!lc.needs_update && offers("update");
   const update = act("update", lc.update ? `Update to ${lc.update}` : "Update", { pri: true });
-  return view("in", [hl.word, hl.tone], `Signed in${as}.`, { next: upd ? [update] : [], menu: menuOf(rt, upd ? ["update"] : []) });
+  return view("in", [hl.word, hl.tone], "Signed in.", { next: upd ? [update] : [], menu: menuOf(rt, upd ? ["update"] : []) });
 }
 
 /** The ··· menu: what it offers minus what shows as buttons. @param {Runtime} rt @param {string[]} shown */
@@ -178,6 +178,13 @@ function remoteHtml(rt, rc) {
     `<button type="button" class="btn btn-lg" ${hooks}${busy}>${on ? "Stop" : "Start"}</button></p>`;
 }
 
+/** An optional extra, not a sign-in: local model servers the runtime can also use. @param {string} name */
+function localModelsHtml(name) {
+  return `<p class="rt-rc"><span class="rt-rcn">Local models</span>` +
+    `<span class="rt-rcs">Optional. Use models from LM Studio, Ollama or llama.cpp.</span>` +
+    `${buttonHtml(name, act("model-servers", "Set up"))}</p>`;
+}
+
 /** @param {string} name @param {RowView} v @param {Flow | null} flow */
 function signInHtml(name, v, flow) {
   if (!flow) return "";
@@ -209,9 +216,20 @@ function meterHtml(w) {
     `<span class="rt-wu">${esc(word)}</span><span class="rt-wr">${esc(reset)}</span></li>`;
 }
 
+/** @param {Runtime} rt */
+export function signedInAccount(rt) {
+  const lifecycle = rt.lifecycle;
+  if (!(lifecycle ? lifecycle.installed && lifecycle.signed_in : rt.health?.logged_in)) return null;
+  const email = lifecycle?.email?.trim();
+  if (email) return { value: email, label: "sign-in email" };
+  const account = rt.health?.account;
+  return account ? { value: account, label: "account ID" } : null;
+}
+
 /** A runtime's row: state, next step, menu, sign-in or job, usage and remote control. @param {Runtime} rt @param {RowParts} o */
 export function rowHtml(rt, o = {}) {
-  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "", now = Date.now() } = o;
+  const { flow = null, job = null, settling = "", err = "", remote = null, menuOpen = false, extra = "" } = o;
+  const { modelServers = false, now = Date.now() } = o;
   const v = rowView(rt, { flow, job, settling, now }), n = rt.name, name = rtName(n), h = rt.health || {};
   const ver = rt.lifecycle?.version || h.cli_version || rt.cli?.version || null;
   const settled = v.key === "in" || v.key === "legacy", hl = healthOf(rt, now);
@@ -227,9 +245,14 @@ export function rowHtml(rt, o = {}) {
   const spin = v.busy ? `<i class="spin" aria-hidden="true"></i> ` : "";
   const head = `${rtMark(n) || ""}<b>${esc(name)}</b>${ver ? `<span class="rt-v">${esc(ver)}</span>` : ""}` +
     `${rt.default ? `<span class="rt-v">Preferred</span>` : ""}${extra}`;
-  const sub = v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
+  const account = settled && signedInAccount(rt);
+  const identity = account ? accountIdHtml(account.value, `${name} ${account.label}`, o.revealedAccount === account.value) : "";
+  const sub = account
+    ? `<p class="rt-sub">Signed in as ${identity}</p>`
+    : v.line ? `<p class="rt-sub t-${v.tone || "none"}" role="status">${spin}${esc(v.line)}</p>` : "";
   const fail = err ? `<p class="set-err" role="alert">${esc(err)}</p>` : "";
+  const local = modelServers && settled ? localModelsHtml(n) : "";
   return `<li class="rt-card${v.tone === "bad" ? " is-down" : ""}" data-key="rt:${esc(n)}">` +
     `<div class="rt-top"><div class="rt-hd">${head}</div>${acts}</div>` +
-    sub + why + signInHtml(n, v, flow) + log + fail + meters + remoteHtml(rt, remote) + `</li>`;
+    sub + why + signInHtml(n, v, flow) + log + fail + meters + remoteHtml(rt, remote) + local + `</li>`;
 }

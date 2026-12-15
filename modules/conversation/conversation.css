@@ -3,13 +3,15 @@
 .conv{--hg:28px}
 .top{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:var(--s-3);min-height:var(--h-bar);padding:var(--s-3) var(--col-x);background:var(--canvas)}
 /* A project's header is one full-width row: the title on the left, the threads in progress */
-.top[data-kind="project"]{--top-line:var(--line-view);gap:20px;padding:14px var(--hg);border-bottom:1px solid var(--top-line)}
+.top[data-kind="project"]{--top-line:var(--line-view);gap:20px;padding:var(--top-in) var(--hg);border-bottom:1px solid var(--top-line)}
 .top[data-kind="project"] .top-who{flex:0 1 auto;min-width:120px;max-width:min(calc(34% + 46px),426px)}
 .app[data-view="ws"] .top .top-who,.top[data-kind="project"]:has(> .top-end:empty) .top-who{flex:1;max-width:none} /* no Now strip beside it: its line can run */
 .top-end{flex:none;display:flex;align-items:center;margin-left:auto}
 .top-end:empty{display:none}
 .top[data-kind="thread"]{flex-direction:column;align-items:stretch;gap:0;padding:var(--s-2) var(--hg) var(--s-1)}
-.top-back{align-self:flex-start;display:inline-flex;align-items:center;gap:2px;height:var(--h-sm);padding:0 6px 0 0;margin-left:-3px;border-radius:var(--r-sm);color:var(--ink-4);font-size:var(--fs-meta);transition:color var(--d-hover) var(--ease),transform var(--dur-fast) var(--ease)}
+/* the back link stands over a thread's title; in a one-row bar (the Workspace) it centres on the title's line */
+.top[data-kind="thread"]>.top-back{align-self:flex-start}
+.top-back{display:inline-flex;align-items:center;gap:2px;height:var(--h-sm);padding:0 6px 0 0;margin-left:-3px;border-radius:var(--r-sm);color:var(--ink-4);font-size:var(--fs-meta);transition:color var(--d-hover) var(--ease),transform var(--dur-fast) var(--ease)}
 .top-back:hover{color:var(--ink)}
 .top-back:active{transform:scale(.96)}
 .top-back svg{width:var(--ic-sm);height:var(--ic-sm)}

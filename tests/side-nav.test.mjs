@@ -26,7 +26,7 @@ test("Chats shows a quiet dot only while a direct chat works or waits on you", a
   side.matches = (selector) => selector === ":focus-within" ? false : matches(selector);
   const scope = createScope();
   const render = createSideRows(scope, {
-    view: () => "home", world: /** @type {never} */ ({ state: { threads: [] }, act: { coordinatorBusy: () => false } }),
+    view: () => "home", world: /** @type {never} */ ({ state: { loaded: true, threads: [] }, act: { coordinatorBusy: () => false } }),
     CH: { isChats: () => false, live: () => live }, D: { needItems: () => [] }, projects: () => [], convThread: () => null,
     isBusy: () => false, isHeld: () => false, askShort: () => "", projectIcon: () => "", folded: () => false,
   });

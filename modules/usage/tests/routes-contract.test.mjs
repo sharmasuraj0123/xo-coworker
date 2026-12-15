@@ -1,6 +1,7 @@
-// The Usage page's route is xo-space's, and its reader keeps what it can read of an answer.
+// The Usage page's routes are xo-space's, and its reader keeps what it can read of an answer.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { sessionsApi } from "../../../core/platform/sessions-response.js";
 import { usageApi } from "../../../core/platform/usage-response.js";
 
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
@@ -31,4 +32,9 @@ answer = { total_cost: 0, total_tokens: tokens, daily: [{ date: "2026-11-27" }],
 await assert.rejects(usageApi.runtime("claude_code", 30), /unexpected answer/, "a day without its tokens is not an answer");
 answer = { total_cost: 0, total_tokens: tokens, daily: [{ date: "2026-11-27", tokens: 3, total_tokens: { input: 1 } }], by_model: [] };
 await assert.rejects(usageApi.runtime("claude_code", 30), /unexpected answer/, "a day whose split is broken is not an answer");
+asked.length = 0;
+answer = { meta: { sources: [] }, sessions: [], daily_models: [], daily_sessions: [] };
+await sessionsApi.report();
+assert.deepEqual(asked, [["/api/xo/sessions.json", "GET", null]]);
+assert.ok(snapshot.paths["/xo/sessions.json"]?.includes("GET"), "serve.py forwards it to xo-space's GET /xo/sessions.json");
 console.log("usage routes: passed");

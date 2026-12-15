@@ -38,8 +38,8 @@ t("your chats are in the panel, grouped as threads are: needing you, working, th
   assert.deepEqual(groups.map((g) => [g.k, g.word, g.rows.map((r) => r.go)]), [["needs", "Needs you", ["c:waiting"]], ["recent", "Recent", ["c:idle", "c:old"]]]);
   const idle = groups[1].rows[0];
   assert.equal(idle.title, "A chat in your projects folder");
-  assert.equal(idle.sub, "Plan only", "what isn't a new chat's default");
-  assert.equal(groups[1].rows[1].sub, "Codex", "else its agent");
+  assert.equal(idle.sub, "Codex · Plan only", "what it runs on, then what isn't a new chat's default");
+  assert.equal(groups[1].rows[1].sub, "Codex", "a chat on its agent's defaults names only the agent");
   assert.equal(idle.at, rowTime(plain.created_at));
   assert.equal(idle.on, true, "the open chat is marked");
   assert.match(idle.icon, /agm-openai/, "the agent's mark");
@@ -132,7 +132,7 @@ const style = (selector, expected, condition = "") => {
 t("The Workspace row is a bare mark beside a reading-size title with no divider", () => {
   style(".chl-list", { "list-style": "none", display: "flex", "flex-direction": "column", margin: "0", padding: "0" });
   assert.ok(!rules.some(({ sel }) => sel.includes(".chl-list>li+li")), "no dividers");
-  style(".chl-row", { height: "var(--h-row-act)", padding: "0 var(--halo-row)", "border-radius": "var(--r-lg)" });
+  style(".chl-row", { height: "var(--h-row-act)", padding: "0 calc(var(--comp-in) + (var(--comp-ctl) - var(--ic)) / 2)", "border-radius": "var(--r-lg)" });
   const tile = declarations(".chl-tile");
   style(".chl-tile", { width: "var(--ic)", height: "var(--ic)", color: "var(--ink-3)" });
   assert.ok(Object.keys(tile).every((property) => !/^(background|border|box-shadow)/.test(property)), "the mark has no fill or rim");

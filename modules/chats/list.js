@@ -28,7 +28,8 @@ function workspaceRow({ projects, working, coordinator }) {
     `<span class="chl-a">${busy ? `<span class="is-busy">${busy}</span> · ` : ""}${reach}</span></button></li></ul>`;
 }
 
-/** Your chats for the panel, grouped as its threads are: needing you, working, then the rest, newest first. @param {string} v @param {ListDeps} deps */
+/** Your chats for the panel, grouped as its threads are: needing you, working, then the rest, newest first.
+ * Each line starts with what the chat runs on: its model, or its agent when it took the agent's default. @param {string} v @param {ListDeps} deps */
 export function chatGroups(v, { rows, waiting, inTurn, heldOf, heldShort, rowLine, titleFor, world, rowTime, agentName }) {
   /** @type {Record<"needs" | "working" | "recent", import("../../shell/panel/list-types").Row[]>} */
   const groups = { needs: [], working: [], recent: [] };
@@ -37,7 +38,7 @@ export function chatGroups(v, { rows, waiting, inTurn, heldOf, heldShort, rowLin
     const held = !wait && !busy ? heldOf(s) : null;
     const state = wait ? "needs" : busy ? "working" : "recent";
     const word = wait ? "Needs you" : busy ? "Working" : held ? heldShort(held) : "Idle";
-    groups[state].push({ go: `c:${s.id}`, title: titleFor(s), state, word, sub: held ? word : rowLine(s) || agentName(s.agent),
+    groups[state].push({ go: `c:${s.id}`, title: titleFor(s), state, word, sub: held ? word : s.model ? rowLine(s) : [agentName(s.agent), rowLine(s)].filter(Boolean).join(" · "),
       at: busy ? "" : rowTime(s.updated_at || s.created_at || ""), icon: rtMark(/** @type {string} */ (s.agent)) || ICON.thread, on: v === `c:${s.id}` });
   }
   const words = { needs: "Needs you", working: "Working", recent: "Recent" };

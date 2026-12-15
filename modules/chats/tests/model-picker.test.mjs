@@ -27,8 +27,8 @@ assert.equal(document.querySelector('[data-cs-model=""] .iq-n').textContent, "Gr
 assert.equal(document.querySelectorAll('[data-cs-model]').length, 1, "the named default appears once");
 C.models.set("grok_build", [
   { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
-  { id: "opus", name: "Opus 5.5" },
-  { id: "sonnet", name: "Sonnet 5.5" },
+  { id: "opus", name: "Opus 5.5", offered: true },
+  { id: "sonnet", name: "Sonnet 5.5", offered: true },
 ]);
 setup.renderSetup();
 assert.deepEqual([...document.querySelectorAll('[data-cs-model] .iq-n')].map((n) => n.textContent), ["Opus 5.5", "Sonnet 5.5"]);
@@ -38,6 +38,38 @@ setup.renderSetup();
 assert.equal(document.querySelectorAll('[data-cs-model][aria-checked="true"]').length, 1);
 assert.equal(document.querySelector('[data-cs-model="opus"]').getAttribute("tabindex"), "0");
 C.prefs.model = null;
+// one model whose older ids stand for its levels: one row, and its levels as the CLI lists and names them
+const levels = [{ id: "high", label: "High", description: null }, { id: "xhigh", label: "XHigh", description: "Thinks longest" },
+  { id: "low", label: "Low", description: null }];
+C.models.set("grok_build", [
+  { id: "hydrogen", name: "Hydrogen", is_default: true, offered: true, takes_effort: true, effort_options: levels, default_effort: "high",
+    aliases: { "hydrogen-low": "low" } },
+  { id: "hydrogen-low", name: "Hydrogen", offered: false, takes_effort: true, effort_options: [levels[2]] },
+]);
+C.prefs.effort = "xhigh";
+setup.renderSetup();
+assert.deepEqual([...document.querySelectorAll('[data-cs-model] .iq-n')].map((n) => n.textContent), ["Hydrogen"], "an alias is never a row");
+assert.deepEqual([...document.querySelectorAll('[data-cs-effort]')].map((b) => [b.dataset.csEffort, b.textContent]),
+  [["high", "High"], ["xhigh", "XHigh"], ["low", "Low"]], "the model's own efforts, in its CLI's order and words");
+assert.match(document.querySelector('[data-cs-effort][aria-checked="true"]').closest(".iq-sec").textContent, /Thinks longest/,
+  "what the CLI says the chosen effort does");
+// a pin saved on an alias: its model's row, at the effort the alias implies; a new effort saves the model's own id
+C.prefs.effort = null;
+C.prefs.model = "hydrogen-low";
+setup.renderSetup();
+assert.equal(document.querySelector('[data-cs-model="hydrogen"]').getAttribute("aria-checked"), "true", "the alias's model is the chosen row");
+assert.equal(document.querySelector('[data-cs-effort][aria-checked="true"]').dataset.csEffort, "low", "the effort the alias implies");
+setup.setPref("effort", "xhigh");
+assert.deepEqual([C.prefs.model, C.prefs.effort], ["hydrogen", "xhigh"], "saved as the real model and the new effort");
+C.models.set("grok_build", [{ id: "plain", name: "Plain", is_default: true, offered: true, takes_effort: false, effort_options: [] }]);
+setup.renderSetup();
+assert.equal(document.querySelectorAll('[data-cs-effort]').length, 0, "no Thinking row for a model that takes no effort");
+C.prefs.effort = null;
+C.models.set("grok_build", [
+  { id: "default", name: "Default (recommended)", is_default: true, description: "Opus 5.5 · Best for everyday tasks" },
+  { id: "opus", name: "Opus 5.5", offered: true },
+  { id: "sonnet", name: "Sonnet 5.5", offered: true },
+]);
 const agentLink = document.querySelector('[data-cs-page="agent"]');
 assert.ok(agentLink, "the current agent has a dedicated disclosure row");
 assert.match(agentLink.textContent, /Grok Build/);

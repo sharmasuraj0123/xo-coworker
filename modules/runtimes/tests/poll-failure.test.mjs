@@ -7,6 +7,7 @@ import { dom } from "../../../tests/lib/dom.mjs";
 import { createRuntimeSettings } from "../settings.js";
 import { createLifecycle } from "../lifecycle.js";
 import { api } from "../../../core/platform/api.js";
+import { runtimeConfigApi } from "../../../core/platform/runtime-config-response.js";
 
 test("a rejected runtime poll is reported and keeps the previous cards", async (context) => {
   const { document } = await dom('<section id="settings"><div data-page="runtimes"><div class="set-live"></div></div></section>');
@@ -18,6 +19,7 @@ test("a rejected runtime poll is reported and keeps the previous cards", async (
     if (previous) Object.defineProperty(globalThis, "reportError", previous);
     else Reflect.deleteProperty(globalThis, "reportError");
   });
+  context.mock.method(runtimeConfigApi, "read", () => new Promise(() => {}));
   const timeout = context.mock.method(globalThis, "setTimeout", () => 0);
   const world = {
     state: { runtimes: [{ name: "codex" }], advisory: null, pools: null, paidPools: null },

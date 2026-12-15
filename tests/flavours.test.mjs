@@ -21,6 +21,14 @@ t("palette and swatch stylesheets match the generated CSS", () => {
   assert.equal(read("css/flavours.css"), source());
   assert.equal(read("css/flavour-swatches.css"), swatchSource());
 });
+t("the middle working dot uses the active flavour's accent hue", () => {
+  for (const [id, mode, props] of palettes) {
+    const accent = color("var(--accent)", props).map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("");
+    const [, , accentHue] = oklchOf(`#${accent}`);
+    const difference = Math.abs(Number(props["--live-h"]) - accentHue);
+    assert.ok(Math.min(difference, 360 - difference) <= 2, `${id} ${mode} working hue differs from accent by ${difference.toFixed(1)}°`);
+  }
+});
 t("it loads right after the tokens, and the mode and flavour are set before the first paint", () => {
   assert.ok(read("core/ui/foundation.css").includes([
     '@import url("./tokens.css") layer(tokens);',

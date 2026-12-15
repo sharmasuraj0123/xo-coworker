@@ -61,7 +61,7 @@
   --go:#83D63A; --go-fill:#83D63A; --go-rgb:131,214,58;   /* done, allowed, added: the flavour's own green */
   --err:#D7373F; --err-ink:var(--dark-err-ink);
   --warn:#F5A623; --info:#75ADF1; --violet:#BF8DFF;
-  --live-h:254; --live-l:.74; --live-c:.115;   /* the working dots: three hues around the flavour's own (css/flavours.css); Stone's is the info blue's */
+  --live-h:134; --live-l:.74; --live-c:.115;   /* working dots: three hues around the flavour's accent (Stone's here; the other flavours' in css/flavours.css) */
   --live-1:oklch(var(--live-l) var(--live-c) calc(var(--live-h) - 30)); --live-2:oklch(var(--live-l) var(--live-c) var(--live-h)); --live-3:oklch(var(--live-l) var(--live-c) calc(var(--live-h) + 30));
   --mark-x:#E1E1E1; --mark-o:#83D63A;
   --mx-you:#314E1C;
@@ -81,7 +81,7 @@
   --fill-switch-knob:var(--ink-2); --ink-switch-knob:var(--sb-side); --shadow-switch-knob:none;
   --e-composer-idle:0 8px 24px var(--shadow-ink),0 1px 0 rgba(255,255,255,.04) inset; --e-composer-focused:var(--e-composer-idle);
   --e-composer-compact:0 2px 10px var(--shadow-ink),0 1px 0 rgba(255,255,255,.04) inset;
-  --dot-map-core:1px; --dot-map-feather:1.2px; --blur-map-label:3px;
+  --dot-map-core:1px; --dot-map-feather:1.2px;
   --fill-map-canvas:var(--fill-1); --edge-map-canvas:var(--line-faint); --ink-map-grid:var(--fill-3); --ink-map-connection:var(--ink-5);
   --e1:none; --e2:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.24); --shadow-md:var(--e2); --shadow-lg:var(--e2);
   --fill-tool-output:var(--surface); --edge-tool-output:var(--line-faint); --edge-empty-state:var(--line-faint);
@@ -148,11 +148,12 @@
   --r-note:calc(var(--r) + var(--s-4));
   /* Focus and interaction fills extend past bare labels and stay within flush bar cells. */
   --halo:8px; --cell-in:4px;
-  --halo-row:12px;
   --float-inset:var(--s-3); --h-phonebar:52px; --rail-w:44px; --grip-w:8px; --grab-w:36px; --grab-h:4px;
   --side-rail-w:calc(var(--h-row) + 2 * var(--s-3));
   /* Standard controls use the middle height. Inline and primary controls use adjacent steps. */
   --h-sm:24px; --h-ctl:32px; --h-lg:40px; --h-bar:56px;
+  --top-in:14px; /* a page's top bar: its controls sit this far below the window's edge */
+  --blur-sm:3px;
   --note-h:var(--h-ctl); --note-btn:var(--h-sm);
   --pop-x:10px;
   --pop-list-h:min(296px,40dvh);
@@ -160,7 +161,7 @@
   --h-touch:36px; --h-hit:44px; --tile-sm:28px; --tile:32px; --tile-lg:36px; --tile-xl:44px;
   --mark-sm:var(--s-3);
   /* Icons use the standard size, with smaller metadata and larger phone-bar sizes. */
-  --mask-working:url(/core/ui/icons/source/xo/e-state-marks/state-working.svg) center/contain no-repeat; --mask-load:url(/core/ui/icons/source/xo/n-people-status-and-time/spinner.svg) center/contain no-repeat; --mask-needs:url(/core/ui/icons/source/xo/e-state-marks/state-needs-you.svg) center/contain no-repeat;
+  --mask-working:url(/core/ui/icons/source/xo/e-state-marks/state-working.svg) center/contain no-repeat; --mask-needs:url(/core/ui/icons/source/xo/e-state-marks/state-needs-you.svg) center/contain no-repeat;
   --mask-dot:url(/core/ui/icons/source/xo/d-things-and-kinds/step-dot.svg) center/480% no-repeat; --mask-stop:url(/core/ui/icons/source/xo/c-actions/stop.svg) center/200% no-repeat;
   --mask-warn:url(/core/ui/icons/source/xo/d-things-and-kinds/warning.svg) center/contain no-repeat; --mask-next:url(/core/ui/icons/source/xo/b-arrows-and-chevrons/arrow-right.svg) center/contain no-repeat;
   --ic-xs:12px; --ic-sm:14px; --ic-base:16px; --ic:var(--ic-base); --ic-lg:20px;
@@ -294,7 +295,7 @@
   --accent:#3D7A17; --accent-fill:#83D63A; --accent-ink:#1A1A1A; --accent-hover:#76C134; --accent-press:#6CB12D; --accent-rgb:61,122,23;
   --go:#3D7A17; --go-fill:#83D63A; --go-rgb:61,122,23;
   --err:#C42B2B; --err-ink:#B42323; --warn:#A15800; --info:#1F63C7; --violet:#7041C2;
-  --live-l:.53; --live-c:.15;
+  --live-h:136; --live-l:.53; --live-c:.15;
   --mark-x:#151515; --mark-o:#83D63A;
   --knob-go:var(--accent); --track:#E2E2E2; --switch-on:color-mix(in srgb,var(--accent-fill) 85%,var(--ink)); --map-dot:#B9B9B6;
   --fill-map-canvas:var(--canvas); --edge-map-canvas:var(--line-soft); --ink-map-grid:var(--line); --ink-map-connection:var(--fill-4);

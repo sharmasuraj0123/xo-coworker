@@ -1,6 +1,5 @@
 // @ts-check
 
-// One icon from the owner's pack as an inline SVG string, inked currentColor; no DOM, so pure modules and their tests can draw icons.
 import { XI } from "./xoicons.js";
 
 const SIZES = new Set(["xs", "sm", "md", "lg"]);
@@ -23,3 +22,4 @@ const STATE = { working: "state-working", idle: "state-idle", needs_reply: "stat
 /** @param {string} state */
 export const stateMark = (state) => xi(STATE[state] || "state-idle", `g g-${state}`);
 export const ARC = `<i class="arc" aria-hidden="true">${xi("badge-working")}</i>`;
+export const LOADING_SPINNER = xi("spinner", "spin is-load");

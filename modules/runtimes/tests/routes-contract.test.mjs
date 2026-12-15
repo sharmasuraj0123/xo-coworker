@@ -3,9 +3,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { api } from "../../../core/platform/api.js";
+import { runtimeConfigApi } from "../../../core/platform/runtime-config-response.js";
 
 /** @type {{ paths: Record<string, string[]> }} */
 const snapshot = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/openapi-routes.json", import.meta.url), "utf8"));
+const config = JSON.parse(readFileSync(new URL("../../../core/platform/tests/fixtures/runtime-config.json", import.meta.url), "utf8"));
 const stream = { signal: new AbortController().signal, on() {} };
 const session = "runtime-session";
 const job = { id: "j1", runtime: "codex", action: "install", status: "running", log: [], result: null };
@@ -25,6 +27,8 @@ const routes = [
   ["GET", rt + "/remote-control/status", () => api.remoteControl("codex"), { running: false }],
   ["POST", rt + "/remote-control/start", () => api.setRemoteControl("codex", true), { running: true }],
   ["POST", rt + "/remote-control/stop", () => api.setRemoteControl("codex", false), { running: false }],
+  ["GET", "/api/runtime-config", () => runtimeConfigApi.read(), config],
+  ["PUT", "/api/runtime-config", () => runtimeConfigApi.save(config.configured), { ok: true, saved: config.configured, status: config }],
 ];
 const template = (/** @type {string} */ path) => path.replace(/^\/api\/chat\/runtimes\/codex/, "/api/chat/runtimes/{name}").replace(/\/jobs\/j1$/, "/jobs/{job_id}");
 

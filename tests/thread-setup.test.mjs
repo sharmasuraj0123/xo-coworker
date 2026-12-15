@@ -77,11 +77,34 @@ await t("storm: a setup control re-reads the thread, so its header shows the new
   await until(() => world.state.loaded);
   await settle();
   assert.equal(world.thread("task").session.effort, "low");
-  routes["/chat/chats/chat_p/threads/task"] = row({ state: "warm", busy: false, model: "m1", effort: "high" });
+  routes["/chat/chats/chat_p/threads/task"] = row({ state: "warm", busy: false, model: "m1", effort: "high", effort_label: "High" });
   be.push("thread.control", { seq: 30, ts: at, chat_id: "chat_p", thread_ts: "task", session_id: "cse_task", data: { action: "setup", by: "project-coordinator", by_session: "cse_co" } });
   await until(() => world.thread("task").session.effort === "high");
   assert.equal(world.thread("task").stop, null);
+  assert.equal(world.thread("task").session.effort_label, "High", "the CLI's word comes with the re-read");
   assert.ok(be.asked.every((a) => a.startsWith("GET ")), "only GETs");
+});
+
+await t("storm: a session's new effort drops the old effort's word unless the frame names one", async () => {
+  const at = "2026-11-26T10:00:00Z";
+  const routes = {
+    "/chat/chats": { chats: [{ id: "chat_ws", kind: "workspace" }] },
+    "/chat/sessions": { sessions: [{ id: "cse_x", chat_id: "chat_ws", agent: "codex", effort: "high", effort_label: "High", state: "warm", seq: 1 }] },
+    "/chat/review": { items: [] }, "/chat/chats/chat_ws/hops": { hops: [] },
+    "/chat/status": { pools: [] }, "/chat/runtimes": { runtimes: [] }, "/chat/router": { mode: "auto" },
+  };
+  const be = fakeBackend(routes);
+  const { createWorld } = await import("../core/services/world/store.js");
+  const world = createWorld();
+  be.push("snapshot", { data: { seq: 1, turns: [] } });
+  await until(() => world.state.loaded);
+  await settle();
+  await until(() => world.state.sessions.cse_x?.effort_label === "High");
+  be.push("session", { session_id: "cse_x", seq: 40, ts: at, data: { reason: "updated", effort: "ultra" } }, 40);
+  await until(() => world.state.sessions.cse_x.effort === "ultra");
+  assert.equal(world.state.sessions.cse_x.effort_label, null, "no stale word for another effort");
+  be.push("session", { session_id: "cse_x", seq: 41, ts: at, data: { reason: "updated", effort: "ultra", effort_label: "Ultra" } }, 41);
+  await until(() => world.state.sessions.cse_x.effort_label === "Ultra");
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
