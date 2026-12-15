@@ -26,6 +26,7 @@ python3 serve.py                 # foreground, http://127.0.0.1:5180
 | `XO_API` | `http://127.0.0.1:5002` | the XO Space API to proxy to |
 | `HOST` | `127.0.0.1` | bind address |
 | `XO_SERVE_RAW` | unset | `1` serves the source even when a release is built |
+| `QUIRQ_STATE_ROOT` | found (see below) | XO Space's state folder, which holds the UI writer key |
 
 `serve.py` picks what it serves when it starts:
 
@@ -39,7 +40,7 @@ python3 serve.py                 # foreground, http://127.0.0.1:5180
 - answers only requests addressed to it as `localhost`, an IP on its own port, or through a proxy on the same machine; anything else gets a 421, so a DNS-rebinding page never reaches the backend;
 - answers only pages it served (403 otherwise), and serves only the application's public files, never the rest of the repository;
 - never forwards the backend routes that expose secret values, raw files or file writes under `$HOME`, and drops the browser's `Origin`, `Referer` and `Sec-Fetch-*` headers;
-- adds the server-held UI writer key (`X-XO-UI-Writer`) to requests matching `WRITER_ROUTES` in `serve.py`. These cover project file writes, thread deletion and restoration, app installation and management, and all app bridge calls;
+- adds the server-held UI writer key (`X-XO-UI-Writer`) to requests matching `WRITER_ROUTES` in `serve.py`. These cover project file writes, thread deletion and restoration, app installation and management, and all app bridge calls. It reads the key from `<state folder>/secrets/ui-writer.key`, where the state folder is `QUIRQ_STATE_ROOT` when set, else the one XO Space records in `~/.config/quirq/install.json` when that file names `XO_API`'s port on this machine (the one-line installer keeps it in `<launch dir>/.quirq`), else `~/.quirq`. The startup log names the key it uses, or says it found none;
 - relays event streams unbuffered and tunnels only a shell's terminal WebSocket.
 
 **The UI reads and writes your real XO workspace. Sending a message starts real agents.** No test may send a non-GET request to a live backend.
