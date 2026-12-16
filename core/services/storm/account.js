@@ -1,7 +1,7 @@
 // @ts-check
 import { client, reportReadFailure } from "./client.js";
 import { ApiError } from "../../platform/http.js";
-import { latest, once } from "../../platform/pending.js";
+import { isPending, latest, once } from "../../platform/pending.js";
 import { createLru } from "../../platform/cache.js";
 import { currentPools } from "../world/sessions.js";
 import { mapLimit } from "./load.js";
@@ -16,19 +16,23 @@ function poll(ctx, read, period) {
   const keys = new WeakMap();
   /** @type {(() => void) | undefined} */
   let timer;
+  /** reads asked for while one was out: that one may hold an answer from before the change that asked */
+  const again = new Set();
   const load = async () => {
     const cycle = ctx.reads;
     const { signal } = cycle;
     if (signal.aborted) return;
     const key = keys.get(signal) ?? Symbol();
     keys.set(signal, key);
+    if (isPending(key)) again.add(key);
     await once(key, async () => {
       timer?.();
       const next = cycle.effect(() => () => {
         if (!ctx.scope.signal.aborted) timer = ctx.scope.timeout(load, period());
       });
-      try { await read(signal); }
-      finally { next(); }
+      try {
+        do { again.delete(key); await read(signal); } while (again.has(key) && !signal.aborted);
+      } finally { again.delete(key); next(); }
     });
   };
   return load;
