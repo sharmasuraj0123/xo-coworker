@@ -10,8 +10,8 @@ import { createScope } from "../../../core/kernel/scope.js";
 
 /** @param {WidthOptions} deps @param {ReturnType<typeof import("../../../core/kernel/scope.js").createScope>} scope */
 export function createWidth({ el, S, coverSync }, scope) {
-  const W_KEY = "xo-stage-w2", W_SHARE = 0.4, W_MIN = 320, CHAT_MIN = 480;
-  const READ = 560;
+  // READ: the conversation's narrowest readable width; a drag stops there, and only a window too narrow lays the panel over it
+  const W_KEY = "xo-stage-w2", W_SHARE = 0.4, W_MIN = 320, READ = 560;
   let sideWv = /** @type {number | null} */ (null); // the sidebar's width, read again on its resize: no layout forced mid-update
   const sideW = () => {
     if (sideWv != null) return sideWv;
@@ -26,7 +26,7 @@ export function createWidth({ el, S, coverSync }, scope) {
     observer.observe(side);
   }
   /** @param {number} w */
-  const clampW = (w) => Math.round(Math.max(W_MIN, Math.min(innerWidth - sideW() - CHAT_MIN, w)));
+  const clampW = (w) => Math.round(Math.max(W_MIN, Math.min(innerWidth - sideW() - READ, w)));
   const wDef = () => (innerWidth - sideW()) * W_SHARE;
   let wSaved = read(W_KEY, (value) => Number(value) || 0, 0);
   function apply() {

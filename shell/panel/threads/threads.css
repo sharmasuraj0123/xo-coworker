@@ -12,7 +12,7 @@
 .stage .ag-done{color:var(--go)}
 
 /* The thread filter stays visible while the grouped results scroll. */
-.stage .tg-q{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:var(--s-2);padding:0 var(--s-3) var(--s-2);
+.stage .tg-q{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:var(--s-2);padding:var(--pe) var(--pe) var(--s-2);
   background:var(--sunken)}
 .tg-qf{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-2);height:var(--h-ctl);padding:0 var(--s-3);
   border-radius:var(--r);border:1px solid var(--line-soft);background:var(--fill-1);color:var(--ink-4)}
@@ -31,5 +31,5 @@
 
 /* The list snaps to its rows; the filter is a snap destination and reserves room so the topmost row stays visible. */
 .stage .stg-v[data-v="threads"]{scroll-snap-type:y mandatory}
-.stage .stg-v[data-v="threads"]:has(>.tg-q:not([hidden])){scroll-padding-top:calc(var(--h-ctl) + var(--s-2))}
+.stage .stg-v[data-v="threads"]:has(>.tg-q:not([hidden])){scroll-padding-top:calc(var(--pe) + var(--h-ctl) + var(--s-2))}
 .stage .tg-q{scroll-snap-align:start}

@@ -14,7 +14,16 @@ import { focusOpened, menuKeys } from "../../../core/ui/a11y/keynav.js";
 
 /** @param {MenuDeps} deps */
 export function createToolMenu({ button, list, scope, pick }) {
-  const isOpen = () => !list.hidden;
+  const isOpen = () => !list.hidden, tip = button.title;
+
+  /** Under +, from its left edge, kept inside the bar's right padding. */
+  function place() {
+    const bar = list.offsetParent;
+    if (!(bar instanceof HTMLElement)) return;
+    const edge = parseFloat(getComputedStyle(bar).getPropertyValue("padding-right")) || 0;
+    const room = bar.clientWidth - edge - list.offsetWidth;
+    list.style.left = `${Math.max(0, Math.min(button.offsetLeft, room))}px`;
+  }
 
   /** @param {TabView[]} tools @param {(id: string) => boolean} opened */
   function paint(tools, opened) {
@@ -30,6 +39,7 @@ export function createToolMenu({ button, list, scope, pick }) {
     if (!isOpen()) return false;
     list.hidden = true;
     button.setAttribute("aria-expanded", "false");
+    button.title = tip;
     if (focus) button.focus({ preventScroll: true });
     return true;
   }
@@ -38,6 +48,8 @@ export function createToolMenu({ button, list, scope, pick }) {
   function open(event) {
     list.hidden = false;
     button.setAttribute("aria-expanded", "true");
+    button.removeAttribute("title");
+    place();
     focusOpened(list, event && "detail" in event ? event : undefined);
   }
 

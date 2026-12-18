@@ -88,6 +88,9 @@ const pointer = (type, pointerId, clientX) => grip.dispatchEvent(Object.assign(
 ));
 const width = () => document.documentElement.style.getPropertyValue("--sw");
 pointer("pointerdown", 1, 900);
+pointer("pointermove", 1, 0);
+assert.equal(width(), "630px", "a drag stops where the conversation keeps its readable 560px beside the 250px sidebar");
+assert.equal(document.body.classList.contains("stage-over"), false, "so a drag never lays the panel over the conversation");
 pointer("pointermove", 1, 940);
 assert.equal(width(), "500px", "the live drag resizes the Stage");
 pointer("pointerup", 1, 940);

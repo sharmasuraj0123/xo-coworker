@@ -81,6 +81,6 @@ export const filesModule = {
       event.preventDefault(); routes.openLineRef(ref); return true;
     }));
     ctx.contribute("panel.page", { id: "files", ...filesPage.entry });
-    ctx.contribute("panel.tab", { id: "files", label: "Files", icon: "folder", order: 40, tool: true, page: "files" });
+    ctx.contribute("panel.tab", { id: "files", label: "Files", icon: "folder", order: 40, page: "files" });
   },
 };

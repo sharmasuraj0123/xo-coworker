@@ -1,7 +1,7 @@
-import type { ModuleContext } from "../../../core/kernel/types";
+import type { Lifetime, ModuleContext } from "../../../core/kernel/types";
 import type { TabView } from "../types";
 
-export type BarScope = Pick<ModuleContext, "listen" | "effect" | "frame" | "signal">;
+export type BarScope = Lifetime;
 
 /** What the bar draws: the tabs, the one selected, the tools under +, which of them are open, and full size. */
 export interface BarState {

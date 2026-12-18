@@ -217,7 +217,7 @@ body.viewer-open .fv~.dock{display:none}
 }
 :root[data-theme="light"] .stage{background:var(--sunken);--panel-lift:var(--lift-2);--panel-on:var(--surface);
   --panel-on-ring:inset 0 0 0 1px var(--panel-line),var(--panel-lift)}
-.stage .fr-h{height:var(--h-lg);padding:0 var(--s-3) 0 var(--s-5);border-bottom:0;align-items:center;gap:8px}
+.stage .fr-h{height:auto;padding:var(--pe) var(--s-3) var(--s-1) var(--pe);border-bottom:0;align-items:center;gap:var(--s-2)}
 .stage .fr-title{display:flex;align-items:center;gap:var(--gap-icon);margin:0;font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-3)}
 .stage .fr-title>.fr-ic{flex:none;width:var(--ic-sm);height:var(--ic-sm)}
 .stage .fr-t>svg{flex:none;width:var(--ic-sm);height:var(--ic-sm)}
@@ -315,7 +315,7 @@ body.stage-covers .herald:not(.tp .herald) .hr-conn{display:none}
 
 
 /* The shell dock fills the Shell tab. Phones use the separate shell sheet. */
-.shd.in-panel{grid-column:auto;grid-row:auto;flex:1;align-self:stretch;align-items:stretch;height:auto;min-height:0;border-top:1px solid var(--line-faint);z-index:auto}
+.shd.in-panel{grid-column:auto;grid-row:auto;flex:1;align-self:stretch;align-items:stretch;height:auto;min-height:0;z-index:auto}
 .shd.in-panel>*{align-self:stretch}
 .shd.in-panel .shd-grip{display:none}
 

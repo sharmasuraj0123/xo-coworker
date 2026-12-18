@@ -1,6 +1,6 @@
 # shell/panel
 
-The right panel: a row of tabs over the tab that shows. Threads, Changes and Artifacts are always in the bar. The tools (Files, Map, Shell, GitHub, Sub-agents, Automations, Agents) open from + as tabs of their own, closed with their ×.
+The right panel: a row of tabs over the tab that shows. Threads, Changes, Artifacts and Files are always in the bar. The tools (Map, Shell, GitHub, Sub-agents, Automations, Agents) open from + as tabs of their own, closed with their ×. Short of room the tabs drop their icons before their names.
 
 The shell owns the frame: the bar, the tab bodies, the pages, the width and the keys. Each module owns its tab. It contributes a `panel.tab` (the label, the icon, the order, and whether it is a tool) and a `panel.frame` or `panel.page` for what the tab shows. The panel never imports a module.
 

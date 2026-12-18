@@ -27,6 +27,14 @@ function tabHtml(tab, on) {
     `<span class="stg-ti">${xi(tab.icon)}${dot}</span><span class="stg-tl">${esc(tab.label)}</span></button>${close}</span>`;
 }
 
+/** @param {import("../../../core/kernel/types").Lifetime} life @param {HTMLElement} bar @param {() => void} fit */
+function refitOnResize(life, bar, fit) {
+  if (typeof ResizeObserver !== "function") return;
+  const sized = new ResizeObserver(() => fit());
+  life.observe(sized);
+  sized.observe(bar);
+}
+
 /** @param {BarDeps} deps */
 export function createBar({ el, scope, actions }) {
   const bar = part(el, ".stg-bar");
@@ -43,8 +51,7 @@ export function createBar({ el, scope, actions }) {
   /** @param {BarState} state */
   function paint(state) {
     last = state;
-    redraw(strip, state.tabs.map((tab) => tabHtml(tab, tab.id === state.selected)).join(""));
-    strip.classList.toggle("is-tight", state.tabs.some((tab) => tab.tool));
+    if (redraw(strip, state.tabs.map((tab) => tabHtml(tab, tab.id === state.selected)).join(""))) fit();
     add.hidden = !state.tools.length;
     menu.paint(state.tools, state.open);
     redraw(full, state.full ? ICON.unfull : ICON.full);
@@ -52,6 +59,18 @@ export function createBar({ el, scope, actions }) {
     full.setAttribute("aria-label", words);
     full.title = words;
   }
+
+  /** Short of room the tabs drop their icons ("is-bare"); only if their names still don't fit, the idle ones drop those ("is-tight"). */
+  function fit() {
+    const cut = () => [...strip.querySelectorAll(".stg-tl")].some((label) => label.scrollWidth > label.clientWidth);
+    if (!strip.classList.contains("is-bare") && !strip.classList.contains("is-tight") && !cut()) return;
+    strip.classList.remove("is-bare", "is-tight");
+    if (!cut()) return;
+    strip.classList.add("is-bare");
+    if (cut()) strip.classList.replace("is-bare", "is-tight");
+  }
+  refitOnResize(scope, bar, fit);
+  document.fonts?.ready.then(() => { if (!scope.signal.aborted) fit(); });
 
   const tabButton = (/** @type {string} */ id) => /** @type {HTMLElement | null} */ (strip.querySelector(`[data-tab="${CSS.escape(id)}"]`));
 
