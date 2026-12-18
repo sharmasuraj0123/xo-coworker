@@ -31,7 +31,7 @@ function workspaceRow({ projects, working, coordinator }) {
 /** Your chats for the panel, grouped as its threads are: needing you, working, then the rest, newest first.
  * Each line starts with what the chat runs on: its model, or its agent when it took the agent's default. @param {string} v @param {ListDeps} deps */
 export function chatGroups(v, { rows, waiting, inTurn, heldOf, heldShort, rowLine, titleFor, world, rowTime, agentName }) {
-  /** @type {Record<"needs" | "working" | "recent", import("../../shell/panel/list-types").Row[]>} */
+  /** @type {Record<"needs" | "working" | "recent", import("../../shell/panel/threads/list-types").Row[]>} */
   const groups = { needs: [], working: [], recent: [] };
   for (const s of rows) {
     const wait = waiting(s), busy = inTurn(s) || !!(world.act.sessionBusy && world.act.sessionBusy(s.id));

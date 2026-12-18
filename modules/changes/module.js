@@ -3,13 +3,13 @@ import { createChangeChipRoute } from "./chip-route.js";
 import { createChangesFrame } from "./frame.js";
 import { setTheme } from "./diffview.js";
 
-/** @import { ChangesFrameOptions } from "../../shell/panel/panel-types.d.ts" */
+/** @import { ChangesFrameOptions } from "../../shell/panel/types.d.ts" */
 
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const changesModule = {
   manifest: { id: "xo.changes", version: "1.0.0", kernel: "^1.1.0",
     needs: ["changeData", "conversationSession", "stage", "redrawFocus"],
-    contributes: ["panel.frame:changes", "conversation.file-route:change-chip"] },
+    contributes: ["panel.frame:changes", "panel.tab:changes", "conversation.file-route:change-chip"] },
   activate(ctx) {
     const { changes } = ctx.use("changeData");
     const route = createChangeChipRoute({
@@ -23,5 +23,6 @@ export const changesModule = {
       /** @param {HTMLElement} host @param {ChangesFrameOptions} options */
       mount: (host, options) => createChangesFrame({ host, changes, ...options }),
     });
+    ctx.contribute("panel.tab", { id: "changes", label: "Changes", icon: "changes", order: 20 });
   },
 };

@@ -39,7 +39,8 @@ const SCROLLERS = {
 ".shd-tabs": ["inset:.shd-tab", "a shell's tabs"], ".vw-tabs": ["inset:.vw-tab-b", "the open files' tabs (their close buttons inset too)"],
   ".set-nav": ["inset:.set-nav button", "Settings' rail"], ".fl-list": ["inset:.fl-r", "Files' tree"], ".iq-list": ["inset:.iq-row", "the picker's models"], ".iq-opts": ["inset:.iq-opt", "the picker's models and runtimes"],
   ".stage .cx-list": ["inset:.cx-r", "the changes list"], ".sl-list": ["inset:.sl-row", "Since's projects, rows filling a rounded list"],
-  ".fr-b": ["inset:.ag-r", "the stage's frames (agents and changes rows, inset)"], ".stage .ch-old": ["inset:.ch-r", "a change's older lines"],
+  ".fr-b": ["inset:.ag-r", "GitHub's lists in the panel (rows inset)"],
+  ".stg-v": ["inner", "a tab's body: its lists pad their rows (12 px), its controls draw their ring inside"], ".stage .ch-old": ["inset:.ch-r", "a change's older lines"],
   ".home": ["inner", "Home's column carries the room"], ".arts": ["inner", "Artifacts' column carries the room"],
   ".au-main": ["inner", "Automations' column carries the room"],
   ".au-side": ["inner", "an automation beside the list: its sheet and form pad their controls"],
@@ -109,9 +110,12 @@ const CLIPPERS = {
   ".shd.is-half": ["inner", "a phone's Shells sheet: its tabs and list are placed (.shd-tabs, .shd-list)"],
   ".md-it": ["inner", "a Made card: its ring a layer inside it (C013), its from line and pin inset"], ".md-th": ["decor", "a picture's thumbnail"], ".md-well": ["decor", "an Artifacts card's well, its page on it (no control inside)"], ".md-sheet": ["decor", "the page of the thing on that well: words, never a control"],
   ".mp-sub": ["text", "the Map's sub-line"], ".dg": ["inner", "the diagram: the camera brings what the keyboard reaches into view with room (S208)"],
-  ".stage": ["bars", "the side panel: every control in its bar draws its ring inside (C076)"], ".fr": ["bars", "a frame of the panel: every control in its head draws its ring inside, its body is placed (.fr-b)"],
-  ".fr[data-fr=\"map\"] .fr-b": ["inner", "the Map's frame: its host pads"], ".stage .fr[data-fr=\"changes\"] .fr-b": ["inner", "the changes frame: its list and pane are placed"],
-  ".stg-t": ["text", "a tab's words"], ".ag-t": ["text", "an agent's name"], ".stage .ag-t": ["text", "an agent's name"], ".stage .cx-t": ["text", "a change's name"], ".stage .ch-copy": ["text", "a change's name and path"],
+  ".stage": ["bars", "the side panel: every control in its bar draws its ring inside (C076)"],
+  ".stg-tabs": ["bars", "the panel's tabs: each tab and its × draw their ring inside (C076)"],
+  ".stg-pt": ["inset:.stg-pt :is(button,a[href])", "a page's bar: its back and its lead draw their ring inside"],
+  ".stg-v:is([data-v=\"changes\"],[data-v=\"map\"])": ["inner", "the Changes and Map tabs: their list, pane and diagram are placed"],
+  ".stg-map": ["inner", "the Map tab: its switch row pads, the diagram draws its ring inside"],
+  ".stg-ctl-t": ["text", "a tab's count line"], ".ag-t": ["text", "an agent's name"], ".stage .ag-t": ["text", "an agent's name"], ".stage .cx-t": ["text", "a change's name"], ".stage .ch-copy": ["text", "a change's name and path"],
   ".stage .cx-pane": ["bars", "a change's pane: its head's controls and the diff (.cx-pd, panel.css) draw their ring inside"], ".ximg-c": ["decor", "a picture compared"],
   ".cm-md-pic": ["decor", "a picture on a Markdown page"],
   ".rt-in.is-clamp .prose": ["fade", "a sub-agent's long task, 4 lines until Show all"],
@@ -173,7 +177,7 @@ t("C076: every control in the panel's bars (its own, a frame's head, a change's 
   const barRing = ".stage :is(.ag-r,.ch-r,.fr-t,.fr-ib,.stg-ic,:is(.stg-bar,.fr-h,.cx-ph) :is(button,a[href],[role=tab])):focus-visible";
   assert.ok(exact(barRing).some((rule) => has(rule, "outline", "2px solid var(--ring-in,var(--focus))")
     && has(rule, "outline-offset", "-2px")));
-  for (const [sel, [how]] of Object.entries(CLIPPERS)) if (how === "bars") assert.ok([".stage", ".fr", ".stage .cx-pane"].includes(sel), `${sel}: only the panel's boxes are placed by its bars' rule`);
+  for (const [sel, [how]] of Object.entries(CLIPPERS)) if (how === "bars") assert.ok([".stage", ".stg-tabs", ".stage .cx-pane"].includes(sel), `${sel}: only the panel's boxes are placed by its bars' rule`);
 });
 t("C045: the checklist's toggle draws its ring inside it, on the bar's inner corners", () => {
   assert.ok(inset.has(".ck-tog"));

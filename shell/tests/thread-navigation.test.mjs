@@ -1,7 +1,7 @@
 // @ts-check
 import assert from "node:assert/strict";
 import { dom } from "../../tests/lib/dom.mjs";
-import { createPanelThreadOpener } from "../panel/thread-navigation.js";
+import { createPanelThreadOpener } from "../panel/threads/thread-navigation.js";
 
 const { document } = await dom('<button data-go="t:thread" data-go-msg="message"><b>Open thread</b></button>');
 const target = document.querySelector("b");

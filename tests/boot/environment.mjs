@@ -156,7 +156,7 @@ Object.assign(globalThis, {
       resizeTargets.get(this).add(node.id);
       if (node.id === "tpdock") threadDockObservers.add(this);
       if (node.id === "column") mainFollowObservers.add(this);
-      if (node.matches("#side, .stg-frames")) stageLayoutObservers.add(this);
+      if (node.matches("#side")) stageLayoutObservers.add(this);
     }
     disconnect() {
       resizeTargets.get(this).clear();

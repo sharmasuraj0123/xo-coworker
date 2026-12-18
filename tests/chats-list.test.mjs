@@ -4,7 +4,7 @@ import { cliName } from "../core/services/world/conn.js";
 import { chatOrder } from "../core/services/world/conversation.js";
 import { heldShort, heldBadge } from "../core/services/world/held.js";
 import { rowTime } from "../core/services/world/list-time.js";
-import { threadsHtml } from "../shell/panel/lists.js";
+import { threadsHtml } from "../shell/panel/threads/lists.js";
 import { dom, same } from "./lib/dom.mjs";
 import { bootPage } from "./lib/page.mjs";
 import { createChats as mountChats } from "../modules/chats/chats.js";

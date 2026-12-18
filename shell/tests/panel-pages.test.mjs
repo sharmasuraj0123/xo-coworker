@@ -1,103 +1,105 @@
 import assert from "node:assert/strict";
 import { parseHTML } from "linkedom";
 
-const { document, window } = parseHTML('<aside><button data-open-files></button><button data-stg-shell></button><div class="stg-page"></div></aside>');
+const { document } = parseHTML('<aside class="stage"><div class="stg-views"></div></aside>');
 globalThis.document = document;
 globalThis.matchMedia = () => ({ matches: true, addEventListener() {}, addListener() {} });
-window.HTMLElement.prototype.getAnimations = () => [];
 
 const { createKernel } = await import("../../core/kernel/index.js");
 const { definePlaces } = await import("../places.js");
-const { createPages } = await import("../panel/pages.js");
+const { createScope } = await import("../../core/kernel/scope.js");
+const { createPages } = await import("../panel/pages/pages.js");
+const { pageBarHtml } = await import("../panel/pages/page-bar.js");
+const { createRouter } = await import("../panel/tabs/router.js");
 
 const K = createKernel({ warn: () => {}, log: () => {} });
 definePlaces(K);
-const el = document.querySelector("aside");
-const state = { open: true };
+const host = document.querySelector(".stg-views");
 const location = { view: "t:1", project: "p1", thread: "1" };
 const log = [];
-let closed = false;
-let placeless = false;
+const gone = [];
+const scope = createScope();
+const pages = createPages({ host, scope, places: K.places, at: () => location, gone: (name) => gone.push(name) });
+
+const box = (name) => host.querySelector(`[data-pg="${name}"]`);
+const mount = (_host, at) => { log.push(["mount", at]); return () => log.push(["undo"]); };
 let allowClose = false;
 let closeError = null;
-const { createScope } = await import("../../core/kernel/scope.js");
-const scope = createScope();
-const panel = createPages({
-  scope,
-  el, S: state, places: K.places, at: () => location, view: () => location.view,
-  threads: () => [{ k: "needs", rows: [{}] }], shell: (on) => log.push(["shell", on]),
-  nameOf: () => () => "Project", placeless: () => placeless, open: () => { state.open = true; },
-  close: () => { panel.dropPages(); state.open = false; closed = true; }, paint: () => panel.reflect(),
-});
-
-const filesButton = el.querySelector("[data-open-files]");
-const shellButton = el.querySelector("[data-stg-shell]");
-const box = (name) => el.querySelector(`[data-pg="${name}"]`);
-const mount = (host, at) => { log.push(["mount", at]); return () => log.push(["undo"]); };
 const files = {
-  title: "Files", mount, async canClose() { if (closeError) throw closeError; return allowClose; },
+  title: "Files", mount, async canClose(key) { log.push(["can close", key]); if (closeError) throw closeError; return allowClose; },
   onShow: (key, { focus }) => log.push(["show", key, focus]),
   onHide: (key) => log.push(["hide", key]), close: (key) => log.push(["close", key]),
 };
-panel.page("files", files);
-panel.page("files", { ...files, title: "All files" });
-assert.equal(K.places.entries("panel.page").filter((entry) => entry.id === "files").length, 1);
+pages.page("files", files);
+pages.page("files", { ...files, title: "All files" });
+assert.equal(K.places.entries("panel.page").filter((entry) => entry.id === "files").length, 1, "a page registered again replaces itself");
 assert.equal(K.places.get("panel.page", "files").owner, "xo.shell");
+assert.deepEqual(gone, [], "replacing a page doesn't close it");
 
-assert.equal(panel.show("files", "p1", { focus: true }), true);
-assert.equal(filesButton.getAttribute("aria-pressed"), "true");
+pages.enter({ name: "files", key: "p1" }, { focus: true });
 assert.equal(box("files").hidden, false);
+assert.ok(box("files").classList.contains("stg-pg"));
+assert.ok(pages.live.has("files"));
+assert.equal(pages.title({ name: "files", key: "p1" }), "All files");
 assert.deepEqual(log.splice(0), [["mount", { ...location, key: "p1" }], ["show", "p1", true]]);
-assert.match(panel.titleHtml(), /Back to Threads, Changes and Map, something needs you/);
+pages.enter({ name: "files", key: "p2" }, { focus: false });
+assert.deepEqual(log.splice(0), [["show", "p2", false]], "a page mounts once and is shown again");
+pages.leave({ name: "files", key: "p2" });
+assert.deepEqual(log.splice(0), [["hide", "p2"]]);
+assert.ok(pages.live.has("files"), "out of sight, a page stays open");
 
-panel.show("files", "p2");
-assert.deepEqual(log.splice(0), [["show", "p2", false]]);
-panel.setShell(true);
-assert.equal(box("files").hidden, true);
-assert.equal(box("shell").hidden, false);
-assert.equal(shellButton.getAttribute("aria-pressed"), "true");
-assert.match(panel.titleHtml(), /Back to All files/);
-assert.deepEqual(log.splice(0), [["hide", "p2"], ["shell", true]]);
-panel.back();
-assert.equal(box("files").hidden, false);
-assert.equal(box("shell").hidden, true);
-assert.deepEqual(log.splice(0), [["shell", false], ["show", "p2", false]]);
+let slid = false;
+pages.slide(box("files"), "in", () => { slid = true; });
+assert.equal(slid, true, "with reduced motion a page shows at once");
 
-assert.equal(await panel.requestClose(), false);
-assert.equal(closed, false);
-assert.equal(box("files").hidden, false);
+const S = { open: true, full: false, returnTo: null, tab: "files", tools: ["files"], drill: {}, keys: { files: "p2" } };
+let closed = false;
+const router = createRouter({
+  S, model: {}, pages, host, scope, tabs: { of: () => "files" }, placeless: () => false,
+  reveal() {}, close: () => { closed = true; }, changed() {},
+});
+assert.equal(await router.requestClose(), false);
+assert.equal(closed, false, "an open page can keep the panel open");
+assert.deepEqual(log.splice(0), [["can close", "p2"]]);
 const failures = [];
 const oldReporter = globalThis.reportError;
 globalThis.reportError = (error) => failures.push(error);
 try {
   closeError = new Error("close guard failed");
-  assert.equal(await panel.requestClose(), false);
+  assert.equal(await router.requestClose(), false);
   assert.equal(closed, false);
-  assert.equal(box("files").hidden, false);
-  assert.deepEqual(failures, [closeError]);
+  assert.deepEqual(failures, [closeError], "a guard that fails keeps the panel open and is reported");
 } finally {
   closeError = null;
   globalThis.reportError = oldReporter;
 }
 allowClose = true;
-assert.equal(await panel.requestClose(), true);
+assert.equal(await router.requestClose(), true);
 assert.equal(closed, true);
+log.splice(0);
+
+pages.shut({ name: "files", key: "p2" }, true);
 assert.deepEqual(log.splice(0), [["hide", "p2"], ["close", "p2"]]);
-assert.equal(filesButton.getAttribute("aria-pressed"), "false");
-assert.equal(box("files").hidden, true);
+assert.ok(!pages.live.has("files"));
 
 const off = K.places.contribute("panel.page", { id: "dev.word:outline", title: "Outline", mount }, "xo.apps-host");
-assert.equal(panel.show("dev.word:outline", "one", { at: { full: true } }), true);
+pages.enter({ name: "dev.word:outline", key: "one" }, { focus: false, from: { full: true } });
 assert.deepEqual(log.splice(0), [["mount", { ...location, full: true, key: "one" }]]);
-assert.match(panel.titleHtml(), />Outline<\/b>/);
+const outline = { name: "dev.word:outline", key: "one" };
+const row = pageBarHtml({ page: outline, spec: pages.spec(outline.name), title: "Outline", inside: "Threads" });
+assert.match(row, /aria-label="Back to Threads"/);
+assert.match(row, />Outline<\/b>/);
+assert.equal(pageBarHtml({ page: { name: "files", key: "p2" }, spec: pages.spec("files"), title: "All files", inside: null }), "",
+  "a page with no ← back and no lead has no row");
 off();
-assert.equal(box("dev.word:outline") === null, true);
-assert.equal(panel.titleHtml(), "");
+assert.equal(box("dev.word:outline"), null, "an app's page goes with its app");
+assert.deepEqual(gone, ["dev.word:outline"]);
+assert.ok(!pages.live.has("dev.word:outline"));
 assert.deepEqual(log.splice(0), [["undo"]]);
 
-placeless = true;
-assert.equal(panel.show("files"), false);
-assert.equal(box("files").hidden, true);
 scope.dispose();
+assert.equal(host.children.length, 0, "retiring the pages removes their boxes");
+assert.equal(K.places.get("panel.page", "files"), undefined);
+assert.deepEqual(log.splice(0), [["undo"]]);
 assert.equal(scope.size, 0);
-console.log("panel pages: one page, shell Back, close confirmation, and kernel registration");
+console.log("panel pages: one box per page, close confirmation, and kernel registration");

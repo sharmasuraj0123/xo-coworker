@@ -86,29 +86,35 @@ test("the project header counts all thread states and places Threads before the 
 
 test("Threads starts grouped, filters in place and returns from a page to its first row", async () => {
   const { panel, stage, document, window } = await stageFixture({ threads: () => panelThreads("p:p") });
+  globalThis.cancelAnimationFrame ??= clearTimeout;
   panel.page("files", { title: "Files", mount() {} });
+  panel.page("sub", { title: "Sub-agent", in: "threads", mount() {} });
   panel.open();
   const query = (selector) => stage.querySelector(selector);
-  assert.match(query("#fr-title-agents").textContent, /^Threads4$/);
+  const tabs = () => Array.from(stage.querySelectorAll(".stg-tabs [data-tab]"), (button) => button.dataset.tab);
+  const tab = query('[data-tab="threads"]');
+  assert.equal(tab.textContent, "Threads");
+  assert.equal(tab.getAttribute("aria-label"), "Threads, something needs you");
+  assert.ok(tab.querySelector(".stg-dot"), "the Threads tab marks a thread that needs you");
   assert.doesNotMatch(stage.textContent, /Agentic Control Pane/);
-  const filter = query("[data-tg-find]");
-  assert.equal(filter.getAttribute("aria-controls"), "fr-body-agents");
-  assert.equal(filter.title, "Filter threads (/)");
+  const field = query("[data-tg-q]");
+  assert.equal(field.closest(".tg-q").hidden, false, "the filter shows over the list");
+  assert.equal(field.getAttribute("aria-keyshortcuts"), "/");
   assert.ok(!query("[data-switch]"), "the panel omits unrelated controls");
-  assert.deepEqual(Array.from(stage.querySelectorAll(".fr[data-fr]"), (frame) => frame.dataset.fr),
-    ["agents", "automations", "personas", "changes", "map"]);
-  assert.deepEqual(Array.from(stage.querySelectorAll("[data-gut]"), (handle) => handle.dataset.gut),
-    ["agents|changes", "changes|map"]);
-  assert.equal(query("[data-fr-fold=map]").getAttribute("aria-expanded"), "false");
+  assert.deepEqual(tabs(), ["threads", "changes"]);
+  assert.deepEqual(Array.from(stage.querySelectorAll(".stg-menu [data-tool]"), (button) => button.dataset.tool), ["map", "shell"],
+    "Map and Shell wait under +");
+  query('[data-tool="map"]').click();
+  assert.deepEqual(tabs(), ["threads", "changes", "map"]);
   assert.equal(query("[data-map-mode=graph]").getAttribute("aria-selected"), "true");
+  query('[data-tab="threads"]').click();
   assert.equal(query("[data-tg-fold=done]").getAttribute("aria-expanded"), "false");
 
-  const count = query("[data-fr-n=agents]");
-  assert.equal(count.textContent, String(threadCounts("p", needs).all));
+  const list = query(".tg-box");
   const mutations = new window.MutationObserver(() => {});
-  mutations.observe(count, { childList: true, characterData: true, subtree: true });
+  for (const node of [list, query(".stg-tabs")]) mutations.observe(node, { childList: true, characterData: true, subtree: true });
   panel.sync();
-  assert.equal(mutations.takeRecords().length, 0, "an unchanged count does not rewrite the DOM");
+  assert.equal(mutations.takeRecords().length, 0, "an unchanged list does not rewrite the DOM");
   mutations.disconnect();
   assert.deepEqual(panelThreads("p:p").map(({ k, rows }) => [k, rows.map(({ go }) => go)]), [
     ["needs", ["t:a"]], ["working", ["p:p"]], ["waiting", ["t:e"]], ["done", ["t:c", "t:b"]],
@@ -118,36 +124,39 @@ test("Threads starts grouped, filters in place and returns from a page to its fi
   const row = query('.tg-box [data-go="t:a"]');
   assert.ok(row.querySelector(".ag-tm .ag-when + .ag-mk .agm"));
   assert.ok(!row.querySelector(".ag-t .agm"), "the agent mark does not occupy the title column");
-  filter.click();
-  const field = query("[data-tg-q]");
-  assert.ok(document.activeElement === field, "opening the thread filter focuses its field");
   field.value = "e";
   field.dispatchEvent(new window.Event("input", { bubbles: true }));
   assert.ok(query('.tg-box [data-go="t:e"]'));
   field.value = "";
   field.dispatchEvent(new window.Event("input", { bubbles: true }));
 
-  query("[data-fr-fold=agents]").click();
   panel.show("files");
+  assert.equal(stage.dataset.stgPage, "files");
   panel.threads();
   assert.equal(stage.dataset.stgPage, undefined);
-  assert.equal(query("[data-fr-fold=agents]").getAttribute("aria-expanded"), "true");
+  assert.equal(query('[data-tab="threads"]').getAttribute("aria-selected"), "true");
   assert.ok(document.activeElement === query(".tg-box [data-go]"), "opening Threads focuses the first thread row");
-  assert.ok(query("[data-fr=agents]").classList.contains("is-flash"));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.ok(query('.stg-tw[data-tw="threads"]').classList.contains("is-flash"), "the Threads tab glows once");
+
+  panel.show("sub");
+  assert.equal(stage.dataset.stgPage, "sub", "a page opens inside the Threads tab");
+  panel.threads();
+  assert.equal(stage.dataset.stgPage, undefined, "Threads closes the page opened inside it");
+  assert.ok(document.activeElement === query(".tg-box [data-go]"));
 });
 
-test("a first change reopens a folded Changes frame", async () => {
+test("a first change shows in the Changes tab", async () => {
   const { panel, stage, change } = await stageFixture();
   panel.open();
-  const fold = stage.querySelector("[data-fr-fold=changes]");
-  fold.click();
-  assert.equal(fold.getAttribute("aria-expanded"), "false");
+  stage.querySelector('[data-tab="changes"]').click();
+  assert.match(stage.querySelector(".ch-old").textContent, /Nothing changed here yet/);
   change([{ path: "src/file.js", rel: "file.js", project: "p", who: "Agent", mark: "edit" }]);
-  assert.equal(fold.getAttribute("aria-expanded"), "true");
+  assert.ok(stage.querySelector('.ch-old [data-change="file.js"]'));
 });
 
 test("waiting and done show the first five while active groups show all entries", async () => {
-  const { threadsHtml } = await import("../shell/panel/lists.js");
+  const { threadsHtml } = await import("../shell/panel/threads/lists.js");
   const { document } = await stageFixture();
   const host = document.createElement("div");
   for (const key of ["needs", "working", "waiting", "done"]) {
@@ -175,23 +184,24 @@ test("on Chats the panel lists your chats in place of Threads, with no Changes, 
   const chats = { is: (/** @type {string} */ v) => v === "chats" || v.startsWith("c:"), groups: () => [{ k: "recent", word: "Recent", rows }], note: () => "" };
   const { panel, stage, visit } = await stageFixture({ place: (v) => /^(?:ws$|chats$|[pc]:)/.test(v), threads: () => panelThreads("p:p"), chats });
   const query = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (stage.querySelector(selector));
-  const shown = () => Array.from(stage.querySelectorAll(".fr[data-fr]")).filter((frame) => !frame.hasAttribute("hidden")).map((frame) => frame.getAttribute("data-fr"));
+  const shown = () => Array.from(stage.querySelectorAll(".stg-tabs [data-tab]"), (button) => button.getAttribute("data-tab"));
+  const tools = () => Array.from(stage.querySelectorAll(".stg-menu [data-tool]"), (button) => button.getAttribute("data-tool"));
   visit("chats");
   panel.open();
-  assert.match(query("#fr-title-agents").textContent, /^Chats1$/);
-  assert.deepEqual(shown(), ["agents"]);
-  assert.equal(query("[data-tg-find]").title, "Filter chats (/)");
+  assert.equal(query('[data-tab="threads"]').textContent, "Chats");
+  assert.deepEqual(shown(), ["threads"]);
   assert.equal(query("[data-tg-q]").getAttribute("placeholder"), "Filter chats");
-  assert.equal(query("[data-open-files]").hidden, true);
-  assert.equal(query("[data-stg-shell]").hidden, true);
+  assert.equal(query("[data-stg-add]").hidden, true, "no tools on a chat: no Map, files or shell");
+  assert.deepEqual(tools(), []);
   assert.ok(query('.tg-box [data-go="c:one"] .agm'), "a chat's row carries its agent's mark");
   visit("p:p");
-  assert.match(query("#fr-title-agents").textContent, /^Threads4$/);
-  assert.deepEqual(shown(), ["agents", "changes", "map"]);
-  assert.equal(query("[data-open-files]").hidden, false);
+  assert.equal(query('[data-tab="threads"]').textContent, "Threads");
+  assert.deepEqual(shown(), ["threads", "changes"]);
+  assert.equal(query("[data-stg-add]").hidden, false);
+  assert.deepEqual(tools(), ["map", "shell"]);
   visit("c:one");
-  assert.match(query("#fr-title-agents").textContent, /^Chats1$/);
+  assert.equal(query('[data-tab="threads"]').textContent, "Chats");
   visit("ws");
-  assert.match(query("#fr-title-agents").textContent, /^Threads/, "the Workspace's panel lists threads, not your chats");
+  assert.equal(query('[data-tab="threads"]').textContent, "Threads", "the Workspace's panel lists threads, not your chats");
   assert.ok(!query('.tg-box [data-go="c:one"]'));
 });

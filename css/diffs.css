@@ -10,7 +10,6 @@
 .tb-cf .xd-n{margin-left:var(--s-1)}
 .tb-cf.is-on{background:color-mix(in srgb,var(--ink) 9%,var(--surface));border-color:var(--line-strong);color:var(--ink)}
 
-.stage .fr[data-fr="changes"] .fr-b{display:flex;flex-direction:column;overflow:hidden}
 .stage .cx-host{flex:1;min-height:0;display:flex;flex-direction:column}
 .stage .cx{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 /* The list scrolls in whole rows and keeps its foot outside the scroller. */
@@ -58,7 +57,6 @@
 .stage .cx-pill:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill))}
 @keyframes cx-pill{from{opacity:0;transform:translate(-50%,-4px)}}
 /* the frame's head: the total beside the count, and Follow */
-.stage [data-fr="changes"] .fr-n{display:inline-flex;align-items:baseline;gap:8px}
 .stage .xd-follow{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-1);min-width:var(--h-sm);height:var(--h-sm);padding:0 var(--s-1);border-radius:var(--r-pill);color:var(--ink-3);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .stage .xd-follow[hidden]{display:none}
 .stage .xd-follow:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}

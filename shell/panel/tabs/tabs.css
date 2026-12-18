@@ -1,0 +1,63 @@
+/* the tabs' bodies: one box each, stacked in one cell, only the one that shows in sight */
+.stg-views{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.stg-views>*{grid-area:1/1;min-width:0;min-height:0}
+.stg-views>[hidden]{display:none}
+.stg-v{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+  scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--scrollbar-track)}
+.stg-v:is([data-v="changes"],[data-v="map"]){overflow:hidden}
+.stg-v[data-v="changes"]{container-type:size}
+.stg-v>.ag-list:first-child{padding-top:var(--s-3)}
+
+/* a tab's control row: what it shows, then its one switch (Follow, Diagram | Graph, New) */
+.stg-ctl{flex:none;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--pe) var(--s-2)}
+.stg-ctl[hidden]{display:none}
+.stg-ctl-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--s-2);overflow:hidden;white-space:nowrap;
+  font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
+.stg-pill{flex:none;display:inline-flex;align-items:center;gap:var(--s-2);height:var(--h-ctl);padding:0 var(--s-3);border-radius:var(--r);
+  border:var(--hair) solid var(--line-soft);font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3);
+  transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
+.stg-pill svg{flex:none;width:var(--ic);height:var(--ic)}
+.stg-pill:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
+.stg-pill[aria-pressed="true"]{background:var(--panel-on);box-shadow:var(--panel-on-ring);border-color:var(--fill-clear);color:var(--ink)}
+.stg-seg{display:inline-flex;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-lg);background:var(--panel-hover)}
+.stg-sg{display:inline-flex;align-items:center;gap:var(--s-2);height:var(--h-sm);padding:0 var(--s-3);border-radius:var(--r);
+  font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3)}
+.stg-sg svg{display:none}
+.stg-sg:hover{color:var(--ink)}
+.stg-sg.is-on{background:var(--panel-on);box-shadow:var(--panel-on-ring);color:var(--ink)}
+
+/* Changes: Space's list and its diff, or today's list where Space has none */
+.stage .ch-old{flex:0 1 auto;min-height:0;margin-bottom:var(--s-2);overflow:auto;overscroll-behavior:contain;
+  scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--scrollbar-track)}
+.stage .ch-old .ch-list{padding-bottom:0}
+
+/* Map: one surface edge to edge under its switch */
+.stg-map{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.stg-map .map-host{flex:1}
+.stg-map :is(.mp-head,.dg-mode,.dg-sep){display:none}
+.stage .stg-map .dg{margin:0;border:0;border-radius:0;background-color:var(--panel-canvas);
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 5%,var(--fill-clear)) calc(var(--hair) * .75),
+    var(--fill-clear) var(--hair));
+  background-size:var(--s-6) var(--s-6);box-shadow:none}
+.stage .stg-map .dg:focus-visible{box-shadow:inset 0 0 0 var(--stroke-focus) var(--focus)}
+
+/* a list tab (Automations, Agents): its rows under the count */
+.stg-lt{flex:none}
+
+/* a one-line row (Artifacts): icon, name, and when on the right */
+.stage .stg-r{display:flex;align-items:center;gap:var(--s-3);width:100%;height:var(--h-ctl);padding:0 var(--s-2);border-radius:var(--r);
+  text-align:left;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2);
+  transition:background var(--d-hover) var(--ease)}
+.stage .stg-r:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
+.stage .stg-ri{flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic);color:var(--ink-3)}
+.stage .stg-ri svg{width:var(--ic);height:var(--ic)}
+.stage .stg-rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage .stg-rt{flex:none;font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);font-variant-numeric:tabular-nums;
+  color:var(--ink-4)}
+.stage .stg-r.is-gone .stg-rn{color:var(--ink-4)}
+.stage .stg-rows{gap:0}
+.stage .stg-rows .tg-more{padding-left:calc(var(--s-2) + var(--ic) + var(--s-3))}
+
+.stage :is(.stg-pill,.stg-sg,.stg-r):focus-visible{outline:var(--stroke-focus) solid var(--ring-in,var(--focus));
+  outline-offset:var(--offset-inside-focus-ring)}
+@media (prefers-reduced-motion:reduce){:is(.stg-pill,.stg-r){transition:none}}

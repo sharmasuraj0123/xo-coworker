@@ -46,6 +46,7 @@ export function createAutomationsFrame(deps) {
       host.addEventListener("click", onClick);
       const unwatch = deps.store.watch(() => deps.changed());
       return {
+        noun: "automation",
         /** @param {string} view */
         count(view) { deps.store.fresh(); return mine(view).length; },
         /** @param {string} view */

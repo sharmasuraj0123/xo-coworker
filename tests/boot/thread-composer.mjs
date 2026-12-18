@@ -58,7 +58,7 @@ await new Promise((resolve) => setTimeout(resolve, 0));
 await new Promise(setImmediate);
 flushFrames();
 assert.ok(catalogSignal && !catalogSignal.aborted, "opening the Claude thread warms its catalog without opening the picker");
-press("#stage [data-stg-sections]", 1, "touch");
+press("#stage [data-stg-back]", 1, "touch");
 press('#stage .ag-r[data-go="t:cmsg_catalog_next"]', 1, "touch");
 flushFrames();
 await new Promise((resolve) => setTimeout(resolve, 0));
@@ -194,7 +194,7 @@ for (const [detail, pointerType, expected, downType] of [
     assert.ok(document.activeElement !== reply, "a downward drag leaves the reply field");
     assert.equal(reply.value, "Kept while typing", "lowering the keyboard keeps the reply");
   }
-  press("#stage [data-stg-sections]", detail, pointerType);
+  press("#stage [data-stg-back]", detail, pointerType);
 }
 press(panelThread, 1, "touch");
 

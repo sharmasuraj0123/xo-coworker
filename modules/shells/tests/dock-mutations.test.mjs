@@ -67,12 +67,16 @@ async function mount(document, hold, target) {
 }
 
 const thread = { id: "thread", chatId: "room", project: "review", title: "Review" };
-const stageShell = "[data-stg-shell]";
+/** @param {Document} document */
+const openShell = (document) => press(document, '.stg-menu [data-tool="shell"]');
+/** @param {Document} document */
+const closeShell = (document) => press(document, '[data-tab-close="shell"]');
 const matchingTree = () => Response.json({ worktrees: [{ chat_id: thread.chatId, thread_ts: thread.id, path: terminal.path }] });
 
 async function mountStage(hold, target, view = "t:thread") {
   let panelShell;
   const { panel, document, window, visit } = await stageFixture({ shell: (...args) => panelShell(...args), place: () => true });
+  globalThis.cancelAnimationFrame ??= clearTimeout;
   document.body.insertAdjacentHTML("beforeend", dockMarkup);
   globalThis.MutationObserver = window.MutationObserver;
   const fx = await mount(document, hold, target);
@@ -103,10 +107,11 @@ await test("the dock retires a pending terminal open", async () => {
   assert.deepEqual(fx.notices, []);
 });
 
-await test("the panel retires a pending worktree lookup", async () => {
+await test("the panel retires a pending worktree lookup", async (context) => {
   const { fx, document, relocation } = await mountStage("GET", worktreeRoute);
-  press(document, stageShell);
-  assert.ok(fx.signal(), "the Panel Shell button starts the worktree lookup");
+  context.after(() => { relocation.dispose(); fx.dock.dispose(); });
+  openShell(document);
+  assert.ok(fx.signal(), "opening Shell from + starts the worktree lookup");
   fx.dock.dispose();
   const aborted = fx.signal()?.aborted;
   fx.response.resolve(matchingTree());
@@ -115,7 +120,6 @@ await test("the panel retires a pending worktree lookup", async () => {
   assert.equal(fx.seen.some(([method]) => method === "POST"), false, "a late worktree lookup cannot start a terminal POST");
   assert.equal(Boolean(fx.root.querySelector("[data-pane]")), false, "a late worktree lookup cannot attach an existing shell");
   assert.deepEqual(fx.notices, []);
-  relocation.dispose();
 });
 
 for (const [behavior, result] of [
@@ -124,13 +128,13 @@ for (const [behavior, result] of [
 ]) await test(`closing Stage Shells retires a lookup that would ${behavior}`, async (context) => {
   const { fx, panel, document, relocation } = await mountStage("GET", worktreeRoute);
   context.after(() => { relocation.dispose(); fx.dock.dispose(); });
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 1, "the first open reaches the real worktree transport");
   const first = fx.held[0];
-  press(document, stageShell);
+  closeShell(document);
   assert.equal(panel.isShell, false);
   assert.equal(first.signal.aborted, true, "leaving Stage cancels the held lookup while the dock stays live");
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 2, "reopening uses a fresh worktree transport");
   const fresh = fx.held[1];
   assert.equal(fresh.signal.aborted, false);
@@ -149,7 +153,7 @@ for (const [behavior, result] of [
 await test("replacing Stage retires its worktree lookup while the dock stays live", async (context) => {
   const { fx, panel, document, relocation } = await mountStage("GET", worktreeRoute);
   context.after(() => { relocation.dispose(); fx.dock.dispose(); });
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 1);
   assert.equal(panel.show("shell", "t:thread"), true);
   assert.equal(fx.held.length, 2, "showing a new Shell page starts its own lookup");
@@ -167,7 +171,7 @@ await test("replacing Stage retires its worktree lookup while the dock stays liv
 await test("disposing Stage retires its worktree lookup while the dock stays live", async (context) => {
   const { fx, document, relocation } = await mountStage("GET", worktreeRoute);
   context.after(() => { relocation.dispose(); fx.dock.dispose(); });
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 1);
   const [current] = fx.held;
   relocation.dispose();
@@ -182,12 +186,12 @@ await test("disposing Stage retires its worktree lookup while the dock stays liv
 await test("closing Stage Shells retires the UI result of an issued terminal POST", async (context) => {
   const { fx, panel, document, relocation } = await mountStage("POST", terminalRoute, "p:new");
   context.after(() => { relocation.dispose(); fx.dock.dispose(); });
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 1, "the first open issues a POST");
   const first = fx.held[0];
-  press(document, stageShell);
+  closeShell(document);
   assert.equal(first.signal.aborted, false, "a sent POST remains live server-side");
-  press(document, stageShell);
+  openShell(document);
   assert.equal(fx.held.length, 2, "closing a pending open frees the dock to open the new view");
   first.response.resolve(Response.json({ terminal: { ...terminal, id: "retired", project: "new" }, ...replies.ticket }));
   await flush();

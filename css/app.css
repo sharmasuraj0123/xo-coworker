@@ -49,7 +49,7 @@
 @import url("../modules/shells/dock-phone.css");
 @import url("../shell/gestures.css");
 @import url("../shell/gesture-phone.css");
-@import url("../shell/panel/sheet-grip.css");
+@import url("../shell/panel/layout/sheet-grip.css");
 @import url("../modules/shells/sheet-phone.css");
 @import url("../modules/since/layout.css");
 @import url("../modules/artifacts/cards.css");
@@ -59,7 +59,7 @@
 @import url("../modules/artifacts/card-hover.css");
 @import url("../modules/since/layout-phone.css");
 @import url("../modules/artifacts/cards-phone.css");
-@import url("../shell/panel/stage-width.css");
+@import url("../shell/panel/layout/width.css");
 @import url("../modules/map/diagram.css");
 @import url("../modules/map/graph.css");
 @import url("../modules/map/cursors.css");

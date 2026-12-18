@@ -249,9 +249,4 @@ div.au-problem{margin-top:var(--s-4)}
   .au-list.is-plain .au-tile{display:grid}
   .au-row .au-tile,.au-row .au-r{display:none}
 }
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]){border-top:1px solid var(--fill-2)}
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]) .fr-b{
-  max-height:calc(var(--au-rows,1) * (var(--h-row-act) + var(--s-1)) - var(--s-1));margin-bottom:var(--s-2)
-}
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]) .ag-list{padding-bottom:0}
 .au-view,.au-empty{animation:rise-in var(--d-in) var(--ease)}

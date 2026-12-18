@@ -239,7 +239,7 @@ export function createGhPage({ stage, api, view, projectOf, work = () => {}, ann
     },
   });
   stage.page("ghitem", {
-    over: true,
+    in: "github",
     title: (key) => `${key[0] === "p" ? "Pull request" : "Issue"} #${key.slice(1)}`,
     backTo: () => repoOf(project()) || "GitHub",
     mount: (host) => host.append(detail),
@@ -258,7 +258,7 @@ export function createGhPage({ stage, api, view, projectOf, work = () => {}, ann
     },
     leave,
     dispose() { leave(); items.clear(); scope.dispose(); },
-    /** The panel's GitHub button shows only on a project with a GitHub remote. @param {string} p */
+    /** The panel's GitHub tab is offered only on a project with a GitHub remote. @param {string} p */
     async has(p) { const d = await load(p); return !!d?.issues?.repo; },
     get isOpen() { const n = stage.pageShown?.name; return n === "github" || n === "ghitem"; },
   };

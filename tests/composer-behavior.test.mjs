@@ -234,7 +234,7 @@ const threadSay = element("#tsay");
 threadSay.placeholder = "";
 threadSay.dispatchEvent(new window.Event("input", { bubbles: true }));
 assert.equal(threadSay.placeholder, "Reply to the agent…");
-press("[data-stg-sections]");
+press("[data-stg-back]");
 phone = true;
 globalThis.innerWidth = 390;
 press("[data-stage-open]", "touch");

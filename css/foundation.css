@@ -1,5 +1,5 @@
-@import url("../shell/panel/frame-styles.css");
-@import url("../shell/panel/stage-resize.css");
+@import url("../shell/panel/layout/panel-frame.css");
+@import url("../shell/panel/layout/grip.css");
 
 :root[data-theme="light"] :is(.stage,.panel,.viewer){border-color:var(--edge-panel-flush);box-shadow:var(--shadow-stage,none)}
 .top-back,.tw-rt,.target,.attach{margin-left:0}

@@ -1,6 +1,6 @@
 import type { createFiles } from "./files.js";
 import type { createFileViewer } from "./viewer.js";
-import type { createStage } from "../../shell/panel/panel.js";
+import type { createStage } from "../../shell/panel/stage.js";
 
 export type Viewer = ReturnType<typeof createFileViewer>;
 export type FilesTree = ReturnType<typeof createFiles>;

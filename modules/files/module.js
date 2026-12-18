@@ -20,7 +20,7 @@ export const filesModule = {
     id: "xo.files", version: "1.0.0", kernel: "^1.1.0",
     needs: ["world", "currentView", "announce", "projectName", "changeData", "placeContext", "conversationSession", "stage",
       "navigation", "threadPresentation", "edgeCards", "fileSearch", "fileQuestions"], provides: ["files"],
-    contributes: ["workspace.paint:viewer", "workspace.paint:files", "panel.page:files",
+    contributes: ["workspace.paint:viewer", "workspace.paint:files", "panel.page:files", "panel.tab:files",
       "conversation.file-route:shared-file", "conversation.press:reference"],
   },
   activate(ctx) {
@@ -81,5 +81,6 @@ export const filesModule = {
       event.preventDefault(); routes.openLineRef(ref); return true;
     }));
     ctx.contribute("panel.page", { id: "files", ...filesPage.entry });
+    ctx.contribute("panel.tab", { id: "files", label: "Files", icon: "folder", order: 40, tool: true, page: "files" });
   },
 };

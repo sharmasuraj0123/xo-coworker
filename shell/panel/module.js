@@ -3,8 +3,8 @@ import { ownLayer } from "../layers.js";
 import { prepareStageNavigation } from "./navigation.js";
 import { PHONE } from "../../core/platform/viewport.js";
 import { panelPlace } from "../place-context.js";
-import { createPanelThreadOpener } from "./thread-navigation.js";
-import { createStage } from "./panel.js";
+import { createPanelThreadOpener } from "./threads/thread-navigation.js";
+import { createStage } from "./stage.js";
 import { bindPanelHeaderControls } from "./header-controls.js";
 import { wireHeaderActions } from "../header.js";
 
@@ -13,7 +13,8 @@ export const stageModule = {
   manifest: { id: "xo.stage", version: "1.0.0", kernel: "^1.1.0", core: true,
     needs: ["placeContext", "shape", "world", "currentView", "navigation", "mapAgents", "threadGroups",
       "shellDock", "announce", "conversationSession"],
-    optional: ["files", "shellPanel", "mapControls", "chats"], provides: ["stage"], contributes: ["panel.page", "workspace.paint:stage"] },
+    optional: ["files", "shellPanel", "mapControls", "chats"], provides: ["stage"],
+    contributes: ["panel.page", "panel.tab:threads", "panel.tab:shell", "workspace.paint:stage"] },
   activate(ctx) {
     const place = ctx.use("placeContext"), shape = ctx.use("shape"), view = ctx.use("currentView");
     const session = ctx.use("conversationSession"), files = () => ctx.optional("files"), CH = () => ctx.optional("chats");
@@ -23,7 +24,7 @@ export const stageModule = {
     const stage = createStage({
       at, view, go, place: panelPlace, frames: () => shape.list("panel").map((frame) => frame.id.slice("xo:panel/".length)),
       mapControls: () => ctx.optional("mapControls"),
-      files: { changes: (where) => files()?.tree.changes(where) ?? [] }, openFiles: () => files()?.page.show({ focus: true }),
+      files: { changes: (where) => files()?.tree.changes(where) ?? [] },
       viewer: { open: (file, from) => files()?.viewer.open(file, from) }, announce: ctx.use("announce"),
       agents: ctx.use("mapAgents").agents, threads: ctx.use("threadGroups").panelThreads, owns: ctx.use("shellDock").owns,
       chats: { is: (v) => !!CH()?.isChats(v), groups: (v, q) => CH()?.groups(v, q) ?? null, note: () => CH()?.listNote() ?? "" },

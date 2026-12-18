@@ -1,19 +1,18 @@
 // @ts-check
 
-import { PHONE } from "../../core/platform/viewport.js";
-import { erase, read, write } from "../../core/platform/storage.js";
-import { createScope } from "../../core/kernel/scope.js";
+// The panel's width: its share of the window, the grip that drags it, and when it lays over the conversation.
 
-/** @typedef {ReturnType<typeof createScope>} Scope */
-/** @typedef {{full: boolean, open: boolean}} LayoutState */
-/** @typedef {{el: HTMLElement, S: LayoutState, coverSync: () => void, capAgents: () => void, scope: Scope}} WidthOptions */
+import { PHONE } from "../../../core/platform/viewport.js";
+import { erase, read, write } from "../../../core/platform/storage.js";
+import { createScope } from "../../../core/kernel/scope.js";
 
-/** @param {WidthOptions} deps */
-export function createWidth({ el, S, coverSync, capAgents, scope }) {
+/** @import { WidthOptions } from "./types.d.ts" */
+
+/** @param {WidthOptions} deps @param {ReturnType<typeof import("../../../core/kernel/scope.js").createScope>} scope */
+export function createWidth({ el, S, coverSync }, scope) {
   const W_KEY = "xo-stage-w2", W_SHARE = 0.4, W_MIN = 320, CHAT_MIN = 480;
   const READ = 560;
-  // Read the sidebar width on resize to avoid forcing layout during panel updates.
-  let sideWv = /** @type {number | null} */ (null);
+  let sideWv = /** @type {number | null} */ (null); // the sidebar's width, read again on its resize: no layout forced mid-update
   const sideW = () => {
     if (sideWv != null) return sideWv;
     const side = document.querySelector(".side");
@@ -23,8 +22,8 @@ export function createWidth({ el, S, coverSync, capAgents, scope }) {
   const side = document.querySelector(".side");
   if (typeof ResizeObserver === "function" && side) {
     const observer = new ResizeObserver(() => { sideWv = null; apply(); });
-    observer.observe(side);
     scope.observe(observer);
+    observer.observe(side);
   }
   /** @param {number} w */
   const clampW = (w) => Math.round(Math.max(W_MIN, Math.min(innerWidth - sideW() - CHAT_MIN, w)));
@@ -48,7 +47,6 @@ export function createWidth({ el, S, coverSync, capAgents, scope }) {
     sideWv = null;
     apply();
     coverSync();
-    if (S.open) capAgents();
   };
   scope.listen(window, "resize", resize);
   if (PHONE) scope.listen(PHONE, "change", resize);
@@ -91,50 +89,4 @@ export function createWidth({ el, S, coverSync, capAgents, scope }) {
     setW((wSaved || clampW(wDef())) + (e.key === "ArrowLeft" ? 16 : -16), true);
   });
   return { apply };
-}
-
-/** @param {HTMLElement} panel @param {LayoutState} state @param {Scope} scope */
-export function createCover(panel, state, scope) {
-  /** @type {Set<HTMLElement>} */
-  const marked = new Set();
-  /** @param {HTMLElement} node */
-  function release(node) {
-    node.inert = false;
-    delete node.dataset.stageInert;
-    marked.delete(node);
-  }
-  scope.effect(() => () => {
-    for (const node of marked) release(node);
-    document.body.classList.remove("stage-covers");
-  });
-
-  return function syncCover() {
-    if (scope.signal.aborted) return;
-    const covers = state.open && !panel.hidden && (state.full || PHONE?.matches === true);
-    const herald = document.getElementById("herald");
-    /** @type {Set<HTMLElement>} */
-    const wanted = new Set();
-    /** @param {Element} root */
-    function walk(root) {
-      for (const child of root.children) {
-        if (child === panel || child === herald || child.classList.contains("toast-wrap")) continue;
-        if (herald && child.contains(herald)) walk(child);
-        else if (child instanceof HTMLElement) wanted.add(child);
-      }
-    }
-    if (covers && panel.parentElement) walk(panel.parentElement);
-    for (const node of marked) if (!wanted.has(node)) release(node);
-    for (const node of wanted) {
-      if (node.inert) continue;
-      node.inert = true;
-      node.dataset.stageInert = "";
-      marked.add(node);
-    }
-    document.body.classList.toggle("stage-covers", covers);
-    const active = document.activeElement;
-    const outside = active && !panel.contains(active) && !herald?.contains(active) && !active.closest(".toast-wrap");
-    if (covers && (active === document.body || (outside && (active.closest("[inert]") || !active.isConnected)))) {
-      panel.focus({ preventScroll: true });
-    }
-  };
 }

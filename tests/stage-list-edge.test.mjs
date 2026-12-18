@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { declarationsFor, publishedRules, resolveValue, tokenValuesFor } from "./lib/css-snapshot.mjs";
 
 const rules = publishedRules();
-const stageList = (selector) => /^\.stage\b/.test(selector) && /\.(?:fr-b|ch-old|ag-list|ch-list)\b/.test(selector);
+const stageList = (selector) => /^\.stg-v\b/.test(selector)
+  || /^\.stage\b/.test(selector) && /\.(?:fr-b|ch-old|ag-list|ch-list)\b/.test(selector);
 
 test("stage lists size their scroll area without quantizing it to a row grid", () => {
   for (const { sel, declarations } of rules) {
@@ -15,8 +16,8 @@ test("stage lists size their scroll area without quantizing it to a row grid", (
       assert.doesNotMatch(v, /round\(\s*down\s*,\s*100cqh\s+-\s+44px\s*,\s*48px\s*\)/, sel);
     }
   }
-  const maxHeights = declarationsFor('.stage .fr.is-grow[data-fr="agents"] .fr-b', "max-height");
-  assert.deepEqual(maxHeights.map(({ value }) => value), ["none"]);
+  assert.deepEqual(declarationsFor(".stg-v", "max-height"), [], "a tab's body takes the panel's whole height");
+  assert.ok(declarationsFor(".stg-v", "overflow").some(({ value }) => value === "auto"), "a tab's body scrolls its list");
   for (const [property, expected] of [["flex", "0 1 auto"], ["min-height", "0"], ["margin-bottom", "8px"], ["overflow", "auto"]]) {
     assert.ok(declarationsFor(".stage .ch-old", property).some(({ value }) => resolveValue(value) === expected), property);
   }

@@ -1,4 +1,4 @@
-// The panel takes its frames' parts from the panel.frame place: each entry's mount gets its frame's body, and Changes' counts and theme are its entry's.
+// The panel takes its tabs' parts from the panel.frame place: each entry's mount gets its tab's body, and Changes' counts and theme are its entry's.
 import assert from "node:assert/strict";
 import { dom } from "../../tests/lib/dom.mjs";
 
@@ -40,7 +40,7 @@ globalThis.ResizeObserver = class {
 };
 const { createKernel } = await import("../../core/kernel/index.js");
 const { definePlaces } = await import("../places.js");
-const { createStage } = await import("../panel/panel.js");
+const { createStage } = await import("../panel/stage.js");
 
 const K = createKernel({ warn: () => {}, log: () => {} });
 definePlaces(K);
@@ -50,7 +50,7 @@ K.places.contribute("panel.frame", { id: "map", title: "Map", mount: (host) => {
 K.places.contribute("panel.frame", { id: "changes", title: "Changes", mount: (host, o) => { mounted.changes = [host.className, typeof o.openFile, typeof o.view]; return { paint: () => false, head: () => null, wide: false }; }, counts: () => "", theme: (t) => themes.push(t) }, "t");
 let view = "home";
 const S = createStage({ files: { changes: () => [] }, viewer: {}, view: () => view, go() {}, announce() {}, at: () => ({}), places: K.places });
-assert.equal(mounted.map, "fr-body-map", "the Map's entry mounts into the Map frame's body");
+assert.equal(mounted.map, "stage-map", "the Map's entry mounts into the Map tab's body");
 assert.deepEqual(mounted.changes, ["cx-host", "function", "function"], "Changes' entry mounts into its host, with the panel's openFile and view");
 S.theme("light");
 assert.deepEqual(themes, ["light"], "the theme goes to the Changes entry");

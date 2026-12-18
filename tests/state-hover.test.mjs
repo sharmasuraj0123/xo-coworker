@@ -80,7 +80,7 @@ test("the shared wash recognizes every styled selected state", () => {
       const own = parts.filter((part) => !chosen(part)).map(className).filter(Boolean);
       if (own.length && !own.some((name) => drawnClasses.has(name))) continue;
       if (/^(button|a|summary)\b|\[role=/.test(stringify([parts])) || own.some((name) => controlClasses.has(name))) continue;
-      if (/\.(?:prow|nrow|dd-row|shd-tabw|shd-tab)\b|\.at-list li|\.jump-list li/.test(rule.sel)) continue;
+      if (/\.(?:prow|nrow|dd-row|shd-tabw|shd-tab|stg-tw)\b|\.at-list li|\.jump-list li/.test(rule.sel)) continue;
       if (rule.sel === ".vw-tab.is-on") continue;
       if (own.some((name) => hovered.has(name))) silent.add(rule.sel);
     }

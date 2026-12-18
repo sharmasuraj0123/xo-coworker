@@ -6,26 +6,30 @@ import { bootPage } from "./lib/page.mjs";
 import { stageFixture } from "./lib/stage-fixture.mjs";
 import { SHELL_DOCK } from "../shell/overlays.js";
 import terminalReplies from "../core/platform/tests/fixtures/terminal-responses.json" with { type: "json" };
-const { stage: withoutShells } = await stageFixture({ reduced: false, shell: null });
+const { stage: withoutShells, panel: withoutShellsPanel } = await stageFixture({ reduced: false, shell: null });
+withoutShellsPanel.open();
+assert.ok(withoutShells.querySelector('.stg-menu [data-tool="map"]'), "+ lists this place's tools");
+assert.equal(Boolean(withoutShells.querySelector('[data-tool="shell"], [data-tab="shell"]')), false, "no Shell where shells are off");
 const { createShellPanel } = await import("../modules/shells/panel.js");
 const { publishedRules } = await import("./lib/css-snapshot.mjs");
-const { mediaHolds } = await import("./lib/cascade.mjs");
-assert.equal(Boolean(withoutShells.querySelector("[data-stg-shell]")), false);
 const mounts = [];
 const { stage, panel, window: panelWindow } = await stageFixture({ shell: (...args) => mounts.push(args) });
-const shellButton = stage.querySelector("[data-stg-shell]");
-assert.equal(shellButton.getAttribute("aria-pressed"), "false");
-shellButton.dispatchEvent(new panelWindow.Event("click", { bubbles: true }));
+const click = (selector) => stage.querySelector(selector).dispatchEvent(new panelWindow.Event("click", { bubbles: true }));
+panel.open();
+assert.equal(Boolean(stage.querySelector('[data-tab="shell"]')), false, "Shell waits under + until it is opened");
+click('.stg-menu [data-tool="shell"]');
 assert.equal(panel.isShell, true);
-assert.equal(shellButton.getAttribute("aria-pressed"), "true");
+assert.equal(stage.querySelector('[data-tab="shell"]').getAttribute("aria-selected"), "true", "Shell opens as a tab and shows");
+assert.ok(stage.querySelector('.stg-menu [data-tool="shell"] .stg-mk'), "+ checks Shell while its tab is open");
 assert.equal(mounts[0][0], true);
 assert.equal(mounts[0][2], "p:one");
-const body = stage.querySelector(".stg-body");
-assert.deepEqual([...body.children].map((el) => el.className), ["stg-frames", "stg-page"]);
-same(mounts[0][1].closest(".stg-page"), body.lastElementChild);
-shellButton.dispatchEvent(new panelWindow.Event("click", { bubbles: true }));
+const views = stage.querySelector(".stg-views");
+const box = mounts[0][1].closest(".stg-pg");
+same(box.parentNode, views);
+assert.deepEqual([...views.children].filter((el) => !el.hidden), [box], "the Shell page is the one view that shows");
+click('[data-tab-close="shell"]');
 assert.equal(panel.isShell, false);
-assert.equal(shellButton.getAttribute("aria-pressed"), "false");
+assert.equal(Boolean(stage.querySelector('[data-tab="shell"]')), false, "closing Shell's tab closes its page");
 assert.deepEqual(mounts.at(-1), [false]);
 
 const { document: entry } = await bootPage();
@@ -141,13 +145,7 @@ assert.deepEqual(calls, beforeDispose, "a retained dock and pending open cannot 
 const rules = publishedRules();
 const propertiesFor = (selector) => Object.fromEntries(rules.filter(({ sel }) => sel === selector)
   .flatMap(({ declarations }) => declarations.map(({ p, v }) => [p, v])));
-assert.deepEqual(propertiesFor(".stg-body>*"), { "grid-area": "1/1", "min-width": "0", "min-height": "0" });
-assert.deepEqual(propertiesFor(".stage.is-covered .stg-frames"), { visibility: "hidden", "content-visibility": "hidden" });
-const hidesShellButton = (width) => rules.some(({ sel, at, declarations }) => sel === ".stg-shell-b"
-  && at.every((context) => mediaHolds(context, width) !== false)
-  && declarations.some(({ p, v }) => p === "display" && v === "none"));
-assert.equal(hidesShellButton(760), true);
-assert.equal(hidesShellButton(761), false);
+assert.deepEqual(propertiesFor(".stg-views>*"), { "grid-area": "1/1", "min-width": "0", "min-height": "0" });
 const foreignInPanel = rules.filter(({ sel }) => /\.in-panel(?![\w-])/.test(sel) && !sel.includes(".shd")).map(({ f, sel }) => `${f} ${sel}`);
 assert.deepEqual(foreignInPanel, [], "only the shell dock styles its in-panel state");
 
@@ -205,17 +203,17 @@ async function checkAppShellDock() {
   press('#msgs .chl-row[data-go="ws"]');
   await new Promise(setImmediate);
   press("[data-stage-toggle]");
-  press("[data-stg-shell]");
-  assert.ok(appDock.closest("#stage .stg-page"), "the app moves its existing Shells dock into the Stage page");
+  press('#stage .stg-menu [data-tool="shell"]');
+  assert.ok(appDock.closest("#stage .stg-pg"), "the app moves its existing Shells dock into the Stage page");
   assert.equal(appDock.hidden, false);
   assert.equal(app.querySelectorAll("#shd").length, 1);
-  press("[data-stg-shell]");
+  press('#stage [data-tab-close="shell"]');
   same(appDock.parentNode, parent, "closing the Stage Shells page restores the dock's parent");
   same(appDock.nextSibling, next, "closing the Stage Shells page restores the dock's position");
   assert.equal(appDock.hidden, true);
 
-  press('[data-fr-fold="map"]');
-  const map = app.getElementById("fr-body-map");
+  press('#stage .stg-menu [data-tool="map"]');
+  const map = app.getElementById("stage-map");
   for (const deadline = performance.now() + 1000; !map.querySelector(".dg-edges") && performance.now() < deadline;) {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }

@@ -8,7 +8,7 @@ import { ICON } from "../../core/ui/icons/names.js";
 import { createTreeWidth } from "./tree-width.js";
 
 /** @import { FilesPageDeps } from "./module-types.d.ts" */
-/** @import { PageSpec } from "../../shell/panel/pages.js" */
+/** @import { PageSpec } from "../../shell/panel/types.d.ts" */
 
 const FOLD_KEY = "xo-files-folds"; // {tree: "open" | "folded"}: what you chose, per browser
 

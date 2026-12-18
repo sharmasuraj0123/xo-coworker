@@ -1,7 +1,7 @@
 // @ts-check
 
 /** @import { PanelThreadDeps, PanelThreadPress } from "./thread-navigation-types.d.ts" */
-import { entryInput } from "../../core/ui/a11y/focus.js";
+import { entryInput } from "../../../core/ui/a11y/focus.js";
 
 /** @template C @param {PanelThreadDeps<C>} options */
 export function createPanelThreadOpener({ view, world, panelConversation, go, showMsg }) {
