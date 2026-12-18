@@ -1,5 +1,5 @@
-/* the tabs' bodies: one box each, stacked in one cell, only the one that shows in sight */
-.stg-views{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* the tabs' bodies: one box each, stacked in one cell, only the one that shows in sight; sealed, under the bar's + menu */
+.stg-views{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);isolation:isolate}
 .stg-views>*{grid-area:1/1;min-width:0;min-height:0}
 .stg-views>[hidden]{display:none}
 .stg-v{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
