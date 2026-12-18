@@ -23,6 +23,7 @@ export const artifactsModule = {
     const place = ctx.use("placeContext");
     ctx.contribute("panel.frame", createArtifactsTab({
       madeOf: made.madeOf, projectOf: place.convProject, threadOf: (v) => place.convThread(v)?.id ?? null,
+      previews: made.previews, announce: ctx.use("announce"),
     }));
     ctx.contribute("panel.tab", { id: "artifacts", label: "Artifacts", icon: "artifacts", order: 30 });
     ctx.contribute("search.provider", {

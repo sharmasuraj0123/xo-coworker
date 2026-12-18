@@ -44,20 +44,6 @@
 /* a list tab (Automations, Agents): its rows under the count */
 .stg-lt{flex:none}
 
-/* a one-line row (Artifacts): icon, name, and when on the right */
-.stage .stg-r{display:flex;align-items:center;gap:var(--s-3);width:100%;height:var(--h-ctl);padding:0 var(--s-2);border-radius:var(--r);
-  text-align:left;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2);
-  transition:background var(--d-hover) var(--ease)}
-.stage .stg-r:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
-.stage .stg-ri{flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic);color:var(--ink-3)}
-.stage .stg-ri svg{width:var(--ic);height:var(--ic)}
-.stage .stg-rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage .stg-rt{flex:none;font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);font-variant-numeric:tabular-nums;
-  color:var(--ink-4)}
-.stage .stg-r.is-gone .stg-rn{color:var(--ink-4)}
-.stage .stg-rows{gap:0}
-.stage .stg-rows .tg-more{padding-left:calc(var(--s-2) + var(--ic) + var(--s-3))}
-
-.stage :is(.stg-pill,.stg-sg,.stg-r):focus-visible{outline:var(--stroke-focus) solid var(--ring-in,var(--focus));
+.stage :is(.stg-pill,.stg-sg):focus-visible{outline:var(--stroke-focus) solid var(--ring-in,var(--focus));
   outline-offset:var(--offset-inside-focus-ring)}
-@media (prefers-reduced-motion:reduce){:is(.stg-pill,.stg-r){transition:none}}
+@media (prefers-reduced-motion:reduce){.stg-pill{transition:none}}
