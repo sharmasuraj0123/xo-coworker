@@ -6,17 +6,19 @@ import { createNoticeLine } from "../notice-line.js";
 import { createConversationStops } from "../stops.js";
 import { createPendingRunStops } from "../../../core/services/run-stops.js";
 
-test("Stopping shows its Undo with a ring that empties at the stop's own deadline", () => {
+test("a run's Stop shows its Undo with a ring that empties at the stop's own deadline", () => {
   mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1000 });
   const notices = [];
+  const pendingStops = createPendingRunStops();
   const stop = createConversationStops({
     world: { act: { turnOf: () => "turn", stop: async () => ({ stopped: true }) } },
     Kit: { COMMIT_MS: 3000 }, PROJ: () => "Project", announce() {}, schedule() {}, chatOf: () => null,
-    pendingStops: createPendingRunStops(), heraldShow: (notice) => notices.push(notice), dismissStops() {}, inUse: () => () => null,
+    pendingStops, heraldShow: (notice) => notices.push(notice), dismissStops() {}, inUse: () => () => null,
     running: () => ({ kind: "chat", session: "s1" }), workingRuns: () => 0,
   });
   try {
-    stop.stopRun("c:s1");
+    pendingStops.add({ key: "run:r1", what: "a run", session: "s1", until: 4000, ms: 3000 });
+    stop.stopsHerald();
     assert.equal(notices[0].text, "Stopping");
     assert.equal(notices[0].undoUntil, 4000);
     assert.equal(notices[0].undoMs, 3000);
