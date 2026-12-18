@@ -80,7 +80,7 @@ export function createMade({ world, go, VW, PROJ, schedule, announce, skTile, sk
     if (g) { go((/** @type {string} */ ((/** @type {HTMLElement} */ (g)).dataset.madeGo))); return; }
   });
   return {
-    homeMade, jumpItems, madeOf,
+    homeMade, jumpItems, madeOf, previews: PV,
     /** @param {string} tid @param {string | null} project */
     latestOf: (tid, project) => madeOf(project || null).find((x) => x.tid === tid && x.kind !== "branch" && x.kind !== "link" && x.exists !== false) || null,
     artifacts: { mount: AP.mount, render: AP.render },

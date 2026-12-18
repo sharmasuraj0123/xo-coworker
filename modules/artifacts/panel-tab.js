@@ -1,105 +1,141 @@
 // @ts-check
 
-// The panel's Artifacts tab: what this thread made, then what its project made before, with a filter over both.
+// The panel's Artifacts tab: this thread's things as cards, the rest by thread, kind chips over both, one open in the panel.
 
-import { esc, since } from "../../core/platform/index.js";
+import { esc } from "../../core/platform/index.js";
+import { COPY_REFUSED, copyText } from "../../core/platform/clipboard.js";
 import { ICON } from "../../core/ui/icons/names.js";
-import { fileIcon } from "../../core/ui/icons/fileicons.js";
 import { redraw } from "../../core/ui/redraw.js";
-import { KIND_IC } from "./cards.js";
-import { madeNaming } from "./made.js";
+import { chipsHtml, groupHtml, openHtml } from "./panel-html.js";
+import { CHIPS, tabGroups, whereOf } from "./panel-view.js";
 
 /** @import { ArtifactsTabDeps, Made } from "./types.d.ts" */
 
-/** Earlier shows its latest few, then "Show N more". */
-const EARLIER = 10;
-
-/** @param {Made} m */
-const iconOf = (m) => m.kind === "link" || m.kind === "branch" ? KIND_IC[m.kind] : fileIcon(m.name || m.path);
-
-/** @param {Made} m */
-function rowHtml(m) {
-  const n = madeNaming(m, 40), gone = m.exists === false;
-  return `<li><button type="button" class="stg-r${gone ? " is-gone" : ""}" data-made-file="${esc(m.key)}" title="${esc(n.tip)}">` +
-    `<span class="stg-ri" aria-hidden="true">${iconOf(m)}</span><span class="stg-rn">${n.html}</span>` +
-    `<span class="stg-rt">${esc(since(m.at))}</span></button></li>`;
-}
-
-/** A group's head folds it; "Show N more" under Earlier's first few. @param {string} attr @param {string} words */
-const headHtml = (attr, words, more = false) => `<li class="tg-h"><button type="button" class="tg-b${more ? " tg-more" : ""}" ` +
-  `${attr}>${words}<span class="tg-ch" aria-hidden="true">${ICON.chevron}</span></button></li>`;
-
-/** @param {Made} m @param {string[]} words */
-const matches = (m, words) => {
-  const text = `${m.title || ""} ${m.name} ${m.path}`.toLowerCase();
-  return words.every((word) => text.includes(word));
-};
+/** A group's "Show N more" and a set's "+N", kept open until the view or the chip changes. @returns {Set<string>} */
+const keySet = () => new Set();
 
 /** @param {ArtifactsTabDeps} deps */
-export function createArtifactsTab({ madeOf, projectOf, threadOf }) {
+export function createArtifactsTab({ madeOf, projectOf, threadOf, previews: PV, announce }) {
   return {
     id: "artifacts", title: "Artifacts",
     /** @param {HTMLElement} host */
     mount(host) {
-      host.innerHTML = `<div class="tg-q"><label class="tg-qf">${ICON.search}<input type="search" data-art-q ` +
-        `placeholder="Search artifacts" aria-label="Search artifacts by name or path" autocomplete="off" spellcheck="false">` +
-        `</label></div>`;
-      const field = /** @type {HTMLInputElement} */ (host.querySelector("[data-art-q]"));
-      const box = host.appendChild(document.createElement("div"));
-      box.className = "tg-box";
-      let view = "", more = false;
+      host.innerHTML = `<div class="tg-q pa-q"><label class="tg-qf">${ICON.search}<input type="search" data-art-q ` +
+        `placeholder="Search artifacts" aria-label="Search artifacts by name, path or thread" autocomplete="off" spellcheck="false">` +
+        `</label><div class="pa-chips" role="radiogroup" aria-label="Kind"></div></div><div class="tg-box"></div>`;
+      const part = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (host.querySelector(sel));
+      const bar = part(".pa-q"), chips = part(".pa-chips"), box = part(".tg-box");
+      const field = /** @type {HTMLInputElement} */ (part("[data-art-q]"));
+      let view = "", chip = "all";
+      let openKey = /** @type {string | null} */ (null);
+      const more = keySet(), sets = keySet();
       const folds = /** @type {Record<string, boolean>} */ ({});
 
       /** @param {string} v */
-      function groups(v) {
-        const tid = threadOf(v), q = field.value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
-        const all = madeOf(projectOf(v)).filter((m) => !words.length || matches(m, words));
-        if (!tid) return { q, list: [{ k: "all", word: "Recent", rows: all }] };
-        return { q, list: [
-          { k: "here", word: "This thread", rows: all.filter((m) => m.tid === tid) },
-          { k: "earlier", word: "Earlier", rows: all.filter((m) => m.tid !== tid) },
-        ] };
+      const all = (v) => madeOf(projectOf(v));
+      /** @param {string} v @param {Made} m */
+      const siblingsOf = (v, m) => all(v).filter((x) => x.tid === m.tid);
+
+      /** Read the previews of what's drawn, no more: a project can hold hundreds of pictures. @param {Made[]} items */
+      function load(items) {
+        const byKey = new Map(items.map((m) => [m.key, m]));
+        /** @param {string} sel */
+        const drawn = (sel) => [...box.querySelectorAll(sel)].map((el) => byKey.get(el.getAttribute("data-art-open") || ""))
+          .filter((m) => !!m);
+        PV.loadThumbs(drawn("[data-art-open]").filter((m) => m.kind === "image"));
+        PV.loadTexts(drawn(".pa-cb[data-art-open]"));
       }
 
       /** @param {string} v */
       function paint(v) {
-        view = v;
-        const { q, list } = groups(v), shown = list.filter((group) => group.rows.length);
-        if (!shown.length) {
-          redraw(box, q ? `<p class="fr-none">No artifact matches “${esc(q)}”.</p>`
-            : `<p class="fr-none">Nothing made here yet. The files, pages and links a thread makes show here.</p>`);
+        if (v !== view) { view = v; openKey = null; more.clear(); sets.clear(); }
+        const items = all(v), now = Date.now();
+        const m = openKey ? items.find((x) => x.key === openKey) : null;
+        if (!m) openKey = null;
+        bar.hidden = !!m;
+        if (m) {
+          const siblings = siblingsOf(v, m);
+          redraw(box, openHtml(PV, m, siblings, { moreOpen: !folds["open-more"], all: more.has("open-more"), now }));
+          PV.loadThumbs(siblings.filter((x) => x.kind === "image"));
+          PV.loadTexts([m]);
           return;
         }
-        redraw(box, `<ul class="ag-list tg-list stg-rows">${shown.map((group) => {
-          const folded = !q && !!folds[group.k], n = group.rows.length;
-          const head = headHtml(`data-art-fold="${group.k}" aria-expanded="${!folded}"`,
-            `<span class="tg-w">${esc(group.word)}</span><span class="fr-n">${n}</span>`);
-          if (folded) return head;
-          const cap = q || more || group.k === "here" ? n : EARLIER, rows = group.rows.slice(0, cap);
-          const rest = n > rows.length ? headHtml(`data-art-more aria-expanded="false"`,
-            `<span class="tg-w">Show ${n - rows.length} more</span>`, true) : "";
-          return head + rows.map(rowHtml).join("") + rest;
-        }).join("")}</ul>`);
+        redraw(chips, chipsHtml(chip));
+        const q = field.value.trim(), groups = tabGroups(items, { tid: threadOf(v), chip, q, now });
+        if (!groups.length) {
+          const kind = CHIPS.find(([k]) => k === chip)?.[1].toLowerCase() || "artifacts";
+          redraw(box, q ? `<p class="fr-none">No artifact matches “${esc(q)}”.</p>`
+            : chip !== "all" ? `<p class="fr-none">No ${esc(kind)} made here yet.</p>`
+              : `<p class="fr-none">Nothing made here yet. The files, pages and links a thread makes show here.</p>`);
+          return;
+        }
+        redraw(box, `<div class="pa-list">${groups.map((group) => groupHtml(PV, group,
+          { folded: !q && !!folds[group.k], all: !!q || more.has(group.k), open: sets, now })).join("")}</div>`);
+        load(items);
+      }
+
+      /** @param {string} sel */
+      const focus = (sel) => {
+        const el = /** @type {HTMLElement | null} */ (host.querySelector(sel));
+        el?.focus({ preventScroll: true });
+        return !!el;
+      };
+      /** @param {string | null} key */
+      function open(key) {
+        const back = openKey;
+        openKey = key;
+        more.delete("open-more");
+        paint(view);
+        if (key) {
+          const scroller = host.closest(".stg-v");
+          if (scroller) scroller.scrollTop = 0;
+          focus("[data-art-back]");
+        }
+        else if (back) focus(`[data-art-open="${CSS.escape(back)}"]`);
       }
 
       /** @param {Event} event */
       const onClick = (event) => {
         const target = event.target instanceof Element ? event.target : null;
-        const group = target?.closest("[data-art-fold]")?.getAttribute("data-art-fold");
-        if (group) {
-          folds[group] = !folds[group];
-          paint(view);
-          /** @type {HTMLElement | null} */ (box.querySelector(`[data-art-fold="${group}"]`))?.focus({ preventScroll: true });
-        } else if (target?.closest("[data-art-more]")) { more = true; paint(view); }
+        /** @param {string} attr */
+        const hit = (attr) => target?.closest(`[${attr}]`)?.getAttribute(attr) ?? null;
+        const opened = hit("data-art-open"), fold = hit("data-art-fold"), step = hit("data-art-step");
+        const kind = hit("data-art-chip"), grown = hit("data-art-more"), set = hit("data-art-set"), copy = hit("data-art-copy");
+        if (opened) open(opened);
+        else if (target?.closest("[data-art-back]")) open(null);
+        else if (step && openKey) {
+          const m = all(view).find((x) => x.key === openKey), list = m ? siblingsOf(view, m) : [];
+          const to = list[list.findIndex((x) => x.key === openKey) + Number(step)];
+          if (to) { openKey = to.key; paint(view); if (!focus(`[data-art-step="${step}"]:not([disabled])`)) focus("[data-art-back]"); }
+        } else if (kind) {
+          chip = kind; more.clear(); sets.clear(); paint(view); focus(`[data-art-chip="${kind}"]`);
+        } else if (fold) {
+          folds[fold] = !folds[fold]; paint(view); focus(`[data-art-fold="${fold}"]`);
+        } else if (grown) { more.add(grown); paint(view); }
+        else if (set) { sets.add(set); paint(view); }
+        else if (copy) {
+          const m = all(view).find((x) => x.key === copy);
+          if (m) void copyText(whereOf(m)).then((ok) => announce(ok ? "Copied" : COPY_REFUSED));
+        }
+      };
+      /** @param {KeyboardEvent} event */
+      const onKey = (event) => {
+        if (event.key !== "Escape" || !openKey) return;
+        event.preventDefault(); event.stopPropagation();
+        open(null);
       };
       const onInput = () => paint(view);
       host.addEventListener("click", onClick);
+      host.addEventListener("keydown", onKey);
       field.addEventListener("input", onInput);
       return {
         /** @param {string} v */
-        count: (v) => madeOf(projectOf(v)).length,
+        count: (v) => all(v).length,
         paint,
-        dispose() { host.removeEventListener("click", onClick); field.removeEventListener("input", onInput); },
+        dispose() {
+          host.removeEventListener("click", onClick); host.removeEventListener("keydown", onKey);
+          field.removeEventListener("input", onInput);
+        },
       };
     },
   };

@@ -12,6 +12,15 @@ export interface ArtifactsTabDeps {
   madeOf(project: string | null): Made[];
   projectOf(view: string): string | null;
   threadOf(view: string): string | null;
+  previews: TabPreviews;
+  announce(message: string): void;
+}
+/** The previews the tab draws: read once, kept by key, the tab repainted as each lands. */
+export interface TabPreviews {
+  thumbs: Map<string, string>;
+  texts: Map<string, Preview | null>;
+  loadThumbs(items: Made[]): unknown;
+  loadTexts(items: Made[]): void;
 }
 export interface Group { id: string; label: string; items: Made[] }
 export type Preview = { kind: "doc"; title: string | null; text: string } | { kind: "lines"; lines: string[] };
