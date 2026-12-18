@@ -1,14 +1,15 @@
 // @ts-check
 import { createMade } from "./made.js";
 import { madeSection } from "./section.js";
+import { createArtifactsTab } from "./panel-tab.js";
 
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const artifactsModule = {
   manifest: {
     id: "xo.artifacts", version: "1.0.0", kernel: "^1.1.0",
-    needs: ["world", "announce", "projectName", "navigation", "homeSkeleton"],
+    needs: ["world", "announce", "projectName", "navigation", "homeSkeleton", "placeContext"],
     provides: ["artifactCatalog"],
-    contributes: ["home.section:hm-made", "page:artifacts", "search.provider:artifacts"],
+    contributes: ["home.section:hm-made", "page:artifacts", "search.provider:artifacts", "panel.frame:artifacts", "panel.tab:artifacts"],
   },
   activate(ctx) {
     const made = createMade({
@@ -19,6 +20,11 @@ export const artifactsModule = {
     ctx.contribute("home.section", madeSection(made));
     ctx.provide("artifactCatalog", { latestOf: made.latestOf });
     ctx.contribute("page", { id: "artifacts", ...made.artifacts });
+    const place = ctx.use("placeContext");
+    ctx.contribute("panel.frame", createArtifactsTab({
+      madeOf: made.madeOf, projectOf: place.convProject, threadOf: (v) => place.convThread(v)?.id ?? null,
+    }));
+    ctx.contribute("panel.tab", { id: "artifacts", label: "Artifacts", icon: "artifacts", order: 30 });
     ctx.contribute("search.provider", {
       id: "artifacts", items: made.jumpItems,
       pick: (/** @type {ReturnType<typeof made.jumpItems>[number]} */ item) => item.run(),

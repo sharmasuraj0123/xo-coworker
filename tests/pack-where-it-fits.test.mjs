@@ -72,6 +72,7 @@ await t("panel tabs lead with their place's icon; Map's switch is its two icons"
   const own = { changes: "changes", map: "map", runs: "agent", automations: "automation", personas: "agent-doc", files: "folder" };
   const mods = ["changes", "map", "runs", "automations", "automations", "files"].map((m) => read(`modules/${m}/module.js`)).join("\n");
   for (const [id, icon] of Object.entries(own)) assert.match(mods, new RegExp(`id: "${id}", label: "[^"]+", icon: "${icon}"`), id);
+  assert.match(read("modules/artifacts/module.js"), /id: "artifacts", label: "Artifacts", icon: "artifacts"/);
 });
 await t("the editor's state is the working mark, save and its key, or a check", () => {
   const v = ["modules/files/viewer.js", "modules/files/viewer-head.js"].map(read).join("\n");
