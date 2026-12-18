@@ -149,7 +149,7 @@ const stage = app.querySelector("#stage");
 const scroller = app.querySelector("#scroller");
 function handoff(selector, name) {
   assert.equal(stage.hidden, false, `${name} starts with the Stage open`);
-  const cover = scroller.closest("[data-stage-inert]");
+  const cover = app.querySelector("#column").closest("[data-stage-inert]");
   assert.ok(cover?.inert, `${name} starts with the covered conversation inert`);
   const seen = [];
   scroller.addEventListener("focus", () => seen.push([stage.hidden, cover.inert]), { once: true });
