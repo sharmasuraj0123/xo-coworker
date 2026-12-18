@@ -1,10 +1,10 @@
-// The panel's tab bar: the tabs keep their names while there is room, and + opens its menu under itself, inside the panel.
+// The panel's tab bar: every tab keeps its icon and name and the row scrolls sideways, and + opens its menu under itself, inside the panel.
 import assert from "node:assert/strict";
 import { dom } from "../../tests/lib/dom.mjs";
 
 const { document, window } = await dom('<div id="el"><div class="stg-bar"></div></div>');
 Object.assign(globalThis, { document, window, HTMLElement: window.HTMLElement, Element: window.Element, Node: window.Node });
-globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => name === "padding-right" ? "8px" : "" });
+globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => ({ "padding-right": "8px", "--stg-fade": "24px" })[name] ?? "" });
 const resized = [];
 globalThis.ResizeObserver = class {
   constructor(callback) { resized.push(callback); }
@@ -12,19 +12,11 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 };
 
-// A label is 60px wide; whether it gets them depends on the room the test gives the strip, with icons and without.
-const room = { named: true, bare: true };
+// Each tab is 100px wide and 4px from the next; the strip shows 250px of them.
 const span = Object.getPrototypeOf(document.createElement("span"));
-Object.defineProperty(span, "scrollWidth", { configurable: true, get() { return this.classList.contains("stg-tl") ? 60 : 0; } });
-Object.defineProperty(span, "clientWidth", {
-  configurable: true,
-  get() {
-    const strip = this.closest(".stg-tabs");
-    if (!this.classList.contains("stg-tl") || !strip) return 0;
-    if (strip.classList.contains("is-tight")) return 60;
-    return (strip.classList.contains("is-bare") ? room.bare : room.named) ? 60 : 40;
-  },
-});
+const at = (tab) => [...tab.parentElement.children].indexOf(tab);
+Object.defineProperty(span, "offsetLeft", { configurable: true, get() { return this.classList.contains("stg-tw") ? at(this) * 104 : 0; } });
+Object.defineProperty(span, "offsetWidth", { configurable: true, get() { return this.classList.contains("stg-tw") ? 100 : 0; } });
 
 const { createBar } = await import("../panel/bar/bar.js");
 const el = document.getElementById("el");
@@ -44,20 +36,37 @@ const TABS = [
 ];
 const TOOLS = [{ id: "map", label: "Map", icon: "map", tool: true }];
 const strip = el.querySelector(".stg-tabs");
-const looks = () => ["is-bare", "is-tight"].filter((name) => strip.classList.contains(name)).join(" ") || "named";
-const refit = () => resized.forEach((callback) => callback());
+Object.defineProperty(strip, "clientWidth", { get: () => 250 });
+Object.defineProperty(strip, "scrollWidth", { get: () => strip.children.length * 104 - 4 });
+strip.scrollLeft = 0;
+const resize = () => resized.forEach((callback) => callback());
+const whole = () => [...strip.querySelectorAll(".stg-tab")].every((tab) => tab.querySelector(".stg-ti svg") && tab.querySelector(".stg-tl")?.textContent);
+const wheel = (deltaX, deltaY) => {
+  const event = new window.Event("wheel", { bubbles: true, cancelable: true });
+  Object.assign(event, { deltaX, deltaY, ctrlKey: false });
+  strip.dispatchEvent(event);
+  return event.defaultPrevented;
+};
 
-bar.paint({ tabs: TABS, selected: "files", tools: TOOLS, open: () => false, full: false });
-assert.equal(looks(), "named", "with room, every tab keeps its icon and its name, Files showing or not");
-room.named = false;
-refit();
-assert.equal(looks(), "is-bare", "short of room, the tabs drop their icons and keep their names");
-room.bare = false;
-refit();
-assert.equal(looks(), "is-tight", "only when the names alone don't fit do the idle tabs keep just their icons");
-room.named = room.bare = true;
-refit();
-assert.equal(looks(), "named", "given room again, the names and icons come back");
+bar.paint({ tabs: [...TABS, ...TOOLS], selected: "threads", tools: TOOLS, open: () => false, full: false });
+const edge = () => ["is-more-start", "is-more-end"].filter((name) => strip.classList.contains(name)).join(" ");
+assert.equal(strip.scrollLeft, 0, "the first tab shows from the start");
+assert.ok(whole(), "short of room, every tab keeps its icon and its name");
+assert.ok(!/is-bare|is-tight/.test(strip.className), "nothing collapses: no tab loses its icon or its name");
+assert.equal(edge(), "is-more-end", "the right edge fades: there are more tabs past it");
+bar.paint({ tabs: [...TABS, ...TOOLS], selected: "artifacts", tools: TOOLS, open: () => false, full: false });
+assert.equal(strip.scrollLeft, 2 * 104 + 100 + 24 - 250, "a tab past the right edge scrolls into view, whole and clear of the fade");
+assert.equal(edge(), "is-more-start is-more-end");
+bar.paint({ tabs: [...TABS, ...TOOLS], selected: "map", tools: TOOLS, open: () => false, full: false });
+assert.equal(strip.scrollLeft, 5 * 104 - 4 - 250, "the last tab takes the row to its end, and no further");
+assert.equal(edge(), "is-more-start");
+bar.paint({ tabs: [...TABS, ...TOOLS], selected: "changes", tools: TOOLS, open: () => false, full: false });
+assert.equal(strip.scrollLeft, 104 - 24, "and one past the left edge too");
+resize();
+assert.equal(strip.scrollLeft, 80, "a resize keeps the tab that shows in view, and doesn't move a row that already shows it");
+assert.ok(wheel(0, 60), "a mouse wheel over the tabs scrolls them sideways");
+assert.equal(strip.scrollLeft, 140);
+assert.equal(wheel(30, 0), false, "a trackpad's own sideways scroll is left to the browser");
 
 // +: its menu opens under it, from its left edge, and stays inside the bar's right padding.
 const add = el.querySelector("[data-stg-add]");
@@ -82,4 +91,4 @@ assert.equal(list.style.left, "294px", "near the bar's end the menu moves left, 
 document.body.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
 assert.equal(list.hidden, true, "a press outside closes it");
 
-console.log("ok panel bar: names while they fit, + menu under +");
+console.log("ok panel bar: whole tabs that scroll, + menu under +");

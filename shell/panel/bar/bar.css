@@ -10,18 +10,24 @@
 .stg-ic svg{width:var(--ic);height:var(--ic)}
 .stg-ic:hover,.stg-ic[aria-expanded="true"]{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
 
-/* the tabs: an icon and a label; the one that shows has the chosen row's fill and ring */
-.stg-tabs{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-1);overflow:hidden}
-.stg-tw{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;height:var(--h-ctl);border-radius:var(--r);
+/* each tab an icon and a name, always; short of room the row scrolls sideways; the one that shows has the chosen fill and ring */
+.stg-tabs{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-1);overflow:auto hidden;
+  overscroll-behavior-x:contain;scrollbar-width:none;--stg-fade:var(--s-6);--stg-solid:var(--palette-mask-opaque)}
+.stg-tabs::-webkit-scrollbar{display:none}
+/* more tabs past an edge: that edge fades out */
+.stg-tabs.is-more-end{mask-image:linear-gradient(to right,var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tabs.is-more-start{mask-image:linear-gradient(to left,var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tabs.is-more-start.is-more-end{mask-image:linear-gradient(to right,var(--fill-clear),var(--stg-solid) var(--stg-fade),
+  var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tw{position:relative;flex:none;display:flex;align-items:center;height:var(--h-ctl);border-radius:var(--r);
   color:var(--ink-3);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .stg-tw:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
-.stg-tw.is-on{flex-shrink:0;background:var(--panel-on);box-shadow:var(--panel-on-ring);color:var(--ink)}
-.stg-tab{display:flex;align-items:center;gap:var(--s-2);min-width:0;height:100%;padding:0 var(--inset-control-inline);
+.stg-tw.is-on{background:var(--panel-on);box-shadow:var(--panel-on-ring);color:var(--ink)}
+.stg-tab{display:flex;align-items:center;gap:var(--s-2);height:100%;padding:0 var(--inset-control-inline);
   border-radius:inherit;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:inherit;white-space:nowrap}
 .stg-tw.is-tool .stg-tab{padding-right:var(--s-1)}
 .stg-ti{position:relative;flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic)}
 .stg-ti svg{width:var(--ic);height:var(--ic)}
-.stg-tl{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* something needs you: the one signal a tab carries */
 .stg-dot{position:absolute;top:calc(-1 * var(--hair));right:calc(-1 * var(--hair));width:var(--badge-dot);height:var(--badge-dot);
   border-radius:50%;background:var(--need);box-shadow:0 0 0 calc(2 * var(--hair)) var(--sunken)}
@@ -30,12 +36,6 @@
   border-radius:var(--r-tight);color:var(--ink-4)}
 .stg-tx svg{width:var(--ic-sm);height:var(--ic-sm)}
 .stg-tx:hover{background:var(--panel-hover);color:var(--ink)}
-/* short of room, the names stay and the icons go; a tab's dot moves to its corner */
-.stg-tabs.is-bare .stg-ti{display:contents}
-.stg-tabs.is-bare .stg-ti>svg{display:none}
-/* shorter still: the idle tabs keep their icon, the one that shows its label too */
-.stg-tabs.is-tight .stg-tw:not(.is-on) :is(.stg-tl,.stg-tx){display:none}
-.stg-tabs.is-tight .stg-tw:not(.is-on) .stg-tab{padding:0 var(--s-2)}
 .stg-tw.is-flash{animation:stg-flash var(--d-long) var(--ease)}
 @keyframes stg-flash{from{background:var(--hover-fill)}}
 

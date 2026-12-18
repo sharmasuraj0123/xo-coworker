@@ -27,12 +27,27 @@ function tabHtml(tab, on) {
     `<span class="stg-ti">${xi(tab.icon)}${dot}</span><span class="stg-tl">${esc(tab.label)}</span></button>${close}</span>`;
 }
 
-/** @param {import("../../../core/kernel/types").Lifetime} life @param {HTMLElement} bar @param {() => void} fit */
-function refitOnResize(life, bar, fit) {
+/** @param {import("../../../core/kernel/types").Lifetime} life @param {HTMLElement} bar @param {() => void} then */
+function onResize(life, bar, then) {
   if (typeof ResizeObserver !== "function") return;
-  const sized = new ResizeObserver(() => fit());
+  const sized = new ResizeObserver(() => then());
   life.observe(sized);
   sized.observe(bar);
+}
+
+/** Scroll the tabs so this one shows whole, clear of a fade. @param {HTMLElement} strip @param {HTMLElement | null | undefined} tab */
+function reveal(strip, tab) {
+  if (!tab) return;
+  const fade = parseFloat(getComputedStyle(strip).getPropertyValue("--stg-fade")) || 0;
+  const start = tab.offsetLeft - fade, end = tab.offsetLeft + tab.offsetWidth + fade, room = strip.clientWidth;
+  if (start < strip.scrollLeft) strip.scrollLeft = Math.max(0, start);
+  else if (end > strip.scrollLeft + room) strip.scrollLeft = Math.min(strip.scrollWidth - room, end - room);
+}
+
+/** An edge with more tabs past it fades, to say the row scrolls. @param {HTMLElement} strip */
+function edges(strip) {
+  strip.classList.toggle("is-more-start", strip.scrollLeft > 1);
+  strip.classList.toggle("is-more-end", strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 1);
 }
 
 /** @param {BarDeps} deps */
@@ -50,8 +65,9 @@ export function createBar({ el, scope, actions }) {
 
   /** @param {BarState} state */
   function paint(state) {
+    const moved = last?.selected !== state.selected;
     last = state;
-    if (redraw(strip, state.tabs.map((tab) => tabHtml(tab, tab.id === state.selected)).join(""))) fit();
+    if (redraw(strip, state.tabs.map((tab) => tabHtml(tab, tab.id === state.selected)).join("")) || moved) show();
     add.hidden = !state.tools.length;
     menu.paint(state.tools, state.open);
     redraw(full, state.full ? ICON.unfull : ICON.full);
@@ -60,19 +76,22 @@ export function createBar({ el, scope, actions }) {
     full.title = words;
   }
 
-  /** Short of room the tabs drop their icons ("is-bare"); only if their names still don't fit, the idle ones drop those ("is-tight"). */
-  function fit() {
-    const cut = () => [...strip.querySelectorAll(".stg-tl")].some((label) => label.scrollWidth > label.clientWidth);
-    if (!strip.classList.contains("is-bare") && !strip.classList.contains("is-tight") && !cut()) return;
-    strip.classList.remove("is-bare", "is-tight");
-    if (!cut()) return;
-    strip.classList.add("is-bare");
-    if (cut()) strip.classList.replace("is-bare", "is-tight");
-  }
-  refitOnResize(scope, bar, fit);
-  document.fonts?.ready.then(() => { if (!scope.signal.aborted) fit(); });
-
   const tabButton = (/** @type {string} */ id) => /** @type {HTMLElement | null} */ (strip.querySelector(`[data-tab="${CSS.escape(id)}"]`));
+
+  /** Every tab keeps its icon and name; short of room the row scrolls sideways, and the tab that shows stays in view. */
+  function show() {
+    if (last) reveal(strip, /** @type {HTMLElement | null | undefined} */ (tabButton(last.selected)?.closest(".stg-tw")));
+    edges(strip);
+  }
+  onResize(scope, bar, show);
+  scope.listen(strip, "scroll", () => edges(strip), { passive: true });
+  scope.listen(strip, "wheel", (event) => {
+    const e = /** @type {WheelEvent} */ (event);
+    if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || strip.scrollWidth <= strip.clientWidth) return;
+    e.preventDefault();
+    strip.scrollLeft += e.deltaY;
+    edges(strip);
+  }, { passive: false });
 
   scope.listen(bar, "click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
