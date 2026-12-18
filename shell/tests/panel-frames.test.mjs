@@ -1,4 +1,4 @@
-// The panel takes its frames' parts from the panel.frame place: each entry's mount gets its frame's body, and Changes' counts and theme are its entry's.
+// The panel takes its tabs' parts from the panel.frame place: each entry's mount gets its tab's body, and Changes' counts and theme are its entry's.
 import assert from "node:assert/strict";
 import { dom } from "../../tests/lib/dom.mjs";
 
@@ -40,7 +40,7 @@ globalThis.ResizeObserver = class {
 };
 const { createKernel } = await import("../../core/kernel/index.js");
 const { definePlaces } = await import("../places.js");
-const { createStage } = await import("../panel/panel.js");
+const { createStage } = await import("../panel/stage.js");
 
 const K = createKernel({ warn: () => {}, log: () => {} });
 definePlaces(K);
@@ -50,7 +50,7 @@ K.places.contribute("panel.frame", { id: "map", title: "Map", mount: (host) => {
 K.places.contribute("panel.frame", { id: "changes", title: "Changes", mount: (host, o) => { mounted.changes = [host.className, typeof o.openFile, typeof o.view]; return { paint: () => false, head: () => null, wide: false }; }, counts: () => "", theme: (t) => themes.push(t) }, "t");
 let view = "home";
 const S = createStage({ files: { changes: () => [] }, viewer: {}, view: () => view, go() {}, announce() {}, at: () => ({}), places: K.places });
-assert.equal(mounted.map, "fr-body-map", "the Map's entry mounts into the Map frame's body");
+assert.equal(mounted.map, "stage-map", "the Map's entry mounts into the Map tab's body");
 assert.deepEqual(mounted.changes, ["cx-host", "function", "function"], "Changes' entry mounts into its host, with the panel's openFile and view");
 S.theme("light");
 assert.deepEqual(themes, ["light"], "the theme goes to the Changes entry");
@@ -88,6 +88,9 @@ const pointer = (type, pointerId, clientX) => grip.dispatchEvent(Object.assign(
 ));
 const width = () => document.documentElement.style.getPropertyValue("--sw");
 pointer("pointerdown", 1, 900);
+pointer("pointermove", 1, 0);
+assert.equal(width(), "630px", "a drag stops where the conversation keeps its readable 560px beside the 250px sidebar");
+assert.equal(document.body.classList.contains("stage-over"), false, "so a drag never lays the panel over the conversation");
 pointer("pointermove", 1, 940);
 assert.equal(width(), "500px", "the live drag resizes the Stage");
 pointer("pointerup", 1, 940);

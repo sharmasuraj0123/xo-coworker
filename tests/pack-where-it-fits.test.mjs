@@ -65,12 +65,14 @@ await t("Shells is its icon and count, named for a screen reader", () => {
   assert.doesNotMatch(html, /<span class="gear-t">Shells<\/span>/);
   assert.match(read("shell/sidebar.css"), /\.gear\.sh-tog:has\(\.sh-n:not\(:empty\)\)\{width:auto;padding-inline:var\(--s-2\)\}/);
 });
-await t("panel heads lead with their place's icon; Map's switch is its two icons", () => {
+await t("panel tabs lead with their place's icon; Map's switch is its two icons", () => {
   const st = panelSrc;
-  assert.match(st, /const FRAME_IC = \{ agents: "threads", automations: "automation", personas: "agent-doc", changes: "changes", map: "map" \};/);
-  assert.match(st, /\$\{xi\(FRAME_IC\[id\], "fr-ic"\)\}<span class="fr-w">\$\{title\}<\/span>/);
-  assert.match(st, /data-map-mode="tree" title="Diagram" aria-label="Diagram">\$\{ICON\.map\}/);
-  assert.match(st, /data-map-mode="graph" title="Graph" aria-label="Graph">\$\{ICON\.graph\}/);
+  assert.match(st, /<span class="stg-ti">\$\{xi\(tab\.icon\)\}\$\{dot\}<\/span><span class="stg-tl">\$\{esc\(tab\.label\)\}<\/span>/);
+  assert.match(st, /modeButton\("tree", ICON\.map, "Diagram"\) \+ modeButton\("graph", ICON\.graph, "Graph"\)/);
+  const own = { changes: "changes", map: "map", runs: "agent", automations: "automation", personas: "agent-doc", files: "folder" };
+  const mods = ["changes", "map", "runs", "automations", "automations", "files"].map((m) => read(`modules/${m}/module.js`)).join("\n");
+  for (const [id, icon] of Object.entries(own)) assert.match(mods, new RegExp(`id: "${id}", label: "[^"]+", icon: "${icon}"`), id);
+  assert.match(read("modules/artifacts/module.js"), /id: "artifacts", label: "Artifacts", icon: "artifacts"/);
 });
 await t("the editor's state is the working mark, save and its key, or a check", () => {
   const v = ["modules/files/viewer.js", "modules/files/viewer-head.js"].map(read).join("\n");

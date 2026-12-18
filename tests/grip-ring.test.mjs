@@ -9,7 +9,7 @@ test("every focusable separator paints a ring across its grab area", () => {
   const elements = templateElements(fileURLToPath(new URL("../", import.meta.url)));
   const grips = new Set(elements.filter((node) => node.matches('[role="separator"][tabindex="0"]'))
     .flatMap((node) => [...node.classList]));
-  assert.deepEqual([...grips].sort(), ["fl-split", "fr-gut", "shd-grip", "stg-grip"]);
+  assert.deepEqual([...grips].sort(), ["fl-split", "shd-grip", "stg-grip"]);
 
   const rules = publishedRules();
   /** @param {string} selector @param {Record<string, string>} expected */
@@ -19,7 +19,6 @@ test("every focusable separator paints a ring across its grab area", () => {
   assert.ok(draws(".shd-grip:focus-visible", { "outline-offset": "-8px" }));
   assert.ok(!draws(".shd-grip", { outline: "none" }));
   const outline = "2px solid var(--ring-in,var(--focus))";
-  assert.ok(draws(".stage .fr-gut:focus-visible", { outline }));
   assert.ok(draws(".stg-grip:focus-visible", { outline, "outline-offset": "-2px", "border-radius": "3px" }));
   assert.ok(draws(".stg-grip", { outline: "none" }));
   assert.ok(draws(".fv .fl.is-wide .fl-split:focus-visible::after", {

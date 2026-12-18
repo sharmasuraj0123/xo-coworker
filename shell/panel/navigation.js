@@ -2,7 +2,7 @@
 
 /** @import { Topics } from "../../core/kernel/types" */
 
-/** @import { StageNavigation } from "./panel-types" */
+/** @import { StageNavigation } from "./types.d.ts" */
 
 /** @param {StageNavigation} stage @param {boolean} phone @param {Topics["app:view-preparing"]} change */
 export function prepareStageNavigation(stage, phone, change) {

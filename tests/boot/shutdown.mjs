@@ -22,7 +22,7 @@ const pagehide = (persisted) => window.dispatchEvent(Object.assign(new window.Ev
 const failedFromStage = (/** @type {string} */ id) => {
   const button = `#stage .ag-r[data-go="t:${id}"]`;
   if (document.querySelector("#stage").hidden) press("[data-stage-toggle]");
-  if (document.querySelector("#stage [data-stg-sections]")) press("#stage [data-stg-sections]");
+  if (document.querySelector("#stage [data-stg-back]")) press("#stage [data-stg-back]");
   if (!document.querySelector(button)) {
     const done = document.querySelector('#stage [data-tg-fold="done"]');
     assert.ok(done, "Stage lists the project's finished and stopped threads");
@@ -50,7 +50,7 @@ assert.equal(kernel.status("xo.settings"), "active");
 const settingsOwners = ["xo.settings", "xo.rules", "xo.worktrees", "xo.routing"];
 for (const id of settingsOwners) assert.ok(kernel.live(id) > 0, `${id} owns its Settings lifetime`);
 for (const [id, place, host] of [
-  ["map", "panel.frame", "#fr-body-map"],
+  ["map", "panel.frame", "#stage-map"],
   ["changes", "panel.frame", ".cx-host"],
   ["files", "panel.page", null],
 ]) {
@@ -69,7 +69,7 @@ document.querySelector("#att-input").addEventListener("click", () => { filePicke
 press("#attach");
 assert.equal(filePickerClicks, 1, "the mounted composer opens its file picker");
 const mountedDockObservers = mountedThreadObservers();
-assert.equal(stageLayoutObservers.size, 2, "Stage watches sidebar width and frame height independently");
+assert.equal(stageLayoutObservers.size, 1, "Stage watches the sidebar's width");
 assert.ok(document.querySelector("#conv > .mx-down") === mainLatest, "the boot decoration stays mounted");
 assert.equal(mainFollowObservers.size, 1, "the main scroller owns one follow observer");
 const mainDecoration = mainDecorationObservers.size;
@@ -96,7 +96,7 @@ assert.equal(artifactsSignal.aborted, false, "the page cache keeps the Artifacts
 assert.equal(activeShellRead.aborted, false, "the page cache keeps the Shells poll live");
 assert.equal(shellRelocationObservers.size, 1, "the page cache keeps the Stage Shells observer live");
 assert.equal(threadDockObservers.size, mountedDockObservers.length);
-assert.equal(stageLayoutObservers.size, 2, "the page cache keeps Stage layout observations");
+assert.equal(stageLayoutObservers.size, 1, "the page cache keeps Stage's layout observation");
 assert.ok(mountedDockObservers.every((observer) => threadDockObservers.has(observer)), "the page cache keeps the mounted dock observations");
 key("Escape");
 press('#projects [data-go="p:demo"]');
@@ -225,7 +225,7 @@ assert.equal(kernel.live("xo.runs"), 0, "unload removes the Runs module effects"
 assert.equal(shellSignal.aborted, true, "unloading aborts the Shells poll through the app");
 assert.equal(shellRelocationObservers.size, 0, "unloading releases the Stage Shells observer");
 assert.equal(threadDockObservers.size, 0, "unloading releases the mounted thread dock observations");
-assert.equal(stageLayoutObservers.size, 0, "unloading releases both Stage layout observations");
+assert.equal(stageLayoutObservers.size, 0, "unloading releases Stage's layout observation");
 assert.equal(resizeShells(), true, "the retained Shells grip has no listener after teardown");
 assert.equal(shellDock.style.getPropertyValue("--shd-h"), shellHeight);
 document.body.append(scrollPane);

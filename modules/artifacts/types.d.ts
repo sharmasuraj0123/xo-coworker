@@ -7,5 +7,11 @@ export interface Made {
 }
 export interface MadeThread { id: string; project: string; title?: string; lastAt: number; outputs?: MadeFile[] }
 export type MadeRow = import("./row-types").MadeRow;
+/** What the panel's Artifacts tab reads: the made things of a project (every project's for null), and where a view is. */
+export interface ArtifactsTabDeps {
+  madeOf(project: string | null): Made[];
+  projectOf(view: string): string | null;
+  threadOf(view: string): string | null;
+}
 export interface Group { id: string; label: string; items: Made[] }
 export type Preview = { kind: "doc"; title: string | null; text: string } | { kind: "lines"; lines: string[] };

@@ -6,7 +6,7 @@ export interface PanelThreadPress {
   ctrlKey?: boolean;
 }
 
-type EntryInput = import("../../core/ui/a11y/focus.js").EntryInput;
+type EntryInput = import("../../../core/ui/a11y/focus.js").EntryInput;
 export type ShowPage = (page: string, id: string, options: { focus: boolean; input: EntryInput }) => void;
 
 export interface PanelThreadDeps<C> {

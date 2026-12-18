@@ -1,5 +1,8 @@
-@import url("../shell/panel/stage-bar.css");
-@import url("../shell/panel/stage-overlay.css");
+@import url("../shell/panel/bar/bar.css");
+@import url("../shell/panel/layout/over.css");
+@import url("../shell/panel/tabs/tabs.css");
+@import url("../shell/panel/threads/threads.css");
+@import url("../shell/panel/pages/pages.css");
 @import url("../modules/files/stage-search.css");
 @import url("../modules/files/stage-tree.css");
 :root[data-theme="light"] .fl-r:hover{background:rgba(0,0,0,.04)}
@@ -128,37 +131,18 @@ svg.fi-line{color:inherit}
 .fl-who.w-live i{background:var(--ink-2)}
 .dg-dot.d-hot{background:var(--ink-3)}
 
-.stg-t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-1);white-space:nowrap;overflow:hidden}
-/* the place, or the page's title: a long one ends in an ellipsis */
-.stg-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:var(--fw-strong) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
-.stg-frames{flex:1;min-height:0;display:flex;flex-direction:column}
-.fr{flex:none;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.fr.is-grow{flex:1 1 0;min-height:96px}
-/* a sized Changes gives way before Threads drops under its head, filter and two rows */
-.stage .fr[data-fr="changes"]:not(.is-folded){flex-shrink:1}
-.stage .fr.is-grow[data-fr="agents"]{min-height:calc(4 * var(--s-12))}
-.fr.is-folded{height:auto!important;flex:none}
-.fr.is-folded .fr-b{display:none!important} /* over any frame's own display (Changes and the Map are flex) */
 .fr-h{flex:none;box-sizing:border-box;height:var(--h-ctl);display:flex;align-items:stretch;padding:0 6px 0 4px;border-bottom:1px solid var(--line-faint)}
-.fr.is-folded .fr-h{border-bottom:0}
-.fr-tabs{display:flex;align-items:stretch;min-width:0}
 .fr-t{position:relative;display:flex;align-items:center;gap:4px;padding:0 8px;border:0;background:none;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-4);white-space:nowrap}
 button.fr-t:hover{color:var(--ink-2)}
 .fr-t.is-on{color:var(--ink)}
 .fr-t.is-on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--ink-2)}
-.fr.is-folded .fr-t.is-on::after{display:none}
 .fr-n{font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-4)}
 .fr-n:empty{display:none}
 .fr-a{flex:none;margin-left:auto;display:flex;align-items:center;gap:4px}
 .fr-ib{display:grid;place-items:center;width:var(--h-sm);height:var(--h-sm);border-radius:var(--r-sm);color:var(--ink-4);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .fr-ib:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill));color:var(--ink)}
 .fr-ib svg{width:var(--ic);height:var(--ic);transition:transform var(--d-out) var(--ease)}
-.fr.is-folded .fr-fold svg{transform:rotate(-90deg)}
 .fr-b{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.fr-gut{flex:none;position:relative;height:1px;background:var(--fill-2);cursor:row-resize;outline:none}
-.fr-gut::after{content:"";position:absolute;left:0;right:0;top:-4px;height:9px}
-.fr-gut:hover,.fr-gut:focus-visible,body.stage-vsizing .fr-gut{background:var(--line-hover)}
-body.stage-vsizing{cursor:row-resize;user-select:none}
 .fr-none{padding:12px var(--pe);font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
 :root[data-theme="light"] .fr-h{border-bottom-color:rgba(0,0,0,.06)}
 
@@ -188,11 +172,6 @@ body.stage-vsizing{cursor:row-resize;user-select:none}
 .ch-r .ch-m.m-live{color:var(--ink-2)}
 :root[data-theme="light"] .ch-r:hover{background:rgba(0,0,0,.04)}
 
-/* the Map inside its frame: the frame's tabs choose Diagram or Graph, the Agents frame says who */
-.fr[data-fr="map"] .fr-b{display:flex;flex-direction:column;overflow:hidden}
-.fr[data-fr="map"] .map-host{flex:1}
-.fr[data-fr="map"] .mp-head,.fr[data-fr="map"] .dg-mode,.fr[data-fr="map"] .dg-sep{display:none}
-.fr[data-fr="map"] .dg{border-top:0}
 
 /* Files shows the tree beside the open file in the panel. */
 .fv{flex:1;min-height:0;display:flex;flex-direction:column;min-width:0;background:var(--canvas);outline:none;--pe:12px;--pn:36px}
@@ -231,12 +210,14 @@ body.viewer-open .fv~.dock{display:none}
   --panel-canvas:var(--sunken);
   --panel-line:color-mix(in srgb,var(--ink) 8%,transparent);
   --panel-hover:var(--row-hover);
+  --panel-on:color-mix(in srgb,var(--ink) 8%,var(--sunken));
+  --panel-on-ring:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,var(--fill-clear)),var(--panel-lift);
   --panel-lift:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 6px 14px -10px rgb(0 0 0 / .7),0 1px 2px rgb(0 0 0 / .3);
   background:var(--sunken);
 }
-:root[data-theme="light"] .stage{background:var(--sunken);--panel-lift:var(--lift-2)}
-.stage .stg-name{font-weight:var(--fw-strong)}
-.stage .fr-h{height:var(--h-lg);padding:0 var(--s-3) 0 var(--s-5);border-bottom:0;align-items:center;gap:8px}
+:root[data-theme="light"] .stage{background:var(--sunken);--panel-lift:var(--lift-2);--panel-on:var(--surface);
+  --panel-on-ring:inset 0 0 0 1px var(--panel-line),var(--panel-lift)}
+.stage .fr-h{height:auto;padding:var(--pe) var(--s-3) var(--s-1) var(--pe);border-bottom:0;align-items:center;gap:var(--s-2)}
 .stage .fr-title{display:flex;align-items:center;gap:var(--gap-icon);margin:0;font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-3)}
 .stage .fr-title>.fr-ic{flex:none;width:var(--ic-sm);height:var(--ic-sm)}
 .stage .fr-t>svg{flex:none;width:var(--ic-sm);height:var(--ic-sm)}
@@ -249,25 +230,13 @@ body.viewer-open .fv~.dock{display:none}
 .stage button.fr-t.is-on:hover{background:var(--panel-surface)}
 .stage .fr-ib{border-radius:var(--r)}
 .stage :is(.fr-ib,.stg-ic):hover{background:var(--panel-hover)}
-.stage .fr-gut{background:transparent}
-/* Leave room for the gutter's focus ring inside the panel. */
-.stage .fr-gut{margin:0 var(--ring-room)}
-.stage .fr-gut::before{content:"";position:absolute;inset:0 calc(12px - var(--ring-room));background:var(--panel-line);transition:background var(--d-hover) var(--ease)}
-.stage .fr-gut:hover::before,.stage .fr-gut:focus-visible::before,body.stage-vsizing .stage .fr-gut::before{background:var(--line-hover)}
-.stage .fr-gut:focus-visible{outline:2px solid var(--ring-in,var(--focus));outline-offset:-1px}
 .stage .fr-none{padding:8px 20px 12px;margin:0;line-height:var(--lh-ui)}
 
 .stage .ag-list,.stage .ch-list{display:flex;flex-direction:column;gap:4px;padding:0 12px 8px}
 .stage .ag-r,.stage .ch-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:8px;align-items:center;width:100%;height:var(--h-row-act);padding:6px 8px;border:0;border-radius:var(--r-lg);background:transparent;transition:background var(--d-hover) var(--ease),box-shadow var(--d-hover) var(--ease)}
 .stage .ag-r:hover,.stage .ch-r:hover{background:var(--panel-hover);transition-duration:var(--d-hover-in)}
-/* A list shows --ag-rows rows, or fills the frame that has the rest; it stops at its line, never fading */
+/* the rows every tab lists: a 48 px two-line row (.ag-r) and a 32 px one-line row (.ch-r) */
 .stage :is(.ag-list,.ch-list)>li{scroll-snap-align:start}
-.stage .fr[data-fr="agents"] .fr-b{max-height:calc(var(--ag-rows,3) * 48px - 4px);margin-bottom:8px;scroll-snap-type:y mandatory}
-.stage .fr[data-fr="agents"] .ag-list,.stage .ch-old .ch-list{padding-bottom:0}
-.stage .fr[data-fr="agents"] .fr-none{padding-bottom:4px}
-.stage .fr.is-grow{container-type:size}
-.stage .fr.is-grow[data-fr="agents"] .fr-b{max-height:none}
-.stage .ch-old{flex:0 1 auto;min-height:0;margin-bottom:8px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 .stage .ag-r.is-on{background:color-mix(in srgb,var(--ink) 8%,var(--sunken));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent),var(--panel-lift)}
 :root[data-theme="light"] .stage .ag-r.is-on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--panel-line),var(--panel-lift)}
 .stage .ag-ic,.stage .ch-i{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:calc(var(--r-lg) - 8px);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-soft)}
@@ -293,14 +262,13 @@ body.viewer-open .fv~.dock{display:none}
 .stage .ag-tm,.stage .ch-r .ch-m{align-self:start;padding-top:0;font:var(--fw-regular) var(--fs-meta)/var(--lh-ui) var(--sans)}
 .stage .ch-r:not(:has(.ch-path)) .ch-m{align-self:center}
 
-.stage .fr[data-fr="map"] .dg{
-  margin:0 0 8px;border:0;border-radius:0;
-  background-color:var(--panel-canvas);
-  background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 5%,transparent) .75px,transparent 1px);
-  background-size:24px 24px;
-  box-shadow:none;
-}
-.stage .fr[data-fr="map"] .dg:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
+/* Align the timestamp with the title and the agent mark with the summary. */
+.stage .ag-tm{display:flex;flex-direction:column;align-items:flex-end}
+.stage .ag-tm .ag-when{line-height:var(--lh-ui);min-height:var(--lh-ui)}
+.stage .ag-mk{display:flex;align-items:center;height:var(--lh-meta)}
+.stage .ag-mk .agm{width:var(--mark-sm);height:var(--mark-sm);vertical-align:baseline;margin:0}
+
+
 /* a region you scroll with the keys (a file, a diff) says when the keyboard is in it, with the one ring */
 :is(.vw-body,.cx-pd):focus-visible{outline:2px solid var(--ring-in,var(--focus));outline-offset:-2px}
 /* Draw the ring above the rendered region and keep the outline as a fallback. */
@@ -337,70 +305,22 @@ body.viewer-open .fv~.dock{display:none}
 
 /* Inset focus rings so the frame can clip its contents without cutting off a control's ring. */
 .stage :is(.ag-r,.ch-r,.fr-t,.fr-ib,.stg-ic,:is(.stg-bar,.fr-h,.cx-ph) :is(button,a[href],[role=tab])):focus-visible{outline:2px solid var(--ring-in,var(--focus));outline-offset:-2px}
-@media (prefers-reduced-motion:reduce){.stage :is(.fr-t,.fr-gut::before,.ag-r,.ch-r){transition:none}}
+@media (prefers-reduced-motion:reduce){.stage :is(.fr-t,.ag-r,.ch-r){transition:none}}
 
 body.stage-covers .dock{z-index:auto} /* no stacking context of its own, so the notice can rise above the panel */
 body.stage-covers .herald:not(.tp .herald){position:fixed;left:16px;right:16px;bottom:max(16px, env(safe-area-inset-bottom));z-index:var(--z-popover);visibility:visible}
 /* Only notices cross a covering panel so the composer's own status cannot obscure its controls. */
 body.stage-covers .herald:not(.tp .herald) .hr-conn{display:none}
 
-.stage .tg-h{list-style:none}
-.stage .tg-b{display:flex;align-items:center;gap:var(--s-2);width:100%;height:var(--h-ctl);padding:0 0 0 var(--s-2);border-radius:var(--r);text-align:left;font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
-.stage .tg-b:hover,.stage .tg-b:focus-visible{color:var(--ink-2)}
-.stage .tg-w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage .tg-ch{display:grid;place-items:center;width:var(--h-sm);height:var(--h-sm);margin-left:auto;color:var(--ink-4)}
-.stage .tg-ch svg{width:var(--s-4);height:var(--s-4);transition:rotate var(--d-hover) var(--ease)}
-.stage .tg-b[aria-expanded="false"] .tg-ch svg{rotate:-90deg}
-.stage .tg-more{padding-left:calc(var(--s-2) + var(--s-8) + var(--s-1));font-weight:var(--fw-regular);color:var(--ink-3)}
-.stage .ag-need{color:var(--need)}
-.stage .ag-done{color:var(--go)}
 
-/* Align the timestamp with the title and the agent mark with the summary. */
-.stage .ag-tm{display:flex;flex-direction:column;align-items:flex-end}
-.stage .ag-tm .ag-when{line-height:var(--lh-ui);min-height:var(--lh-ui)}
-.stage .ag-mk{display:flex;align-items:center;height:var(--lh-meta)}
-.stage .ag-mk .agm{width:var(--mark-sm);height:var(--mark-sm);vertical-align:baseline;margin:0}
 
-/* The shell dock fills the panel below the header. Phones use the separate shell sheet. */
-.stg-body{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
-.stg-body>*{grid-area:1/1;min-width:0;min-height:0}
-.stg-page{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);pointer-events:none}
-.stage[data-stg-page] .stg-page{pointer-events:auto}
-.stage .stg-page>.stg-pg{grid-area:1/1;background:var(--sunken)}
-.stage.is-covered .stg-frames{visibility:hidden;content-visibility:hidden}
-.shd.in-panel{grid-column:auto;grid-row:auto;flex:1;align-self:stretch;align-items:stretch;height:auto;min-height:0;border-top:1px solid var(--line-faint);z-index:auto}
+/* The shell dock fills the Shell tab. Phones use the separate shell sheet. */
+.shd.in-panel{grid-column:auto;grid-row:auto;flex:1;align-self:stretch;align-items:stretch;height:auto;min-height:0;z-index:auto}
 .shd.in-panel>*{align-self:stretch}
 .shd.in-panel .shd-grip{display:none}
-@media (max-width:760px){.stg-shell-b{display:none}}
 
-/* The thread filter stays visible while the grouped results scroll. */
-.stage .tg-q{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:var(--s-2);padding:0 var(--s-3) var(--s-2);background:var(--sunken)}
-.tg-qf{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-2);height:var(--h-ctl);padding:0 var(--s-3);border-radius:var(--r);border:1px solid var(--line-soft);background:var(--fill-1);color:var(--ink-4)}
-.tg-qf:focus-within{border-color:var(--line-strong);color:var(--ink-3)}
-.tg-qf svg{flex:none;width:var(--ic);height:var(--ic)}
-.tg-qf input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:var(--ink);font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
-.tg-qf input::placeholder{color:var(--ink-4)}
-.tg-qf input::-webkit-search-cancel-button{display:none}
-.stage .tg-k{flex:none;display:grid;place-items:center;min-width:var(--h-sm);height:var(--h-sm);border-radius:var(--r-sm);border:1px solid var(--line-soft);color:var(--ink-4);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--mono)}
-.stage .tg-q:focus-within .tg-k{visibility:hidden}
-.stage .tg-none{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2)}
-.stage .tg-clear{color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:var(--s-1)}
-.stage .tg-clear:hover{color:var(--accent-hover)}
 
-/* Flash the list header when the Threads button is pressed while the list is already visible. */
-.stage .fr.is-flash>.fr-h{animation:fr-flash var(--d-long) var(--ease)}
-@keyframes fr-flash{from{background:var(--hover-fill)}}
-@media (prefers-reduced-motion:reduce){.stage .fr.is-flash>.fr-h{animation:none}}
 
-/* Center the title against the back button and keep the text baseline in the words-only header. */
-.stage .stg-t:has(.pg-back){align-items:center;gap:var(--s-1)}
-/* each page kind's own box, made once and kept (a thread's conversation, a file's editor and caret live on) */
-.stage .stg-pg{min-height:0;display:flex;flex-direction:column}
-/* ‹ says when the sections need you (an ask in Threads) while a page is up */
-.stage .pg-back{position:relative}
-/* Files' show/hide the file list, first after ‹: on (the list shown) in a stronger ink */
-.stage .pg-lead[aria-pressed="true"]{color:var(--ink-2)}
-.stage .pg-dot{position:absolute;top:calc((var(--h-ctl) - var(--ic)) / 2);right:calc((var(--h-ctl) - var(--ic)) / 2);width:var(--badge-dot);height:var(--badge-dot);border-radius:50%;background:var(--need, var(--warn))}
 
 /* Panel messages, notices and the composer share one reading column. */
 .stage .tp{position:relative;container-type:inline-size;--dock-h:var(--s-12)}
@@ -418,9 +338,6 @@ body.stage-covers .herald:not(.tp .herald) .hr-conn{display:none}
 .stage .tp-acts{display:inline-flex}
 .stage:not([data-stg-page="thread"]) .tp-acts{display:none}
 .stage .tp-menu-w{position:relative;display:inline-flex}
-/* The filter is a snap destination and reserves room so the topmost row stays visible. */
-.stage .tg-q{scroll-snap-align:start}
-.stage .fr[data-fr="agents"] .fr-b:has(>.tg-q:not([hidden])){scroll-padding-top:calc(var(--h-ctl) + var(--s-2))}
 .gh{flex:1;min-height:0;height:100%;display:flex;flex-direction:column;min-width:0;background:var(--sunken);--pe:var(--s-3)}
 .gh .gh-b{padding-top:var(--s-2)}
 .gh .ag-ic.is-open{color:var(--accent)}

@@ -25,7 +25,7 @@ import { composerModule } from "../modules/conversation/composer-module.js";
 import { messageContextModule } from "../modules/conversation/message-context.js";
 import { filesModule } from "../modules/files/module.js";
 import { mapAgentsModule, mapModule } from "../modules/map/module.js";
-import { stageModule } from "../shell/panel/workspace-stage.js";
+import { stageModule } from "../shell/panel/module.js";
 import { railModule } from "../shell/rail/module.js";
 import { interactionModule } from "../shell/interactions.js";
 import { edgeCardsModule } from "../shell/edge-cards.js";

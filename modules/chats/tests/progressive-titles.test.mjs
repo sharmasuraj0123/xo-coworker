@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { dom } from "../../../tests/lib/dom.mjs";
 import { createChats } from "../chats.js";
 import { reconcile, redraw } from "../../../core/ui/redraw.js";
-import { threadsHtml } from "../../../shell/panel/lists.js";
+import { threadsHtml } from "../../../shell/panel/threads/lists.js";
 
 const { document } = await dom('<div id="msgs"></div>');
 const box = document.getElementById("msgs");

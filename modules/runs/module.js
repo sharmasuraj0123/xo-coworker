@@ -12,8 +12,9 @@ import { wireRunsGesture } from "../../shell/gestures.js";
 export const runsModule = {
   manifest: {
     id: "xo.runs", version: "1.0.0", kernel: "^1.1.0", provides: ["runs"],
-    needs: ["world", "announce", "stage", "shape", "conversationSession", "placeContext", "runControls", "notices", "decisionPresentation"],
-    contributes: ["panel.page:runs", "thread.head:runs", "conversation.press:run"],
+    needs: ["world", "announce", "stage", "shape", "conversationSession", "placeContext", "runControls", "notices", "decisionPresentation",
+      "currentView"],
+    contributes: ["panel.page:runs", "panel.tab:runs", "thread.head:runs", "conversation.press:run"],
   },
   activate(ctx) {
     const world = ctx.use("world"), session = ctx.use("conversationSession"), place = ctx.use("placeContext");
@@ -28,6 +29,13 @@ export const runsModule = {
     ctx.effect(() => page.dispose);
     wireRunsGesture(page.card, () => page.isDetail, page.back, ctx.signal);
     ctx.contribute("panel.page", page.page);
+    // Sub-agents, from the panel's +: the sub-agents of the thread in the main area
+    const view = ctx.use("currentView"), stage = ctx.use("stage");
+    ctx.contribute("panel.tab", {
+      id: "runs", label: "Sub-agents", icon: "agent", order: 80, tool: true, page: "runs",
+      when: (at) => page.isOpen || !!place.convThread(typeof at.view === "string" ? at.view : "")?.sessionId,
+      open: () => { void page.open(place.convThread(view())); },
+    });
     ctx.contribute("conversation.press", pressEntry("run", (target) => {
       const call = target.closest("[data-run-call]"), spawn = call?.getAttribute("data-run-call");
       const opener = spawn ? call : target.closest(".thead [data-run], .thead [data-runs]");
@@ -40,7 +48,7 @@ export const runsModule = {
     }));
     ctx.contribute("thread.head", { id: "runs", order: 20, render: strip.runsStrip });
     const close = () => { if (!page.isOpen) return false; page.back(); return true; };
-    ctx.pushLayer({ id: "runs", open: () => page.isOpen, back: close, escape: close });
+    ctx.pushLayer({ id: "runs", open: () => page.isOpen && stage.pageShown?.name === "runs", back: close, escape: close });
     ctx.provide("runs", { working: strip.workingRuns });
   },
 };

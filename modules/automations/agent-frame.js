@@ -41,6 +41,7 @@ export function createAgentsFrame(deps) {
       host.addEventListener("click", onClick);
       const unwatch = deps.personas.watch(() => deps.changed());
       return {
+        noun: "agent",
         /** @param {string} view */
         count: (view) => mine(view).length,
         /** @param {string} view */

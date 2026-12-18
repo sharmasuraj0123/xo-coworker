@@ -15,7 +15,7 @@ import { createSide } from "./side.js";
 import { createAutomationsStore } from "./store.js";
 import { browserZone, keepZone } from "./zone.js";
 
-/** @import { ModuleDef } from "../../core/kernel/types" */
+/** @import { At, ModuleDef } from "../../core/kernel/types" */
 
 /** @import { AgentSideDeps } from "./types" */
 
@@ -29,7 +29,8 @@ export const automationsModule = {
     id: "xo.automations", version: "1.0.0", kernel: "^1.1.0",
     needs: ["world", "announce", "navigation", "navigationState", "currentView", "stage", "placeContext"],
     optional: ["files"],
-    contributes: ["page:automations", "panel.frame:automations", "panel.page:automation", "panel.frame:personas", "panel.page:agent"],
+    contributes: ["page:automations", "panel.frame:automations", "panel.page:automation", "panel.frame:personas", "panel.page:agent",
+      "panel.tab:automations", "panel.tab:personas"],
   },
   activate(ctx) {
     const world = ctx.use("world"), announce = ctx.use("announce");
@@ -113,8 +114,8 @@ export const automationsModule = {
       shown(id) { if (id === null && !leaving && onPanel()) stage.back(); else stage.repaint(); } });
     ctx.effect(() => inPanel.dispose);
     ctx.contribute("panel.page", {
-      id: "automation",
-      title: () => "Automations",
+      id: "automation", in: "automations",
+      title: () => "Automation",
       mount: (box) => inPanel.mount(box),
       onShow: (key) => inPanel.open(key),
       close() { leaving = true; try { inPanel.close(); } finally { leaving = false; } },
@@ -134,7 +135,7 @@ export const automationsModule = {
       shown(key) { if (key === null && !agentLeaving && onAgent()) stage.back(); else stage.repaint(); } });
     ctx.effect(() => agentPanel.dispose);
     ctx.contribute("panel.page", {
-      id: "agent",
+      id: "agent", in: "personas",
       title: () => agentPanel.editing && !agentPanel.key ? "New agent" : "Agent",
       mount: (box) => agentPanel.mount(box),
       onShow(key) { if (key === "new") agentPanel.create(); else agentPanel.open(key); },
@@ -146,6 +147,10 @@ export const automationsModule = {
       open: (key) => stage.show("agent", key, { focus: true }),
       create: () => stage.show("agent", "new", { focus: true }),
     }));
+    /** Automations and Agents, from the panel's +, are a project's: a thread's project's, or the Workspace's. @param {At} at */
+    const inProject = (at) => !!place.convProject(typeof at.view === "string" ? at.view : "");
+    ctx.contribute("panel.tab", { id: "automations", label: "Automations", icon: "automation", order: 90, tool: true, when: inProject });
+    ctx.contribute("panel.tab", { id: "personas", label: "Agents", icon: "agent-doc", order: 100, tool: true, when: inProject });
     ctx.effect(() => page.dispose);
     ctx.contribute("page", { id: "automations", mount: page.mount, render: page.render });
     const close = () => view() === "automations" && page.escape();

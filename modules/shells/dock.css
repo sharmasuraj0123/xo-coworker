@@ -17,6 +17,9 @@
 .shd-bar{flex:none;display:flex;align-items:center;gap:var(--s-2);min-height:var(--h-lg);
   padding:0 var(--s-2) 0 var(--s-shell-control-inset);background:var(--sunken);
   box-shadow:inset 0 var(--offset-inset-divider) 0 var(--line-faint)}
+/* in the panel, under its tab bar and its line: on the panel's inset, with no second line */
+.shd.in-panel{border-top:0}
+.shd.in-panel .shd-bar{padding:var(--s-3) var(--s-3) 0;background:none;box-shadow:none}
 .shd-tabs{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-shell-compact-gap);overflow-x:auto;scrollbar-width:none}
 .shd-tabs::-webkit-scrollbar{display:none}
 .shd-tabw{flex:none;display:flex;align-items:center;border-radius:var(--r-sm);transition:background var(--d-hover) var(--ease)}

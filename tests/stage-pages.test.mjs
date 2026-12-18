@@ -8,13 +8,12 @@ import { stageFixture } from "./lib/stage-fixture.mjs";
 const value = (selector, property) => declarationsFor(selector, property).find((row) =>
   !row.context.some((scope) => scope.at === "media"))?.value;
 
-test("pages cover the underlying sections and the shared header stays as tall as a page's top bar", () => {
-  const hidden = ".stage.is-covered .stg-frames";
-  assert.equal(value(hidden, "visibility"), "hidden");
-  assert.equal(value(hidden, "content-visibility"), "hidden");
+test("a page and the tabs' bodies share one cell, and the bar stays as tall as a page's top bar", () => {
   for (const [property, expected] of Object.entries({
     flex: "1", "min-height": "0", display: "grid", "grid-template": "minmax(0,1fr)/minmax(0,1fr)",
-  })) assert.equal(value(".stg-body", property), expected, property);
+  })) assert.equal(value(".stg-views", property), expected, property);
+  assert.equal(value(".stg-views>*", "grid-area"), "1/1", "a page lies over its tab's body, not under it");
+  assert.equal(value(".stg-views>[hidden]", "display"), "none", "what doesn't show takes no room");
 
   const properties = {
     position: "relative", "z-index": "2", flex: "none", "box-sizing": "border-box",
@@ -26,9 +25,8 @@ test("pages cover the underlying sections and the shared header stays as tall as
   assert.equal(value(".stg-bar", "height"), "calc(2 * var(--top-in) + var(--h-ctl) + var(--hair))");
   const bars = declarationsFor(".stg-bar", "height").filter((row) => !row.context.some((scope) => scope.at === "media"));
   assert.equal(bars.length, 1);
-  assert.ok(declarationsFor((selector) => /(?:\.stage |\.stg-).*\[data-page\]|\.stg-tabs?\b/.test(selector)).length === 0);
-  assert.equal(value(".stage .stg-t:has(.pg-back)", "align-items"), "center");
-  assert.equal(resolveValue(value(".stage .stg-t:has(.pg-back)", "gap")), "4px");
+  assert.equal(value(".stg-pt", "align-items"), "center");
+  assert.equal(resolveValue(value(".stg-pt", "gap")), "4px");
 });
 
 test("docked viewers use the panel width and do not hide the conversation dock", () => {
@@ -40,22 +38,23 @@ test("docked viewers use the panel width and do not hide the conversation dock",
   assert.ok(!declarationsFor("body.viewer-open .tdock", "display").some((row) => row.value === "none"));
 });
 
-test("the head preserves control width and aligns the back indicator on the icon", () => {
+test("the bar preserves control width and puts a tab's needs-you dot on its icon", () => {
   assert.equal(value(".stg-ic", "flex"), "none");
   assert.equal(value(".stg-ic", "display"), "grid");
   assert.equal(value(".stg-ic", "place-items"), "center");
   for (const property of ["width", "height"]) assert.equal(value(".stg-ic", property), "var(--h-ctl)");
-  const dot = ".stage .pg-dot";
+  assert.equal(value(".stg-ti", "position"), "relative");
+  const dot = ".stg-dot";
   assert.equal(value(dot, "position"), "absolute");
-  for (const property of ["top", "right"]) assert.equal(value(dot, property), "calc((var(--h-ctl) - var(--ic)) / 2)");
+  for (const property of ["top", "right"]) assert.equal(value(dot, property), "calc(-1 * var(--hair))");
   for (const property of ["width", "height"]) assert.equal(value(dot, property), "var(--badge-dot)");
   assert.equal(tokenValuesFor().get("--badge-dot"), "calc(var(--ic) * 3 / 8)");
-  assert.deepEqual(valuesFor(".stg-acts", "flex"), ["none"]);
+  assert.deepEqual(valuesFor(".stg-acts [data-stg-full]", "margin-left"), ["auto"], "Full size and Close keep to the right");
   assert.deepEqual(valuesFor(".fr-a", "flex"), ["none"]);
   assert.deepEqual(valuesFor(".fr-a", "margin-left"), ["auto"]);
 });
 
-test("the panel keeps one width and restores sections on leaving a page", async () => {
+test("the panel keeps one width, and a page opened in a tab slides over it and back", async () => {
   const { document, window, panel, stage, storage, animations, visit, shellKeys } = await stageFixture({ reduced: false });
   const { createFilesPage } = await import("../modules/files/page.js");
   const fileCalls = [];
@@ -63,15 +62,9 @@ test("the panel keeps one width and restores sections on leaving a page", async 
   const files = { mount() {}, fold() {}, show() {}, hide: () => fileCalls.push("hidden"), reveal() {} };
   const filesPage = createFilesPage({ stage: panel, files, viewer, view: () => "p:one" });
   panel.page("files", filesPage.entry);
-  panel.page("thread", { title: "Thread", mount() {} });
-  const sections = stage.querySelector(".stg-frames");
-  const allFiles = stage.querySelector(".stg-acts [data-open-files]");
-  assert.ok(allFiles?.classList.contains("stg-ic"));
-  assert.ok(!sections.querySelector("[data-open-files]"), "the panel omits the redundant Files shortcut");
+  panel.page("thread", { in: "threads", title: "Thread", mount() {} });
   const follow = stage.querySelector("[data-follow]");
-  assert.equal(follow.children.length, 1);
-  assert.equal(follow.firstElementChild.localName, "svg");
-  assert.ok(!stage.querySelector(".xd-arc"), "the inactive diff has no progress arc");
+  assert.equal(follow.firstElementChild.localName, "svg", "Follow leads with its icon");
   panel.open();
 
   const width = () => document.documentElement.style.getPropertyValue("--sw");
@@ -82,41 +75,46 @@ test("the panel keeps one width and restores sections on leaving a page", async 
   hit(stage.querySelector(".stg-grip"), "ArrowLeft");
   assert.equal(width(), "592px");
   assert.equal(storage.get("xo-stage-w2"), "592");
-  allFiles.click();
-  await Promise.resolve();
+
+  assert.equal(panel.show("files"), true);
   assert.equal(stage.dataset.stgPage, "files");
-  assert.equal(stage.classList.contains("is-covered"), true);
   assert.equal(stage.querySelector(".stg-pg").style.width ?? "", "");
-  assert.equal(width(), "592px");
-  assert.equal(stage.querySelector(".stg-t b").textContent, "notes.md");
-  assert.ok(stage.querySelector(".stg-t .pg-back + .pg-lead"));
+  assert.equal(width(), "592px", "a page keeps the panel's width");
+  assert.equal(stage.querySelector(".stg-pt .stg-name").textContent, "notes.md");
+  assert.ok(stage.querySelector(".stg-pt .pg-lead + .stg-name"), "Files' own control leads its row");
+  assert.equal(stage.querySelector('.stg-views > [data-v="threads"]').hidden, true, "the page covers the tab under it");
+  stage.querySelector('[data-tab-close="files"]').click();
+  assert.equal(stage.dataset.stgPage, undefined);
+  assert.ok(fileCalls.some((call) => call?.restore === false), "closing Files' tab closes its file");
+  assert.ok(fileCalls.includes("hidden"));
+
+  assert.equal(stage.querySelector('.stg-tab[data-tab="changes"]').getAttribute("aria-selected"), "true", "the tab before it shows");
+
+  stage.querySelector('.stg-tab[data-tab="threads"]').click();
+  const threads = stage.querySelector('.stg-views > [data-v="threads"]');
+  assert.equal(threads.hidden, false);
+  panel.show("thread");
+  assert.equal(stage.dataset.stgPage, "thread");
   const tokens = tokenValuesFor();
   const first = animations.find((animation) => animation.element.classList.contains("stg-pg"));
   assert.equal(first.timing.duration, Number.parseFloat(tokens.get("--d-sheet")));
   assert.equal(first.timing.easing, tokens.get("--ease"));
   const offset = resolveValue(tokens.get("--s-3"));
   assert.equal(first.frames[0].transform, "translateX(" + offset + ")");
-  const surface = sections.querySelector(".tg-box");
   const preserved = document.createElement("i");
-  surface.append(preserved);
+  threads.querySelector(".tg-box").append(preserved);
   panel.sync();
-  assert.ok(preserved.isConnected);
-  assert.ok(!stage.querySelector('.stg-bar [role="tablist"],[data-page]'));
-  allFiles.click();
-  await Promise.resolve();
-  assert.equal(stage.dataset.stgPage, undefined);
-  assert.ok(fileCalls.some((call) => call?.restore === false));
-  assert.ok(fileCalls.includes("hidden"));
-  assert.equal(stage.classList.contains("is-covered"), false);
-  assert.ok(animations.some((animation) => animation.frames[0].opacity === 1 && animation.frames[1].opacity === 0));
+  assert.ok(preserved.isConnected, "the tab under a page is kept as it was");
 
-  panel.show("thread");
   shellKeys(true);
   hit(stage, "Escape");
-  assert.equal(stage.dataset.stgPage, "thread");
+  assert.equal(stage.dataset.stgPage, "thread", "a key the shell owns is the shell's");
   shellKeys(false);
   hit(stage, "Escape");
-  assert.equal(stage.dataset.stgPage, undefined);
+  assert.equal(stage.dataset.stgPage, undefined, "Esc goes back to the tab");
+  assert.equal(threads.hidden, false);
+  assert.ok(animations.some((animation) => animation.frames[0].opacity === 1 && animation.frames[1].opacity === 0), "the page slides out");
+
   panel.show("thread");
   visit("home");
   assert.equal(stage.hidden, true);

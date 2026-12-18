@@ -39,12 +39,11 @@ export function createRunsPage({
     readRunsList: (session) => session ? readRunsList(session) : Promise.resolve(false), scope,
   });
 
-  /** @type {import("../../shell/panel/pages.js").PageSpec & { id: string }} */
+  /** @type {import("../../shell/panel/types.d.ts").PageSpec & { id: string }} */
   const page = {
     id: "runs",
-    over: true,
     title: () => RS.view === "list" ? "Sub-agents" : RS.run && isCommandRun(RS.run) ? "Command" : "Sub-agent",
-    backTo: () => RS.view === "run" ? "Sub-agents" : RS.panelWas || stage.pageShown?.name !== "runs" ? "" : "the thread",
+    backTo: () => RS.view === "run" ? "Sub-agents" : "",
     mount: (box) => box.append(runsCard),
     onShow: (_key, { focus }) => { runsRender(); if (focus) runsCard.focus({ preventScroll: true }); },
     close() { cancelList(); cancelDetail(); runsGone(); },
