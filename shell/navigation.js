@@ -8,8 +8,10 @@ export function createNavigation({ location, bus, say, scroller, pageEl, convThr
   /** @type {Set<import("./navigation-types").LeaveGuard>} */
   const guards = new Set();
   /** @param {string} v @param {import("./navigation-types").NavigationOptions} options */
-  function go(v, options = {}) {
-    if (!v) return;
+  function go(view, options = {}) {
+    if (!view) return;
+    // Plain chats are retired: their list and any old chat link land on the Workspace.
+    const v = view === "chats" || view.startsWith("c:") ? "ws" : view;
     const previous = location.view();
     const { from, focus = false, carry = false, panel = false, still = false } = options;
     if (v !== previous) {
@@ -37,8 +39,7 @@ export function createNavigation({ location, bus, say, scroller, pageEl, convThr
   }
   function back() {
     const v = location.view();
-    if (v.startsWith("c:")) go("chats", { from: "t:", remember: false });
-    else if (v.startsWith("t:")) go(location.parentOf(v) || "p:" + convThread(v)?.project, { from: v, remember: false });
+    if (v.startsWith("t:")) go(location.parentOf(v) || "p:" + convThread(v)?.project, { from: v, remember: false });
   }
   return {
     go, back,

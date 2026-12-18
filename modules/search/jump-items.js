@@ -18,7 +18,7 @@ function createJumpItems({ D, projects, threadsOf, projectIcon, glyphOf, wordOf 
   /** @param {string} q */
   return function jumpPlaces(q) {
     /** @type {JumpItem[]} */
-    const all = [{ v: "ws", name: "Workspace", sub: "The coordinator", icon: xi("layers") }, { v: "inbox", name: "Inbox", sub: "Your decisions, and what came from outside your threads", icon: ICON.inbox }, { v: "chats", name: "Chats", sub: "Ask anything, no project needed", icon: ICON.thread }, { v: "artifacts", name: "Artifacts", sub: "Everything your threads made", icon: ICON.stack }, { v: "automations", name: "Automations", sub: "Agents that run on their own", icon: ICON.automation }];
+    const all = [{ v: "ws", name: "Workspace", sub: "The coordinator", icon: xi("layers") }, { v: "inbox", name: "Inbox", sub: "Your decisions, and what came from outside your threads", icon: ICON.inbox }, { v: "artifacts", name: "Artifacts", sub: "Everything your threads made", icon: ICON.stack }, { v: "automations", name: "Automations", sub: "Agents that run on their own", icon: ICON.automation }];
     const needN = new Map();
     for (const x of D.needItems()) if (x.admitted && !x.later) needN.set(x.t.project, (needN.get(x.t.project) || 0) + 1);
     const shown = q ? projects().sort((a, b) => Number(needN.has(b.id)) - Number(needN.has(a.id))) : projects();

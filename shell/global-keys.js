@@ -4,7 +4,7 @@ import * as K from "../core/platform/keys.js";
 import { createScope } from "../core/kernel/scope.js";
 
 /** @param {import("./global-keys-types.d.ts").GlobalKeysOptions} deps */
-export function wireGlobalKeys({ view, capturing, SH, jump, IQ, CREATE, keys, GLOBAL, FP, QO, LAYERS, back, go }) {
+export function wireGlobalKeys({ view, capturing, SH, jump, IQ, CREATE, keys, GLOBAL, FP, QO, LAYERS, back }) {
   const scope = createScope();
   scope.listen(window, "keydown", (event) => {
     if (capturing()) return;
@@ -19,7 +19,6 @@ export function wireGlobalKeys({ view, capturing, SH, jump, IQ, CREATE, keys, GL
       if (LAYERS.escape()) return;
       const current = view();
       if (current.startsWith("t:")) back();
-      else if (current.startsWith("c:") || current === "ws") go("chats");
       return;
     }
     if (K.typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; // typing, even in Pierre's editor (a shadow root)
