@@ -77,7 +77,7 @@ test("desktop, phone and compact rows use their shared heights", () => {
   assert.equal(desktopValue(".pr-main", "gap"), "0");
   assert.match(String(desktopValue(".pr-name", "font")), /^400 .*\/20px/);
   assert.equal(desktopValue(".pr-t", "line-height"), "16px");
-  assert.equal(desktopValue(".hd", "min-height"), "48px");
+  assert.equal(desktopValue(".hd", "min-height"), "var(--h-row)", "Handled is a quiet line at the shared row height");
   const tools = declarationsFor((selector) => selector.endsWith(">.tb-h"), "min-height");
   const openTools = tools.filter((row) => !phone(row) && row.value === "var(--h-row)");
   assert.equal(openTools.length, 2);
@@ -173,8 +173,8 @@ test("standalone link buttons have a height floor and inline links sit in their 
   const sentence = document.querySelector(".wsh-p");
   const link = sentence?.querySelector("button.wsh-home");
   assert.ok(link);
-  assert.equal(link.textContent, "Home");
-  assert.match(sentence.textContent, /waits on Home\.$/);
+  assert.equal(link.textContent, "Inbox");
+  assert.match(sentence.textContent, /waits in the Inbox\.$/);
   same(sentence.firstElementChild, link);
 });
 

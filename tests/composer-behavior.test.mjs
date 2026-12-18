@@ -5,7 +5,7 @@ import { setTimeout as delay, setInterval as interval } from "node:timers";
 import { dom } from "./lib/dom.mjs";
 
 const { window, document } = await dom(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
-const storage = new Map([["cv-drafts:live", JSON.stringify({ ws: "Workspace draft", home: "Home draft" })]]);
+const storage = new Map([["cv-drafts:live", JSON.stringify({ ws: "Workspace draft" })]]);
 const posts = [];
 const stops = [];
 const uploads = [];
@@ -92,9 +92,9 @@ function press(selector, pointerType = "mouse") {
   element(selector).dispatchEvent(Object.assign(event, { detail: 1, pointerType }));
 }
 async function openWorkspace(pointerType = "mouse") {
-  press("#nv-chats", pointerType);
+  press("#nv-inbox", pointerType);
   await draw();
-  press('#msgs .chl-row[data-go="ws"]', pointerType);
+  press("#nv-ws", pointerType);
 }
 function submit() {
   element("#composer").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
@@ -107,14 +107,13 @@ function write(text) {
 await import("../boot.js");
 await draw();
 const say = element("#say");
-assert.equal(say.value, "Home draft");
+assert.equal(say.value, "Workspace draft", "the Workspace is where you start, with its draft");
 await openWorkspace();
 assert.equal(say.value, "Workspace draft");
 assert.ok(document.activeElement === element("#scroller"), "a conversation opens on its landmark");
 write("Keep my Workspace draft");
 assert.equal(JSON.parse(storage.get("cv-drafts:live")).ws, "Keep my Workspace draft");
-press("#nv-home");
-assert.equal(say.value, "Home draft");
+press("#nv-inbox");
 phone = true;
 globalThis.innerWidth = 390;
 await openWorkspace("touch");

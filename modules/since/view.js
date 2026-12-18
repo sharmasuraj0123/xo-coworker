@@ -147,7 +147,7 @@ export function createSince({ world, api, schedule, announce, storage }) {
       scope.listen(d, "close", () => {
         const at = document.activeElement;
         if (at && at !== document.body && !d.contains(at)) return;
-        const back = document.querySelector("[data-since-open]") ?? document.getElementById("home");
+        const back = document.querySelector("[data-since-open]") ?? document.getElementById("inbox");
         if (back instanceof HTMLElement) back.focus({ preventScroll: true });
       });
       scope.effect(() => () => d.remove());
@@ -164,7 +164,7 @@ export function createSince({ world, api, schedule, announce, storage }) {
     const place = got?.getAttribute("data-rec-got");
     if (!got || !place) return;
     if (got.contains(document.activeElement)) {
-      document.getElementById(place === "home" ? "home" : "scroller")?.focus({ preventScroll: true });
+      document.getElementById(place === "home" ? "inbox" : "scroller")?.focus({ preventScroll: true });
     }
     if (place === "home" && sheet) closeDialog(sheet);
     visits.dismiss(place);

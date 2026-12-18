@@ -48,12 +48,12 @@ test("startup keeps project positions while applying live changes to counts and 
   } });
   t.after(() => { scope.dispose(); world.dispose(); threads.resolve(); review.resolve(); history.resolve(); });
   const needItems = () => world.state.threads.flatMap((row) => row.asks.map((ask) => ({ admitted: true, group: "asking", t: row, ask })));
-  const currentView = () => "home";
+  const currentView = () => "inbox";
   const placeContext = createPlaceContext(world);
   const isBusy = (row) => row.busy;
   const rows = createSideRows(scope, {
     world, view: currentView, projects: placeContext.projects, convThread: placeContext.convThread, isBusy,
-    D: { needItems }, CH: { isChats: () => false, live: () => "" }, isHeld: () => false,
+    D: { needItems }, pageCount: () => 0, isHeld: () => false,
     projectIcon: () => "", projectTint: () => 0, folded: () => false, askShort: ({ ask }) => ask.title,
   });
   const decisions = { D: { needItems }, pings() {}, Kit: { titleFor: () => "XO Space" } };
@@ -75,7 +75,7 @@ test("startup keeps project positions while applying live changes to counts and 
   assert.ok(row, "project names paint before any thread list arrives");
   assert.deepEqual(projectOrder(), ["p:other", "p:demo"]);
   assert.equal(row.getAttribute("aria-label"), "demo");
-  assert.equal(document.getElementById("nv-home").getAttribute("aria-label"), null, "the rail does not announce a false zero");
+  assert.equal(document.getElementById("nv-inbox").getAttribute("aria-label"), null, "the rail does not announce a false zero");
   assert.equal(world.state.loaded, false);
   const rowMatches = row.matches.bind(row);
   t.mock.method(row, "matches", (selector) => selector === ":focus-visible" || rowMatches(selector));

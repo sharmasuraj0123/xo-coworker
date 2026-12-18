@@ -10,7 +10,7 @@ const { document } = await dom('<header id="top"><button id="top-back" hidden></
 const K = createKernel();
 definePlaces(K);
 K.places.contribute("header.action", { id: "outline", label: "Outline", icon: "plug", when: ({ project }) => project === "p", onPress() {} }, "xo.apps-host");
-let view = "p:p", parent = "home";
+let view = "p:p", parent = "inbox";
 const thread = { id: "t", project: "p", state: "working", busy: true };
 const calls = [];
 K.bus.on("app:conversation-header", () => calls.push("since"));
@@ -45,7 +45,7 @@ view = "t:t";
 title = '<input value="Editing">';
 render([]);
 assert.equal(top.dataset.state, "busy");
-assert.equal(back.getAttribute("aria-label"), "Back to Home");
+assert.equal(back.getAttribute("aria-label"), "Back to Inbox");
 const input = who.querySelector("input");
 const backLabel = back.querySelector("span");
 title = null;
@@ -61,8 +61,7 @@ assert.deepEqual(calls.slice(-2), ["since", "checklist"], "Chats only paints the
 view = "ws";
 title = "<h1>Workspace</h1>";
 render([]);
-assert.equal(back.hidden, false, "the Workspace has a way back");
-assert.equal(back.getAttribute("aria-label"), "Back to Chats");
+assert.equal(back.hidden, true, "the Workspace is where you start: nothing to go back to");
 view = "chats";
 render([]);
 assert.equal(back.hidden, true);
@@ -78,3 +77,4 @@ for (const [from, words] of [["automations", "Automations"], ["artifacts", "Arti
   render([]);
   assert.equal(back.getAttribute("aria-label"), `Back to ${words}`, `a thread opened from ${from} names it whole`);
 }
+

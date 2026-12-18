@@ -65,7 +65,7 @@ export const interactionModule = {
       isDrawer: () => requireHtml("#app").classList.contains("drawer"),
     }, ctx);
     ctx.listen(requireHtml("#pb-t"), "click", () => {
-      (currentView() === "home" ? requireHtml("#home") : scroller).scrollTo({ top: 0, behavior: RM.matches ? "auto" : "smooth" });
+      (currentView() === "inbox" ? requireHtml("#inbox") : scroller).scrollTo({ top: 0, behavior: RM.matches ? "auto" : "smooth" });
     });
     ctx.on("app:sync-inert", syncInert);
   },

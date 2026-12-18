@@ -62,7 +62,7 @@ for (const id of ["arts", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail"
 }
 assert.deepEqual(
   [...document.querySelector("main").children].map((node) => node.id || node.className),
-  ["phonebar", "home", "inbox", "arts", "auto", "conv", "drop-veil", "dock", "panel", "viewer", "toast-wrap", "settings", "stage"],
+  ["phonebar", "inbox", "arts", "auto", "conv", "drop-veil", "dock", "panel", "viewer", "toast-wrap", "settings", "stage"],
   "boot preserves the main landmark's region order",
 );
 assert.ok(document.querySelector("#main").nextElementSibling === document.querySelector("#shd"), "Shells follows the main landmark in the app");
@@ -103,7 +103,8 @@ expectedIcon.innerHTML = ICON.more;
 assert.equal(document.querySelector("#ic-more").innerHTML, expectedIcon.innerHTML, "More uses the ⋯ icon");
 expectedIcon.innerHTML = ICON.right;
 assert.equal(document.querySelector("#nv-more .nr-chev").innerHTML, expectedIcon.innerHTML, "More shows the right chevron");
-assert.equal(document.querySelector("#home").hidden, false, "boot starts on Home");
+assert.equal(document.querySelector("#inbox").hidden, true, "boot starts on the Workspace, not the Inbox");
+assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace row is current at boot");
 await new Promise((resolve) => setImmediate(resolve));
 assert.deepEqual(modelReads, ["/api/chat/runtimes/codex/models"], "the Home composer preloads its model names without opening the picker");
 assert.equal(document.documentElement.dataset.theme, "light", "boot restores the stored mode");
@@ -170,7 +171,11 @@ assert.ok(document.activeElement === threadActions.querySelector("[role=menuitem
 press("[data-tmenu=fixture-thread]");
 threadActions.remove();
 
-press("#nv-chats");
+const chatsLink = document.createElement("button");
+chatsLink.dataset.go = "chats";
+document.querySelector("#app").append(chatsLink);
+const openChats = () => chatsLink.dispatchEvent(new window.Event("click", { bubbles: true, cancelable: true }));
+openChats();
 flushFrames();
 await new Promise((resolve) => setImmediate(resolve));
 flushFrames();
@@ -184,11 +189,11 @@ assert.equal(chatTitleSignal, undefined);
 visibleChatTitles.get(secondChat)([{ target: secondChat, isIntersecting: true }]);
 await new Promise(setImmediate);
 assert.ok(chatTitleSignal, "a row in view starts the progressive title read");
-press("#nv-home");
-assert.equal(chatTitleSignal.aborted, true, "leaving Chats for Home aborts its title read in the navigation event");
+press("#nv-inbox");
+assert.equal(chatTitleSignal.aborted, true, "leaving Chats for the Inbox aborts its title read in the navigation event");
 chatTitleRead.resolve(Response.json({ messages: [] }));
 await new Promise(setImmediate);
-press("#nv-chats");
+openChats();
 flushFrames();
 press('[data-go="c:plain-chat"]');
 const chatComposer = document.querySelector("#say");
@@ -221,7 +226,7 @@ assert.equal(promptCount, 2, "the composer also checks the ended chat before sen
 assert.equal(chatComposer.value, "Keep this unsent draft too");
 assert.match(document.querySelector("#live").textContent, /Your text is kept/);
 
-press("#nv-chats");
+openChats();
 flushFrames();
 chatComposer.setSelectionRange = function (start, end) { this.selectionStart = start; this.selectionEnd = end; };
 chatComposer.value = "Restore this first message";
@@ -253,15 +258,14 @@ assert.equal(document.querySelector("#cs-pop").hidden, true);
 assert.equal(chatComposer.value, "Restore this first message", "what was typed goes with you to the Workspace");
 chatComposer.value = "";
 chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-press("#nv-chats");
+openChats();
 flushFrames();
 assert.equal(chatComposer.value, "", "and isn't left behind as a new chat's draft");
-assert.equal(document.querySelector("#nv-ws"), null, "the Workspace has no sidebar row of its own");
 const workspaceRow = document.querySelector('#msgs .chl-pin .chl-row[data-go="ws"]');
 assert.ok(workspaceRow, "Chats rests the Workspace above your chats");
 assert.match(workspaceRow.textContent, /Workspace · every project, one conversation.*2 projects/);
-press('#msgs .chl-row[data-go="ws"]');
-assert.equal(document.querySelector("#nv-chats").getAttribute("aria-current"), "page", "the Workspace is a place in Chats");
+press("#nv-ws");
+assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace is its own sidebar place");
 assert.equal(document.querySelector("#app").dataset.conv, "ws", "the shell tracks the active conversation");
 assert.match(document.querySelector("#ws-head").textContent, /Your coordinator, across all 2 projects/);
 await new Promise(setImmediate);
@@ -298,10 +302,10 @@ assert.equal(clipboard.at(-1), "const answer = 42;", "boot's code button writes 
 assert.equal(copyCode.textContent, "Copied", "boot's code button acknowledges the write");
 assert.ok(document.activeElement === copyCode, "copying code keeps focus on the button");
 message.remove();
-press("#nv-home");
-assert.equal(document.querySelector("#nv-home").getAttribute("aria-current"), "page", "Home navigation restores Home");
-assert.equal(document.querySelector("#app").dataset.conv, "home", "the shell tracks Home after navigation");
-assert.ok(document.querySelector("#ws-head").closest("[hidden]"), "Home hides the Workspace conversation");
+press("#nv-inbox");
+assert.equal(document.querySelector("#nv-inbox").getAttribute("aria-current"), "page", "Inbox navigation opens the Inbox");
+assert.equal(document.querySelector("#app").dataset.conv, "inbox", "the shell tracks the Inbox after navigation");
+assert.ok(document.querySelector("#ws-head").closest("[hidden]"), "the Inbox hides the Workspace conversation");
 
 export {
   kernel, press, fold, renderMarkdown, copyMessage,

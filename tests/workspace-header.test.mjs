@@ -11,14 +11,14 @@ const header = document.querySelector("#ws-head");
 
 render();
 assert.equal(header.querySelector("h2").textContent, "Workspace");
-const home = header.querySelector("p button[data-go=home]");
+const home = header.querySelector("p button[data-go=inbox]");
 home.focus();
 projects.push({ id: "second" });
 render();
 assert.match(header.querySelector("p").textContent, /across all 2 projects/);
-assert.equal(header.querySelector("p button[data-go=home]") === home, true);
+assert.equal(header.querySelector("p button[data-go=inbox]") === home, true);
 assert.equal(document.activeElement === home, true);
 
-state.view = "home";
+state.view = "inbox";
 render();
 assert.equal(header.hidden, true);

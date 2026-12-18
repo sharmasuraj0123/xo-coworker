@@ -1,7 +1,5 @@
 // @ts-check
 
-import { requireHtml } from "../../core/platform/dom.js";
-import { redraw } from "../../core/ui/redraw.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
 import { inboxApis as apis } from "./apis.js";
 import { badgeCount } from "./model.js";
@@ -34,16 +32,15 @@ export const inboxModule = {
       },
       addProject() { ctx.optional("createProject")?.open(); },
     });
-    ctx.contribute("page", { id: "inbox", mount: page.mount, render: page.render });
-
-    const badge = requireHtml("#inbox-n"), row = requireHtml("#nv-inbox", "button");
+    // the sidebar's Inbox count adds these to your decisions
+    const count = () => badgeCount(store.entries("open"));
+    ctx.contribute("page", { id: "inbox", mount: page.mount, render: page.render, count });
     let shown = -1;
     ctx.effect(() => store.watch(() => {
-      const n = badgeCount(store.entries("open"));
+      const n = count();
       if (n === shown) return;
       shown = n;
-      redraw(badge, n ? `<span class="nv-dot" aria-hidden="true"></span>${n}` : "");
-      row.setAttribute("aria-label", n ? `Inbox, ${n} need you` : "Inbox");
+      ctx.invalidate("workspace");
     }));
     void store.readBadge();
     ctx.listen(document, "visibilitychange", () => { if (!document.hidden) void store.readBadge(); });

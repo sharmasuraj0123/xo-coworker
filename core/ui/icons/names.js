@@ -119,9 +119,6 @@ export const DOTS = `<i class="dots" aria-hidden="true"><i></i><i></i><i></i></i
 /** @param {string} state */
 export const stepMark = (state) => (state === "done" ? ICON.check : state === "doing" ? ICON.doing : ICON.todo);
 
-/** The "next" glyph: XO's own chevron, from the mark. */
-export const NEXT_GLYPH = xi("next-move", "nx-g");
-
 /** Effort: how much of you an ask takes, Glance, Decide or Think (the pack's three marks). @param {string} effort */
 export function dial(effort) {
   const e = { glance: 1, decide: 1, think: 1 }[effort] ? effort : "decide";

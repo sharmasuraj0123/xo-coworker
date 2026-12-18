@@ -31,8 +31,7 @@ export function createTopHeader(deps, scope, schedule) {
     const back = requireHtml("#top-back", "button");
     /** @param {string} name */
     const backTo = (name) => { redraw(back, `${ICON.back}<span>${esc(name)}</span>`); back.setAttribute("aria-label", `Back to ${name}`); back.title = "Back (Esc)"; };
-    back.hidden = !t && v !== "ws";
-    if (v === "ws") backTo("Chats");
+    back.hidden = !t;
     if (CH.isChats(v)) {
       top.dataset.kind = v === "chats" ? "project" : "thread";
       back.hidden = v === "chats";

@@ -82,7 +82,7 @@ export function createMessageItems({
     if (conv.startsWith("t:") && !convThread(conv)) {
       const known = projects().length > 0;
       return [{ key: "gone", html: known
-        ? `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>This thread isn't here.</h2><p>It may have been removed, or the link is older than this Space. Everything else is where you left it.</p><div class="calm-act"><button type="button" class="btn" data-go="home">Go to Home</button></div></div>`
+        ? `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>This thread isn't here.</h2><p>It may have been removed, or the link is older than this Space. Everything else is where you left it.</p><div class="calm-act"><button type="button" class="btn" data-go="ws">Go to the Workspace</button></div></div>`
         : `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>Looking for this thread…</h2></div>` }];
     }
     const list = messagesOf(conv);

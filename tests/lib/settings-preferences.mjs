@@ -26,7 +26,7 @@ export async function checkSettingsPreferences(kernel, press) {
   press('[data-pj-icon="demo"]');
   press('[data-pk="project"]');
   assert.equal(document.documentElement.dataset.density, density, "a Shape update still applies while Settings is retired");
-  press("#nv-home");
+  press("#nv-inbox");
   await kernel.enable("xo.settings");
   press("#set-phone");
   press('#settings [data-set="shape"]');

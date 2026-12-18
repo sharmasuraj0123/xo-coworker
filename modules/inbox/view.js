@@ -1,6 +1,6 @@
 // @ts-check
 
-// The Inbox page's markup: its header, Open and Done, the source filter, and the two groups of rows.
+// The Inbox list's markup, under the decisions: its label and actions, Open and Done, the source filter, and the two groups of rows.
 
 import { esc } from "../../core/platform/util.js";
 import { DAY_MS, clock, formatDate } from "../../core/platform/time.js";
@@ -95,8 +95,9 @@ export function pageHtml(s) {
     `<button type="button" role="radio" aria-checked="${s.view === key}" tabindex="${s.view === key ? 0 : -1}" data-ib-view="${key}">` +
     `${esc(words)}${key === "open" && s.openCount ? `<i>${s.openCount}</i>` : ""}</button>`).join("");
   const markable = s.view === "open" && (s.entries ?? []).some((e) => e.stored);
-  return `<div class="ib-page"><header class="ib-top"><div><h1 id="inbox-h" tabindex="-1">Inbox</h1>` +
-    `<p>What reached you from outside your threads: other Spaces, GitHub, your apps and this machine.</p></div>` +
+  const about = "What reached you from outside your threads: other Spaces, GitHub, your apps and this machine";
+  return `<div class="ib-page"><header class="ib-top"><h2 class="ib-h" id="inbox-h" tabindex="-1" title="${about}">` +
+    `Everything else${s.openCount ? `<span>${s.openCount}</span>` : ""}</h2>` +
     `<div class="ib-acts"><button type="button" class="btn" data-ib="refresh"${busyAttr(s.checking)}>${xi("sync")}Check now</button>` +
     (markable ? `<button type="button" class="btn" data-ib="all"${busyAttr(s.busy.has("all"))}>${xi("check")}Mark all done</button>` : "") +
     `</div></header><div class="ib-bar"><div class="rt-seg" role="radiogroup" aria-label="Show">${views}</div>` +

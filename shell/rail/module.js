@@ -6,7 +6,7 @@ import { createSideRows } from "./rows.js";
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const railModule = {
   manifest: { id: "xo.rail", version: "1.0.0", kernel: "^1.1.0", core: true,
-    needs: ["shape", "announce", "currentView", "world", "chats", "decisionPresentation",
+    needs: ["shape", "announce", "currentView", "world", "decisionPresentation",
       "placeContext", "threadPresentation", "projectIcons"],
     optional: ["jump"], provides: ["rail"] },
   activate(ctx) {
@@ -16,9 +16,10 @@ export const railModule = {
     const { D, askShort } = ctx.use("decisionPresentation"), place = ctx.use("placeContext");
     const icons = ctx.use("projectIcons");
     const rows = createSideRows(ctx, {
-      view: ctx.use("currentView"), world: ctx.use("world"), CH: ctx.use("chats"), D,
+      view: ctx.use("currentView"), world: ctx.use("world"), D,
       projects: place.projects, convThread: place.convThread,
       ...ctx.use("threadPresentation"), askShort, projectIcon: icons.projectIcon, projectTint: icons.projectTint, folded: () => side.folded,
+      pageCount: (page) => ctx.places.get("page", page)?.count?.() ?? 0,
     });
     ctx.provide("rail", { side, rows });
   },

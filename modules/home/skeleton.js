@@ -76,7 +76,7 @@ export function homeShell(box = document.getElementById("home")) {
   box.innerHTML = `<div class="hm"><div id="hm-head"></div><div class="hm-body" id="hm-body"><div id="hm-since"></div><div id="hm-start"></div><div id="hm-next"></div><div id="hm-then"></div><div id="hm-end"></div><div id="hm-made"></div></div></div>`;
   built.add(box);
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
-  $("hm-head").innerHTML = `<header class="hm-top"><div class="hm-hd"><p class="hm-date">${today()}</p><h1 class="hm-h" id="home-h">${greeting()}.<span> ${bar("9.5em", "sk-l")}</span></h1></div></header>`;
+  $("hm-head").innerHTML = `<header class="hm-top"><div class="hm-hd"><p class="hm-date">Inbox · ${today()}</p><h1 class="hm-h" id="home-h">${greeting()}.<span> ${bar("9.5em", "sk-l")}</span></h1></div></header>`;
   const body = $("hm-body");
   const same = s && Math.abs((s.w || 0) - body.clientWidth) < 1;
   const part = (/** @type {string} */ id) => (s && s.parts.find((p) => p.id === id)) || null;

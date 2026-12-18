@@ -8,8 +8,8 @@ import { flattenStyles } from "../tools/conformance/css-flatten.mjs";
 import { createKernel } from "../core/kernel/index.js";
 import { definePlaces } from "../shell/places.js";
 
-const { document } = await dom('<div id="app"><button id="pb-t"></button><main id="home"></main><main id="inbox"></main><main id="arts"></main><main id="auto"></main><div id="ws-head"></div>'
-  + '<section id="conv" tabindex="-1"><div id="msgs"><div class="calm-act"><button data-go="home">Go to Home</button></div></div>'
+const { document } = await dom('<div id="app"><button id="pb-t"></button><main id="inbox"><div id="home"></div><div id="ib-list"></div></main><main id="arts"></main><main id="auto"></main><div id="ws-head"></div>'
+  + '<section id="conv" tabindex="-1"><div id="msgs"><div class="calm-act"><button data-go="ws">Go to the Workspace</button></div></div>'
   + '<div class="cbar"><div class="composer"><textarea id="say"></textarea><label for="say"></label></div></div></section></div>');
 const { conversationContentModule } = await import("../modules/conversation/main-viewport.js");
 globalThis.requestAnimationFrame = () => 1;
@@ -17,7 +17,7 @@ const say = document.getElementById("say");
 const label = document.querySelector("label");
 const region = document.getElementById("conv");
 const msgsEl = document.getElementById("msgs");
-const home = msgsEl.querySelector("[data-go=home]");
+const home = msgsEl.querySelector("[data-go=ws]");
 const app = document.getElementById("app");
 const state = { view: "t:first" };
 const redrawFocus = createRedrawFocus();
@@ -82,7 +82,7 @@ same(document.activeElement, home);
 home.hidden = true;
 say.focus();
 render();
-same(document.activeElement, region, "if Go to Home is unavailable, focus the conversation");
+same(document.activeElement, region, "if Go to the Workspace is unavailable, focus the conversation");
 threads.set(state.view, thread);
 render();
 assert.equal(app.hasAttribute("data-gone"), false);

@@ -27,15 +27,15 @@ let jumps = 0;
 const deps = { shape, keys: { hint: () => "" }, announce() {}, render() {}, toggleJump() { jumps++; } };
 const SIDE = createSide({ ...deps, scope });
 
-const ids = ["home", "inbox", "chats", "arts", "automations", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
-assert.deepEqual(SIDE.bar(), { order: ids, shown: ["home", "inbox", "chats", "arts", "automations"] }, "the default: Home, Inbox, Chats, Artifacts, Automations; Runtimes and other Settings pages in More");
+const ids = ["ws", "inbox", "arts", "automations", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
+assert.deepEqual(SIDE.bar(), { order: ids, shown: ["ws", "inbox", "arts", "automations"] }, "the default: Workspace, Inbox, Artifacts, Automations; Runtimes and other Settings pages in More");
 assert.ok(SIDE.isDefault());
 
 // More's pins from before carry over
 store.set("xo-side-pins", JSON.stringify(["rules", "gone"]));
-assert.deepEqual(SIDE.bar().shown, ["home", "inbox", "chats", "arts", "automations", "rules"]);
+assert.deepEqual(SIDE.bar().shown, ["ws", "inbox", "arts", "automations", "rules"]);
 store.set("xo-side-bar", "{broken");
-assert.deepEqual(SIDE.bar().shown, ["home", "inbox", "chats", "arts", "automations", "rules"], "invalid legacy JSON falls back to the old pins");
+assert.deepEqual(SIDE.bar().shown, ["ws", "inbox", "arts", "automations", "rules"], "invalid legacy JSON falls back to the old pins");
 store.clear();
 
 const browserStorage = globalThis.localStorage;
@@ -59,51 +59,51 @@ try {
 }
 
 // keep and leave: a place in the bar or in More
-SIDE.pin("runtimes", true); SIDE.pin("chats", false); SIDE.pin("worktrees", true);
-assert.deepEqual(SIDE.bar().shown, ["home", "inbox", "arts", "automations", "runtimes", "worktrees"], "Runtimes pinned back from More");
+SIDE.pin("runtimes", true); SIDE.pin("automations", false); SIDE.pin("worktrees", true);
+assert.deepEqual(SIDE.bar().shown, ["ws", "inbox", "arts", "runtimes", "worktrees"], "Runtimes pinned back from More");
 assert.ok(!SIDE.isDefault());
 
 // reorder: one step (the grip's ↑ ↓), at the ends it stays; before another (a drop), or to the end
-SIDE.move("arts", -1); assert.deepEqual(SIDE.bar().order.slice(0, 5), ["home", "inbox", "arts", "chats", "automations"]);
-SIDE.move("home", -1); assert.equal(SIDE.bar().order[0], "home");
+SIDE.move("arts", -1); assert.deepEqual(SIDE.bar().order.slice(0, 4), ["ws", "arts", "inbox", "automations"]);
+SIDE.move("ws", -1); assert.equal(SIDE.bar().order[0], "ws");
 SIDE.move("keys", 1); assert.equal(SIDE.bar().order.at(-1), "keys");
-SIDE.move("worktrees", 0, "home"); assert.equal(SIDE.bar().order[0], "worktrees");
-SIDE.move("home", 0, ""); assert.equal(SIDE.bar().order.at(-1), "home");
+SIDE.move("worktrees", 0, "ws"); assert.equal(SIDE.bar().order[0], "worktrees");
+SIDE.move("ws", 0, ""); assert.equal(SIDE.bar().order.at(-1), "ws");
 
 // kept in your shape, not this browser
-assert.deepEqual(mine.layout.side.shown, ["home", "inbox", "arts", "automations", "runtimes", "worktrees"]);
+assert.deepEqual(mine.layout.side.shown, ["ws", "inbox", "arts", "runtimes", "worktrees"]);
 assert.ok(!store.has("xo-side-bar"));
 
 // what's saved is made whole: an unknown place is dropped, a new one joins at the end, hidden (the Inbox aside, below)
-mine.layout.side = { order: ["arts", "nope", "home"], shown: ["arts", "nope"] };
+mine.layout.side = { order: ["arts", "nope", "ws"], shown: ["arts", "nope"] };
 const b = SIDE.bar();
-assert.deepEqual(b.order.slice(0, 3), ["arts", "home", "inbox"]);
+assert.deepEqual(b.order.slice(0, 3), ["arts", "ws", "inbox"]);
 assert.equal(b.order.length, ids.length);
 assert.deepEqual(b.shown.filter((x) => x !== "inbox"), ["arts"]);
 
-// the Inbox, new to a sidebar saved before it existed, arrives in the bar under Home, not hidden in More
+// a sidebar saved with Home and Chats: those are gone, and the Workspace and the Inbox arrive at the top of the bar, not hidden in More
 mine.layout.side = { order: ["home", "chats", "arts"], shown: ["home", "chats"] };
 const withInbox = SIDE.bar();
-assert.deepEqual(withInbox.order.slice(0, 3), ["home", "inbox", "chats"]);
-assert.deepEqual(withInbox.shown, ["home", "inbox", "chats"]);
+assert.deepEqual(withInbox.order.slice(0, 3), ["ws", "inbox", "arts"]);
+assert.deepEqual(withInbox.shown, ["ws", "inbox"]);
 assert.ok(b.shown.includes("inbox"), "even when the place before it is in More");
 // once it's in what you saved, your choice stands
-mine.layout.side = { order: ["home", "chats", "inbox"], shown: ["home"] };
-assert.deepEqual(SIDE.bar().shown, ["home"]);
+mine.layout.side = { order: ["ws", "arts", "inbox"], shown: ["ws"] };
+assert.deepEqual(SIDE.bar().shown, ["ws"]);
 
 // Reset to default
 SIDE.reset(); assert.ok(SIDE.isDefault()); assert.equal(mine.layout.side, undefined);
 
 // this browser's old copy moves into your shape once (not when your shape already has one)
-store.set("xo-side-bar", JSON.stringify({ order: ids, shown: ["home", "rules"] }));
+store.set("xo-side-bar", JSON.stringify({ order: ids, shown: ["ws", "rules"] }));
 synced.resolve();
 await synced.promise;
-assert.deepEqual(mine.layout.side.shown, ["home", "rules"]);
+assert.deepEqual(mine.layout.side.shown, ["ws", "rules"]);
 assert.ok(!store.has("xo-side-bar"));
 assert.equal(Boolean(document.querySelector('#side .nav > [data-set-open="rules"]')), true);
 mine.layout.side = { order: ids, shown: ["runtimes"] };
 shapeChanged();
-assert.equal(document.querySelector("#nv-home").hidden, true);
+assert.equal(document.querySelector("#nv-ws").hidden, true);
 
 const more = document.querySelector("#nv-more");
 const pop = document.querySelector("#side-more");
@@ -121,7 +121,7 @@ assert.equal(Boolean(grip.querySelector("svg")), true);
 grip.dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
 pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
 pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
-assert.deepEqual(SIDE.bar().order.slice(0, 5), ["home", "inbox", "runtimes", "chats", "arts"]);
+assert.deepEqual(SIDE.bar().order.slice(0, 5), ["ws", "runtimes", "inbox", "arts", "automations"]);
 same(document.activeElement, pop.querySelector('[data-se-grip="runtimes"]'));
 const target = pop.querySelector('[data-se="arts"]');
 target.getBoundingClientRect = () => ({ top: 20 });
@@ -129,20 +129,20 @@ Object.defineProperty(target, "offsetHeight", { value: 40 });
 target.dispatchEvent(Object.assign(new window.Event("drop", { bubbles: true, cancelable: true }), {
   clientY: 21, dataTransfer: { getData: (type) => type === "text/x-xo-place" ? "runtimes" : "" },
 }));
-assert.deepEqual(SIDE.bar().order.slice(0, 5), ["home", "inbox", "chats", "runtimes", "arts"]);
-const home = pop.querySelector('[data-se-sw="home"]');
-assert.equal(home.getAttribute("role"), "switch");
-assert.equal(home.getAttribute("aria-label"), "Keep Home in the sidebar");
-assert.equal(home.getAttribute("aria-checked"), "false");
-click(home);
-assert.equal(pop.querySelector('[data-se-sw="home"]').getAttribute("aria-checked"), "true");
-assert.equal(document.querySelector("#nv-home").hidden, false);
+assert.deepEqual(SIDE.bar().order.slice(0, 5), ["ws", "inbox", "runtimes", "arts", "automations"]);
+const ws = pop.querySelector('[data-se-sw="ws"]');
+assert.equal(ws.getAttribute("role"), "switch");
+assert.equal(ws.getAttribute("aria-label"), "Keep Workspace in the sidebar");
+assert.equal(ws.getAttribute("aria-checked"), "false");
+click(ws);
+assert.equal(pop.querySelector('[data-se-sw="ws"]').getAttribute("aria-checked"), "true");
+assert.equal(document.querySelector("#nv-ws").hidden, false);
 click(pop.querySelector("[data-se-reset]"));
 assert.equal(pop.querySelector("[data-se-reset]").hasAttribute("disabled"), true);
 click(pop.querySelector("[data-se-done]"));
 assert.equal(pop.getAttribute("role"), "menu");
-assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Runtimes", "Edit the sidebar…"], "by default More holds Runtimes; the Workspace lives in Chats");
-assert.equal(document.querySelector("#nv-ws"), null);
+assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Runtimes", "Edit the sidebar…"], "by default More holds Runtimes");
+assert.equal(document.querySelector("#nv-chats"), null, "Chats is no longer a place in the sidebar");
 assert.equal(Boolean(document.querySelector("#nv-pins")), false);
 
 pop.querySelector('[role="menuitem"]').focus();

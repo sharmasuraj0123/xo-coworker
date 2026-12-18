@@ -71,7 +71,7 @@ export const conversationContentModule = {
       workspaceHeader();
       ctx.optional("transcript")?.(session.main, needs);
       if (gone && document.activeElement === session.composer.say) {
-        const actions = viewport.msgsEl.querySelectorAll('.calm-act [data-go="home"]');
+        const actions = viewport.msgsEl.querySelectorAll('.calm-act [data-go="ws"]');
         const target = [...actions].find((el) => el instanceof HTMLElement && usable(el));
         (target instanceof HTMLElement ? target : session.region()).focus({ preventScroll: true });
       }

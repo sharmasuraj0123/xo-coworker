@@ -55,5 +55,5 @@ export async function checkConversationFileRoutes(kernel, press, flushFrames, ke
   assert.ok(document.querySelector("#qo").hidden);
   assert.match(document.querySelector("#viewer").textContent, /replacement\.md/);
   chip.remove();
-  press("#nv-home");
+  press("#nv-inbox");
 }

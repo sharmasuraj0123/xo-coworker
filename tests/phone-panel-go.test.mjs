@@ -20,7 +20,7 @@ for (const focus of [true, false]) {
     const onFocus = () => calls.push("focus");
     target.addEventListener("focus", onFocus, { once: true });
     const { go } = createNavigation({
-      location: createNavigationState(),
+      location: createNavigationState("inbox"),
       bus: { emit(topic, change) {
         if (topic === "app:view-preparing") {
           prepareStageNavigation({ isOpen: true, leave() {}, close: (options) => calls.push(options) }, true, change);
@@ -34,7 +34,7 @@ for (const focus of [true, false]) {
   });
 }
 t("Back uses a thread’s recorded parent and leaves the place trail untouched", () => {
-  const location = createNavigationState();
+  const location = createNavigationState("inbox");
   location.visit("ws", {});
   location.visit("t:thread", {});
   let confirmLeave;
@@ -49,7 +49,7 @@ t("Back uses a thread’s recorded parent and leaves the place trail untouched",
   viewer.editing = false;
   confirmLeave();
   assert.equal(location.view(), "ws");
-  assert.equal(location.previousPlace(() => true), "home", "a deferred Back leaves the place trail untouched");
+  assert.equal(location.previousPlace(() => true), "inbox", "a deferred Back leaves the place trail untouched");
   assert.equal(location.hasTrail(), false);
 });
 t("a panel route opens a thread beside its chat or hands off to global navigation", () => {
@@ -159,9 +159,7 @@ function handoff(selector, name) {
 }
 
 await until("#side [data-go='p:demo']");
-press("#nv-chats");
-await until('#msgs .chl-row[data-go="ws"]');
-press('#msgs .chl-row[data-go="ws"]');
+press("#nv-ws");
 await paint();
 press("[data-stage-toggle]");
 press("[data-map-mode='tree']");
@@ -173,9 +171,7 @@ await paint();
 addThread("first", "First thread");
 addThread("second", "Second thread");
 press("[data-stage-toggle]");
-press("#nv-chats");
-await until('#msgs .chl-row[data-go="ws"]');
-press('#msgs .chl-row[data-go="ws"]');
+press("#nv-ws");
 assert.equal(stage.hidden, false, "navigation from outside the Stage keeps it open");
 press("#side [data-go='p:demo']");
 const first = '#stage .tg-box [data-go="t:first"]';

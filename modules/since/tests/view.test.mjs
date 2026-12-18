@@ -27,7 +27,7 @@ const said = [];
 let box = null;
 // each case on its own page, so only its own instance hears the clicks
 const make = async (overrides = {}) => {
-  await dom(`<div id="home" tabindex="-1"></div><div id="scroller" tabindex="-1"></div><div id="since" hidden></div>`);
+  await dom(`<div id="inbox" tabindex="-1"><div id="home"></div></div><div id="scroller" tabindex="-1"></div><div id="since" hidden></div>`);
   box = document.getElementById("since");
   said.length = 0;
   const s = createSince({ world, api, schedule() {}, announce: (w) => said.push(w), ...overrides });
@@ -116,7 +116,7 @@ await t("Home's Got it: Home's lines go, and focus goes to Home", async () => {
   x.focus();
   x.dispatchEvent(new window.Event("click", { bubbles: true }));
   assert.equal(sheet.open, false);
-  assert.equal(document.activeElement.id, "home");
+  assert.equal(document.activeElement.id, "inbox");
   assert.deepEqual(said, ["Caught up"]);
   assert.equal(S.homeSinceLines([]), "");
 });
@@ -151,10 +151,17 @@ await t("leaving marks the place seen only when you leave it, and a project's ch
   S.leave("t:a", "p:demo");
   assert.equal(JSON.parse(store.get("xo-seen"))["p:demo"], 1, "inside the project: not left");
   calls.length = 0;
-  S.leave("p:demo", "home");
+  S.leave("p:demo", "inbox");
   assert.ok(JSON.parse(store.get("xo-seen"))["p:demo"] > 1);
   await settle();
   assert.deepEqual(calls, ["seen c1"]);
+});
+await t("leaving the Inbox marks its catch-up seen under the stored home key", async () => {
+  store.set("xo-seen", JSON.stringify({ home: 1 }));
+  const S = await make();
+  await settle();
+  S.leave("inbox", "ws");
+  assert.ok(JSON.parse(store.get("xo-seen")).home > 1, "the Inbox is where the catch-up lives now");
 });
 await t("a changed group count redraws the same button", async () => {
   store.set("xo-seen", JSON.stringify({ "p:demo": now - 9 * H }));

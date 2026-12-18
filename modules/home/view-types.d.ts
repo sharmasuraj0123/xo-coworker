@@ -9,6 +9,7 @@ export interface HomeViewNeed extends NextCardNeed {
   later?: boolean;
   held?: boolean;
   heldWhy?: string;
+  waitSince?: number;
 }
 
 export type HomeChoice = "allow" | "deny" | { option: string };
@@ -35,9 +36,10 @@ export interface HomeViewDeps<N extends HomeViewNeed> {
   isBusy: (thread: WorkingThread) => boolean;
   askTitle: (need: N) => string;
   PROJ: (project: string) => string;
+  projectIcon: (project: string) => string;
   places: Pick<Places, "entries" | "watch" | "has">;
   SV: { homeOrder: (body: HTMLElement) => void };
   announce: (message: string) => void;
   schedule: () => void;
 }
-export type ThenFields = "EFFORT" | "askTitle" | "PROJ";
+export type ThenFields = "EFFORT" | "askTitle" | "PROJ" | "projectIcon";

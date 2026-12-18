@@ -20,7 +20,8 @@ export function createVisits(world, api, { scope, changed, failed, storage }) {
 
   /** @param {string} view */
   function placeOf(view) {
-    if (view === "home" || view.startsWith("p:")) return view;
+    if (view === "inbox") return "home";
+    if (view.startsWith("p:")) return view;
     if (!view.startsWith("t:")) return null;
     const project = world.thread(view.slice(2))?.project;
     return typeof project === "string" && project && project !== "workspace" ? "p:" + project : null;
