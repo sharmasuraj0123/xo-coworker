@@ -156,6 +156,7 @@ export function startStorm(ctx) {
     if (cycle.signal.aborted) return;
     await Promise.all([ctx.loadAll(), ctx.loadStatus(), ctx.loadActive()]);
     if (cycle.signal.aborted || !replayHeld()) return;
+    void loadWatched(cycle.signal).catch((error) => { if (!cycle.signal.aborted) reportFailure(error); });
     state.loaded = true;
     emit();
     await mapLimit(state.projects.filter((p) => p.kind === "project" && p.chatId), LOAD_CAP,
