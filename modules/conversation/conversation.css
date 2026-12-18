@@ -124,7 +124,7 @@
 .wsh-older svg{color:var(--ink-4)}
 .column:has(> .msgs > [data-k="empty"]) .wsh-older{display:none}
 .wsh-older:hover{background:var(--fill-2);color:var(--ink-2)}
-.wsh-h{margin-bottom:var(--s-6);font:var(--fw-strong) var(--fs-display)/var(--lh-display) var(--sans);letter-spacing:var(--tr-40)}
+.wsh-h{margin-bottom:var(--s-6);text-align:center;font:var(--fw-strong) var(--fs-display)/var(--lh-display) var(--sans);letter-spacing:var(--tr-40)}
 
 .day{display:flex;align-items:center;gap:12px;margin:24px 0 22px;color:var(--ink-4);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans)}
 .day::before,.day::after{content:"";flex:1;height:1px;background:var(--fill-2)}

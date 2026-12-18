@@ -30,7 +30,7 @@ export const ICON = {
   plus: xi("plus"),
   home: xi("home"),
   inbox: xi("inbox"),
-  workspace: xi("compass"),
+  workspace: xi("grid"),
   right: xi("chevron-right"),
   clock: xi("clock"),
   brain: xi("brain"),
