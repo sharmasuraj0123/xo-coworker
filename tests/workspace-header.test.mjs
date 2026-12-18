@@ -4,21 +4,21 @@ import { dom } from "./lib/dom.mjs";
 import { createWorkspaceHeader } from "../shell/workspace-header.js";
 
 const { document } = await dom('<header id="ws-head"></header>');
-const state = { view: "ws" };
-const projects = [{ id: "first" }];
-const render = createWorkspaceHeader(() => state.view, () => projects);
+const state = { view: "ws", start: true };
+const render = createWorkspaceHeader(() => state.view, () => state.start);
 const header = document.querySelector("#ws-head");
 
 render();
-assert.equal(header.querySelector("h2").textContent, "Workspace");
-const home = header.querySelector("p button[data-go=inbox]");
-home.focus();
-projects.push({ id: "second" });
-render();
-assert.match(header.querySelector("p").textContent, /across all 2 projects/);
-assert.equal(header.querySelector("p button[data-go=inbox]") === home, true);
-assert.equal(document.activeElement === home, true);
+assert.equal(header.hidden, false);
+assert.equal(header.querySelector("h2").textContent, "What should get done?");
+assert.equal(header.querySelector("p"), null, "only the heading sits over the composer");
+assert.match(header.querySelector("button[data-ws-older]").textContent, /Earlier messages/);
 
+state.start = false;
+render();
+assert.equal(header.hidden, true, "once the chat shows, the Workspace has no header over it");
+
+state.start = true;
 state.view = "inbox";
 render();
 assert.equal(header.hidden, true);

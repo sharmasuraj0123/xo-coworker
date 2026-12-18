@@ -152,7 +152,7 @@ export function createSetup(C, { world, schedule, runtime, feature, cliName }) {
     const place = (attrs, icon, name, meta, end) => `<button type="button" class="iq-row${end === CHECK ? " is-sel" : ""}" ${attrs}>` +
       `<span class="iq-ic" aria-hidden="true">${icon}</span><span class="iq-n">${name}</span><span class="iq-tr">${meta}</span>${end}</button>`;
     const chat = place(`data-cs-chat aria-current="true" title="Ask anything; @ a project to work in its folder"`, ICON.thread, "Chat", "Ask anything", CHECK);
-    const workspace = place(`data-cs-ws title="Ask how your projects are doing, or hand out work"`, xi("layers"), "Workspace", reach, GO);
+    const workspace = place(`data-cs-ws title="Ask how your projects are doing, or hand out work"`, ICON.workspace, "Workspace", reach, GO);
     const lists = {
       agent: () => `<header class="iq-h"><button type="button" class="iq-hb" data-cs-page="model"` +
         ` aria-label="Back to model and thinking">${xi("chevron-left")}</button>` +

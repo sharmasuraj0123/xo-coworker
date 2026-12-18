@@ -61,8 +61,8 @@ for (const id of ["arts", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail"
 }
 assert.deepEqual(
   [...document.querySelector("main").children].map((node) => node.id || node.className),
-  ["phonebar", "inbox", "arts", "auto", "conv", "drop-veil", "dock", "panel", "viewer", "toast-wrap", "settings", "stage"],
-  "boot preserves the main landmark's region order",
+  ["phonebar", "inbox", "arts", "auto", "conv", "drop-veil", "panel", "viewer", "toast-wrap", "settings", "stage"],
+  "boot preserves the main landmark's region order, the composer starting in the Workspace's page",
 );
 assert.ok(document.querySelector("#main").nextElementSibling === document.querySelector("#shd"), "Shells follows the main landmark in the app");
 assert.equal(document.querySelector("#main").tagName, "MAIN");
@@ -104,6 +104,9 @@ expectedIcon.innerHTML = ICON.right;
 assert.equal(document.querySelector("#nv-more .nr-chev").innerHTML, expectedIcon.innerHTML, "More shows the right chevron");
 assert.equal(document.querySelector("#inbox").hidden, true, "boot starts on the Workspace, not the Inbox");
 assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace row is current at boot");
+assert.ok(document.querySelector("#app").hasAttribute("data-ws-start"), "a fresh load opens the Workspace on its start");
+assert.equal(document.querySelector("#ws-head h2")?.textContent, "What should get done?");
+assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#column"), "the composer sits under the heading");
 await new Promise((resolve) => setImmediate(resolve));
 assert.deepEqual(modelReads, ["/api/chat/runtimes/codex/models"], "the Home composer preloads its model names without opening the picker");
 assert.equal(document.documentElement.dataset.theme, "light", "boot restores the stored mode");
@@ -181,7 +184,9 @@ press("#nv-inbox");
 press("#nv-ws");
 assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace is its own sidebar place");
 assert.equal(document.querySelector("#app").dataset.conv, "ws", "the shell tracks the active conversation");
-assert.match(document.querySelector("#ws-head").textContent, /Your coordinator, across all 2 projects/);
+assert.ok(!document.querySelector("#app").hasAttribute("data-ws-start"), "back on the Workspace later, the older chat stays");
+assert.equal(document.querySelector("#ws-head").hidden, true);
+assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#drop-veil"), "the composer is docked under the chat");
 await new Promise(setImmediate);
 flushFrames();
 await new Promise(setImmediate);

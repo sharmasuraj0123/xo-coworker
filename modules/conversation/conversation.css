@@ -115,30 +115,16 @@
 @keyframes col-r{from{opacity:0;transform:translateX(18px)}}
 @keyframes col-l{from{opacity:0;transform:translateX(-18px)}}
 
-/* the Workspace: its overview heads the page; the conversation below loads older messages as you scroll up (hub #28) */
-.ws-head{padding:clamp(40px,8vh,84px) 0 30px}
-.wsh{position:relative}
-.wsh-mark{position:relative;display:inline-grid;place-items:center;width:64px;height:64px;border-radius:var(--r-xl);
-  background:var(--fill-1);border:1px solid var(--line-soft);box-shadow:var(--lift-workspace-mark)}
-.wsh-mark::after{content:"";position:absolute;inset:-28px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--accent-rgb),.1),transparent)}
-.wsh-mark svg{width:var(--ic-lg);height:var(--ic-lg)}
-.wsh-h{margin-top:20px;font:var(--fw-strong) var(--fs-hero)/var(--lh-hero) var(--sans);letter-spacing:var(--tr-40)}
-.wsh-p{margin-top:10px;max-width:52ch;font-size:var(--fs-ui);line-height:var(--lh-ui);color:var(--ink-3)}
-.wsh-stats{display:flex;margin-top:24px;border-top:1px solid var(--line-faint);border-bottom:1px solid var(--line-faint)}
-.wsh-stats>div{flex:1;padding:14px 0 13px;min-width:0}
-.wsh-stats>div+div{padding-left:18px;border-left:1px solid var(--line-faint)}
-.wsh-stats dt{font-size:var(--fs-meta);color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wsh-stats dd{margin-top:4px;font:var(--fw-strong) var(--fs-heading)/var(--lh-heading) var(--sans);letter-spacing:var(--tr-20);color:var(--ink);font-variant-numeric:tabular-nums}
-.wsh-stats dd small{font-size:var(--fs-ui);font-weight:var(--fw-medium);color:var(--ink-4)}
-.wsh-stats dd.is-amber{color:var(--warn)}
-.wsh-stats dd.is-green{color:var(--go)}
-.wsh-next{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:16px;padding:0 14px;border-radius:var(--r-lg);background:var(--fill-1);border:1px solid var(--line-soft);text-align:left;transition:background var(--d-hover) var(--ease),border-color var(--d-hover) var(--ease),transform var(--dur-fast) var(--ease)}
-.wsh-next:hover{background:var(--surface)}
-.wsh-next:active{transform:scale(.99)}
-.wn-k{flex:none;font-size:var(--fs-meta);color:var(--ink-4)}
-.wn-t{flex:1;min-width:0;font-size:var(--fs-ui);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wsh-calm{display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--ink-3)}
-.wsh-calm svg{width:var(--ic);height:var(--ic);color:var(--go)}
+/* the Workspace after a fresh load: its heading and the composer alone, a little above the middle; the chat waits above */
+.app[data-ws-start] .scroller{display:flex;flex-direction:column;justify-content:center;padding-bottom:var(--s-12)}
+.app[data-ws-start] :is(.msgs,.typing-slot){display:none}
+.wsh-older{position:absolute;top:var(--s-4);left:0;right:0;width:max-content;margin:0 auto;display:flex;align-items:center;gap:var(--s-1);
+  padding:6px var(--s-3) 6px var(--s-2);border-radius:var(--r-pill);background:var(--fill-1);color:var(--ink-3);
+  font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);transition:color var(--d-hover) var(--ease),background var(--d-hover) var(--ease)}
+.wsh-older svg{color:var(--ink-4)}
+.column:has(> .msgs > [data-k="empty"]) .wsh-older{display:none}
+.wsh-older:hover{background:var(--fill-2);color:var(--ink-2)}
+.wsh-h{margin-bottom:var(--s-6);font:var(--fw-strong) var(--fs-display)/var(--lh-display) var(--sans);letter-spacing:var(--tr-40)}
 
 .day{display:flex;align-items:center;gap:12px;margin:24px 0 22px;color:var(--ink-4);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans)}
 .day::before,.day::after{content:"";flex:1;height:1px;background:var(--fill-2)}

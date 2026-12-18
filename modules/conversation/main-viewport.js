@@ -11,6 +11,7 @@ import { createReturnPill } from "../../shell/return-pill.js";
 import { createLiveConversation } from "./live.js";
 import { createReadingLayout } from "./reading-layout.js";
 import { createConversationPaging } from "./paging.js";
+import { createWorkspaceStart } from "./workspace-start.js";
 
 /** @import { ViewportOptions, ViewportScope } from "./main-viewport-types.d.ts" */
 
@@ -36,7 +37,8 @@ function mountMainViewport(scope, { view, main: MAIN, takeFoldChange, heraldRoom
   scope.effect(mountMainDecoration);
   const returnPill = createReturnPill(scope, { msgsEl, scroller, toRow });
   const live = createLiveConversation({ ...paging, view });
-  return { ...live, returnPill, scroller, msgsEl, reading, loadAhead, loadOlderNow };
+  const wsStart = createWorkspaceStart(scope, paging.render);
+  return { ...live, returnPill, scroller, msgsEl, reading, loadAhead, loadOlderNow, wsStart };
 }
 
 /** @type {import("../../core/kernel/types").ModuleDef} */
@@ -53,7 +55,7 @@ export const mainViewportModule = {
     conversationGestures({ scroller: viewport.scroller, msgs: viewport.msgsEl, say: session.composer.say,
       toast: ctx.use("toastLine") }, wordsOf, ctx);
     ctx.on("app:view-visited", viewport.follow);
-    ctx.on("workspace:layout", (view) => dockAtTop(view === "chats"));
+    ctx.on("workspace:layout", (view) => dockAtTop(viewport.wsStart.layout(view)));
     ctx.on("app:return-target", viewport.returnPill);
     ctx.provide("mainViewport", viewport);
   },
@@ -62,10 +64,10 @@ export const mainViewportModule = {
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const conversationContentModule = {
   manifest: { id: "xo.conversation-content", version: "1.0.0", kernel: "^1.1.0", core: true, provides: ["conversationContent"],
-    needs: ["conversationSession", "mainViewport", "conversationHeader", "currentView", "placeContext"], optional: ["transcript"] },
+    needs: ["conversationSession", "mainViewport", "conversationHeader", "currentView"], optional: ["transcript"] },
   activate(ctx) {
     const session = ctx.use("conversationSession"), viewport = ctx.use("mainViewport"), header = ctx.use("conversationHeader");
-    const workspaceHeader = createWorkspaceHeader(ctx.use("currentView"), ctx.use("placeContext").projects);
+    const workspaceHeader = createWorkspaceHeader(ctx.use("currentView"), viewport.wsStart.isOn);
     ctx.provide("conversationContent", { draw(needs, gone) {
       header(needs);
       workspaceHeader();

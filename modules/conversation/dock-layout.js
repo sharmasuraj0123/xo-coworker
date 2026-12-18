@@ -15,14 +15,13 @@ export function watchDock(scope, { dock, host, heraldRoom }) {
   scope.observe(ro);
   ro.observe(dock);
 }
-/** Chats leads with the composer and other conversations put it after the messages. @param {boolean} top */
+/** The Workspace's start puts the composer under its heading; every other time it follows the messages. @param {boolean} top */
 export function dockAtTop(top) {
-  const dock = requireHtml("#dock"), sc = requireHtml("#scroller");
-  if (top === (dock.parentElement === sc)) return;
+  const dock = requireHtml("#dock"), column = requireHtml("#column");
+  if (top === (dock.previousElementSibling === column)) return;
   const active = document.activeElement;
   const had = active instanceof HTMLElement && dock.contains(active) ? active : null;
-  if (top) requireHtml("#cs-hi").after(dock); else requireHtml("#drop-veil").after(dock);
-  requireHtml("#cs-hi").hidden = !top;
+  if (top) column.after(dock); else requireHtml("#drop-veil").after(dock);
   dock.classList.toggle("is-top", top);
   had?.focus({ preventScroll: true });
 }

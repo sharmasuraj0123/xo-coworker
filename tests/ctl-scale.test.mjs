@@ -7,7 +7,6 @@ import { list } from "postcss";
 import { templateElements } from "../tools/conformance/templates.mjs";
 import { context, px } from "./lib/cascade.mjs";
 import { declarationsFor, publishedRules, resolveValue, tokenValuesFor, valuesFor } from "./lib/css-snapshot.mjs";
-import { dom, same } from "./lib/dom.mjs";
 import { resolveTokens } from "./lib/tokens.mjs";
 
 const tokens = Object.fromEntries([...tokenValuesFor()].filter(([, value]) => /^\d+(?:\.\d+)?px$/.test(value))
@@ -158,7 +157,7 @@ test("answers fit a 40 px row or 56 px with a description", () => {
   assert.equal(desktopValue(".o-d", "margin-top"), "0");
 });
 
-test("standalone link buttons have a height floor and inline links sit in their sentence", async () => {
+test("standalone link buttons have a height floor", () => {
   const linkStyle = declarationsFor((selector) => selector.startsWith(":is("), "transition").find((row) =>
     row.value.startsWith("color var(--d-hover)") && row.context.at(-1).selector.includes(".wsh-home"));
   const heightRule = declarationsFor((selector) => selector.startsWith(":where("), "min-height").find((row) =>
@@ -167,15 +166,6 @@ test("standalone link buttons have a height floor and inline links sit in their 
   assert.ok(heightRule);
   const subjects = (row) => list.comma(row.context.at(-1).selector.slice(row.context.at(-1).selector.indexOf("(") + 1, -1));
   assert.deepEqual([...subjects(heightRule), ".cp-link", ".wsh-home"].sort(), subjects(linkStyle).sort());
-  const { document } = await dom('<header id="ws-head"></header>');
-  const { createWorkspaceHeader } = await import("../shell/workspace-header.js");
-  createWorkspaceHeader(() => "ws", () => [])();
-  const sentence = document.querySelector(".wsh-p");
-  const link = sentence?.querySelector("button.wsh-home");
-  assert.ok(link);
-  assert.equal(link.textContent, "Inbox");
-  assert.match(sentence.textContent, /waits in the Inbox\.$/);
-  same(sentence.firstElementChild, link);
 });
 
 test("compact density keeps the composer controls at their regular size", () => {

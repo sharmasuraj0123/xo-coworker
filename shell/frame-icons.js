@@ -3,12 +3,11 @@
 import { $$, requireHtml } from "../core/platform/dom.js";
 import { esc } from "../core/platform/util.js";
 import { ICON, XO } from "../core/ui/icons/names.js";
-import { xi } from "../core/ui/icons/icon.js";
 
 export function drawPlaceIcons() {
   requireHtml("#brand-mark").innerHTML = XO;
   requireHtml("#sc-ic").innerHTML = ICON.plus;
-  requireHtml("#ic-ws").innerHTML = xi("layers");
+  requireHtml("#ic-ws").innerHTML = ICON.workspace;
   requireHtml("#ic-inbox").innerHTML = ICON.inbox;
   requireHtml("#ic-arts").innerHTML = ICON.stack;
   requireHtml("#ic-auto").innerHTML = ICON.automation;

@@ -3,13 +3,14 @@ import { requireHtml } from "../core/platform/dom.js";
 import { redraw } from "../core/ui/redraw.js";
 import { xi } from "../core/ui/icons/icon.js";
 
-/** @param {() => string} view @param {() => readonly unknown[]} projects */
-export function createWorkspaceHeader(view, projects) {
+/** The Workspace start: what to ask over the composer, and the way back to the chat. @param {() => string} view @param {() => boolean} start */
+export function createWorkspaceHeader(view, start) {
   return function wsHeadRender() {
     const box = requireHtml("#ws-head");
-    if (view() !== "ws") { box.hidden = true; return; }
-    box.hidden = false;
-    redraw(box, `<div class="wsh"><div class="wsh-mark">${xi("layers")}</div><h2 class="wsh-h">Workspace</h2>` +
-      `<p class="wsh-p">Your coordinator, across all ${projects().length} projects. Tell it what should get done; it routes the work. What needs you waits in the <button type="button" class="wsh-home" data-go="inbox">Inbox</button>.</p></div>`);
+    const on = view() === "ws" && start();
+    if (box.hidden !== !on) box.hidden = !on;
+    if (!on) return;
+    redraw(box, `<button type="button" class="wsh-older" data-ws-older>${xi("chevron-up")}<span>Earlier messages</span></button>` +
+      `<h2 class="wsh-h">What should get done?</h2>`);
   };
 }

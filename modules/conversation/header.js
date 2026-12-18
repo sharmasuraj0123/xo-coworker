@@ -4,7 +4,7 @@ import { $ } from "../../core/platform/dom.js";
 import { esc } from "../../core/platform/util.js";
 import { busyAttrs } from "../../core/platform/pending.js";
 import { heldBadge } from "../../core/services/world/held.js";
-import { stateMark, xi } from "../../core/ui/icons/icon.js";
+import { stateMark } from "../../core/ui/icons/icon.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { headerActionsHtml } from "../../shell/header.js";
 
@@ -32,7 +32,7 @@ export function createConversationHeader({
     let who;
     let controls = "";
     if (v === "ws") {
-      who = `<span class="tw-ic" aria-hidden="true">${xi("layers")}</span><span class="tw-t is-one"><h1 id="conv-title">Workspace</h1>${hostNeedHtml(v, needs)}</span>`;
+      who = `<span class="tw-ic" aria-hidden="true">${ICON.workspace}</span><span class="tw-t is-one"><h1 id="conv-title">Workspace</h1>${hostNeedHtml(v, needs)}</span>`;
     } else if (v.startsWith("p:")) {
       const pid = v.slice(2);
       const by = threadCounts(pid, needs);

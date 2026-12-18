@@ -45,14 +45,6 @@
   .ck-segs .sg{width:10px}
   .ck-br{display:none}
   .scroller{padding-top:20px;padding-right:0;padding-left:0} /* its foot is msgx's */
-  .ws-head{padding-top:28px}
-  .wsh-h{font-size:var(--fs-display)}
-  .wsh-stats{flex-wrap:wrap}
-  .wsh-stats>div{flex:1 1 45%}
-  .wsh-stats>div:nth-child(3){padding-left:0;border-left:0}
-  .wsh-stats>div:nth-child(n+3){border-top:1px solid var(--line-faint)}
-  .wsh-stats dd{font-size:var(--fs-heading)}
-  .wsh-stats>div+div{padding-left:12px}
   .cbar{padding:var(--cbar-fade) 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent var(--cbar-clear),var(--canvas) 26px)}
   .herald{left:var(--gut-min);right:var(--gut-min)}
   .composer{box-shadow:var(--e-composer-compact)}
