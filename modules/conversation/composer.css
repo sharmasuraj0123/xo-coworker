@@ -82,8 +82,8 @@ button.hr:hover .hr-go{background:var(--btn-fill-hover)}
 .send.is-stop:hover{background:color-mix(in srgb,var(--ink) 9%,var(--stop))}
 /* The stop glyph renders as a 10 px square in the large control. */
 .send.is-stop svg{width:var(--ic-lg);height:var(--ic-lg)}
-/* while XO connects: the spinner sits where the arrow will be, in the disabled colours */
-.send.is-wait svg{width:var(--ic);height:var(--ic)}
+/* while XO connects: the spinner turns where the arrow will be, on the disabled fill, its ink clear enough to read */
+.send.is-wait{color:var(--ink-3)}
 .send.fired{animation:fire var(--d-move) var(--ease)}
 @keyframes fire{from{transform:scale(.9)}}
 /* the @ list: the composer popovers' list height, its own scroll, never past the top bar (app.js sets --at-room) */
