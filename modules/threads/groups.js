@@ -6,7 +6,7 @@ import { createSubtitles } from "./subtitles.js";
 /** @import { MapAgent, ThreadGroup, ThreadGroupDeps, ThreadInfo, ThreadNeed, ThreadRow } from "./groups-types.d.ts" */
 
 /** @template {ThreadNeed} N @param {ThreadGroupDeps<N>} options */
-export function createThreadGroups({ world, D, MAP, convProject, askShort, threadMark, isBusy, isHeld }) {
+export function createThreadGroups({ world, D, MAP, convProject, askShort, threadMark, isBusy, isHeld, PROJ = (id) => id }) {
   const STATE_WORDS = { needs: "Needs you", working: "Working", waiting: "Waiting", done: "Done" };
   const { active, subtitle } = createSubtitles({ MAP, askShort, isHeld }, STATE_WORDS);
   /** @param {ThreadInfo} t @param {ThreadNeed[]} needs */
@@ -31,11 +31,14 @@ export function createThreadGroups({ world, D, MAP, convProject, askShort, threa
       groups[st].push({ go: coordGo, coord: true, title: pid === "workspace" ? "Workspace coordinator" : "Coordinator", state: st, word: STATE_WORDS[st],
         sub: coordAsks.length ? askShort(coordAsks[0]) : (/** @type {MapAgent} */ (coordAg)).doing, since: st === "working" ? (/** @type {MapAgent} */ (coordAg)).since : null, color: coordAg?.color, on: v === coordGo });
     }
-    const ts = world.state.threads.filter((t) => t.project === pid).sort((a, b) => b.lastAt - a.lastAt);
+    // the Workspace oversees every project, so its chat also lists their running threads, each named by its project
+    const ts = world.state.threads.filter((t) => t.project === pid || pid === "workspace").sort((a, b) => b.lastAt - a.lastAt);
     for (const t of ts) {
-      const st = threadState(t, needs), ag = doing.get("t:" + t.id);
+      const st = threadState(t, needs), ag = doing.get("t:" + t.id), away = t.project !== pid;
+      if (away && st !== "working" && st !== "needs") continue;
+      const sub = subtitle(t, st, needs, ag);
       groups[st].push({ go: "t:" + t.id, title: t.title, state: st, word: STATE_WORDS[st], mark: threadMark(t), summary: t.summary || "", branch: t.branch || "",
-        sub: subtitle(t, st, needs, ag),
+        sub: away ? `${PROJ(t.project)} · ${sub}` : sub,
         since: st === "working" && ag ? ag.since : null, at: st === "working" ? "" : short(t.lastAt), color: ag?.color, on: v === "t:" + t.id });
     }
     return (/** @type {ThreadGroup[]} */ (["needs", "working", "waiting", "done"])).filter((k) => groups[k].length).map((k) => ({ k, word: STATE_WORDS[k], rows: groups[k] }));
