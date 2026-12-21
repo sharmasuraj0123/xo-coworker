@@ -7,6 +7,7 @@
   cursor:pointer;
   transition:background var(--d-hover) var(--ease),border-color var(--d-hover) var(--ease),transform var(--dur-fast) var(--ease)
 }
+a.tb-fb{color:inherit;text-decoration:none}
 .tb-fb:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill))}
 .tb-fb:active{transform:scale(.985)}
 .tb-fb .tb-fi{width:var(--tile-lg);height:var(--tile-lg);border-radius:var(--r-sm);background:var(--fill-2);color:var(--ink-2)}

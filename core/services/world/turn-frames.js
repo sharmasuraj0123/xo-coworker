@@ -2,6 +2,7 @@
 import { isRecord } from "../../platform/util.js";
 
 import { number, strings, text } from "./frame-values.js";
+import { linksOf } from "./rows.js";
 
 /** @template T @param {unknown} value @param {(entry: unknown) => T | null} decode */
 function list(value, decode) {
@@ -44,7 +45,7 @@ function block(raw) {
   if (!isRecord(raw) || typeof raw.id !== "string" || typeof raw.type !== "string") return null;
   return { ...raw, id: raw.id, type: raw.type, index: number(raw.index) ?? null, header: text(raw.header),
     started_at: text(raw.started_at), steps: strings(raw.steps), text: text(raw.text), rows: list(raw.rows, step),
-    items: list(raw.items, item), files: list(raw.files, file), caption: text(raw.caption) };
+    items: list(raw.items, item), files: list(raw.files, file), links: linksOf(raw.links), caption: text(raw.caption) };
 }
 
 /** @param {unknown} raw */
