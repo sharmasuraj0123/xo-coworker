@@ -45,4 +45,4 @@ const threadList = '.stage .stg-v[data-v="threads"]';
 assert.ok(valuesFor(threadList, "scroll-snap-type").includes("y mandatory"), "the Threads list snaps to its rows");
 assert.ok(valuesFor(".stage .tg-q", "scroll-snap-align").includes("start"));
 const searchPadding = declarationsFor(threadList + ":has(>.tg-q:not([hidden]))", "scroll-padding-top");
-assert.ok(searchPadding.some(({ value }) => value === "calc(var(--h-ctl) + var(--s-2))"), "a row snaps under the sticky filter, not behind it");
+assert.ok(searchPadding.some(({ value }) => value === "calc(var(--pe) + var(--h-ctl) + var(--s-2))"), "a row snaps under the sticky filter, not behind it");
