@@ -3,14 +3,19 @@
 import { requireHtml } from "../../core/platform/dom.js";
 import { esc } from "../../core/platform/util.js";
 import { ICON } from "../../core/ui/icons/names.js";
+import { xi } from "../../core/ui/icons/icon.js";
+import { CONNECTING } from "../../core/services/world/conn.js";
 import { RM } from "../../core/ui/motion.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { paintComposerTarget } from "./target-markup.js";
 
 /** @import { ComposerControlsDeps, Composer } from "./composer-types.d.ts" */
 
+/** Send while XO connects: the spinner turns where the arrow will be. */
+const CONNECTING_SPINNER = xi("spinner", "spin is-load");
+
 /** @param {ComposerControlsDeps} options */
-export function createComposerControls({ MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock }) {
+export function createComposerControls({ MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock, hushed = () => false }) {
   /** @type {WeakMap<HTMLElement, string>} */
   const markup = new WeakMap();
   /** @param {boolean} [fade] @param {Composer} [K] */
@@ -41,14 +46,18 @@ export function createComposerControls({ MK, CH, IQ, PHONE, STOP_ICON, sessionOf
     const files = filesHere(K.view);
     const empty = !K.say.value.replace(/(^|\s)@[\w.-]+/, "").trim() && !files.count;
     const run = empty ? running(K.view) : null;
-    const mode = run ? "stop" : "send";
+    const block = run ? null : liveBlock(K.view, K.say.value);
+    const linking = block === CONNECTING;
+    const mode = run ? "stop" : linking ? "wait" : "send";
     if (btn.dataset.mode !== mode) {
       btn.dataset.mode = mode;
-      redraw(btn, run ? STOP_ICON : ICON.send);
+      redraw(btn, run ? STOP_ICON : linking ? CONNECTING_SPINNER : ICON.send);
       btn.classList.toggle("is-stop", !!run);
+      btn.classList.toggle("is-wait", linking);
     }
-    btn.disabled = !run && (empty || !!liveBlock(K.view, K.say.value) || files.busy || files.failed);
-    const wait = files.busy ? "Waiting for the files to upload" : files.failed ? "A file didn't upload: retry or remove it" : "";
+    btn.disabled = !run && (empty || !!block || files.busy || files.failed);
+    const wait = linking ? "Connecting to XO"
+      : files.busy ? "Waiting for the files to upload" : files.failed ? "A file didn't upload: retry or remove it" : "";
     btn.setAttribute("aria-label", run ? (run.kind === "coord" ? "Stop the reply" : "Stop this run") : wait ? `Send · ${wait}` : "Send");
     btn.title = run ? (run.kind === "coord" ? "Stop the coordinator" : "Stop the agent (it keeps what's done)") : wait || "Send (Enter)";
   }
@@ -60,13 +69,14 @@ export function createComposerControls({ MK, CH, IQ, PHONE, STOP_ICON, sessionOf
   }
   function chatTargetRender() {
     const view = MK.view;
-    const perm = requireHtml("#cs-perm", "button"), ph = CH.isChats(view) && !liveBlock() ? CH.permHtml(view) : "";
+    const block = liveBlock();
+    const perm = requireHtml("#cs-perm", "button"), ph = CH.isChats(view) && (!block || hushed(block)) ? CH.permHtml(view) : "";
     perm.hidden = !ph;
     perm.title = CH.permTitle(view);
     fixChip(perm, view !== "chats");
     if (markup.get(perm) !== ph) { perm.innerHTML = ph; markup.set(perm, ph); }
     if (!CH.isChats(view)) { requireHtml("#target", "button").hidden = false; return false; }
-    const html = CH.blocked(view) ? CH.targetHtml(view, MK.say.value) : liveBlock() ? `<span class="tg-warn">${ICON.pause}</span><span>Sending is paused · ${esc(liveBlock())}</span>` : CH.targetHtml(view, MK.say.value);
+    const html = CH.blocked(view) || !block || hushed(block) ? CH.targetHtml(view, MK.say.value) : `<span class="tg-warn">${ICON.pause}</span><span>Sending is paused · ${esc(block)}</span>`;
     paintComposerTarget(requireHtml("#target", "button"), html);
     requireHtml("#target", "button").hidden = !html;
     requireHtml("#target", "button").title = view === "chats" ? "A new chat, or the Workspace" : "";

@@ -9,6 +9,7 @@ import { createMentionList } from "./mention-input.js";
 import { createConversationStarts } from "./start.js";
 import { createComposerControls } from "./composer-controls.js";
 import { createComposer } from "./composer.js";
+import { createConnectWait } from "./connect-wait.js";
 import { createComposerAttachments } from "./composer-attachments.js";
 import { mountMainComposer } from "./main-composer.js";
 import { createTray } from "../../core/services/media/attachment-tray.js";
@@ -50,11 +51,12 @@ export function createComposerSurface(scope, host) {
     announce, heraldShow, heraldFor, schedule, render, go,
   });
 
+  const { hushed } = createConnectWait({ timeout: (fn, ms) => scope.timeout(fn, ms), onLapse: () => updateComposer() });
   const { targetLineRender, syncPlaceholder } = createComposerTarget({
-    MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, isBusy, sendWhileRunning, noun,
+    MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, hushed, isBusy, sendWhileRunning, noun,
   });
   const { chipRender, sendRender, chatTargetRender } = createComposerControls({
-    MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock,
+    MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock, hushed,
   });
   const mentions = createMentionList({ MK, world, projects, projectIcon, isBusy, saveDraft, updateComposer: (K) => updateComposer(K) });
   const { wireComposer, growSay, updateComposer } = createComposer({

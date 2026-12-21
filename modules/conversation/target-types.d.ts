@@ -12,6 +12,7 @@ export type TargetDeps = {
   convThread: (view: string) => Thread | null;
   convProject: (view: string) => string | null | undefined;
   liveBlock: (view: string, text: string) => string | null;
+  hushed?: (block: string | null) => boolean;
   isBusy: (thread: Thread) => boolean;
   sendWhileRunning: (thread: Thread) => string | null;
   noun: (word: string) => string;

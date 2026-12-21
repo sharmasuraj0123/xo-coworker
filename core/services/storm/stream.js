@@ -48,8 +48,7 @@ export function startStorm(ctx) {
     ctx.apply(f);
   }
 
-  let recoveryScheduled = false;
-  let attempt = 0;
+  let recoveryScheduled = false, attempt = 0;
   ctx.scheduleRecover = () => {
     if (recoveryScheduled) return true;
     if (signal.aborted) return false;
@@ -154,9 +153,10 @@ export function startStorm(ctx) {
     startStream();
     await subscribed.promise;
     if (cycle.signal.aborted) return;
-    await Promise.all([ctx.loadAll(), ctx.loadStatus(), ctx.loadActive()]);
+    // connected once the basics are in: the "Routed to" receipts' reads wait for the open conversation's own
+    await Promise.all([ctx.loadAll({ routed: false }), ctx.loadStatus(), ctx.loadActive()]);
     if (cycle.signal.aborted || !replayHeld()) return;
-    void loadWatched(cycle.signal).catch((error) => { if (!cycle.signal.aborted) reportFailure(error); });
+    void loadWatched(cycle.signal).catch((error) => { if (!cycle.signal.aborted) reportFailure(error); }).then(ctx.loadRouted);
     state.loaded = true;
     emit();
     await mapLimit(state.projects.filter((p) => p.kind === "project" && p.chatId), LOAD_CAP,

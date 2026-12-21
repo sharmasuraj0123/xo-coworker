@@ -67,12 +67,15 @@ export function connLine(w, { pid = null, thread = false, pool } = {}) {
   return null;
 }
 
+/** Why sending waits while the first read is still on its way. */
+export const CONNECTING = "Connecting to XO…";
+
 /** @param {Connection | null} w @param {{timeline?: boolean, pid?: string | null}} [opts] */
 export function sendBlock(w, { timeline = true, pid = null } = {}) {
   if (!w) return "";
   if (STORM_DOWN.has(w.statusCode) || STORM_DOWN.has(w.errorCode)) return "XO's chat engine isn't running";
   if (w.error && !(w.projects && w.projects.length)) return "Can't reach XO right now";
-  if (!w.loaded) return "Connecting to XO…";
+  if (!w.loaded) return CONNECTING;
   const rts = w.runtimes || [];
   if (rts.length && rts.every((r) => !r.cli || r.cli.logged_in === false || r.error)) return `${cliName((/** @type {Runtime} */ (mainRuntime(rts))).name)} isn't connected`;
   if (timeline) { const off = offLine(w, pid); if (off) return off.text; }

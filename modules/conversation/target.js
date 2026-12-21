@@ -8,7 +8,9 @@ import { paintComposerTarget } from "./target-markup.js";
 /** @import { TargetDeps, Thread, Composer } from "./target-types.d.ts" */
 
 /** @param {TargetDeps} options */
-export function createComposerTarget({ MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, isBusy, sendWhileRunning, noun }) {
+export function createComposerTarget({
+  MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, hushed = () => false, isBusy, sendWhileRunning, noun,
+}) {
   /** @param {Thread} t */
   function threadTargetHtml(t) {
     if (t.frozen) return `<span class="tg-t">${ICON.thread}</span><span><span class="tg-w">Reply in </span><b>this ${noun("thread")}</b></span><span class="muted">· sending picks it back up</span>`;
@@ -24,7 +26,7 @@ export function createComposerTarget({ MK, world, CH, PHONE, PROJ, convThread, c
     const t = convThread(K.view);
     const block = liveBlock(K.view, K.say.value);
     let html;
-    if (block) html = `<span class="tg-warn">${ICON.pause}</span><span>Sending is paused · ${esc(block)}</span>`;
+    if (block && !hushed(block)) html = `<span class="tg-warn">${ICON.pause}</span><span>Sending is paused · ${esc(block)}</span>`;
     else if (pid === "workspace") html = `${ICON.arrow}<span><span class="tg-w">To the </span><b>Workspace</b><span class="tg-w"> coordinator</span></span>`;
     else if (pid) html = `${ICON.arrow}<span>New work for <b>${esc(PROJ(pid))}</b></span>`;
     else if (t) html = threadTargetHtml(t);

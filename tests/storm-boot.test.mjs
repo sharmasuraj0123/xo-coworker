@@ -37,6 +37,27 @@ t("boot: the stream opens first, nothing is read until its first frame, then eve
   assert.equal(be.writes().length, 0);
 });
 
+t("boot: connected without the \"Routed to\" receipts' reads; they wait for the open conversation's own messages", async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const be = fakeBackend({
+    "GET /chat/chats/chat_ws/hops": async () => { await gate; return { hops: [{ id: "hop_1", kind: "forward", chat_id: "chat_p" }] }; },
+    "GET /chat/chats/chat_ws/messages": { messages: [] },
+    "GET /chat/chats/chat_p/messages": { messages: [] },
+  });
+  const world = createWorld();
+  world.act.watch(["workspace"]);
+  await until(() => be.conns.length === 1);
+  be.push("snapshot", { data: { seq: 3, turns: [] } });
+  await until(() => world.state.loaded);
+  await until(() => be.count("GET", "/chat/chats/chat_ws/hops") === 1);
+  const paths = be.asked.map((a) => a.path);
+  assert.ok(paths.lastIndexOf("/chat/chats/chat_ws/messages") < paths.indexOf("/chat/chats/chat_ws/hops"), "the Workspace's messages first");
+  assert.equal(be.count("GET", "/chat/chats/chat_p/messages"), 0);
+  release();
+  await until(() => be.count("GET", "/chat/chats/chat_p/messages") === 1);
+});
+
 t("boot: frames during the load are held and applied after it, in order; the stream's position moves while they wait", async () => {
   let release;
   const gate = new Promise((r) => { release = r; });
