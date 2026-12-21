@@ -27,8 +27,8 @@ function madeKind(f) {
 export const KINDS = [["all", "All"], ["doc", "Docs"], ["image", "Images"], ["page", "Pages"], ["data", "Data"], ["link", "Links"]];
 /** What a card says of a thing whose file or copy is gone. */
 export const GONE_WORD = "No longer available";
-/** A thing the Space can no longer show: its file was deleted, or its worktree went and no copy was kept. @param {Pick<Made, "exists">} m */
-export const isGone = (m) => m.exists === false;
+/** A thing the Space can no longer find: deleted, or its worktree went with no copy kept. @param {Pick<Made, "exists" | "goneAt">} m */
+export const isGone = (m) => m.exists === false || !!m.goneAt;
 /** @type {Record<Kind, string>} */
 export const KIND_WORD = { image: "Image", page: "Page", doc: "Document", data: "Data", code: "Code", link: "Link", branch: "Branch" };
 
@@ -79,7 +79,7 @@ export function madeFromServer(rows, { project, threadTitle = () => "" } = {}) {
     const kind = r.kind === "link" ? "link" : r.kind === "branch" ? "branch" : r.kind === "image" ? "image" : madeKind({ name, type: r.mime || "" });
     return { key: r.id, id: r.id, server: true, tid: r.thread_ts || null, project, threadTitle: threadTitle(r.thread_ts ?? "") || "", title: fileTitle(r.title), path: r.path || r.relative_path || r.url || name, name,
       type: r.mime || "", bytes: r.bytes ?? null, kind, at: Date.parse(r.updated_at || r.created_at || "") || 0, pinned: !!r.pinned,
-      exists: r.exists !== false, url: r.url || null, git: r.git || null, turn: r.turn_id || null,
+      exists: r.exists !== false, goneAt: r.gone_at || null, url: r.url || null, git: r.git || null, turn: r.turn_id || null,
       fileProject: r.project_id || null, rel: r.relative_path || null };
   }).sort((a, b) => b.at - a.at);
 }

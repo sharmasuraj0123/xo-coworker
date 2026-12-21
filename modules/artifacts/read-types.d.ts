@@ -18,6 +18,7 @@ export interface MadeReadState {
   key: symbol;
   pendingPins: Map<string, boolean>;
   readingPins: Map<string, boolean> | null;
+  hidden: Set<string>;
 }
 
 interface MadeProject {
@@ -36,6 +37,7 @@ export interface MadeStoreOptions {
   api: {
     made: MadeReader;
     pinMade(chat: string, id: string, on: boolean): Promise<unknown>;
+    removeMade(chat: string, id: string): Promise<unknown>;
   };
   scope: import("../../core/kernel/types").Lifetime;
   schedule(): void;

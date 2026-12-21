@@ -99,12 +99,14 @@ export interface MadeReceipt {
   pinned?: boolean;
   pinned_at?: string | null;
   exists?: boolean;
+  gone_at?: string | null;
   where?: string | null;
   project_id?: string | null;
   relative_path?: string | null;
   git?: BranchReceipt | null;
 }
 
+export interface MadeRemoval { removed: string }
 export interface MadeReply { made: MadeReceipt[]; next_before?: string | null }
 export interface MemoryFileReceipt { path: string; version: string; content: string }
 export interface MemoryReply { files: { path: string; bytes: number; version: string }[] }

@@ -75,9 +75,12 @@ export function isMadeItem(value) {
   return isResponseObject(value) && text(value.id)
     && [value.chat_id, value.kind, value.source, value.created_at, value.updated_at].every((field) => optional(field, text))
     && [value.path, value.url, value.name, value.title, value.mime, value.thread_ts, value.message_id, value.turn_id, value.copy_path,
-      value.pinned_at, value.where, value.project_id, value.relative_path].every((field) => nullable(field, text))
+      value.pinned_at, value.gone_at, value.where, value.project_id, value.relative_path].every((field) => nullable(field, text))
     && nullable(value.bytes, count) && optional(value.pinned, flag) && optional(value.exists, flag) && nullable(value.git, isBranch);
 }
+
+/** @param {unknown} value @returns {value is Wire.MadeRemoval} */
+export const isMadeRemoval = (value) => isResponseObject(value) && text(value.removed);
 
 /** @param {unknown} value @returns {value is Wire.MadeReply} */
 export const isMade = (value) => isResponseObject(value) && arrayOf(value.made, isMadeItem) && nullable(value.next_before, text);

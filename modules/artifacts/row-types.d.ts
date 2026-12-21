@@ -23,4 +23,6 @@ export interface MadeRow {
   bytes?: number | null;
   pinned?: boolean;
   exists?: boolean;
+  source?: string;
+  gone_at?: string | null;
 }

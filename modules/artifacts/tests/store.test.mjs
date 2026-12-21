@@ -222,4 +222,29 @@ await t("a file handed back with a result shows as a shared one does", async () 
   const [s, r] = madeFromServer([share, { ...share, source: "result" }], { project: "demo" });
   assert.deepEqual(r, s);
 });
+await t("a file the Space can't find (gone_at) is gone, as one that doesn't exist is", async () => {
+  const { madeFromServer, isGone } = await import("../model.js");
+  const [a, b, c] = madeFromServer([row("a", "2026-11-19T12:00:00Z", { gone_at: "2026-12-20T10:00:00Z" }),
+    row("b", "2026-11-19T11:00:00Z", { exists: false }), row("c", "2026-11-19T10:00:00Z", { gone_at: null })], { project: "demo" });
+  assert.deepEqual([isGone(a), isGone(b), isGone(c)], [true, true, false]);
+});
+await t("Remove takes an item off the list at once, and puts it back if the Space refuses", async () => {
+  const removed = [];
+  let refuse = null;
+  const { S, said } = make({ made: async () => ({ made: [row("a", "2026-11-19T12:00:00Z"), row("b", "2026-11-19T10:00:00Z")], next_before: null }),
+    removeMade: async (chat, id) => { removed.push([chat, id]); if (refuse) throw refuse; return { removed: id }; } });
+  S.madeOf("demo"); await tick();
+  const going = S.remove("a");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"], "gone from the list before the Space answers");
+  await going;
+  assert.deepEqual(removed, [["c1", "a"]]);
+  assert.deepEqual(S.madeOf(null).map((m) => m.id), ["b"]);
+  refuse = Object.assign(new Error("not now"), { status: 500, code: "http_500" });
+  await S.remove("b");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"], "refused: it's back");
+  assert.deepEqual(said, ["Removed from Artifacts", "Removed from Artifacts", "Couldn't remove it: not now"]);
+  refuse = Object.assign(new Error("Not found"), { status: 404, code: "made_not_found" });
+  await S.remove("b");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), [], "already off the Space's list: stays off");
+});
 console.log(`\n${passed} passed`);

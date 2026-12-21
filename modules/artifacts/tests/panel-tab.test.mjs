@@ -62,6 +62,10 @@ await t("a thing that's gone says it's no longer available, dimmed, and can't be
   const open = openHtml(PV, gone, [gone], { moreOpen: false, all: false, now: NOW });
   assert.match(open, /<p class="pa-m">No longer available<\/p>/);
   assert.match(open, /data-made-file="old.md" disabled/);
+  assert.ok(!/data-made-remove/.test(open), "only a Space item can be removed");
+  const fromSpace = openHtml(PV, { ...gone, server: true, goneAt: "2026-12-17T10:00:00Z", exists: true }, [gone], { moreOpen: false, all: false, now: NOW });
+  assert.match(fromSpace, /data-made-remove="old.md">[^]*Remove from list/);
+  assert.match(fromSpace, /<p class="pa-m">No longer available<\/p>/);
 });
 await t("an age is as short as a meta line allows", () => {
   assert.deepEqual([ageOf(NOW - 4 * 60000, NOW), ageOf(NOW - 2 * H, NOW), ageOf(NOW - D - H, NOW)], ["4m", "2h", "Yesterday"]);

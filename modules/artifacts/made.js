@@ -29,7 +29,7 @@ export function madeNaming(m, max = 28) {
 /** @param {import("./page-types.d.ts").MadeDeps} deps */
 export function createMade({ world, go, VW, PROJ, schedule, announce, skTile, skBar, rememberedMade, scope }) {
   const MS = createMadeStore({ world, api, scope, schedule, announce });
-  const { madeOf, togglePin } = MS;
+  const { madeOf, togglePin, remove } = MS;
   const PV = createPreviews({ world, api, sharedFileRoute, scope, box: () => AP.box(), landed: schedule });
 
   const { syncCards } = createCards({ PV, PROJ, naming: madeNaming });
@@ -69,6 +69,8 @@ export function createMade({ world, go, VW, PROJ, schedule, announce, skTile, sk
     const t = (/** @type {Element} */ (e.target));
     const pin = t.closest("[data-made-pin]");
     if (pin) { togglePin((/** @type {string} */ ((/** @type {HTMLElement} */ (pin)).dataset.madePin))); return; }
+    const off = t.closest("[data-made-remove]");
+    if (off) { void remove(/** @type {string} */ ((/** @type {HTMLElement} */ (off)).dataset.madeRemove)); return; }
     const f = t.closest("[data-made-file]");
     if (f) {
       const key = (/** @type {string} */ ((/** @type {HTMLElement} */ (f)).dataset.madeFile));
