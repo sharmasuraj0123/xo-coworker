@@ -4,7 +4,7 @@ import { createScope } from "../../../core/kernel/scope.js";
 import { dom } from "../../../tests/lib/dom.mjs";
 import { createWorkspaceStart } from "../workspace-start.js";
 
-const { document, window } = await dom('<main id="app"><div id="scroller"><div id="column"><div id="ws-head"></div></div></div>'
+const { document, window } = await dom('<main id="app"><div id="scroller"><div id="column"><div id="ws-head"></div></div><div id="dock"></div></div>'
   + '<form id="composer"><textarea id="say"></textarea></form></main>');
 const app = document.querySelector("#app"), scroller = document.querySelector("#scroller"), say = document.querySelector("#say");
 globalThis.cancelAnimationFrame ||= clearTimeout;
@@ -31,6 +31,12 @@ assert.equal(start.layout("ws"), false);
 assert.ok(!app.hasAttribute("data-ws-start"));
 await tick();
 assert.equal(latest, 1, "the chat opens on its latest message");
+const dock = document.querySelector("#dock"), column = document.querySelector("#column");
+assert.ok(dock.classList.contains("ws-land") && dock.style.getPropertyValue("--ws-from").endsWith("px"), "the composer glides to its place");
+assert.ok(column.classList.contains("ws-reveal"), "the chat fades in above it");
+dock.dispatchEvent(new window.Event("animationend"));
+column.dispatchEvent(new window.Event("animationend"));
+assert.ok(!dock.classList.contains("ws-land") && !column.classList.contains("ws-reveal"), "and both settle once it has played");
 scope.dispose();
 
 scope = createScope(); start = createWorkspaceStart(scope, () => renders++);

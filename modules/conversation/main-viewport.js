@@ -56,6 +56,9 @@ export const mainViewportModule = {
       toast: ctx.use("toastLine") }, wordsOf, ctx);
     ctx.on("app:view-visited", viewport.follow);
     ctx.on("workspace:layout", (view) => dockAtTop(viewport.wsStart.layout(view)));
+    const startNow = viewport.wsStart.layout(ctx.use("currentView")());
+    dockAtTop(startNow);
+    if (startNow) requireHtml("#conv").hidden = false;
     ctx.on("app:return-target", viewport.returnPill);
     ctx.provide("mainViewport", viewport);
   },
@@ -68,6 +71,7 @@ export const conversationContentModule = {
   activate(ctx) {
     const session = ctx.use("conversationSession"), viewport = ctx.use("mainViewport"), header = ctx.use("conversationHeader");
     const workspaceHeader = createWorkspaceHeader(ctx.use("currentView"), viewport.wsStart.isOn);
+    workspaceHeader();
     ctx.provide("conversationContent", { draw(needs, gone) {
       header(needs);
       workspaceHeader();

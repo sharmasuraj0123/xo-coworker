@@ -9,12 +9,21 @@ export function createWorkspaceStart(scope, render) {
   /** @type {boolean | null} */
   let on = null;
   const app = requireHtml("#app"), scroller = requireHtml("#scroller"), say = requireHtml("#say", "textarea");
+  const dock = requireHtml("#dock"), column = requireHtml("#column");
   const end = () => {
     if (!on) return;
+    const from = dock.getBoundingClientRect().top;
     on = false;
     render();
-    scope.frame(() => toLatest());
+    scope.frame(() => {
+      toLatest();
+      dock.style.setProperty("--ws-from", `${Math.round(from - dock.getBoundingClientRect().top)}px`);
+      dock.classList.add("ws-land");
+      column.classList.add("ws-reveal");
+    });
   };
+  scope.listen(dock, "animationend", (e) => { if (e.target === dock) dock.classList.remove("ws-land"); });
+  scope.listen(column, "animationend", (e) => { if (e.target === column) column.classList.remove("ws-reveal"); });
   let y = 0, typed = false;
   scope.listen(scroller, "wheel", (e) => { if (e instanceof WheelEvent && e.deltaY < 0) end(); }, { passive: true });
   const touchY = (/** @type {Event} */ e) => (globalThis.TouchEvent && e instanceof TouchEvent ? e.touches[0]?.clientY ?? y : y);

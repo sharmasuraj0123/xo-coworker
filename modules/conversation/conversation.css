@@ -118,11 +118,19 @@
 /* the Workspace after a fresh load: its heading and the composer alone, a little above the middle; the chat waits above */
 .app[data-ws-start] .scroller{display:flex;flex-direction:column;justify-content:center;padding-bottom:var(--s-12)}
 .app[data-ws-start] :is(.msgs,.typing-slot){display:none}
+.app[data-ws-start] .column{flex:none}
+/* when the start ends the composer glides from under the heading to its place, and the chat fades in above it */
+.dock.ws-land{animation:ws-land var(--d-long) var(--ease)}
+.column.ws-reveal{animation:ws-reveal var(--d-long) var(--ease)}
+@keyframes ws-land{from{transform:translateY(var(--ws-from,0px))}}
+@keyframes ws-reveal{from{opacity:0;transform:translateY(calc(-1 * var(--s-4)))}}
+@media (prefers-reduced-motion:reduce){:is(.dock.ws-land,.column.ws-reveal){animation-duration:0s}}
 .wsh-older{position:absolute;top:var(--s-4);left:0;right:0;width:max-content;margin:0 auto;display:flex;align-items:center;gap:var(--s-1);
   padding:6px var(--s-3) 6px var(--s-2);border-radius:var(--r-pill);background:var(--fill-1);color:var(--ink-3);
   font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);transition:color var(--d-hover) var(--ease),background var(--d-hover) var(--ease)}
 .wsh-older svg{color:var(--ink-4)}
-.column:has(> .msgs > [data-k="empty"]) .wsh-older{display:none}
+.column:is(:not(:has(> .msgs > *)),:has(> .msgs > :is([data-k="empty"],.m-load))) .wsh-older{display:none}
+.wsh-older{animation:hs-in var(--d-in) var(--ease) both}
 .wsh-older:hover{background:var(--fill-2);color:var(--ink-2)}
 .wsh-h{margin-bottom:var(--s-6);text-align:center;font:var(--fw-strong) var(--fs-display)/var(--lh-display) var(--sans);letter-spacing:var(--tr-40)}
 
