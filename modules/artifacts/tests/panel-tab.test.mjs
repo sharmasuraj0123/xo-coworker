@@ -67,6 +67,13 @@ await t("a thing that's gone says it's no longer available, dimmed, and can't be
   assert.match(fromSpace, /data-made-remove="old.md">[^]*Remove from list/);
   assert.match(fromSpace, /<p class="pa-m">No longer available<\/p>/);
 });
+await t("a deployed app is a link that says Deployed, with its address", async () => {
+  const { groupHtml } = await import("../panel-html.js");
+  const PV = { thumbs: new Map(), texts: new Map(), loadThumbs() {}, loadTexts() {} };
+  const app = made("Harness book", { kind: "link", source: "deploy", url: "https://book.example.dev/" });
+  const html = groupHtml(PV, { k: "here", word: "This thread", as: "cards", items: [app] }, { folded: false, all: false, open: new Set(), now: NOW });
+  assert.match(html, /<span class="pa-n">Harness book<\/span><span class="pa-m">Deployed · book.example.dev · 1h<\/span>/);
+});
 await t("an age is as short as a meta line allows", () => {
   assert.deepEqual([ageOf(NOW - 4 * 60000, NOW), ageOf(NOW - 2 * H, NOW), ageOf(NOW - D - H, NOW)], ["4m", "2h", "Yesterday"]);
 });

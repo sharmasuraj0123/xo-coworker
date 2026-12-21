@@ -220,7 +220,7 @@ await t("a file handed back with a result shows as a shared one does", async () 
   const { madeFromServer } = await import("../model.js");
   const share = row("a", "2026-11-19T10:00:00Z", { source: "share", thread_ts: "t1", mime: "text/markdown" });
   const [s, r] = madeFromServer([share, { ...share, source: "result" }], { project: "demo" });
-  assert.deepEqual(r, s);
+  assert.deepEqual({ ...r, source: "share" }, s, "only its source differs");
 });
 await t("a file the Space can't find (gone_at) is gone, as one that doesn't exist is", async () => {
   const { madeFromServer, isGone } = await import("../model.js");
@@ -246,5 +246,10 @@ await t("Remove takes an item off the list at once, and puts it back if the Spac
   refuse = Object.assign(new Error("Not found"), { status: 404, code: "made_not_found" });
   await S.remove("b");
   assert.deepEqual(S.madeOf("demo").map((m) => m.id), [], "already off the Space's list: stays off");
+});
+await t("a deploy row is listed as a link that keeps its source", async () => {
+  const { madeFromServer, isDeployed } = await import("../model.js");
+  const [m] = madeFromServer([{ id: "d", kind: "link", source: "deploy", name: "Harness book", url: "https://book.example.dev/", updated_at: "2026-12-21T10:00:00Z" }], { project: "demo" });
+  assert.deepEqual([m.kind, m.name, m.url, m.source, isDeployed(m)], ["link", "Harness book", "https://book.example.dev/", "deploy", true]);
 });
 console.log(`\n${passed} passed`);

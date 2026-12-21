@@ -51,6 +51,12 @@ t("a gone Space item's corner removes it from the list; a file of this browser's
   syncCards(local, [card({ exists: false })], "page");
   assert.equal(local.querySelector("[data-made-remove]"), null);
 });
+t("a deployed app's card says Deployed in place of Link", () => {
+  const page = document.createElement("ul");
+  syncCards(page, [card({ kind: "link", source: "deploy", name: "Harness book", path: "https://book.example.dev", url: "https://book.example.dev" })], "page");
+  assert.match(page.querySelector(".md-meta > span").textContent, /^DEMO · Deployed · /);
+  assert.equal(page.querySelector(".md-ext").textContent, "book.example.dev");
+});
 t("on Home's strip a card names its project instead of its kind; on the page every card keeps a from line", () => {
   const home = document.createElement("ul"), page = document.createElement("ul");
   syncCards(home, [card({ tid: null })], true);

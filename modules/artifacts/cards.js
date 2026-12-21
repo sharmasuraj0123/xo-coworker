@@ -8,7 +8,7 @@ import { syncList, fadeImage, setText } from "../../core/ui/motion.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { fileIcon, fileColor } from "../../core/ui/icons/fileicons.js";
-import { GONE_WORD, KIND_WORD, isGone } from "./model.js";
+import { GONE_WORD, KIND_WORD, isDeployed, isGone } from "./model.js";
 
 /** @typedef {true | "page"} Where */
 
@@ -49,7 +49,8 @@ export function createCards({ PV, PROJ, naming: madeNaming }) {
     const ago = short(m.at) === "now" ? "now" : short(m.at) + " ago";
     const n = madeNaming(m);
     // a titled file's name takes the kind word's place (its thumbnail already says the kind); a gone one says so
-    const what = isGone(m) ? GONE_WORD : m.title ? n.file : /** @type {Record<string, string>} */ (KIND_WORD)[m.kind];
+    const kindWord = isDeployed(m) ? "Deployed" : /** @type {Record<string, string>} */ (KIND_WORD)[m.kind];
+    const what = isGone(m) ? GONE_WORD : m.title && !isDeployed(m) ? n.file : kindWord;
     // on the page a card says where it's from, what it is and when; its size is in the file itself
     const project = PROJ(m.project || "");
     const meta = where === true ? `${project} · ${ago}` : [project, what, ago].filter(Boolean).join(" · ");

@@ -10,7 +10,7 @@ import { ICON } from "../../core/ui/icons/names.js";
 import { fileIcon } from "../../core/ui/icons/fileicons.js";
 import { KIND_IC } from "./cards.js";
 import { madeNaming } from "./made.js";
-import { GONE_WORD, isGone } from "./model.js";
+import { GONE_WORD, isDeployed, isGone } from "./model.js";
 import { CHIPS, WORD, ageOf, isCard, setsOf, whereOf } from "./panel-view.js";
 
 /** @import { Made, TabPreviews } from "./types.d.ts" */
@@ -44,7 +44,7 @@ function hostOf(url) {
 /** A row's kind, and what a link or branch adds to it: its site, its commits. @param {Made} m */
 function kindLine(m) {
   if (isGone(m)) return GONE_WORD;
-  if (m.kind === "link") return [WORD.link, hostOf(m.url)].filter(Boolean).join(" · ");
+  if (m.kind === "link") return [isDeployed(m) ? "Deployed" : WORD.link, hostOf(m.url)].filter(Boolean).join(" · ");
   if (m.kind === "branch") return [WORD.branch, gitState(m.git).word].filter(Boolean).join(" · ");
   return WORD[m.kind];
 }

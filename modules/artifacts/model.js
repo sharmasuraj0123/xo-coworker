@@ -29,6 +29,8 @@ export const KINDS = [["all", "All"], ["doc", "Docs"], ["image", "Images"], ["pa
 export const GONE_WORD = "No longer available";
 /** A thing the Space can no longer find: deleted, or its worktree went with no copy kept. @param {Pick<Made, "exists" | "goneAt">} m */
 export const isGone = (m) => m.exists === false || !!m.goneAt;
+/** A live app a thread deployed: a link, said as "Deployed". @param {Pick<Made, "source">} m */
+export const isDeployed = (m) => m.source === "deploy";
 /** @type {Record<Kind, string>} */
 export const KIND_WORD = { image: "Image", page: "Page", doc: "Document", data: "Data", code: "Code", link: "Link", branch: "Branch" };
 
@@ -79,7 +81,7 @@ export function madeFromServer(rows, { project, threadTitle = () => "" } = {}) {
     const kind = r.kind === "link" ? "link" : r.kind === "branch" ? "branch" : r.kind === "image" ? "image" : madeKind({ name, type: r.mime || "" });
     return { key: r.id, id: r.id, server: true, tid: r.thread_ts || null, project, threadTitle: threadTitle(r.thread_ts ?? "") || "", title: fileTitle(r.title), path: r.path || r.relative_path || r.url || name, name,
       type: r.mime || "", bytes: r.bytes ?? null, kind, at: Date.parse(r.updated_at || r.created_at || "") || 0, pinned: !!r.pinned,
-      exists: r.exists !== false, goneAt: r.gone_at || null, url: r.url || null, git: r.git || null, turn: r.turn_id || null,
+      exists: r.exists !== false, goneAt: r.gone_at || null, source: r.source || null, url: r.url || null, git: r.git || null, turn: r.turn_id || null,
       fileProject: r.project_id || null, rel: r.relative_path || null };
   }).sort((a, b) => b.at - a.at);
 }
