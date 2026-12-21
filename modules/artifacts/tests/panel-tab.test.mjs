@@ -60,6 +60,9 @@ await t("an age is as short as a meta line allows", () => {
 const thumbsAsked = [];
 const host = /** @type {HTMLElement} */ (document.getElementById("host"));
 
+// the tab reads the clock, so it sees the fixtures on the day they were made
+Date.now = () => NOW;
+
 const tab = createArtifactsTab({
   madeOf: () => items, projectOf: () => "p", threadOf: (v) => (v === "t:t1" ? "t1" : null), announce() {},
   previews: { thumbs: new Map([["a.png", "blob:a"]]), texts: new Map(), loadThumbs: (list) => thumbsAsked.push(list), loadTexts() {} },
