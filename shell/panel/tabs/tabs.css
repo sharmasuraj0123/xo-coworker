@@ -2,6 +2,11 @@
 .stg-views{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);isolation:isolate}
 .stg-views>*{grid-area:1/1;min-width:0;min-height:0}
 .stg-views>[hidden]{display:none}
+/* before XO connects: the spinner in the middle of where the tab will be, only once it takes a moment */
+.stg-wait:not([hidden]){display:grid;place-items:center;flex:1;color:var(--ink-3);
+  animation:stg-wait-in var(--d-in) var(--ease) var(--d-wait) both}
+.stg-wait:not([hidden])~.stg-views{display:none}
+@keyframes stg-wait-in{from{opacity:0}}
 .stg-v{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
   scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--scrollbar-track)}
 .stg-v:is([data-v="changes"],[data-v="map"]){overflow:hidden}

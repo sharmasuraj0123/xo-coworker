@@ -134,6 +134,8 @@ export interface StageDeps {
   owns?(event: Event): boolean;
   at(): At;
   places: StagePlaces;
+  /** Whether the world has loaded: until then an open panel shows a spinner. */
+  ready?(): boolean;
 }
 
 /** The panel's keys. */

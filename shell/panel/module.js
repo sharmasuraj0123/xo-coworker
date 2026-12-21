@@ -16,9 +16,9 @@ export const stageModule = {
     optional: ["files", "shellPanel", "mapControls", "chats"], provides: ["stage"],
     contributes: ["panel.page", "panel.tab:threads", "panel.tab:shell", "workspace.paint:stage"] },
   activate(ctx) {
-    const place = ctx.use("placeContext"), shape = ctx.use("shape"), view = ctx.use("currentView");
+    const place = ctx.use("placeContext"), shape = ctx.use("shape"), view = ctx.use("currentView"), world = ctx.use("world");
     const session = ctx.use("conversationSession"), files = () => ctx.optional("files"), CH = () => ctx.optional("chats");
-    const go = createPanelThreadOpener({ view, world: ctx.use("world"), go: ctx.use("navigation").go,
+    const go = createPanelThreadOpener({ view, world, go: ctx.use("navigation").go,
       panelConversation: () => session.panel()?.C, showMsg: session.showMsg });
     const at = () => place.atOf(view());
     const stage = createStage({
@@ -29,7 +29,7 @@ export const stageModule = {
       agents: ctx.use("mapAgents").agents, threads: ctx.use("threadGroups").panelThreads, owns: ctx.use("shellDock").owns,
       chats: { is: (v) => !!CH()?.isChats(v), groups: (v, q) => CH()?.groups(v, q) ?? null, note: () => CH()?.listNote() ?? "" },
       shell: (on, host, where) => ctx.optional("shellPanel")?.panelShell(on, host, where), onChange: () => ctx.invalidate("workspace"),
-      places: { ...ctx.places, contribute: ctx.contribute },
+      places: { ...ctx.places, contribute: ctx.contribute }, ready: () => world.state.loaded,
     });
     stage.names = place.panelName;
     ctx.effect(() => stage.disposeLayout);
@@ -37,6 +37,7 @@ export const stageModule = {
     bindPanelHeaderControls(ctx, stage);
     ctx.on("app:view-preparing", (change) => prepareStageNavigation(stage, !!PHONE?.matches, change));
     ctx.contribute("workspace.paint", { id: "stage", order: 70, paint: () => stage.sync() });
+    ctx.on("app:render", () => { if (!world.state.loaded) stage.sync(); });
     ownLayer(ctx, { id: "panel-sheet", open: () => stage.isOpen && !!PHONE?.matches, close: () => { stage.close(); } });
     ctx.provide("stage", stage);
   },

@@ -6,6 +6,7 @@ import { $ } from "../../core/platform/dom.js";
 import { createScope } from "../../core/kernel/scope.js";
 import { erase, read, write } from "../../core/platform/storage.js";
 import { ICON } from "../../core/ui/icons/names.js";
+import { LOADING_SPINNER } from "../../core/ui/icons/icon.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { createBar } from "./bar/bar.js";
 import { createBodies } from "./tabs/bodies.js";
@@ -49,9 +50,11 @@ function frame() {
   el.setAttribute("aria-label", "Panel");
   const grip = `<div class="stg-grip" role="separator" aria-orientation="vertical" aria-label="Resize the panel" tabindex="0"></div>`;
   const pageBar = `<div class="stg-pb" hidden><div class="stg-pt"></div><span class="stg-pa"></span></div>`;
-  el.innerHTML = `${grip}<header class="stg-bar"></header>${pageBar}<div class="stg-views" id="stg-body" role="tabpanel"></div>`;
+  const wait = `<div class="stg-wait" role="status" hidden>${LOADING_SPINNER}<span class="sr-only">Loading…</span></div>`;
+  el.innerHTML = `${grip}<header class="stg-bar"></header>${pageBar}${wait}<div class="stg-views" id="stg-body" role="tabpanel"></div>`;
   part(el, ".stg-grip").title = "Drag to resize · double-click for the default";
-  return { el, views: part(el, ".stg-views"), pageBar: part(el, ".stg-pb"), pageRow: part(el, ".stg-pt"), slot: part(el, ".stg-pa") };
+  return { el, views: part(el, ".stg-views"), pageBar: part(el, ".stg-pb"), pageRow: part(el, ".stg-pt"), slot: part(el, ".stg-pa"),
+    wait: part(el, ".stg-wait") };
 }
 
 /** Threads, and Shell where shells are on. @param {StagePlaces} places @param {Scope} scope @param {PanelTab | null} shell */
@@ -63,7 +66,7 @@ function ownTabs(places, scope, shell) {
 /** @param {StageDeps} deps */
 export function createStage(deps) {
   const { view, at, places, go, announce, onChange, viewer, frames = () => ["agents", "changes", "map"], place = () => true,
-    chats = null, shell = null, owns = () => false } = deps;
+    chats = null, shell = null, owns = () => false, ready = () => true } = deps;
   const kept = restore();
   const scope = createScope();
   /** @type {StageState} */
@@ -74,7 +77,7 @@ export function createStage(deps) {
     write(KEY, JSON.stringify({ open: S.open || !!S.resume }));
     write(TABS_KEY, JSON.stringify({ tab: S.tab, tools: S.tools, closed: S.closed, groups }));
   }
-  const { el, views, pageBar, pageRow, slot } = frame();
+  const { el, views, pageBar, pageRow, slot, wait } = frame();
   /** @type {(v: string) => string} */
   let nameOf = () => "";
   const chatsAt = (v = view()) => !!chats?.is(v);
@@ -142,7 +145,8 @@ export function createStage(deps) {
     const html = page ? pageBarHtml({ page, spec: pages.spec(page.name), title: pages.title(page), inside }) : "";
     pageBar.hidden = !html;
     if (html !== drawn) { redraw(pageRow, html); drawn = html; }
-    if (!page) bodies.paint(tab, v, binding);
+    wait.hidden = ready();
+    if (!page && ready()) bodies.paint(tab, v, binding);
   }
   /** ← back, by the page's own step first (a sub-agent back to the list). */
   function back() {
@@ -180,6 +184,8 @@ export function createStage(deps) {
   function openFromPanel(destination, event) { if (destination) go(destination, event, router.show); }
   /** Every render: the panel follows the view; it closes where it has no place and comes back where it has. */
   function sync() {
+    // before XO connects: a panel that was open is there at once, its spinner where its tab will be
+    if (!ready()) { if (S.resume && place(view())) { S.resume = false; presence.open({ focus: false, settle: false }); } return; }
     if (!place(view())) { if (S.open) { S.resume = true; presence.close({ restore: false, quiet: true }); } }
     else if (S.resume) { S.resume = false; presence.open({ focus: false }); }
     if (!S.open) return;

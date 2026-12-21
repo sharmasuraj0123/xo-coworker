@@ -4,10 +4,15 @@ import { dom } from "./dom.mjs";
 
 /** @typedef {(on: boolean, host?: HTMLElement, view?: string) => void} StageShell */
 
-/** @param {{ reduced?: boolean, phone?: boolean, place?: (view: string) => boolean, threads?: (view: string) => object[], chats?: object | null, shell?: StageShell | null }} [options] */
-export async function stageFixture({ reduced = true, phone = false, place = (view) => view.startsWith("p:"), threads = null, chats = null, shell = () => {} } = {}) {
+/** @typedef {{ reduced?: boolean, phone?: boolean, place?: (view: string) => boolean, threads?: (view: string) => object[] }} StageLooks */
+
+/** @typedef {{ chats?: object | null, shell?: StageShell | null, kept?: Record<string, string>, ready?: () => boolean }} StageHost */
+
+/** @param {StageLooks & StageHost} [options] */
+export async function stageFixture({ reduced = true, phone = false, place = (view) => view.startsWith("p:"), threads = null, chats = null, shell = () => {},
+  kept = {}, ready = () => true } = {}) {
   const { document, window } = await dom('<button id="outside">Outside</button><div id="main"></div>');
-  const storage = new Map();
+  const storage = new Map(Object.entries(kept));
   const animations = [];
   const phoneQuery = document.createElement("span");
   Object.defineProperty(phoneQuery, "matches", { get: () => phone });
@@ -44,7 +49,7 @@ export async function stageFixture({ reduced = true, phone = false, place = (vie
   let shellsOwnKey = false;
   const panel = createStage({
     mapControls: () => map, files: { changes: () => changed }, viewer: {}, view: () => view, place, threads, chats, go() {}, announce() {},
-    at: () => ({ view }), places, shell, owns: () => shellsOwnKey,
+    at: () => ({ view }), places, shell, owns: () => shellsOwnKey, ready,
     openFiles: () => panel.show("files"),
   });
   const stage = document.querySelector("#stage");
