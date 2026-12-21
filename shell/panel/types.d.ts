@@ -107,6 +107,8 @@ export interface StageState {
   tab: string;
   /** The tools open as tabs, in the order they opened. */
   tools: string[];
+  /** The panel's own tabs that were closed; + brings each back to its place. */
+  closed: string[];
   /** A page open inside a tab, by the tab's id. */
   drill: Record<string, Page>;
   /** The key each page tab last showed. */

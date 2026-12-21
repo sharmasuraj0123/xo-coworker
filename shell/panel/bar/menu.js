@@ -1,6 +1,6 @@
 // @ts-check
 
-// The + menu: the tools this place offers; one already open as a tab shows a check.
+// The + menu: the panel's own tabs that were closed, and the tools this place offers; a tool open as a tab shows a check.
 
 import { esc } from "../../../core/platform/index.js";
 import { ICON } from "../../../core/ui/icons/names.js";

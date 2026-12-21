@@ -8,7 +8,7 @@ const { document } = await dom('<div id="views"></div><button id="tab-button">Ta
 globalThis.document = document;
 
 /** A fresh panel state. */
-const state = (over = {}) => ({ open: true, full: false, returnTo: null, tab: "threads", tools: [], drill: {}, keys: {}, ...over });
+const state = (over = {}) => ({ open: true, full: false, returnTo: null, tab: "threads", tools: [], closed: [], drill: {}, keys: {}, ...over });
 
 const TABS = [
   { id: "threads", label: "Threads", icon: "threads", order: 10 },
@@ -38,10 +38,35 @@ function modelOf(S, { offered = TABS, looks = () => null } = {}) {
   assert.equal(model.current(), "files", "a tool that opens shows");
   assert.equal(saves(), 2, "each open is kept");
   assert.equal(model.close("files"), "map", "closing the shown tool shows the tab before it");
-  assert.equal(model.close("changes"), null, "a tab of the panel's own doesn't close");
   assert.ok(model.select("threads"));
   assert.equal(model.select("threads"), false, "selecting the shown tab changes nothing");
   assert.equal(model.close("map"), "threads", "closing a tool that isn't showing leaves the shown tab");
+}
+// Every tab closes: one of the panel's own leaves the bar, + lists it in its place, and it comes back there.
+{
+  const S = state({ tab: "changes" });
+  const { model, saves } = modelOf(S);
+  model.open("map");
+  model.select("changes");
+  assert.equal(model.close("changes"), "threads", "closing the panel's own tab that shows shows the tab before it");
+  assert.deepEqual(S.closed, ["changes"], "and it's kept as closed");
+  assert.deepEqual(model.bar().map((tab) => tab.id), ["threads", "map"]);
+  assert.deepEqual(model.menu().map((tab) => tab.id), ["changes", "files", "runs", "map"], "+ lists it before the tools, in its order");
+  assert.equal(model.isOpen("changes"), false, "+ shows no check on it");
+  model.open("changes");
+  assert.deepEqual(model.bar().map((tab) => tab.id), ["threads", "changes", "map"], "picked from +, it comes back to its place");
+  assert.deepEqual([S.closed, S.tools, model.current()], [[], ["map"], "changes"], "it shows, and isn't opened as a tool");
+  assert.equal(model.close("changes"), "threads");
+  assert.ok(model.select("changes"), "showing a closed tab (a changed file's chip, the header's Threads) brings it back");
+  assert.deepEqual(S.closed, []);
+  assert.equal(saves(), 6, "each close and each return is kept");
+}
+{
+  const S = state({ closed: ["threads", "changes"] });
+  const { model } = modelOf(S);
+  assert.deepEqual(model.bar().map((tab) => tab.id), ["threads"], "where every tab here was closed, the first of the panel's own shows");
+  assert.equal(model.close("threads"), null, "it is already closed");
+  assert.equal(model.has("threads"), true, "but the bar has it");
 }
 {
   const S = state({ tab: "runs", tools: ["runs"] });
@@ -57,7 +82,7 @@ function modelOf(S, { offered = TABS, looks = () => null } = {}) {
 }
 
 /** A router over fake pages, with every call it makes kept. */
-function routerOf(S, { specs = {}, opens = {} } = {}) {
+function routerOf(S, { specs = {}, opens = {}, offered = TABS } = {}) {
   const host = /** @type {HTMLElement} */ (document.querySelector("#views"));
   host.replaceChildren();
   const bodies = new Map(), boxes = new Map(), calls = [], refocused = [];
@@ -77,11 +102,11 @@ function routerOf(S, { specs = {}, opens = {} } = {}) {
     slide: (_box, way, done) => { calls.push(`slide ${way}`); done(); },
     focus: (page) => { calls.push(`focus ${page.name}`); },
   };
-  const { model } = modelOf(S);
-  const entry = (id) => TABS.find((tab) => tab.id === id);
+  const { model } = modelOf(S, { offered });
+  const entry = (id) => offered.find((tab) => tab.id === id);
   let router;
   const tabs = {
-    body: (id) => node(bodies, id), page: (id) => entry(id)?.page ?? null, of: (name) => TABS.find((tab) => tab.page === name)?.id ?? null,
+    body: (id) => node(bodies, id), page: (id) => entry(id)?.page ?? null, of: (name) => offered.find((tab) => tab.page === name)?.id ?? null,
     known: (id) => !!entry(id), tool: (id) => !!entry(id)?.tool,
     open: (id) => { if (!opens[id]) return false; opens[id](router); return true; },
   };
@@ -108,6 +133,20 @@ function routerOf(S, { specs = {}, opens = {} } = {}) {
   assert.equal(bodies.get("threads").hidden, false, "and the tab's body shows again");
   router.back();
   assert.equal(S.tab, "threads", "back on a tab of the panel's own does nothing");
+  router.closeTab("threads");
+  assert.deepEqual([S.closed, S.tab], [["threads"], "changes"], "its × closes it, and the next tab shows");
+}
+// A tab of the panel's own that is a page: back leaves it open, and its × closes it with its page.
+{
+  const S = state();
+  const owned = { ...TABS[2], tool: false };
+  const { router, model, calls } = routerOf(S, { specs: { files: {} }, offered: [TABS[0], TABS[1], owned] });
+  router.show("files", "src");
+  assert.deepEqual([S.tab, S.tools], ["files", []], "the page shows in its own tab, not as a tool");
+  router.back();
+  assert.equal(model.current(), "files", "back on it leaves it open");
+  router.closeTab("files");
+  assert.deepEqual([S.closed, calls.at(-1)], [["files"], "shut files"], "its × closes the tab and its page");
 }
 // A page inside a tool that isn't open opens the tool first.
 {

@@ -29,16 +29,17 @@ const KEY = "xo-stage";
 const TABS_KEY = "xo-stage-tabs-1";
 const FRAMES_KEY = "xo-stage-frames-4"; // the stacked frames' folds, read once for Threads' folded groups
 
-/** What the panel keeps between visits: whether it was open, the tab it showed, the tools open, and Threads' folded groups. */
+/** What the panel keeps between visits: whether it was open, the tab it showed, the tabs open and closed, and Threads' folded groups. */
 function restore() {
   const open = read(KEY, (value) => Boolean(JSON.parse(value)?.open), false);
-  /** @type {{ tab?: unknown, tools?: unknown, groups?: Record<string, boolean> }} */
+  /** @type {{ tab?: unknown, tools?: unknown, closed?: unknown, groups?: Record<string, boolean> }} */
   const kept = read(TABS_KEY, JSON.parse, null) ?? {};
   const old = kept.groups ? null : read(FRAMES_KEY, (value) => JSON.parse(value)?.agents?.groups ?? null, null);
   if (!kept.groups) erase(FRAMES_KEY);
-  const tools = Array.isArray(kept.tools) ? kept.tools.filter((id) => typeof id === "string") : [];
+  const ids = (/** @type {unknown} */ list) => Array.isArray(list) ? list.filter((id) => typeof id === "string") : [];
   const groups = kept.groups ?? old ?? { done: true };
-  return { open, tab: typeof kept.tab === "string" ? kept.tab : "threads", tools, groups, moved: !kept.groups };
+  const tab = typeof kept.tab === "string" ? kept.tab : "threads";
+  return { open, tab, tools: ids(kept.tools), closed: ids(kept.closed), groups, moved: !kept.groups };
 }
 
 /** The panel's frame: the grip, the tab row, the page's row (← back, its title and actions), and the tab's body. */
@@ -66,11 +67,12 @@ export function createStage(deps) {
   const kept = restore();
   const scope = createScope();
   /** @type {StageState} */
-  const S = { open: false, full: false, returnTo: null, resume: kept.open, tab: kept.tab, tools: kept.tools, drill: {}, keys: {} };
+  const S = { open: false, full: false, returnTo: null, resume: kept.open, tab: kept.tab, tools: kept.tools, closed: kept.closed, drill: {},
+    keys: {} };
   let groups = kept.groups;
   function persist() {
     write(KEY, JSON.stringify({ open: S.open || !!S.resume }));
-    write(TABS_KEY, JSON.stringify({ tab: S.tab, tools: S.tools, groups }));
+    write(TABS_KEY, JSON.stringify({ tab: S.tab, tools: S.tools, closed: S.closed, groups }));
   }
   const { el, views, pageBar, pageRow, slot } = frame();
   /** @type {(v: string) => string} */
@@ -112,7 +114,13 @@ export function createStage(deps) {
     closing: () => { bar.menu.close(); router.dropPages(); router.blank(); bodies.map.shown(null); } });
   const bar = createBar({ el, scope, actions: {
     select(id, focus) { router.select(id); if (focus) bar.focus(id); },
-    close(id) { const had = el.contains(document.activeElement); router.closeTab(id); if (had) bar.focus(router.shown.tab); },
+    close(id) {
+      // the last tab closes the panel and stays, so the panel opens on it next time
+      if (model.bar().length < 2) { void router.requestClose(); return; }
+      const had = el.contains(document.activeElement);
+      router.closeTab(id);
+      if (had) bar.focus(router.shown.tab);
+    },
     tool: pick,
   } });
   /** A tool from +: its tab shows, opened its own way, as its page, or as its frame. @param {string} id */

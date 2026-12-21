@@ -1,6 +1,6 @@
 // @ts-check
 
-// The panel's header row: its tabs, then + (the tools), Full size and Close.
+// The panel's header row: its tabs, each with a ×, then + (the tools and the closed tabs), Full size and Close.
 
 import { esc } from "../../../core/platform/index.js";
 import { ICON } from "../../../core/ui/icons/names.js";
@@ -15,13 +15,11 @@ import { createToolMenu } from "./menu.js";
 
 /** @param {TabView} tab @param {boolean} on */
 function tabHtml(tab, on) {
-  const close = tab.tool
-    ? `<button type="button" class="stg-tx" data-tab-close="${esc(tab.id)}" tabindex="-1" aria-label="Close ${esc(tab.label)}" ` +
-      `title="Close ${esc(tab.label)}">${ICON.close}</button>`
-    : "";
+  const close = `<button type="button" class="stg-tx" data-tab-close="${esc(tab.id)}" tabindex="-1" aria-label="Close ${esc(tab.label)}" ` +
+    `title="Close ${esc(tab.label)}">${ICON.close}</button>`;
   const dot = tab.needs ? '<i class="stg-dot" aria-hidden="true"></i>' : "";
   const label = `${esc(tab.label)}${tab.needs ? ", something needs you" : ""}`;
-  return `<span class="stg-tw${tab.tool ? " is-tool" : ""}${on ? " is-on" : ""}" data-tw="${esc(tab.id)}">` +
+  return `<span class="stg-tw${on ? " is-on" : ""}" data-tw="${esc(tab.id)}">` +
     `<button type="button" role="tab" class="stg-tab" id="stg-tab-${esc(tab.id)}" data-tab="${esc(tab.id)}" aria-controls="stg-body" ` +
     `aria-selected="${on}" tabindex="${on ? 0 : -1}" aria-label="${label}" title="${esc(tab.label)}">` +
     `<span class="stg-ti">${xi(tab.icon)}${dot}</span><span class="stg-tl">${esc(tab.label)}</span></button>${close}</span>`;
@@ -102,7 +100,7 @@ export function createBar({ el, scope, actions }) {
   });
   scope.listen(bar, "auxclick", (event) => {
     const press = /** @type {MouseEvent} */ (event);
-    const tab = press.button === 1 && press.target instanceof Element ? press.target.closest(".stg-tw.is-tool") : null;
+    const tab = press.button === 1 && press.target instanceof Element ? press.target.closest(".stg-tw") : null;
     const id = tab?.getAttribute("data-tw");
     if (id) { press.preventDefault(); actions.close(id); }
   });
@@ -111,7 +109,7 @@ export function createBar({ el, scope, actions }) {
     const tab = e.target instanceof Element ? e.target.closest("[data-tab]") : null;
     if (!tab || !last || e.altKey || e.ctrlKey || e.metaKey) return;
     const ids = last.tabs.map((candidate) => candidate.id), at = ids.indexOf(tab.getAttribute("data-tab") ?? "");
-    if ((e.key === "Delete" || e.key === "Backspace") && last.tabs[at]?.tool) {
+    if ((e.key === "Delete" || e.key === "Backspace") && at >= 0) {
       e.preventDefault();
       actions.close(ids[at]);
       return;

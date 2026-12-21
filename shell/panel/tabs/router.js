@@ -90,15 +90,15 @@ export function createRouter({ S, model, pages, host, scope, tabs, placeless, re
   /** A page opened inside the tab goes back to the tab; a tool's own page closes its tab. */
   function back() {
     const tab = model.current(), drilled = S.drill[tab];
-    if (!drilled) { if (tabs.page(tab)) closeTab(tab); return; }
+    if (!drilled) { if (tabs.page(tab) && model.isOpen(tab)) closeTab(tab); return; }
     pages.shut(drilled, true);
     S.drill = without(S.drill, tab);
     settle({ motion: "out" });
   }
 
-  /** @param {string} id */
+  /** A tab closes, a tool's or one of the panel's own, with the pages in it. @param {string} id */
   function closeTab(id) {
-    if (!model.isOpen(id)) return;
+    if (!model.has(id)) return;
     const page = pageOf(id);
     const drilled = S.drill[id];
     if (drilled) {

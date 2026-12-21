@@ -23,9 +23,9 @@
   color:var(--ink-3);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .stg-tw:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
 .stg-tw.is-on{background:var(--panel-on);box-shadow:var(--panel-on-ring);color:var(--ink)}
-.stg-tab{display:flex;align-items:center;gap:var(--s-2);height:100%;padding:0 var(--inset-control-inline);
+/* every tab closes: its × sits close to its name */
+.stg-tab{display:flex;align-items:center;gap:var(--s-2);height:100%;padding:0 var(--s-1) 0 var(--inset-control-inline);
   border-radius:inherit;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:inherit;white-space:nowrap}
-.stg-tw.is-tool .stg-tab{padding-right:var(--s-1)}
 .stg-ti{position:relative;flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic)}
 .stg-ti svg{width:var(--ic);height:var(--ic)}
 /* something needs you: the one signal a tab carries */
