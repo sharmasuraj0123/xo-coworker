@@ -8,7 +8,7 @@ import { syncList, fadeImage, setText } from "../../core/ui/motion.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { fileIcon, fileColor } from "../../core/ui/icons/fileicons.js";
-import { KIND_WORD } from "./model.js";
+import { GONE_WORD, KIND_WORD, isGone } from "./model.js";
 
 /** @typedef {true | "page"} Where */
 
@@ -48,12 +48,12 @@ export function createCards({ PV, PROJ, naming: madeNaming }) {
   function cardHtml(m, where) {
     const ago = short(m.at) === "now" ? "now" : short(m.at) + " ago";
     const n = madeNaming(m);
-    // a titled file's name takes the kind word's place (its thumbnail already says the kind); gone says gone
-    const what = m.exists === false ? "Gone" : m.title ? n.file : /** @type {Record<string, string>} */ (KIND_WORD)[m.kind];
+    // a titled file's name takes the kind word's place (its thumbnail already says the kind); a gone one says so
+    const what = isGone(m) ? GONE_WORD : m.title ? n.file : /** @type {Record<string, string>} */ (KIND_WORD)[m.kind];
     // on the page a card says where it's from, what it is and when; its size is in the file itself
     const project = PROJ(m.project || "");
     const meta = where === true ? `${project} · ${ago}` : [project, what, ago].filter(Boolean).join(" · ");
-    return `<li class="md-it${m.pinned ? " is-pin" : ""}${m.exists === false ? " is-gone" : ""}">` +
+    return `<li class="md-it${m.pinned ? " is-pin" : ""}${isGone(m) ? " is-gone" : ""}">` +
       `<button type="button" class="md-open" data-made-file="${esc(m.key)}" title="${esc(n.tip)}" aria-label="Open ${esc(n.label)}"><span class="md-th k-${m.kind}${((m.kind === "image" ? PV.thumbs.get(m.key) : PV.texts.get(m.key)) || (PV.previewable(m) && !PV.failed.has(m.key))) ? " has-well" : ""}">${wellHtml(m)}${iconHtml(m)}</span>` +
       `<span class="md-meta"><b>${n.html}</b><span>${esc(meta)}</span></span></button>` +
       (where === true ? "" : m.tid ? `<button type="button" class="md-from" data-made-go="t:${esc(m.tid)}" title="Open the thread that made it">${ICON.threadOne}<span>${esc(n.from)}</span></button>`

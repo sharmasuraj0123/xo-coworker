@@ -10,6 +10,7 @@ import { ICON } from "../../core/ui/icons/names.js";
 import { fileIcon } from "../../core/ui/icons/fileicons.js";
 import { KIND_IC } from "./cards.js";
 import { madeNaming } from "./made.js";
+import { GONE_WORD, isGone } from "./model.js";
 import { CHIPS, WORD, ageOf, isCard, setsOf, whereOf } from "./panel-view.js";
 
 /** @import { Made, TabPreviews } from "./types.d.ts" */
@@ -42,7 +43,7 @@ function hostOf(url) {
 
 /** A row's kind, and what a link or branch adds to it: its site, its commits. @param {Made} m */
 function kindLine(m) {
-  if (m.exists === false) return "Gone";
+  if (isGone(m)) return GONE_WORD;
   if (m.kind === "link") return [WORD.link, hostOf(m.url)].filter(Boolean).join(" · ");
   if (m.kind === "branch") return [WORD.branch, gitState(m.git).word].filter(Boolean).join(" · ");
   return WORD[m.kind];
@@ -67,7 +68,7 @@ function previewHtml(PV, m) {
 /** @param {TabPreviews} PV @param {Made} m @param {number} now */
 function cardHtml(PV, m, now) {
   const n = madeNaming(m, 40), pin = m.pinned ? `<span class="pa-pin" aria-label="Pinned">${ICON.pin}</span>` : "";
-  return `<li class="pa-c${m.exists === false ? " is-gone" : ""}" data-key="c:${esc(m.key)}"><button type="button" class="pa-cb" ` +
+  return `<li class="pa-c${isGone(m) ? " is-gone" : ""}" data-key="c:${esc(m.key)}"><button type="button" class="pa-cb" ` +
     `data-art-open="${esc(m.key)}" title="${esc(n.tip)}"><span class="pa-pv k-${m.kind}">${previewHtml(PV, m)}</span>` +
     `<span class="pa-n">${n.html}</span><span class="pa-m">${pin}${metaLine(m, true, now)}</span></button></li>`;
 }
@@ -76,7 +77,7 @@ function cardHtml(PV, m, now) {
 function rowHtml(PV, m, { age, now }) {
   const n = madeNaming(m, 40), url = m.kind === "image" ? PV.thumbs.get(m.key) : "";
   const tile = url ? `<img class="pa-img" src="${esc(url)}" alt="" decoding="async">` : iconOf(m);
-  return `<li class="pa-r${m.exists === false ? " is-gone" : ""}" data-key="r:${esc(m.key)}"><button type="button" class="pa-rb" ` +
+  return `<li class="pa-r${isGone(m) ? " is-gone" : ""}" data-key="r:${esc(m.key)}"><button type="button" class="pa-rb" ` +
     `data-art-open="${esc(m.key)}" title="${esc(n.tip)}"><span class="pa-t" aria-hidden="true">${tile}</span>` +
     `<span class="pa-rx"><span class="pa-n">${n.html}</span><span class="pa-m">${metaLine(m, age, now)}</span></span></button></li>`;
 }
@@ -155,9 +156,9 @@ export function openHtml(PV, m, siblings, { moreOpen, all, now }) {
       `<button type="button" class="pa-cp" data-art-copy="${esc(m.key)}" aria-label="Copy where it is" title="Copy">` +
       `${ICON.copy}</button></dd>`,
   ].join("");
-  const sort = isCard(m) ? [WORD[m.kind], typeWord(m.type, m.name), fmtSize(m.bytes)] : [kindLine(m)];
+  const sort = isGone(m) ? [GONE_WORD] : isCard(m) ? [WORD[m.kind], typeWord(m.type, m.name), fmtSize(m.bytes)] : [kindLine(m)];
   const openWord = m.kind === "branch" ? "Open its thread" : m.kind === "link" ? "Open link" : "Open";
-  const actions = `<button type="button" class="stg-pill" data-made-file="${esc(m.key)}"${m.exists === false ? " disabled" : ""}>` +
+  const actions = `<button type="button" class="stg-pill" data-made-file="${esc(m.key)}"${isGone(m) ? " disabled" : ""}>` +
     `${m.kind === "branch" ? ICON.threadOne : ICON.out}<span>${openWord}</span></button>` +
     `<button type="button" class="stg-pill" data-made-pin="${esc(m.key)}" aria-pressed="${m.pinned}">${ICON.pin}` +
     `<span>${m.pinned ? "Unpin" : "Pin"}</span></button>`;

@@ -23,8 +23,12 @@ function madeKind(f) {
   if (DATA.has(ext) || type === "application/json" || type === "text/csv") return "data";
   return "code";
 }
-/** @type {[string, string][]} */
-export const KINDS = [["all", "All"], ["doc", "Docs"], ["image", "Images"], ["page", "Pages"], ["code", "Code"], ["data", "Data"], ["link", "Links"], ["branch", "Branches"]];
+/** The gallery's kind filters. Code and branches aren't artifacts, so they have none. @type {[string, string][]} */
+export const KINDS = [["all", "All"], ["doc", "Docs"], ["image", "Images"], ["page", "Pages"], ["data", "Data"], ["link", "Links"]];
+/** What a card says of a thing whose file or copy is gone. */
+export const GONE_WORD = "No longer available";
+/** A thing the Space can no longer show: its file was deleted, or its worktree went and no copy was kept. @param {Pick<Made, "exists">} m */
+export const isGone = (m) => m.exists === false;
 /** @type {Record<Kind, string>} */
 export const KIND_WORD = { image: "Image", page: "Page", doc: "Document", data: "Data", code: "Code", link: "Link", branch: "Branch" };
 

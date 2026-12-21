@@ -206,4 +206,20 @@ await t("an unexpected refresh failure reports once and leaves the last artifact
     else Reflect.deleteProperty(globalThis, "reportError");
   }
 });
+await t("the Workspace chat's artifacts are listed with every project's", async () => {
+  const two = { state: { threads, projects: [{ id: "demo", chatId: "c1" }, { id: "workspace", chatId: "cw" }] },
+    project: (id) => two.state.projects.find((p) => p.id === id) || null };
+  const scope = createScope();
+  const S = createMadeStore({ scope, world: two, api: { made: async (chat) => ({ made: [row(chat === "cw" ? "w" : "d", "2026-11-19T10:00:00Z")], next_before: null }) },
+    schedule() {}, announce() {} });
+  S.madeOf(null); await tick();
+  assert.deepEqual(S.madeOf(null).map((m) => [m.id, m.project]).sort(), [["d", "demo"], ["w", "workspace"]]);
+  scope.dispose();
+});
+await t("a file handed back with a result shows as a shared one does", async () => {
+  const { madeFromServer } = await import("../model.js");
+  const share = row("a", "2026-11-19T10:00:00Z", { source: "share", thread_ts: "t1", mime: "text/markdown" });
+  const [s, r] = madeFromServer([share, { ...share, source: "result" }], { project: "demo" });
+  assert.deepEqual(r, s);
+});
 console.log(`\n${passed} passed`);

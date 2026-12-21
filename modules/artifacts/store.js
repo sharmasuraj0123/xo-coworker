@@ -24,7 +24,8 @@ export function createMadeStore({ world, api, scope, schedule, announce }) {
     announce(message);
     schedule();
   });
-  const projectsMade = () => (world.state.projects || []).filter((project) => project && project.id !== "workspace");
+  // every chat's, the Workspace chat's too: its threads can hand things over like a project's
+  const projectsMade = () => (world.state.projects || []).filter(Boolean);
   let settled = false;
   let pinsVersion = 0;
 

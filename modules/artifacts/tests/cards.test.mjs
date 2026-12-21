@@ -31,6 +31,12 @@ t("pinning it updates the same node in place: its pin and its class change, noth
   assert.equal(pin.getAttribute("aria-pressed"), "true");
   assert.ok(li.classList.contains("is-pin"));
 });
+t("a gone file's card says it's no longer available, in place of its kind", () => {
+  const page = document.createElement("ul");
+  syncCards(page, [card({ exists: false })], "page");
+  assert.ok(page.querySelector(".md-it").classList.contains("is-gone"));
+  assert.match(page.querySelector(".md-meta > span").textContent, /^DEMO · No longer available · /);
+});
 t("on Home's strip a card names its project instead of its kind; on the page every card keeps a from line", () => {
   const home = document.createElement("ul"), page = document.createElement("ul");
   syncCards(home, [card({ tid: null })], true);

@@ -4,7 +4,7 @@ import { dom } from "../../../tests/lib/dom.mjs";
 
 const { document, window } = await dom(`<div class="stg-v"><div id="host"></div></div>`);
 Object.assign(globalThis, { CSS: { escape: (/** @type {string} */ s) => s.replace(/["\\]/g, "\\$&") } });
-const { tabGroups, setsOf, ageOf } = await import("../panel-view.js");
+const { tabGroups, setsOf, ageOf, CHIPS } = await import("../panel-view.js");
 const { createArtifactsTab } = await import("../panel-tab.js");
 
 let passed = 0;
@@ -44,13 +44,24 @@ await t("on the project, Pinned leads, then Today, Yesterday, This week and Earl
     ["older", "sets", ["PR"]],
   ]);
 });
-await t("a chip keeps its kinds: Images is a gallery by day, Docs holds pages, Code holds data", () => {
+await t("a chip keeps its kinds: Images is a gallery by day, Docs holds pages and data, and code and branches have no chip", () => {
   assert.deepEqual(shape(tabGroups(items, { tid: "t1", chip: "image", now: NOW })), [["today", "cards", ["a.png", "b.png", "c.png"]]]);
-  assert.deepEqual(tabGroups(items, { tid: "t1", chip: "doc", now: NOW }).flatMap((g) => g.items.map((m) => m.key)), ["plan.md", "site.html"]);
-  assert.deepEqual(tabGroups(items, { tid: "t1", chip: "code", now: NOW }).flatMap((g) => g.items.map((m) => m.key)), ["old.json"]);
+  assert.deepEqual(tabGroups(items, { tid: "t1", chip: "doc", now: NOW }).flatMap((g) => g.items.map((m) => m.key)), ["plan.md", "site.html", "old.json"]);
+  assert.deepEqual(CHIPS.map(([k]) => k), ["all", "image", "doc", "link"]);
 });
 await t("search finds a thing by the thread that made it", () => {
   assert.deepEqual(tabGroups(items, { tid: "t1", q: "redesign", now: NOW }).flatMap((g) => g.items.map((m) => m.key)), ["b.png", "c.png"]);
+});
+await t("a thing that's gone says it's no longer available, dimmed, and can't be opened", async () => {
+  const { groupHtml, openHtml } = await import("../panel-html.js");
+  const gone = made("old.md", { exists: false });
+  const PV = { thumbs: new Map(), texts: new Map(), loadThumbs() {}, loadTexts() {} };
+  const card = groupHtml(PV, { k: "here", word: "This thread", as: "cards", items: [gone] }, { folded: false, all: false, open: new Set(), now: NOW });
+  assert.match(card, /class="pa-c is-gone"/);
+  assert.match(card, /No longer available · 1h/);
+  const open = openHtml(PV, gone, [gone], { moreOpen: false, all: false, now: NOW });
+  assert.match(open, /<p class="pa-m">No longer available<\/p>/);
+  assert.match(open, /data-made-file="old.md" disabled/);
 });
 await t("an age is as short as a meta line allows", () => {
   assert.deepEqual([ageOf(NOW - 4 * 60000, NOW), ageOf(NOW - 2 * H, NOW), ageOf(NOW - D - H, NOW)], ["4m", "2h", "Yesterday"]);
