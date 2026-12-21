@@ -37,7 +37,7 @@ const services = {
   world, currentView: () => state.view, placeContext: { convThread, projects: () => [] }, redrawFocus,
   decisionPresentation: { D: { needItems: () => [] }, Kit: { titleFor: (_, title) => title }, pings: noop },
   threadPresentation: { isBusy: () => false }, rail: { rows: noop }, conversationHeader: noop,
-  conversationSession: { main: { rendered: null }, composer: { say }, region: () => region }, mainViewport: { msgsEl, loadAhead: noop },
+  conversationSession: { main: { rendered: null }, composer: { say }, region: () => region }, mainViewport: { msgsEl, loadAhead: noop, wsStart: { isOn: () => false } },
 };
 kernel.register({
   manifest: { id: "test.frame", version: "1.0.0", kernel: "^1.1.0", provides: Object.keys(services), contributes: ["workspace.paint:composer"] },
