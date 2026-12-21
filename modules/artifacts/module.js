@@ -21,8 +21,10 @@ export const artifactsModule = {
     ctx.provide("artifactCatalog", { latestOf: made.latestOf });
     ctx.contribute("page", { id: "artifacts", ...made.artifacts });
     const place = ctx.use("placeContext");
+    /** The Workspace's tab shows the whole Space's artifacts: its own chat's and every project's. @param {string} v */
+    const projectOf = (v) => (place.convProject(v) === "workspace" ? null : place.convProject(v));
     ctx.contribute("panel.frame", createArtifactsTab({
-      madeOf: made.madeOf, projectOf: place.convProject, threadOf: (v) => place.convThread(v)?.id ?? null,
+      madeOf: made.madeOf, projectOf, threadOf: (v) => place.convThread(v)?.id ?? null,
       previews: made.previews, announce: ctx.use("announce"),
     }));
     ctx.contribute("panel.tab", { id: "artifacts", label: "Artifacts", icon: "artifacts", order: 30 });
