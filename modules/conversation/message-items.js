@@ -191,7 +191,7 @@ export function createMessageItems({
         const open = !!transcriptOpen()[m.key];
         html = `<div class="ev ev-sys ev-asked${open ? " is-open" : ""}"><span class="ev-ic">${ICON.arrow}</span><button type="button" class="ev-t" data-tb="${esc(m.key)}" aria-expanded="${open}" title="${open ? "Fold" : "Show all of it"}">Asked the coordinator: ${esc(m.text)}</button><time>${clock(m.at)}</time></div>`;
       } else if (m.who === "system") {
-        html = `<div class="ev ev-sys" title="${esc(m.text)}"><span class="ev-ic">${ICON.router}</span><span class="ev-t">${esc(m.text)}</span><time>${clock(m.at)}</time></div>`;
+        html = `<div class="ev ev-sys${m.noOne ? " ev-whole" : ""}" title="${esc(m.text)}"><span class="ev-ic">${ICON.router}</span><span class="ev-t">${esc(m.text)}</span><time>${clock(m.at)}</time></div>`;
       } else if (m.who === "note") {
         html = m.load ? `<div class="m-load" role="status">${LOADING_SPINNER}<span class="sr-only">${esc(m.load)}</span></div>` : `<p class="m-note">${esc(m.text)}</p>`;
       } else if (m.who === "start") {

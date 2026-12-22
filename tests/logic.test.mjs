@@ -256,6 +256,7 @@ t("@project tags: every known project once, in the order written", () => {
   const ps = [{ id: "workspace", name: "Workspace" }, { id: "billing-api", name: "Billing" }, { id: "shop", name: "Shop" }];
   assert.deepEqual(projectTags("@Shop, then @billing-api. And @shop again, @nope, `@workspace`", ps), [{ pid: "shop", token: "Shop" }, { pid: "billing-api", token: "billing-api" }]);
   assert.deepEqual(projectTags("@billing @billing-api", ps), [{ pid: "billing-api", token: "billing" }], "its name and its id are one project");
+  assert.deepEqual(projectTags("@web", [{ id: "site", name: "web" }, { id: "web", name: "Web" }]).map((tag) => tag.pid), ["web"], "a folder's name comes before another project's display name");
   assert.deepEqual(projectTags("mail a@shop", ps), []);
   assert.deepEqual(projectTags(null, null), []);
 });

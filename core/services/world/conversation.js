@@ -94,11 +94,11 @@ export const NO_TARGET = { pid: null, token: null };
 export function projectTags(text, projects) {
   const prose = String(text || "").replace(/```[\s\S]*?(?:```|$)/g, " ").replace(/`[^`\n]*`/g, " ");
   /** @type {Map<string, ProjectTag>} */
-  const tags = new Map();
+  const tags = new Map(), known = projects || [];
   for (const [, written] of prose.matchAll(/(?:^|\s)@([\w.-]+)/g)) {
     const word = written.replace(/[.-]+$/, "");
     const q = word.toLowerCase();
-    const p = q && (projects || []).find((x) => x.id.toLowerCase() === q || String(x.name || "").toLowerCase() === q);
+    const p = q && (known.find((x) => x.id.toLowerCase() === q) || known.find((x) => String(x.name || "").toLowerCase() === q));
     if (p && !tags.has(p.id)) tags.set(p.id, { pid: p.id, token: word });
   }
   return [...tags.values()];
