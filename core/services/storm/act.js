@@ -5,7 +5,7 @@ import { commsLine, commsHeader, commsText } from "../comms.js";
 import { AWAIT_CAP_MS } from "./config.js";
 import { createCommands } from "./commands.js";
 
-/** @import {Ctx, Session} from "./types" */
+/** @import {Ctx, MessageRow, Session} from "./types" */
 
 /** @import {RunRecord} from "../../platform/run-response-types" */
 /** @type {WeakMap<Ctx, { revision: number, rows: WeakMap<import("../run-types").StoredRun, number> }>} */
@@ -30,6 +30,10 @@ export function publishStreamRun(ctx, record) {
 
 /** @param {import("../world/held.js").Hold | null} h */
 const notNearLimit = (h) => (h && h.for !== "near_limit" ? h : null);
+
+/** No reply is coming: too late, or XO's note says so. @param {{ id: string, at: number }} sent @param {MessageRow[]} [rows] */
+const waitOver = (sent, rows = []) => Date.now() - sent.at > AWAIT_CAP_MS
+  || rows.some((row) => row.author_kind === "system" && row.reply_to === sent.id);
 
 /** @param {Ctx} ctx */
 export function createAct(ctx) {
@@ -87,7 +91,7 @@ export function createAct(ctx) {
     /** @param {string} project */
     replying: (project) => {
       const aw = state.awaiting[project];
-      if (aw && Date.now() - aw.at > AWAIT_CAP_MS) delete state.awaiting[project];
+      if (aw && waitOver(aw, state.timeline[project])) delete state.awaiting[project];
       const s = ctx.coordinatorOf(ctx.chatIdOf(project));
       // held back by a gate it isn't replying, whatever we sent it: it waits (coordinatorHeld says for what)
       if (ctx.heldOfSession(s)) return false;

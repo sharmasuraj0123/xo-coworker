@@ -85,18 +85,27 @@ export function threadAnchors(msgs, threadIds) {
   return { on, alone };
 }
 
-/** @param {string | null} text @param {readonly {id: string, name?: string}[] | null} projects */
-export function parseTarget(text, projects) {
+/** @typedef {{id: string, name?: string}} TargetProject @typedef {{pid: string, token: string}} ProjectTag */
+
+/** @type {{pid: null, token: null}} */
+export const NO_TARGET = { pid: null, token: null };
+
+/** @param {string | null} text @param {readonly TargetProject[] | null} projects @returns {ProjectTag[]} */
+export function projectTags(text, projects) {
   const prose = String(text || "").replace(/```[\s\S]*?(?:```|$)/g, " ").replace(/`[^`\n]*`/g, " ");
-  const re = /(^|\s)@([\w.-]+)/g;
-  for (let m; (m = re.exec(prose)); ) {
-    const word = m[2].replace(/[.-]+$/, "");
+  /** @type {Map<string, ProjectTag>} */
+  const tags = new Map(), known = projects || [];
+  for (const [, written] of prose.matchAll(/(?:^|\s)@([\w.-]+)/g)) {
+    const word = written.replace(/[.-]+$/, "");
     const q = word.toLowerCase();
-    const p = q && (projects || []).find((x) => x.id.toLowerCase() === q || String(x.name || "").toLowerCase() === q);
-    if (p) return { pid: p.id, token: word };
+    const p = q && (known.find((x) => x.id.toLowerCase() === q) || known.find((x) => String(x.name || "").toLowerCase() === q));
+    if (p && !tags.has(p.id)) tags.set(p.id, { pid: p.id, token: word });
   }
-  return { pid: null, token: null };
+  return [...tags.values()];
 }
+
+/** @param {string | null} text @param {readonly TargetProject[] | null} projects */
+export const parseTarget = (text, projects) => projectTags(text, projects)[0] ?? NO_TARGET;
 
 /** @param {string | null} text @param {string | null} token */
 export function stripTarget(text, token) {

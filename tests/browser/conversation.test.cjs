@@ -634,7 +634,7 @@ t("H27 C055/C058: a recipient chosen with the chooser is saved with the draft: a
   await page.evaluate(() => window.__t.go("ws"));
   await settle(page);
   assert.equal((await sayState(page)).value, "@demo Keep this work");
-  assert.match(await page.locator("#target").textContent(), /New work for\s*demo/i);
+  assert.match(await page.locator("#target").textContent(), /passed to\s*demo/i);
   await done(page);
 });
 

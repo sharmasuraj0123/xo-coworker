@@ -19,7 +19,7 @@ import { ICON } from "../../core/ui/icons/names.js";
 /** @param {import("../../core/kernel/types").ModuleContext} scope @param {import("./composer-surface-types").ComposerHost} host */
 export function createComposerSurface(scope, host) {
   const { view, session, localMessages, world, CH, STAGE, PROJ, chatOf, convOfChat, convThread, convProject,
-    announce, heraldShow, heraldFor, schedule, render, go, PHONE, isBusy, sendWhileRunning, noun, IQ, sessionOf, running,
+    announce, heraldShow, heraldFor, schedule, render, PHONE, isBusy, sendWhileRunning, noun, IQ, sessionOf, running,
     projects, projectIcon, stopRun, VW, SHAPE } = host;
   const STOP_ICON = ICON.stop;
   const MK = session.composer;
@@ -48,7 +48,7 @@ export function createComposerSurface(scope, host) {
     view, signal: scope.signal, localMessages, fileReferences, world, MK, say, CH, STAGE, PROJ, chatOf, convOfChat, convThread,
     convProject, composerAt: (node) => composerAt(node),
     filesHere, tray, dropThumb, saveDraft, updateComposer: (K) => updateComposer(K), growSay: (K) => growSay(K),
-    announce, heraldShow, heraldFor, schedule, render, go,
+    announce, heraldShow, heraldFor, schedule, render,
   });
 
   const { hushed } = createConnectWait({ timeout: (fn, ms) => scope.timeout(fn, ms), onLapse: () => updateComposer() });

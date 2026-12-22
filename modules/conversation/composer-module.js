@@ -6,7 +6,7 @@ import { createComposerSurface } from "./composer-surface.js";
 /** @type {import("../../core/kernel/types").ModuleDef} */
 export const composerModule = {
   manifest: { id: "xo.composer", version: "1.0.0", kernel: "^1.1.0", core: true, provides: ["composer"], optional: ["files"],
-    needs: ["stage", "world", "chats", "placeContext", "conversationSession", "notices", "announce", "navigation", "shape",
+    needs: ["stage", "world", "chats", "placeContext", "conversationSession", "notices", "announce", "shape",
       "intelligence", "threadRuntime", "threadPresentation", "projectIcons", "currentView", "conversationPresentation", "runControls"],
     contributes: ["workspace.paint:composer", "conversation.press:start", "conversation.press:retry", "conversation.press:edit",
       "conversation.press:remove-reference"] },
@@ -19,7 +19,7 @@ export const composerModule = {
       STAGE: ctx.use("stage"),
       PROJ: place.PROJ, chatOf: place.convProject, convOfChat, convThread: place.convThread, convProject: place.convProject,
       announce: ctx.use("announce"), heraldShow: notices.show, heraldFor: notices.forMsg, schedule: () => ctx.invalidate("workspace"),
-      render: () => ctx.emit("app:render"), go: ctx.use("navigation").go, PHONE, isBusy: ctx.use("threadPresentation").isBusy,
+      render: () => ctx.emit("app:render"), PHONE, isBusy: ctx.use("threadPresentation").isBusy,
       sendWhileRunning: ctx.use("threadRuntime").sendWhileRunning, noun: ctx.use("conversationPresentation").noun,
       IQ: ctx.use("intelligence").intelligence, sessionOf, running: runs.running, projects: place.projects,
       projectIcon: ctx.use("projectIcons").projectIcon, stopRun: runs.stopRun, SHAPE: ctx.use("shape"),

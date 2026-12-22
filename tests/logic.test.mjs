@@ -9,7 +9,7 @@ import { api } from "../core/platform/api.js";
 import { requestJson } from "../core/platform/http.js";
 import { highlight, langOf } from "../core/ui/markdown/highlight.js";
 import { uiMsg, mergeRows, addReaction } from "../core/services/world/rows.js";
-import { echoes, threadAnchors, ownReply, parseTarget, stripTarget, waitsForTurn, chatOrder, reactionGroups } from "../core/services/world/conversation.js";
+import { echoes, threadAnchors, ownReply, parseTarget, projectTags, stripTarget, waitsForTurn, chatOrder, reactionGroups } from "../core/services/world/conversation.js";
 import { askText, stormAsks, plainText, threadState } from "../core/services/world/threads.js";
 import { sendErrorTitle, connLine, sendBlock } from "../core/services/world/conn.js";
 import { currentPools, mainRuntime } from "../core/services/world/sessions.js";
@@ -251,6 +251,14 @@ t("@project targets: only a known project routes; any other @ is text", () => {
   assert.equal(stripTarget("add @billing-api tests", "billing-api"), "add tests");
   assert.equal(stripTarget("@billing-api.x keep", "billing-api"), "@billing-api.x keep");
   assert.equal(stripTarget("no token", null), "no token");
+});
+t("@project tags: every known project once, in the order written", () => {
+  const ps = [{ id: "workspace", name: "Workspace" }, { id: "billing-api", name: "Billing" }, { id: "shop", name: "Shop" }];
+  assert.deepEqual(projectTags("@Shop, then @billing-api. And @shop again, @nope, `@workspace`", ps), [{ pid: "shop", token: "Shop" }, { pid: "billing-api", token: "billing-api" }]);
+  assert.deepEqual(projectTags("@billing @billing-api", ps), [{ pid: "billing-api", token: "billing" }], "its name and its id are one project");
+  assert.deepEqual(projectTags("@web", [{ id: "site", name: "web" }, { id: "web", name: "Web" }]).map((tag) => tag.pid), ["web"], "a folder's name comes before another project's display name");
+  assert.deepEqual(projectTags("mail a@shop", ps), []);
+  assert.deepEqual(projectTags(null, null), []);
 });
 t("send errors say what happened, in plain words", () => {
   assert.equal(sendErrorTitle({ code: "router_off", status: 409 }), "The router is off");

@@ -71,8 +71,8 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
         if (alone.has(m.id)) out.push({ key: `${m.id}:card`, at: m.at, who: "card", thread: m.id });
       } else if (m.who === "system") {
         const setup = t && m.role === "xo" ? setupOf(m.text) : null;
-        const { passedOn, continuedIn, continuedFrom, space, fwd } = m;
-        out.push({ ...base, who: "system", passedOn, continuedIn, continuedFrom, space, fwd, setup });
+        const { passedOn, continuedIn, continuedFrom, space, fwd, noOne } = m;
+        out.push({ ...base, who: "system", passedOn, continuedIn, continuedFrom, space, fwd, noOne, setup });
       }
       else if (t && m.who === "agent" && /^✓\s/.test(m.text)) {
         out.push({ key: base.key, at: m.at, who: "event", text: m.text.replace(/^✓\s*/, ""), tone: "ok" });

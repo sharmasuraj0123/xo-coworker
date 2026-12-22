@@ -81,6 +81,27 @@ t("replying: a failed turn for our message says so; one put back by a restart ke
   assert.equal(world.state.failed.demo, undefined, "a new message clears the failure");
 });
 
+t("replying: XO's note that the coordinator can't take our message ends it, even when it lands before the send is answered", async () => {
+  const note = (id, to, seq) => ({ chat_id: "chat_p", seq, data: { id, chat_id: "chat_p", text: "This message reached a, b, but the Workspace coordinator can't reply: why.", author_kind: "system", author_id: "xo", reply_to: to } });
+  let n = 0, sending = () => {};
+  const be = fakeBackend({
+    "GET /chat/sessions": { sessions: [coord("cse_co", 1)] },
+    "POST /chat/chats/chat_p/messages": () => { const id = `q${++n}`; sending(id); return { id, chat_id: "chat_p", text: "x", author_kind: "owner", seq: 28 + 2 * n }; },
+  });
+  const { world } = await boot(be);
+  await world.act.ask("demo", "x");
+  be.push("message", note("other", "q0", 40), 40);
+  await settle();
+  assert.equal(world.act.replying("demo"), true, "a note about another message isn't about this one");
+  be.push("message", note("n1", "q1", 41), 41);
+  await settle();
+  assert.equal(world.act.replying("demo"), false);
+  sending = (id) => be.push("message", note("n2", id, 42), 42);
+  await world.act.ask("demo", "x");
+  await settle();
+  assert.equal(world.act.replying("demo"), false, "the note came first");
+});
+
 t("replying: the coordinator going quiet ends it only after 1.5 s; nothing outlives 10 min", async () => {
   let n = 0;
   const be = fakeBackend({

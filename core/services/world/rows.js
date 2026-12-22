@@ -66,7 +66,7 @@ export function uiMsg(row) {
     text: String(row.text ?? ""),
     fwd: forwarded(x.forwarded_from),
     job: x.job || null,
-    noOne: !!row.reply_to, // XO's "This message reached no one: …" note
+    noOne: !!row.reply_to, // XO's note that no reply is coming to a message
     files: attachmentsOf(row),
     passedOn: p && typeof p.project === "string" && p.project
       ? { project: p.project, to: Array.isArray(p.forwarded_message_ids) ? textOrNull(p.forwarded_message_ids[0]) : null } : null,
