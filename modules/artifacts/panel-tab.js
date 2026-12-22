@@ -6,6 +6,7 @@ import { esc } from "../../core/platform/index.js";
 import { COPY_REFUSED, copyText } from "../../core/platform/clipboard.js";
 import { ICON } from "../../core/ui/icons/names.js";
 import { redraw } from "../../core/ui/redraw.js";
+import { startUndoRings } from "../../core/ui/undo-ring.js";
 import { chipsHtml, groupHtml, openHtml } from "./panel-html.js";
 import { CHIPS, tabGroups, whereOf } from "./panel-view.js";
 
@@ -56,6 +57,7 @@ export function createArtifactsTab({ madeOf, projectOf, threadOf, previews: PV, 
         if (m) {
           const siblings = siblingsOf(v, m);
           redraw(box, openHtml(PV, m, siblings, { moreOpen: !folds["open-more"], all: more.has("open-more"), now }));
+          startUndoRings(box);
           PV.loadThumbs(siblings.filter((x) => x.kind === "image"));
           PV.loadTexts([m]);
           return;

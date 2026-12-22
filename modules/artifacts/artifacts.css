@@ -86,6 +86,8 @@
   .arts:not(.is-pics) .ar-grid .md-it.is-pin .md-pin{color:var(--accent)}
   .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm){grid-template-columns:minmax(0,1fr) var(--h-hit) var(--h-hit)}
   .arts:not(.is-pics) .ar-grid .md-rm{grid-column:3}
+  .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm.is-undo){grid-template-columns:minmax(0,1fr) auto}
+  .arts:not(.is-pics) .ar-grid .md-rm.is-undo{grid-column:2;width:auto;color:var(--ink)}
   .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm) svg{width:var(--ic);height:var(--ic)}
   /* a cell of the row (its full height): its press and focus are drawn --cell-in inside it, at --r, never square */
   .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:relative;isolation:isolate;border-radius:var(--r-lg)}

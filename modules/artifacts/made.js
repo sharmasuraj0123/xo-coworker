@@ -28,8 +28,16 @@ export function madeNaming(m, max = 28) {
 
 /** @param {import("./page-types.d.ts").MadeDeps} deps */
 export function createMade({ world, go, VW, PROJ, schedule, announce, notify = null, canUndo, skTile, skBar, rememberedMade, scope }) {
-  const MS = createMadeStore({ world, api, scope, schedule, announce, notify, canUndo });
-  const { madeOf, togglePin, remove } = MS;
+  /** A card whose Undo has run out leaves: focus on it goes to its neighbour first. @param {string} key */
+  const leaving = (key) => {
+    const card = document.activeElement?.closest(".md-it");
+    if (!(card instanceof HTMLElement) || card.dataset.k !== key) return;
+    const next = card.nextElementSibling || card.previousElementSibling;
+    const open = next?.querySelector(".md-open");
+    if (open instanceof HTMLElement) open.focus({ preventScroll: true });
+  };
+  const MS = createMadeStore({ world, api, scope, schedule, announce, notify, canUndo, leaving });
+  const { madeOf, togglePin, remove, undoRemove } = MS;
   const PV = createPreviews({ world, api, sharedFileRoute, scope, box: () => AP.box(), landed: schedule });
 
   const { syncCards } = createCards({ PV, PROJ, naming: madeNaming });
@@ -71,6 +79,8 @@ export function createMade({ world, go, VW, PROJ, schedule, announce, notify = n
     if (pin) { togglePin((/** @type {string} */ ((/** @type {HTMLElement} */ (pin)).dataset.madePin))); return; }
     const off = t.closest("[data-made-remove]");
     if (off) { void remove(/** @type {string} */ ((/** @type {HTMLElement} */ (off)).dataset.madeRemove)); return; }
+    const back = t.closest("[data-made-undo]");
+    if (back) { undoRemove(/** @type {string} */ ((/** @type {HTMLElement} */ (back)).dataset.madeUndo)); return; }
     const f = t.closest("[data-made-file]");
     if (f) {
       const key = (/** @type {string} */ ((/** @type {HTMLElement} */ (f)).dataset.madeFile));

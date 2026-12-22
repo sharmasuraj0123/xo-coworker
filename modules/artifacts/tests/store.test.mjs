@@ -16,7 +16,7 @@ const world = { state: { threads, projects: [{ id: "demo", chatId: "c1" }] }, pr
 const make = (api) => {
   const said = [], marks = { scheduled: 0 };
   const scope = createScope();
-  const S = createMadeStore({ scope, world, api, schedule: () => marks.scheduled++, announce: (w) => said.push(w) });
+  const S = createMadeStore({ scope, world, api, schedule: () => marks.scheduled++, announce: (w) => said.push(w), undoMs: 0 });
   return { S, said, marks, scope };
 };
 
@@ -247,7 +247,7 @@ await t("Remove takes an item off the list at once, and puts it back if the Spac
   await S.remove("b");
   assert.deepEqual(S.madeOf("demo").map((m) => m.id), [], "already off the Space's list: stays off");
 });
-await t("with the notice, Remove waits out its undo; Undo puts it back and the Space is never asked", async () => {
+await t("Remove waits out its Undo, on the notice line or on its own card; Undo puts it back and the Space is never asked", async () => {
   const removed = [], notes = [];
   const api = { made: async () => ({ made: [row("a", "2026-11-19T12:00:00Z"), row("b", "2026-11-19T10:00:00Z")], next_before: null }),
     removeMade: async (chat, id) => { removed.push(id); return { removed: id }; } };
@@ -260,6 +260,17 @@ await t("with the notice, Remove waits out its undo; Undo puts it back and the S
   assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["a", "b"], "undone: it's back");
   await S.remove("b");
   assert.deepEqual(removed, ["b"], "only the one not undone reaches the Space");
+  // no notice line on screen (the Artifacts page): the card keeps its place, with its own Undo
+  const P = createMadeStore({ scope: createScope(), world, api, schedule() {}, announce() {}, notify: (n) => notes.push(n), canUndo: () => false, undoMs: 5 });
+  P.madeOf("demo"); await tick();
+  const held = P.remove("a");
+  assert.equal(notes.length, 2, "no notice where it can't be seen");
+  assert.ok(P.madeOf("demo").find((m) => m.id === "a")?.removing, "still listed, as removed");
+  P.undoRemove("a"); await held;
+  assert.equal(P.madeOf("demo").find((m) => m.id === "a")?.removing, undefined);
+  await P.remove("a");
+  assert.deepEqual(P.madeOf("demo").map((m) => m.id), ["b"], "its Undo ran out: off the list");
+  assert.deepEqual(removed, ["b", "a"]);
 });
 await t("a deploy row is listed as a link that keeps its source", async () => {
   const { madeFromServer, isDeployed } = await import("../model.js");

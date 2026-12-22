@@ -20,7 +20,8 @@ function parsePins(raw) {
 }
 
 /** @param {MadeStoreOptions} options */
-export function createMadeStore({ world, api, scope, schedule, announce, notify = null, canUndo = () => true, undoMs = UNDO_MS }) {
+export function createMadeStore(options) {
+  const { world, api, scope, schedule, announce, notify = null, canUndo = () => true, leaving = () => {}, undoMs = UNDO_MS } = options;
   const pins = new Set(read(PINS, parsePins, []));
   const reads = createMadeReads(api.made, scope.signal, schedule, schedule);
   const toggleRemotePin = createMadePins(api.pinMade, reads.setPin, scope.signal, (message) => {
@@ -31,6 +32,9 @@ export function createMadeStore({ world, api, scope, schedule, announce, notify 
   const projectsMade = () => (world.state.projects || []).filter(Boolean);
   let settled = false;
   let pinsVersion = 0;
+  /** Removals waiting out their Undo on their own card. @type {Map<string, {until: number, undo(): void}>} */
+  const undos = new Map();
+  let undosVersion = 0;
 
   /** @param {string | null} pid */
   function madePending(pid) {
@@ -72,14 +76,15 @@ export function createMadeStore({ world, api, scope, schedule, announce, notify 
       titlesOf = threads;
       titles = new Map(threads.map((thread) => [thread.id, thread.title || ""]));
     }
-    const key = rows ? `s|${entry?.version}|${kept?.length}` : `f|${pinsVersion}`;
+    const key = rows ? `s|${entry?.version}|${kept?.length}|${undosVersion}` : `f|${pinsVersion}`;
     const previous = memo.get(pid);
     const source = entry?.key;
     if (previous?.key === key && previous.source === source && previous.titles === titles) {
       if (rows || previous.threads === threads) return previous.items;
     }
     const items = rows
-      ? madeFromServer(rows, { project: pid, threadTitle: (id) => titles.get(id) || "" }).map((item) => ({ ...item, chat }))
+      ? madeFromServer(rows, { project: pid, threadTitle: (id) => titles.get(id) || "" })
+        .map((item) => ({ ...item, chat, ...(undos.has(item.key) ? { removing: undos.get(item.key)?.until } : {}) }))
       : madeItems(threads.filter((thread) => thread.project === pid), { pins });
     memo.set(pid, { key, source, titles, threads, items });
     return items;
@@ -110,13 +115,11 @@ export function createMadeStore({ world, api, scope, schedule, announce, notify 
     schedule();
   }
 
-  /** Take a Space item off the list (never its file): gone at once, saved once its Undo has passed. @param {string} key */
+  /** Take a Space item off the list (never its file) once its Undo, on the notice line or its own card, has passed. @param {string} key */
   function remove(key) {
     const item = madeOf(null).find((entry) => entry.key === key);
-    if (scope.signal.aborted || !item?.server || !item.chat || !item.id) return Promise.resolve();
+    if (scope.signal.aborted || !item?.server || !item.chat || !item.id || undos.has(key)) return Promise.resolve();
     const { chat, id } = item;
-    reads.hide(chat, id, true);
-    schedule();
     const save = async () => {
       try {
         await api.removeMade(chat, id);
@@ -128,29 +131,32 @@ export function createMadeStore({ world, api, scope, schedule, announce, notify 
         schedule();
       }
     };
-    if (!notify || !canUndo()) { announce("Removed from Artifacts"); return save(); }
-    const saved = new Promise((resolve) => {
-      const cancel = scope.timeout(() => resolve(save()), undoMs);
-      notify({
-        kind: "done", text: "Removed from Artifacts", ownFocus: true, undoUntil: Date.now() + undoMs,
-        sub: item.kind === "link" ? "Only the list entry: the link itself still works" : "Only the list entry: the file stays where it is",
-        undo() {
-          cancel();
-          resolve(undefined);
-          reads.hide(chat, id, false);
-          announce("Back in Artifacts");
-          schedule();
-        },
-      }, undoMs);
+    const inLine = !!notify && canUndo();
+    const settle = (/** @type {boolean} */ on) => { if (undos.delete(key)) undosVersion++; reads.hide(chat, id, on); schedule(); };
+    if (!undoMs) { settle(true); announce("Removed from Artifacts"); return save(); }
+    if (inLine) settle(true);
+    return new Promise((resolve) => {
+      const until = Date.now() + undoMs;
+      const cancel = scope.timeout(() => { if (!inLine) leaving(key); settle(true); resolve(save()); }, undoMs);
+      const undo = () => { cancel(); resolve(undefined); settle(false); announce("Back in Artifacts"); };
+      const sub = item.kind === "link" ? "Only the list entry: the link itself still works"
+        : "Only the list entry: the file stays where it is";
+      if (inLine) notify?.({ kind: "done", text: "Removed from Artifacts", sub, ownFocus: true, undoUntil: until, undo }, undoMs);
+      else {
+        undos.set(key, { until, undo }); undosVersion++;
+        announce(`Removed from Artifacts. ${sub}. Undo is on its card.`); schedule();
+      }
     });
-    return saved;
   }
+
+  /** The Undo on a removed item's own card. @param {string} key */
+  const undoRemove = (key) => undos.get(key)?.undo();
 
   /** @param {"reading" | "retry"} state */
   const hasOlder = (state) => projectsMade().some((project) => project.chatId && reads.olderStatus(project.chatId) === state);
 
   return {
-    madeOf, madePending, olderPages, projectsMade, togglePin, remove,
+    madeOf, madePending, olderPages, projectsMade, togglePin, remove, undoRemove,
     olderLeft: () => hasOlder("reading"),
     olderFailed: () => hasOlder("retry"),
   };

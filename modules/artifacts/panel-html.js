@@ -7,6 +7,7 @@ import { clock, dayOf } from "../../core/platform/time.js";
 import { fmtSize, typeWord } from "../../core/services/media/attachment-rules.js";
 import { gitState } from "../../core/services/git-state.js";
 import { ICON } from "../../core/ui/icons/names.js";
+import { undoRingHtml } from "../../core/ui/undo-ring.js";
 import { fileIcon } from "../../core/ui/icons/fileicons.js";
 import { KIND_IC } from "./cards.js";
 import { madeNaming } from "./made.js";
@@ -156,13 +157,17 @@ export function openHtml(PV, m, siblings, { moreOpen, all, now }) {
       `<button type="button" class="pa-cp" data-art-copy="${esc(m.key)}" aria-label="Copy where it is" title="Copy">` +
       `${ICON.copy}</button></dd>`,
   ].join("");
-  const sort = isGone(m) ? [GONE_WORD] : isCard(m) ? [WORD[m.kind], typeWord(m.type, m.name), fmtSize(m.bytes)] : [kindLine(m)];
+  const sort = m.removing ? ["Removed from the list"]
+    : isGone(m) ? [GONE_WORD] : isCard(m) ? [WORD[m.kind], typeWord(m.type, m.name), fmtSize(m.bytes)] : [kindLine(m)];
   const openWord = m.kind === "branch" ? "Open its thread" : m.kind === "link" ? "Open link" : "Open";
   const actions = `<button type="button" class="stg-pill" data-made-file="${esc(m.key)}"${isGone(m) ? " disabled" : ""}>` +
     `${m.kind === "branch" ? ICON.threadOne : ICON.out}<span>${openWord}</span></button>` +
     `<button type="button" class="stg-pill" data-made-pin="${esc(m.key)}" aria-pressed="${m.pinned}">${ICON.pin}` +
     `<span>${m.pinned ? "Unpin" : "Pin"}</span></button>` +
-    (m.server ? `<button type="button" class="stg-pill" data-made-remove="${esc(m.key)}" ` +
+    (m.removing ? `<button type="button" class="stg-pill" data-key="rm:${esc(m.key)}" data-made-undo="${esc(m.key)}" ` +
+      `title="Put it back on the list">` +
+      `${undoRingHtml(m.removing)}<span>Undo</span></button>`
+      : m.server ? `<button type="button" class="stg-pill" data-key="rm:${esc(m.key)}" data-made-remove="${esc(m.key)}" ` +
       `title="Takes it off this list; the file stays">${ICON.close}` +
       `<span>Remove from list</span></button>` : "");
   const rows = all ? others : others.slice(0, CAP.cards);

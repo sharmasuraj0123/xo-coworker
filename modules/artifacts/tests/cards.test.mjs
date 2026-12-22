@@ -45,7 +45,12 @@ t("a Space item's card can be taken off the list beside its pin; a file of this 
   assert.equal(rm.getAttribute("aria-label"), "Remove a.md from Artifacts");
   assert.ok(page.querySelector("[data-made-pin]"));
   syncCards(page, [card({ kind: "link", server: true, key: "made_2", name: "Book", path: "https://book.example.dev" })], "page");
-  assert.equal(page.querySelector("[data-made-remove]").dataset.madeRemove, "made_2", "a link can go too");
+  const x = page.querySelector("[data-made-remove]");
+  assert.equal(x.dataset.madeRemove, "made_2", "a link can go too");
+  syncCards(page, [card({ kind: "link", server: true, key: "made_2", name: "Book", path: "https://book.example.dev", removing: Date.now() + 6000 })], "page");
+  assert.equal(page.querySelector("[data-made-undo]"), x, "removed: the same button is its Undo, so focus stays");
+  assert.equal(page.querySelector("[data-made-remove]"), null);
+  assert.match(page.querySelector(".md-meta > span").textContent, /Removed from the list/);
   const local = document.createElement("ul");
   syncCards(local, [card({ exists: false })], "page");
   assert.equal(local.querySelector("[data-made-remove]"), null);

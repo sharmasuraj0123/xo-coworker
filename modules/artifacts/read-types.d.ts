@@ -42,10 +42,13 @@ export interface MadeStoreOptions {
   scope: import("../../core/kernel/types").Lifetime;
   schedule(): void;
   announce(words: string): void;
-  /** The app's notice line with its Undo; without it a removal is saved at once. */
+  /** The app's notice line with its Undo. */
   notify?: ((notice: Record<string, unknown>, ms: number) => void) | null;
-  /** Whether the notice line is on screen now: off it, Undo can't be reached, so it goes at once. */
+  /** Whether the notice line is on screen now: off it, the item keeps its place with its own Undo. */
   canUndo?: () => boolean;
+  /** A card whose Undo ran out is about to leave (its focus can move first). */
+  leaving?: (key: string) => void;
+  /** How long a removal can be undone; 0 saves it at once. */
   undoMs?: number;
 }
 

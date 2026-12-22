@@ -25,7 +25,7 @@
 .md-ext{font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
 .md-ext.is-word{max-width:90%;text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md-th.k-link .md-ic{color:var(--info)}.md-th.k-branch .md-ic{color:var(--violet)}
-.md-it.is-gone .md-th,.md-it.is-gone .md-meta b{opacity:.55}
+.md-it:is(.is-gone,.is-removing) .md-th,.md-it:is(.is-gone,.is-removing) .md-meta b{opacity:.55}
 .md-meta{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-artifact-meta-top) var(--s-3) var(--s-1);min-width:0}
 .md-meta b{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap}
@@ -48,6 +48,10 @@
 /* Remove sits beside Pin, in the same corner, shown with it on hover. */
 .md-rm{right:calc(var(--cell-in) + var(--h-ctl) + var(--s-1))}
 .md-it:hover :is(.md-pin,.md-rm),.md-pin:focus-visible,.md-rm:focus-visible,.md-it.is-pin .md-pin{opacity:1}
+/* Removed, its Undo in ✕'s place, shown until it runs out. */
+.md-it.is-removing .md-pin{display:none}
+.md-rm.is-undo{right:var(--cell-in);display:inline-flex;gap:var(--s-1);width:auto;padding:0 var(--s-2);opacity:1;color:var(--ink);
+  font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans)}
 /* Use the stronger accent surface when a pinned control is hovered. */
 .md-pin:hover,.md-rm:hover{
   background:var(--fill-artifact-pin-hover,color-mix(in srgb,var(--fill-3) 92%,var(--palette-transparent)));color:var(--ink)}

@@ -4,6 +4,8 @@ export interface Made {
  key: string; id?: string; server?: boolean; tid: string | null; project: string | undefined; threadTitle: string; title: string | null;
  path: string; name: string; type: string; bytes: number | null; kind: Kind; at: number; pinned: boolean; exists?: boolean;
  goneAt?: string | null; source?: string | null;
+ /** Removed, still on its card until its Undo runs out (that moment, ms since epoch). */
+ removing?: number;
  url?: string | null; git?: MadeRow["git"]; turn?: string | null; fileProject?: string | null; rel?: string | null; chat?: string | null;
 }
 export interface MadeThread { id: string; project: string; title?: string; lastAt: number; outputs?: MadeFile[] }
