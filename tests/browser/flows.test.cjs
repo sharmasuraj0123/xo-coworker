@@ -3168,7 +3168,7 @@ t("STACK: the notices' line clears everything docked over the composer: nothing,
 // A sweep of the page as drawn: every control in view is focused as Tab would (keepFocusInView brings it in), its ring
 // read as drawn (outline width and offset), and every box around it that clips (overflow either axis, paint
 // containment, a clip path) is checked: the ring stays inside each. Four rows found one box at a time (the runs strip,
-// the sidebar's list, the checklist's bar, a code block); tests/scroller-ring.test.mjs places every clipping box.
+// the sidebar's list, the checklist's bar, a code block).
 const { ringClips } = require("./harness.cjs"); // the sweep itself, shared with lpshell (the Launchpad and its folds)
 t("RINGCLIP: no clipping box cuts a focused control's ring: Home, a project with a code block, a thread with its decision and checklist, All threads, Files over Artifacts, the panel's Files", async () => {
   const made = [{ id: "rcm", name: "a.js", path: "a.js", relative_path: "a.js", project_id: "demo", mime: "text/javascript", bytes: 40, created_at: NOW, updated_at: NOW }];

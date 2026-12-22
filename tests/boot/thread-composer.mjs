@@ -4,7 +4,7 @@ import {
   lateCatalog, clipboard,
 } from "./environment.mjs";
 import {
-  press, renderMarkdown, kernel, copyMessage, touch,
+  press, renderMarkdown, copyMessage, touch,
 } from "./startup-and-chats.mjs";
 import {
   key,
@@ -66,12 +66,6 @@ await new Promise(setImmediate);
 flushFrames();
 assert.doesNotMatch(renderMarkdown("[Next](#cmsg_catalog_next)"), /is-unknown/, "Markdown links resolve the mounted thread presentation");
 const nextModelChip = document.querySelector("#tiq");
-const typing = document.querySelector("#ttyping");
-typing.insertAdjacentHTML("beforeend", '<span class="stale-typing"></span>');
-delete typing.dataset.typingKey;
-kernel.bus.emit("app:render");
-flushFrames();
-assert.ok(!typing.querySelector(".stale-typing"), "the live thread transcript refreshes its typing line");
 assert.match(nextModelChip.textContent, /held-model/, "the next composer shows its own unresolved model");
 lateCatalog.resolve(Response.json({ models: [{ id: "held-model", name: "Late Claude catalog" }] }));
 await new Promise(setImmediate);
@@ -125,18 +119,9 @@ for (const [detail, pointerType, expected, downType] of [
       flushFrames();
     }
     assert.ok(document.querySelector(interrupt), `the queued reply to a running turn offers Interrupt: ${messages.textContent}`);
-    document.querySelector(interrupt).focus();
     press(interrupt);
     flushFrames();
-    const undoInterrupt = "#tpherald [data-herald-undo]";
-    assert.ok(document.querySelector(undoInterrupt), "Interrupt draws Undo in the panel notice line");
-    assert.ok(document.activeElement === document.querySelector(undoInterrupt), "Interrupt focuses the panel's Undo");
-    assert.ok(!document.querySelector("#herald [data-herald-undo]"), "the main notice line stays clear");
-    press(undoInterrupt);
-    flushFrames();
-    assert.ok(!document.querySelector(undoInterrupt), "Undo clears the panel notice");
-    assert.ok(document.activeElement === document.querySelector(interrupt) || document.activeElement === reply,
-      "Undo returns to a control in the same thread conversation");
+    assert.ok(!document.querySelector("#stage [data-herald-undo]"), "Interrupt acts on the press, with nothing to wait out");
 
     const panelReview = {
       type: "review.opened", seq: 5, chat_id: "project-chat", thread_ts: "boot-thread",

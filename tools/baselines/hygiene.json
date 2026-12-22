@@ -623,9 +623,6 @@
  "tests/runtimes.test.mjs": {
   "commentLines": 1
  },
- "tests/scroller-ring.test.mjs": {
-  "commentLines": 5
- },
  "tests/serve.test.py": {
   "commentLines": 13
  },

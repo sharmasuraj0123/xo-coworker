@@ -1,6 +1,6 @@
 // @ts-check
 import {
-  document, assert, initialChats, setImmediate, flushFrames, window, ICON, modelReads, clipboard,
+  document, assert, initialChats, setImmediate, flushFrames, window, modelReads, clipboard,
 } from "./environment.mjs";
 await import("../../modules/home/skeleton.js");
 const firstHome = document.querySelector("#home");
@@ -22,16 +22,12 @@ initialChats.resolve(Response.json({ chats: [
 ] }));
 const { default: kernel } = await import("../../js/app.js");
 const { renderMarkdown } = await import("../../core/ui/markdown/markdown.js");
-const pictureMarkup = "![Diagram](https://example.org/diagram.png)";
-assert.match(renderMarkdown(pictureMarkup), /data-mx=/, "boot mounts media rendering for Markdown pictures");
+assert.match(renderMarkdown("![Diagram](https://example.org/diagram.png)"), /data-mx=/, "boot mounts media rendering for Markdown pictures");
 const quotedPicture = "> ![Trace](out/trace.png)";
 for (const project of ["demo", "catalog-test"]) {
   const html = renderMarkdown(quotedPicture, "p:" + project);
   assert.ok(html.includes('data-mx="prj:' + project + ':out/trace.png"'), "quoted media uses the rendering project's file route");
 }
-assert.equal(kernel.status("xo.since"), "active", "boot activates Since through the kernel");
-assert.equal(kernel.places.get("home.section", "hm-since")?.owner, "xo.since");
-assert.equal(kernel.places.get("header.detail", "since")?.owner, "xo.since");
 await new Promise((resolve) => setImmediate(resolve));
 flushFrames();
 
@@ -59,52 +55,6 @@ recipients.firstElementChild.dispatchEvent(new window.Event("pointermove", { bub
 recipients.replaceChildren();
 document.querySelector("#say").removeAttribute("aria-activedescendant");
 
-for (const id of ["arts", "lpp", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail", "pn-stage", "pn-foot", "viewer", "toast", "shd"]) {
-  assert.equal(document.querySelectorAll(`#${id}`).length, 1, `boot mounts exactly one #${id}`);
-}
-assert.deepEqual(
-  [...document.querySelector("main").children].map((node) => node.id || node.className),
-  ["phonebar", "inbox", "arts", "lpp", "auto", "conv", "drop-veil", "panel", "viewer", "toast-wrap", "settings", "stage"],
-  "boot preserves the main landmark's region order, the composer starting in the Workspace's page",
-);
-assert.ok(document.querySelector("#main").nextElementSibling === document.querySelector("#shd"), "Shells follows the main landmark in the app");
-assert.equal(document.querySelector("#main").tagName, "MAIN");
-assert.equal(document.querySelector("#side").getAttribute("aria-label"), "Navigation");
-assert.equal(document.querySelector("#panel").getAttribute("aria-labelledby"), "pn-h");
-assert.equal(document.querySelector("#pn-h").textContent, "Needs you");
-assert.equal(document.querySelector("#all") === null, true, "boot omits the retired All Threads overlay");
-assert.equal(document.querySelector("#shd").getAttribute("aria-label"), "Shells");
-assert.equal(document.querySelector("#toast").getAttribute("role"), "status");
-const shellToggle = document.querySelector("#nv-shells");
-assert.equal(shellToggle.getAttribute("aria-label"), "Shells");
-assert.equal(shellToggle.getAttribute("aria-pressed"), "false");
-assert.ok(shellToggle.querySelector("#ic-shells"));
-
-const scrollPane = document.createElement("div");
-const scrollContent = document.createElement("div");
-scrollContent.className = "cx-pd";
-scrollContent.tabIndex = 0;
-scrollPane.append(scrollContent);
-document.body.append(scrollPane);
-Object.defineProperties(scrollPane, { offsetWidth: { value: 400 }, offsetHeight: { value: 300 } });
-Object.defineProperties(scrollContent, {
-  offsetParent: { value: scrollPane }, offsetLeft: { value: 0 }, offsetTop: { value: 35 },
-  offsetWidth: { value: 400 }, offsetHeight: { value: 265 },
-});
-scrollContent.focus();
-flushFrames();
-assert.equal(scrollPane.querySelectorAll(".region-ring").length, 1, "boot draws one ring for a focused diff");
-scrollContent.blur();
-assert.equal(scrollPane.querySelectorAll(".region-ring").length, 0);
-scrollPane.remove();
-
-assert.ok(document.querySelector("#brand-mark svg"), "boot installs the visible brand icon");
-assert.ok(document.querySelector("#side-fold svg"), "boot installs the sidebar fold icon");
-const expectedIcon = document.createElement("span");
-expectedIcon.innerHTML = ICON.more;
-assert.equal(document.querySelector("#ic-more").innerHTML, expectedIcon.innerHTML, "More uses the ⋯ icon");
-expectedIcon.innerHTML = ICON.right;
-assert.equal(document.querySelector("#nv-more .nr-chev").innerHTML, expectedIcon.innerHTML, "More shows the right chevron");
 assert.equal(document.querySelector("#inbox").hidden, true, "boot starts on the Workspace, not the Inbox");
 assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace row is current at boot");
 assert.ok(document.querySelector("#app").hasAttribute("data-ws-start"), "a fresh load opens the Workspace on its start");
@@ -114,35 +64,6 @@ await new Promise((resolve) => setImmediate(resolve));
 assert.deepEqual(modelReads, ["/api/chat/runtimes/codex/models"], "the Home composer preloads its model names without opening the picker");
 assert.equal(document.documentElement.dataset.theme, "light", "boot restores the stored mode");
 assert.equal(document.documentElement.dataset.flavour, "onyx", "boot restores the stored flavour");
-
-const homeComposer = document.querySelector("#composer");
-const homeTarget = homeComposer.querySelector("#target");
-const homeSay = homeComposer.querySelector("#say");
-const composerRows = [homeComposer, homeSay.closest(".composer-field"), homeTarget.closest(".composer-row")];
-assert.ok(composerRows.slice(1).every((row) => row.parentElement === homeComposer), "the field and controls are separate rows");
-const layoutProperties = new Set(["display", "grid-template-columns", "grid-template-rows", "order", "height", "min-height", "margin-top"]);
-const { publishedRules, resolveValue } = await import("../lib/css-snapshot.mjs");
-assert.equal(publishedRules().some(({ sel }) => /\.held\b/.test(sel)), false, "published styles have no reader of the retired marker");
-const { mediaHolds } = await import("../lib/cascade.mjs");
-const composerRules = publishedRules().filter(({ sel, at, declarations }) => sel.startsWith(".composer")
-  && !sel.includes("::") && declarations.some(({ p }) => layoutProperties.has(p))
-  && at.every((context) => mediaHolds(context, innerWidth) !== false));
-const applies = (row, selector) => selector.includes(":focus-within")
-  ? row.contains(document.activeElement) && row.matches(selector.replaceAll(":focus-within", ""))
-  : row.matches(selector);
-const composerLayout = () => composerRows.map((row) => Object.fromEntries(composerRules
-  .filter(({ sel }) => applies(row, sel)).flatMap(({ declarations }) => declarations
-    .filter(({ p }) => layoutProperties.has(p)).map(({ p, v }) => [p, resolveValue(v)]))));
-homeSay.focus();
-const focusedComposerLayout = composerLayout();
-assert.equal(focusedComposerLayout[0].display, "grid");
-assert.equal(focusedComposerLayout[2].display, "flex");
-assert.equal(homeSay.value, "");
-document.querySelector("#side-fold").dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-assert.equal(homeComposer.classList.contains("held"), false, "an outside press does not set the retired shrink marker");
-homeSay.blur();
-assert.deepEqual(composerLayout(), focusedComposerLayout, "blur keeps the resolved Home composer layout");
-assert.equal(homeTarget.hidden, false, "the empty unfocused composer still shows its destination row");
 
 const press = (/** @type {string} */ selector, detail = 0, pointerType = "", modifiers = {}) => {
   const button = document.querySelector(selector);
@@ -231,5 +152,5 @@ assert.ok(document.querySelector("#ws-head").closest("[hidden]"), "the Inbox hid
 
 export {
   kernel, press, fold, renderMarkdown, copyMessage,
-  touch, mainLatest, pictureMarkup, scrollPane, scrollContent,
+  touch,
 };

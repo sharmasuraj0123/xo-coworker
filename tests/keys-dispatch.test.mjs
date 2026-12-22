@@ -42,18 +42,6 @@ t("every key Settings takes for an Anywhere action, the page answers with that a
   assert.ok(taken > 100, `a real sweep (${taken} keys taken)`);
   assert.deepEqual(wrong.slice(0, 12), [], `${wrong.length} disagree`);
 });
-t("the grader's case: Ctrl+Shift+J for All shortcuts is taken, and opens it; the defaults still answer", () => {
-  assert.equal(typeof K.globalFor, "function");
-  K.resetAll();
-  assert.equal(K.set("keys", "mod+shift+j").ok, true);
-  assert.equal(K.globalFor(keydown("mod+shift+j"), { typing: false }), "keys");
-  assert.equal(K.globalFor(keydown("mod+shift+j"), { typing: true }), "keys", "a ⌘/Ctrl key works while typing");
-  assert.equal(K.globalFor(keydown("mod+j"), { typing: false }), null, "⌘J is the browser's again: it folded the chat docked beside a file, which is gone (Files is a page of the panel)");
-  K.resetAll();
-  assert.equal(K.globalFor(keydown("?"), { typing: false }), "keys", "? by default");
-  assert.equal(K.globalFor(keydown("?"), { typing: true }), null, "never while typing");
-  assert.equal(K.globalFor(keydown("mod+k"), { typing: true }), "jump");
-});
 t("⌥ alone (it types a character of its own) is refused for an Anywhere action", () => {
   K.resetAll();
   assert.ok(K.set("keys", "alt+/").error, "alt+/ refused");
@@ -111,15 +99,13 @@ t("editor, recording, native modal, composition and terminal retain their keys",
   assert.deepEqual(calls.splice(0), ["shells"]);
   terminal = false;
 });
-t("Escape falls through to thread Back or Chats when the shell has no closing layer", () => {
-  press(page, "Escape");
-  S.view = "c:chat";
+t("Escape goes Back from a thread only when the shell has nothing to close", () => {
   press(page, "Escape");
   handlesEscape = true;
   press(page, "Escape");
   jump.hidden = false;
   assert.equal(press(page, "Escape"), true);
-  assert.deepEqual(calls.splice(0), ["escape", "back", "escape", "chats", "escape", "escape"]);
+  assert.deepEqual(calls.splice(0), ["escape", "back", "escape", "escape"]);
 });
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
 dispose();

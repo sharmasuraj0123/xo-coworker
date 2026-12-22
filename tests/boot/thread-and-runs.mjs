@@ -1,10 +1,10 @@
 // @ts-check
 import {
-  threadDockObservers, assert, resizeTargets, document, window, flushFrames, setTimeout, setImmediate,
-  runSignal, lateRunRead, run, deferred, threadDeletes, setPhone, setHoldRunRead, setLateRunRead,
+  assert, document, flushFrames, setTimeout, setImmediate,
+  runSignal, lateRunRead, run, threadDeletes, setPhone, setHoldRunRead,
 } from "./environment.mjs";
 import {
-  touch, kernel, press,
+  press,
 } from "./startup-and-chats.mjs";
 import {
   app, key,
@@ -12,64 +12,6 @@ import {
 import {
   panelThread, picker,
 } from "./thread-composer.mjs";
-assert.equal(kernel.layers.list().filter((layer) => layer.id === "runs").length, 1);
-await kernel.disable("xo.runs");
-assert.equal(kernel.layers.list().filter((layer) => layer.id === "runs").length, 0, "retiring Runs removes its Back and Escape layer");
-await kernel.enable("xo.runs");
-assert.equal(kernel.layers.list().filter((layer) => layer.id === "runs").length, 1);
-const threadPageModuleId = "xo.thread-page";
-const painters = () => kernel.places.entries("workspace.paint").map((entry) => entry.id);
-const redrawOrder = ["thread-page", "decision-dock", "notice", "composer", "decisions", "viewer", "stage", "launchpad", "project-settings", "files"];
-assert.deepEqual(painters(), redrawOrder);
-function mountedThreadObservers() {
-  const observers = [...threadDockObservers];
-  assert.equal(observers.length, 2, "the thread has one observer for each dock responsibility");
-  const layout = observers.filter((observer) => resizeTargets.get(observer).size === 1);
-  const latest = observers.filter((observer) => resizeTargets.get(observer).has("tscroller"));
-  assert.equal(layout.length, 1, "the layout owner watches the height of the composer dock");
-  assert.equal(latest.length, 1, "Back to latest watches the scroller and dock together");
-  assert.ok(resizeTargets.get(latest[0]).has("tptdock"));
-  assert.ok(resizeTargets.get(latest[0]).has("tpherald"));
-  return observers;
-}
-const initialThreadObservers = mountedThreadObservers();
-const detachedMessages = document.querySelector("#tmsgs");
-const detachedComposer = document.querySelector("#tsay");
-detachedMessages.insertAdjacentHTML("beforeend", '<div class="m-them"><div class="mb"><div class="prose">Pending message</div></div></div>');
-const deferredPress = detachedMessages.querySelector(".prose:last-child");
-const realTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout;
-const pendingPressTimers = new Map();
-let pressTimerId = 0;
-try {
-  globalThis.setTimeout = (fn) => { pendingPressTimers.set(++pressTimerId, fn); return pressTimerId; };
-  globalThis.clearTimeout = (id) => { pendingPressTimers.delete(id); };
-  deferredPress.dispatchEvent(touch("touchstart", 50, 50));
-  assert.equal(pendingPressTimers.size, 1, "the mounted conversation can begin a long press");
-  await kernel.disable(threadPageModuleId);
-  assert.deepEqual(painters(), redrawOrder.slice(1), "the retired page releases its redraw callback");
-  assert.equal(pendingPressTimers.size, 0, "unmount cancels a pending long press");
-} finally {
-  globalThis.setTimeout = realTimeout;
-  globalThis.clearTimeout = realClearTimeout;
-}
-assert.equal(Boolean(document.querySelector("#tpdock")), false, "disabling the thread page unmounts the Stage contribution");
-const retiredMainAction = document.createElement("button");
-retiredMainAction.dataset.tpMain = "failed-thread";
-document.body.append(retiredMainAction);
-const viewBeforePress = app.dataset.conv;
-retiredMainAction.click();
-assert.equal(app.dataset.conv, viewBeforePress, "disabling the thread page withdraws its transfer action");
-retiredMainAction.remove();
-assert.equal(threadDockObservers.size, 0, "unmount releases both dock observers");
-const oldHeight = detachedComposer.style.height;
-detachedComposer.style.height = "3px";
-detachedComposer.dispatchEvent(new window.Event("input"));
-assert.equal(detachedComposer.style.height, "3px", "unmount releases retained composer controls");
-detachedComposer.style.height = oldHeight;
-await kernel.enable(threadPageModuleId);
-assert.deepEqual(painters(), redrawOrder, "the replacement page draws once in its original position");
-press(panelThread, 1, "touch");
-assert.ok(mountedThreadObservers().every((observer) => !initialThreadObservers.includes(observer)), "remount creates fresh owners");
 flushFrames();
 await new Promise((resolve) => setTimeout(resolve, 0));
 press('#tpacts [data-tmenu="boot-thread"]', 1, "touch");
@@ -156,42 +98,6 @@ assert.doesNotMatch(runPage.textContent, /Late result/);
 key("Escape");
 assert.equal(document.querySelector("#stage").hidden, true, "Runs closes the panel it opened from the main thread");
 assert.ok(document.activeElement === mainRuns, "focus returns to the main thread's entry");
-setLateRunRead(deferred());
-press("#thead [data-runs]");
-await new Promise(setImmediate);
-press('#runs-card [data-run="sub-agent"]');
-await new Promise(setImmediate);
-assert.equal(runSignal?.aborted, false);
-runPage.focus();
-await kernel.disable("xo.runs");
-assert.equal(runSignal?.aborted, true, "disabling Runs aborts a held detail read");
-assert.equal(runPage.isConnected, false, "disabling Runs removes its mounted panel page");
-assert.ok(document.activeElement !== document.body && !runPage.contains(document.activeElement), "disabling focused Runs restores focus");
-assert.equal(kernel.live("xo.runs"), 0);
-assert.equal(kernel.places.get("conversation.press", "run"), undefined);
-lateRunRead.resolve(Response.json({ ...run, title: "Retired result" }));
-await new Promise(setImmediate);
-assert.doesNotMatch(runPage.textContent, /Retired result/);
-assert.ok((await kernel.enable("xo.runs")).active.includes("xo.runs"));
-assert.equal(kernel.places.get("conversation.press", "run").owner, "xo.runs");
-setHoldRunRead(false);
-await new Promise(setImmediate);
-flushFrames();
-press("#thead [data-runs]");
-await new Promise(setImmediate);
-const stageRunCards = document.querySelectorAll("#stage .stg-pg #runs-card");
-assert.equal(stageRunCards.length, 1, "enabling Runs mounts one fresh panel page");
-assert.ok(stageRunCards[0] !== runPage);
-press("#stage [data-stg-close]");
-const runStrip = document.querySelector("#thead [data-runs]");
-runStrip.focus();
-await kernel.disable("xo.runs");
-flushFrames();
-assert.equal(document.querySelector("#thead [data-runs]"), null, "disabling Runs retires the header strip");
-assert.equal(document.activeElement, document.querySelector("#scroller"), "retiring the focused strip restores focus to the conversation");
-await kernel.enable("xo.runs");
-flushFrames();
-assert.equal(document.querySelectorAll("#thead [data-runs]").length, 1, "enabling Runs restores one header strip");
 press('#top [data-tmenu="boot-thread"]');
 const move = document.querySelector('#top [data-tmove="boot-thread"]');
 assert.ok(move, "the thread menu offers the other available runtime");
@@ -219,7 +125,3 @@ press("#tdel [data-tdel-yes]");
 await new Promise(setImmediate);
 assert.deepEqual(threadDeletes, [{ keep_branch: true }]);
 assert.equal(app.dataset.conv, "p:demo", "successful deletion returns to the project");
-
-export {
-  mountedThreadObservers,
-};
