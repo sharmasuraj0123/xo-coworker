@@ -43,7 +43,6 @@ const routes = [
   ["POST", "/api/xo-projects/{project_id}/share", "/api/xo-projects/sample/share", () => sharing.share("sample", "space-other", signal)],
   ["POST", "/api/xo-projects/{project_id}/revoke", "/api/xo-projects/sample/revoke", () => sharing.revoke("sample", "space-other", signal)],
   ["POST", "/api/xo-projects/{project_id}/apply", "/api/xo-projects/sample/apply", () => sharing.apply("sample", signal)],
-  ["GET", "/api/xo-projects/{project_id}/removal", "/api/xo-projects/sample/removal", () => sharing.removal("sample", signal)],
   ["DELETE", "/api/xo-projects/{project_id}", "/api/xo-projects/sample", () => sharing.remove("sample", "sample", signal)],
   ["DELETE", "/api/chat/worktrees/{chat_id}/{thread_ts}", `/api/chat/worktrees/${chat}/${thread}`,
     () => chatActivityApi.removeWorktree(chat, thread, null, signal)],

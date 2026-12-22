@@ -235,6 +235,11 @@ class HostCheck(unittest.TestCase):
                 **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin"}, b"")
             self.assertEqual(status, 200, body)
             self.assertGreater(connect.call_args.kwargs["timeout"], 600, "set-up runs two installs of five minutes each")
+            status, body = ask("DELETE", "/api/xo-projects/demo", {
+                **local(), "Origin": f"http://localhost:{PORT}", "Sec-Fetch-Site": "same-origin",
+                "Content-Type": "application/json"}, b"{}")
+            self.assertEqual(status, 200, body)
+            self.assertGreater(connect.call_args.kwargs["timeout"], 600, "the page waits ten minutes for a project's removal")
             status, body = ask("GET", "/api/skills/catalog", local())
             self.assertEqual(status, 200, body)
             self.assertEqual(connect.call_args.kwargs["timeout"], 120)
