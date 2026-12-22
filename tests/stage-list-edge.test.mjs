@@ -7,6 +7,7 @@ import { declarationsFor, publishedRules, resolveValue, tokenValuesFor } from ".
 const rules = publishedRules();
 const stageList = (selector) => /^\.stg-v\b/.test(selector)
   || /^\.stage\b/.test(selector) && /\.(?:fr-b|ch-old|ag-list|ch-list)\b/.test(selector);
+const launchpad = (selector) => /\.(?:lp(?:-[\w-]+)?|lq(?:-[\w-]+)?)\b|#launchpad\b/.test(selector);
 
 test("stage lists size their scroll area without quantizing it to a row grid", () => {
   for (const { sel, declarations } of rules) {
@@ -31,9 +32,9 @@ test("stage lists stop at their line with no fade over the last row", () => {
   }
 });
 
-test("stage list masks have no hard-coded fade distance", () => {
+test("stage list and Launchpad masks have no hard-coded fade distance", () => {
   for (const { sel, declarations } of rules) {
-    if (!stageList(sel)) continue;
+    if (!stageList(sel) && !launchpad(sel)) continue;
     for (const { p, v } of declarations) {
       if (!/^(?:-webkit-)?mask(?:-image)?$/.test(p)) continue;
       assert.doesNotMatch(v, /calc\(\s*100%\s+-\s+32px\s*\)/, sel);

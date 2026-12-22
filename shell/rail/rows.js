@@ -55,9 +55,10 @@ export function createSideRows(scope, deps) {
     requireHtml("#nv-ws", "button").classList.toggle("is-on", current === "ws");
     requireHtml("#nv-inbox", "button").classList.toggle("is-on", current === "inbox");
     requireHtml("#nv-arts", "button").classList.toggle("is-on", current === "artifacts");
+    requireHtml("#nv-lp", "button").classList.toggle("is-on", current === "launchpad");
     requireHtml("#nv-auto", "button").classList.toggle("is-on", current === "automations");
     // (aria-current="page": an empty aria-current, as toggleAttribute writes it, reads as false)
-    for (const id of ["nv-ws", "nv-inbox", "nv-arts", "nv-auto"]) {
+    for (const id of ["nv-ws", "nv-inbox", "nv-arts", "nv-auto", "nv-lp"]) {
       const b = requireHtml("#" + id, "button");
       if (b.classList.contains("is-on")) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");

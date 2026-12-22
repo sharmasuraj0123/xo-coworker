@@ -20,6 +20,9 @@ import { githubAuthApi } from "./github-auth-response.js";
 import { githubIssue, githubIssues, githubPull, githubPulls } from "./github-issues-response.js";
 import { signInApi } from "./sign-in-response.js";
 import { lifecycleApi } from "./lifecycle-response.js";
+import { launchpadActionsApi } from "./launchpad-actions-response.js";
+import { launchpadCheck, launchpadPreflight } from "./launchpad-check-response.js";
+import { launchpadDeploy, launchpadWatch } from "./launchpad-stream.js";
 export { coderHeaders, ApiError, missingRoute, clientId } from "./http.js";
 
 const enc = encodeURIComponent;
@@ -182,6 +185,11 @@ export const api = {
   githubPull,
   ...signInApi,
   ...lifecycleApi,
+  ...launchpadActionsApi,
+  launchpadCheck,
+  launchpadPreflight,
+  launchpadDeploy,
+  launchpadWatch,
 
   ...terminalApi,
 

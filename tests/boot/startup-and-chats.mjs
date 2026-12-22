@@ -59,12 +59,12 @@ recipients.firstElementChild.dispatchEvent(new window.Event("pointermove", { bub
 recipients.replaceChildren();
 document.querySelector("#say").removeAttribute("aria-activedescendant");
 
-for (const id of ["arts", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail", "pn-stage", "pn-foot", "viewer", "toast", "shd"]) {
+for (const id of ["arts", "lpp", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail", "pn-stage", "pn-foot", "viewer", "toast", "shd"]) {
   assert.equal(document.querySelectorAll(`#${id}`).length, 1, `boot mounts exactly one #${id}`);
 }
 assert.deepEqual(
   [...document.querySelector("main").children].map((node) => node.id || node.className),
-  ["phonebar", "inbox", "arts", "auto", "conv", "drop-veil", "panel", "viewer", "toast-wrap", "settings", "stage"],
+  ["phonebar", "inbox", "arts", "lpp", "auto", "conv", "drop-veil", "panel", "viewer", "toast-wrap", "settings", "stage"],
   "boot preserves the main landmark's region order, the composer starting in the Workspace's page",
 );
 assert.ok(document.querySelector("#main").nextElementSibling === document.querySelector("#shd"), "Shells follows the main landmark in the app");

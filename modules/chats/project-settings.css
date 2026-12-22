@@ -33,10 +33,10 @@
   .pu-runtimes{grid-template-columns:minmax(0,1fr) auto auto}
   .pu-bar{display:none}
 }
-.dlg.ps{width:min(calc(32 * var(--h-ctl)),calc(100vw - 2 * var(--s-12)));max-width:none;
-  height:min(calc(20 * var(--h-ctl)),calc(100dvh - 2 * var(--s-12)));
+.dlg.ps{width:min(var(--win-w),calc(100vw - 2 * var(--s-12)));max-width:none;
+  height:min(var(--win-h),calc(100dvh - 2 * var(--s-12)));
   max-height:none;overflow:hidden;border-radius:var(--r-xl);background:var(--canvas)}
-.dlg.ps[open]{display:grid;grid-template-columns:calc(7 * var(--h-ctl)) minmax(0,1fr)}
+.dlg.ps[open]{display:grid;grid-template-columns:var(--win-side) minmax(0,1fr)}
 .ps-side.nav{display:flex;flex-direction:column;gap:var(--hair);min-height:0;padding:var(--s-2);background:var(--surface);
   border-right:var(--hair) solid var(--line-faint)}
 .ps-side .nrow[data-ps-page]{--nest-r:var(--r-xl-in)}
@@ -63,7 +63,7 @@
 .ps-ctl{flex:none;display:inline-flex;align-items:center;gap:var(--s-2)}
 .ps-mk{display:grid;place-items:center;width:var(--ic);height:var(--ic)}
 .ps-mk svg{width:var(--ic);height:var(--ic)}
-.ps-sel{flex:none;min-width:calc(5 * var(--h-ctl))}
+.ps-sel{flex:none;min-width:var(--row-k)}
 .ps-row .field textarea{min-height:calc(2 * var(--h-ctl))}
 
 /* Skills: one page title, quiet grey group labels, 56px rows that fill on hover, focus or open; no rings, no underlines */

@@ -10,6 +10,7 @@ export function drawPlaceIcons() {
   requireHtml("#ic-ws").innerHTML = ICON.workspace;
   requireHtml("#ic-inbox").innerHTML = ICON.inbox;
   requireHtml("#ic-arts").innerHTML = ICON.stack;
+  requireHtml("#ic-lp").innerHTML = ICON.deploy;
   requireHtml("#ic-auto").innerHTML = ICON.automation;
   requireHtml("#ic-shells").innerHTML = ICON.shell;
 }
