@@ -1,13 +1,13 @@
 // @ts-check
 
-// Project settings › Project: reads the removal check, the folder and who else has access; clears worktrees, then removes the project.
+// Project settings › Project: reads the folder and the repository, and removes the project once its name is typed.
 
 import { createScope } from "../../core/kernel/scope.js";
-import { chatActivityApi } from "../../core/platform/api.js";
 import { COPY_REFUSED, copyText } from "../../core/platform/clipboard.js";
+import { ApiError } from "../../core/platform/http.js";
 import { projectSharingApi as api } from "../../core/platform/project-sharing-response.js";
 import { said } from "./project-sharing.js";
-import { othersOf, sharedEntry } from "./project-sharing-view.js";
+import { sharedEntry } from "./project-sharing-view.js";
 import { canRemove, removalHtml } from "./project-removal-view.js";
 
 /** @import { RemovalView } from "./project-settings-types.js" */
@@ -15,7 +15,7 @@ import { canRemove, removalHtml } from "./project-removal-view.js";
 /** @typedef {ReturnType<typeof createScope>} Scope */
 
 /** @param {string} project @returns {RemovalView} */
-const blank = (project) => ({ project, removal: null, error: "", path: null, others: null, typed: "", busy: "", note: "", failed: "" });
+const blank = (project) => ({ project, path: null, repo: null, typed: "", busy: "", note: "", failed: "", code: "" });
 
 /** @param {Scope} scope @param {HTMLElement} root @param {() => void} changed @param {(project: string) => void} removed */
 export function createProjectRemoval(scope, root, changed, removed) {
@@ -25,56 +25,29 @@ export function createProjectRemoval(scope, root, changed, removed) {
   function stop() { run.dispose(); run = createScope(); project = null; v = blank(""); }
   scope.effect(() => () => run.dispose());
 
-  /** The removal check, and what About shows; the folder and other Spaces only when their reads answer. */
-  async function load() {
+  /** What About shows, each when its read answers. Removing waits for neither, and nothing here looks at worktrees. */
+  function load() {
     if (!project) return;
     const id = project, { signal } = run;
-    const [removal, commits, status] = await Promise.allSettled([api.removal(id, signal), api.commits(id, signal), api.status(signal)]);
-    if (signal.aborted) return;
-    v.removal = removal.status === "fulfilled" ? removal.value : null;
-    v.error = removal.status === "fulfilled" ? "" : said(removal.reason);
-    if (commits.status === "fulfilled") v.path = commits.value.path;
-    const found = status.status === "fulfilled" ? sharedEntry(status.value, id) : null;
-    v.others = found?.entry.shared ? othersOf(found.entry) : null;
-    changed();
+    api.commits(id, signal).then((found) => { if (!signal.aborted) { v.path = found.path; changed(); } }, () => {});
+    api.status(signal).then((found) => {
+      if (!signal.aborted) { v.repo = sharedEntry(found, id)?.repo ?? null; changed(); }
+    }, () => {});
   }
 
-  /** One write at a time. @param {string} busy @param {(signal: AbortSignal) => Promise<string>} write */
-  async function writing(busy, write) {
-    if (!project || v.busy) return false;
-    const { signal } = run;
-    v.busy = busy; v.note = ""; v.failed = ""; changed();
-    try {
-      v.note = await write(signal);
-      return true;
-    } catch (error) {
-      if (!signal.aborted) v.failed = said(error);
-      return false;
-    } finally {
-      if (!signal.aborted) { v.busy = ""; changed(); }
-    }
-  }
-
-  /** @param {string} key chat/thread of a worktree that holds nothing to lose */
-  async function removeWorktree(key) {
-    const [chat, thread] = key.split("/");
-    if (!chat || !thread) return;
-    await writing(`wt:${key}`, async (signal) => {
-      await chatActivityApi.removeWorktree(chat, thread, null, signal);
-      return "Removed that worktree.";
-    });
-    await load();
-  }
-
+  /** The server checks the folder itself and says why when it won't; its words stay on the page. */
   async function remove() {
-    const id = project, typed = v.typed.trim();
+    const id = project, { signal } = run;
     if (!id || !canRemove(v)) return;
-    const ok = await writing("remove", async (signal) => {
-      await api.remove(id, typed, signal);
-      return "";
-    });
-    if (ok) removed(id);
-    else void load();
+    v.busy = "remove"; v.note = ""; v.failed = ""; v.code = ""; changed();
+    try {
+      await api.remove(id, v.typed.trim(), signal);
+      if (!signal.aborted) removed(id);
+    } catch (error) {
+      if (signal.aborted) return;
+      v.busy = ""; v.failed = said(error); v.code = error instanceof ApiError ? error.code : "";
+      changed();
+    }
   }
 
   async function copyPath() {
@@ -89,9 +62,7 @@ export function createProjectRemoval(scope, root, changed, removed) {
     const button = project && event.target instanceof Element ? event.target.closest("[data-psr]") : null;
     if (!button || button.getAttribute("aria-disabled") === "true") return;
     const act = button.getAttribute("data-psr");
-    if (act === "recheck") void writing("check", async () => { await load(); return ""; });
-    else if (act === "worktree") void removeWorktree(button.getAttribute("data-key") ?? "");
-    else if (act === "remove") void remove();
+    if (act === "remove") void remove();
     else if (act === "copy") void copyPath();
   });
   scope.listen(root, "input", (event) => {
@@ -103,7 +74,7 @@ export function createProjectRemoval(scope, root, changed, removed) {
 
   return {
     /** @param {string} next @param {string} label */
-    open(next, label) { stop(); project = next; name = label; v = blank(next); void load(); },
+    open(next, label) { stop(); project = next; name = label; v = blank(next); load(); },
     stop,
     html: () => (project ? removalHtml(v, name) : ""),
   };

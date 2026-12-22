@@ -3,7 +3,7 @@ import type { IntelModel, IntelWorld } from "./intel-types.js";
 import type { createIntel } from "./intel.js";
 import type { CatalogInstall, CatalogSkill, GithubInstall, ProjectSkills, SkillPreview,
   SkillScope } from "../../core/platform/skills-types.js";
-import type { ProjectCommits, ProjectMembers, ProjectRemoval, SharingStatus } from "../../core/platform/project-sharing-types.js";
+import type { ProjectCommits, ProjectMembers, SharingStatus } from "../../core/platform/project-sharing-types.js";
 
 /** What Sharing draws from: the relay's status, the project's commits and, once it's shared, who has access. */
 export interface SharingView {
@@ -24,18 +24,18 @@ export interface SharingView {
   failed: string;
 }
 
-/** What Project draws from: the removal check, the folder, whether other Spaces have access, and the typed name. */
+/** What Project draws from: the folder, the repository and the typed name. */
 export interface RemovalView {
   project: string;
-  removal: ProjectRemoval | null;
-  error: string;
   path: string | null;
-  /** Other Spaces with access, from the relay's status; null when it doesn't say. */
-  others: number | null;
+  /** The origin as `host/owner/name`, from the relay's status; null when it doesn't know one. */
+  repo: string | null;
   typed: string;
   busy: string;
   note: string;
+  /** The server's words for why it wouldn't remove the project, and their code. */
   failed: string;
+  code: string;
 }
 
 export interface SkillInventoryView {

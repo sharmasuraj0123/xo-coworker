@@ -73,29 +73,4 @@ export interface ApplyReceipt { project_id: string; branch: string; applied: num
 
 export interface CheckReceipt { ok: true }
 
-export interface RemovalBlocker { code: string; message: string }
-
-export interface RemovalPeer { user_id: string; role: string; label: string | null }
-
-/** A linked worktree: XO's (with its thread) or not, and why it blocks when it does. */
-export interface RemovalWorktree {
-  path: string;
-  branch: string | null;
-  xo: boolean;
-  chat_id?: string | null;
-  thread_ts?: string | null;
-  reason?: string;
-}
-
-/** GET /api/xo-projects/{id}/removal: what stands in the way of removing the project's folder here. */
-export interface ProjectRemoval {
-  project_id: string;
-  can_remove: boolean;
-  blockers: RemovalBlocker[];
-  peers: RemovalPeer[];
-  /** The origin as `host/owner/name`, or null for a folder without one. */
-  repo: string | null;
-  worktrees: { removable: RemovalWorktree[]; blocking: RemovalWorktree[] };
-}
-
 export interface RemovalReceipt { project_id: string; removed: true }

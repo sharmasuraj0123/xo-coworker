@@ -1,6 +1,6 @@
 // @ts-check
 
-// Project settings › Sharing and › Project: what a shared and an unshared project show, Apply, Revoke, Share, and removal's gates.
+// Project settings › Sharing and › Project: what a shared and an unshared project show, Apply, Revoke, Share, and removal asking only for the name.
 import assert from "node:assert/strict";
 import { dom } from "../../../tests/lib/dom.mjs";
 
@@ -29,17 +29,20 @@ const server = {
   statusFails: false,
   shared: true,
   behind: 1,
-  /** @type {object} */
-  removal: {},
+  hang: false,
+  refusal: /** @type {{ code: string, message: string } | null} */ (null),
 };
 const commit = (/** @type {string} */ subject) => ({ hash: "a".repeat(40), subject, author: "Sample Person", date: "2026-12-01T09:30:00Z" });
-const blank = { removable: [], blocking: [] };
+
 /** @type {{ method: string, path: string, body: unknown }[]} */
 let calls = [];
 
 g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} */ options) => {
   const method = options?.method ?? "GET", path = String(url).replace(/^\/?api\//, "/");
   calls.push({ method, path, body: options?.body ? JSON.parse(String(options.body)) : null });
+  if (server.hang && method === "GET") {
+    return new Promise((_, reject) => { options?.signal?.addEventListener("abort", () => reject(options.signal?.reason)); });
+  }
   if (path === "/project-sharing/status") {
     if (server.statusFails) return Response.json({ detail: { code: "relay_down", message: "The relay isn't answering." } }, { status: 502 });
     return Response.json({ enabled: true, reason: null, cadence: "running", last_poll_at: "2026-12-01T10:00:00Z", last_poll_ok: true,
@@ -57,9 +60,8 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
       { workspace_id: "space-gone", role: "member", status: "revoked" }] });
   if (path === "/xo-projects/work/share" || path === "/xo-projects/work/revoke") return Response.json({ ok: true, repo });
   if (path === "/xo-projects/work/apply") { server.behind = 0; return Response.json({ project_id: "work", branch: "main", applied: 1, head: "b" }); }
-  if (path === "/xo-projects/work/removal") return Response.json(server.removal);
+  if (method === "DELETE" && path === "/xo-projects/work" && server.refusal) return Response.json({ detail: server.refusal }, { status: 409 });
   if (method === "DELETE" && path === "/xo-projects/work") return Response.json({ project_id: "work", removed: true });
-  if (method === "DELETE" && path.startsWith("/chat/worktrees/")) return Response.json({ removed: true, forced: false });
   return Response.json({ models: [] });
 };
 
@@ -147,41 +149,43 @@ try {
   assert.deepEqual(writes("POST").map((c) => c.path), ["/project-sharing/check"]);
   server.statusFails = false;
 
-  // removal blocked: each blocker with a way to clear it, and Remove stays off even with the name typed
+  // opening Project asks only for the confirmation: the removal check and the worktrees are never read, and slow reads hold nothing up
   calls = [];
-  server.removal = { project_id: "work", can_remove: false, peers: [], repo, members: [],
-    blockers: [{ code: "linked_worktree", message: "Remove this repository's linked worktrees before removing the project." }],
-    worktrees: { removable: [{ path: ".xo/worktrees/t1", branch: "xo/t1", xo: true, chat_id: "c1", thread_ts: "t1" }],
-      blocking: [{ path: ".xo/worktrees/t2", branch: "xo/t2", xo: true, chat_id: "c2", thread_ts: "t2", reason: "Kept: 2 unpushed commits" }] } };
+  server.hang = true;
   settings.open("work", "project");
   await settle();
   assert.equal(box.querySelector("#ps-title")?.textContent, "Project");
-  assert.match(text(), /\/home\/sample\/work/, "About shows the folder");
-  assert.match(text(), /github\.com\/example-org\/work/, "and the repository");
-  assert.match(text(), /Remove this repository's linked worktrees/);
-  assert.match(text(), /Kept: 2 unpushed commits/);
-  assert.ok(box.querySelector('[data-set-open="worktrees"]'), "worktrees that hold work link to where they're cleared");
-  assert.ok(box.querySelector('[data-ps-page="sharing"].btn'), "other Spaces with access link to Sharing");
-  await type("#psr-name", "work");
-  assert.ok(box.querySelector('[data-psr="remove"]')?.hasAttribute("disabled"), "a blocker keeps Remove off");
-  await click('[data-psr="worktree"][data-key="c1/t1"]');
-  assert.deepEqual(writes("DELETE").map((c) => c.path), ["/chat/worktrees/c1/t1"]);
-  await click('[data-set-open="worktrees"]');
-  assert.ok(!settings.isOpen, "opening Settings › Worktrees steps this window aside");
-
-  // nothing blocks: only the project's name, typed, turns Remove on; then it's gone and the list is read again
-  calls = [];
-  server.removal = { project_id: "work", can_remove: true, peers: [], repo: null, members: [], blockers: [], worktrees: blank };
-  settings.open("work", "project");
-  await settle();
-  assert.match(text(), /Nothing stands in the way/);
-  assert.match(text(), /no repository, so this may be its only copy/);
+  assert.deepEqual(calls.filter((c) => /removal|worktrees/.test(c.path)), [], "nothing checks the worktrees");
+  assert.doesNotMatch(text(), /Checking|worktree|stands in the way/i);
   const remove = () => box.querySelector('[data-psr="remove"]');
   assert.ok(remove()?.hasAttribute("disabled"), "off until the name is typed");
   await type("#psr-name", "wor");
   assert.ok(remove()?.hasAttribute("disabled"), "a different name keeps it off");
   await type("#psr-name", "work");
-  assert.ok(!remove()?.hasAttribute("disabled"), "the project's name turns it on");
+  assert.ok(!remove()?.hasAttribute("disabled"), "the project's name turns it on while the other reads are still out");
+  server.hang = false;
+
+  // the server refuses: its words, the typed name kept, and the way to the worktrees
+  server.refusal = { code: "linked_worktree", message: "Remove this repository's linked worktrees before removing the project." };
+  settings.open("work", "project");
+  await settle();
+  assert.match(text(), /\/home\/sample\/work/, "About shows the folder");
+  assert.match(text(), /github\.com\/example-org\/work/, "and the repository");
+  await type("#psr-name", "work");
+  await click('[data-psr="remove"]');
+  assert.ok(settings.isOpen, "nothing was removed, so the window stays");
+  assert.match(text(), /Remove this repository's linked worktrees/);
+  assert.ok(!remove()?.hasAttribute("disabled"), "it can be tried again");
+  assert.deepEqual(calls.filter((c) => /removal|worktrees/.test(c.path)), [], "a refusal doesn't start the check either");
+  await click('[data-set-open="worktrees"]');
+  assert.ok(!settings.isOpen, "opening Settings › Worktrees steps this window aside");
+
+  // it goes: one delete with the typed name, the window closes and the list is read again
+  calls = [];
+  server.refusal = null;
+  settings.open("work", "project");
+  await settle();
+  await type("#psr-name", "work");
   await click('[data-psr="remove"]');
   assert.deepEqual(writes("DELETE").map((c) => [c.path, c.body]), [["/xo-projects/work", { confirm_project_id: "work" }]]);
   assert.ok(!settings.isOpen, "the window closes");
