@@ -81,17 +81,20 @@ test("startup keeps project positions while applying live changes to counts and 
   t.mock.method(row, "matches", (selector) => selector === ":focus-visible" || rowMatches(selector));
   row.focus();
 
-  await until(() => backend.count("GET", project + "/messages") === 1);
   backend.push("thread", { seq: 3, data: { ...oldThread, title: "Live title" } });
   backend.push("review.decided", { seq: 4, data: { id: firstReview.id } });
   backend.push("review.opened", { seq: 5, data: nextReview });
-  backend.push("message.updated", { seq: 6, chat_id: "chat_p", data: { id: copy.id, extra: { label: "Updated copy" } } });
-  await until(() => world.state.lastSeq === 6);
+  await until(() => world.state.lastSeq === 5);
   review.resolve({ items: [firstReview] });
   threads.resolve({ threads: [oldThread] });
-  history.resolve({ messages: [copy] });
 
+  // the "Routed to" receipts' project reads don't hold the connect: they start once it has, and keep what arrives meanwhile
   await until(() => world.state.loaded);
+  await until(() => backend.count("GET", project + "/messages") === 1);
+  backend.push("message.updated", { seq: 6, chat_id: "chat_p", data: { id: copy.id, extra: { label: "Updated copy" } } });
+  await until(() => world.state.lastSeq === 6);
+  history.resolve({ messages: [copy] });
+  await until(() => !!world.state.routed.original);
   assert.deepEqual(projectOrder(), ["p:other", "p:demo"], "counts update without changing the location of project buttons");
   same(projectRow(), row, "hydrate the existing project button");
   same(document.activeElement, row, "preserve focus on the early project button");
