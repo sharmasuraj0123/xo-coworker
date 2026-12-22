@@ -7,7 +7,7 @@ import type { createConversationStarts } from "./start.js";
 
 export type ComposerHost =
   Pick<DeliveryDeps, "view" | "localMessages" | "world" | "CH" | "STAGE" | "PROJ" | "chatOf" | "convOfChat" | "convThread"
-    | "convProject" | "announce" | "heraldShow" | "heraldFor" | "schedule" | "render" | "go">
+    | "convProject" | "announce" | "heraldShow" | "heraldFor" | "schedule" | "render">
   & Pick<TargetDeps, "world" | "CH" | "PHONE" | "PROJ" | "convThread" | "isBusy" | "sendWhileRunning" | "noun">
   & Pick<ComposerControlsDeps, "IQ" | "CH" | "sessionOf" | "running">
   & Pick<MentionDeps, "world" | "projects" | "projectIcon" | "isBusy">

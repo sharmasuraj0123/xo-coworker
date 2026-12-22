@@ -1,10 +1,11 @@
 // @ts-check
+import { aimOf } from "./aim.js";
 import { FILE_MARK } from "./file-references.js";
 
 import { once } from "../../core/platform/pending.js";
 import { arrive } from "../../core/ui/motion.js";
 import { sendBlock, sendErrorTitle } from "../../core/services/world/conn.js";
-import { parseTarget as targetOf, stripTarget } from "../../core/services/world/conversation.js";
+import { stripTarget } from "../../core/services/world/conversation.js";
 import { noticeFor, refusedNotice } from "../../core/services/notices.js";
 import { uploadErrorText } from "../../core/services/media/attachment-rules.js";
 
@@ -14,7 +15,7 @@ import { uploadErrorText } from "../../core/services/media/attachment-rules.js";
 /** @param {DeliveryDeps} options */
 export function createDelivery({
   view: currentView, signal, localMessages, fileReferences, world, MK, say, CH, STAGE, PROJ, chatOf, convOfChat, convThread, convProject, composerAt,
-  filesHere, tray, dropThumb, saveDraft, updateComposer, growSay, announce, heraldShow, heraldFor, schedule, render, go,
+  filesHere, tray, dropThumb, saveDraft, updateComposer, growSay, announce, heraldShow, heraldFor, schedule, render,
 }) {
   /** @param {string} [view] @param {string} [text] */
   function liveBlock(view = currentView(), text = say.value) {
@@ -45,7 +46,7 @@ export function createDelivery({
   /** @param {string} [view] @param {string} [text] */
   function composerDest(view = currentView(), text = say.value) {
     if (CH.isChats(view)) return { thread: true }; // a plain chat's message is never routed (as liveBlock sends it)
-    const tg = targetOf(text, world.state.projects), t = convThread(view);
+    const tg = aimOf(view, text, world.state.projects), t = convThread(view);
     return t && !tg.pid ? { thread: true } : { pid: tg.pid || chatOf(view) || "workspace" };
   }
 
@@ -53,7 +54,7 @@ export function createDelivery({
   function sendLive(raw, K = MK) {
     const block = liveBlock(K.view, K.say.value);
     if (block) { refuse(block, "your text is kept"); return; }
-    const tg = targetOf(raw, world.state.projects);
+    const tg = aimOf(K.view, raw, world.state.projects);
     let text = stripTarget(raw, tg.token);
     const files = filesHere(K.view);
     if (!text && !files.count) return;
@@ -72,8 +73,7 @@ export function createDelivery({
     const m = localMessages.send({ conv, text, target: thread ? null : chat, to, files: chips });
     K.say.value = ""; saveDraft(K); updateComposer(K);
     const btn = K.send; btn.classList.remove("fired"); void btn.offsetWidth; btn.classList.add("fired");
-    if (!here && K.view === "home") { go(conv, { carry: true }); K.conv.follow.toLatest(false); arrive(K.conv.msgs.querySelector(`[data-k="${m.id}"]`)); }
-    else if (!here) heraldShow(noticeFor(m, "out"), 9000);
+    if (!here) heraldShow(noticeFor(m, "out"), 9000);
     else { render(); K.conv.follow.toLatest(false); arrive(K.conv.msgs.querySelector(`[data-k="${m.id}"]`)); }
     if (thread) STAGE.resumeFollow(conv);
     deliverLive(m, thread);

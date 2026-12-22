@@ -61,5 +61,4 @@ export type DeliveryDeps = {
   heraldFor: Herald["forMsg"];
   schedule: () => void;
   render: () => void;
-  go: (view: string, options: { carry: boolean }) => void;
 };
