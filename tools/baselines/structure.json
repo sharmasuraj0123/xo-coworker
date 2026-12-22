@@ -1035,9 +1035,6 @@
  "tests/flavours.test.mjs": {
   "sourceRead": 1
  },
- "tests/hover-veil.test.mjs": {
-  "sourceRead": 1
- },
  "tests/lib/cascade.mjs": {
   "sourceRead": 1
  },
