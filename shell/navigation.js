@@ -7,7 +7,7 @@ import { focusDestination } from "./navigation-focus.js";
 export function createNavigation({ location, bus, say, scroller, pageEl, convThread }) {
   /** @type {Set<import("./navigation-types").LeaveGuard>} */
   const guards = new Set();
-  /** @param {string} v @param {import("./navigation-types").NavigationOptions} options */
+  /** @param {string} view @param {import("./navigation-types").NavigationOptions} options */
   function go(view, options = {}) {
     if (!view) return;
     // Plain chats are retired: their list and any old chat link land on the Workspace.
