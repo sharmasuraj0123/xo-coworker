@@ -27,8 +27,8 @@ export function madeNaming(m, max = 28) {
 }
 
 /** @param {import("./page-types.d.ts").MadeDeps} deps */
-export function createMade({ world, go, VW, PROJ, schedule, announce, skTile, skBar, rememberedMade, scope }) {
-  const MS = createMadeStore({ world, api, scope, schedule, announce });
+export function createMade({ world, go, VW, PROJ, schedule, announce, notify = null, canUndo, skTile, skBar, rememberedMade, scope }) {
+  const MS = createMadeStore({ world, api, scope, schedule, announce, notify, canUndo });
   const { madeOf, togglePin, remove } = MS;
   const PV = createPreviews({ world, api, sharedFileRoute, scope, box: () => AP.box(), landed: schedule });
 

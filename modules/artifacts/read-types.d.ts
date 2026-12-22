@@ -42,6 +42,11 @@ export interface MadeStoreOptions {
   scope: import("../../core/kernel/types").Lifetime;
   schedule(): void;
   announce(words: string): void;
+  /** The app's notice line with its Undo; without it a removal is saved at once. */
+  notify?: ((notice: Record<string, unknown>, ms: number) => void) | null;
+  /** Whether the notice line is on screen now: off it, Undo can't be reached, so it goes at once. */
+  canUndo?: () => boolean;
+  undoMs?: number;
 }
 
 export type CreateMadePins = (

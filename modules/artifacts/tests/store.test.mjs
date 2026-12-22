@@ -247,6 +247,20 @@ await t("Remove takes an item off the list at once, and puts it back if the Spac
   await S.remove("b");
   assert.deepEqual(S.madeOf("demo").map((m) => m.id), [], "already off the Space's list: stays off");
 });
+await t("with the notice, Remove waits out its undo; Undo puts it back and the Space is never asked", async () => {
+  const removed = [], notes = [];
+  const api = { made: async () => ({ made: [row("a", "2026-11-19T12:00:00Z"), row("b", "2026-11-19T10:00:00Z")], next_before: null }),
+    removeMade: async (chat, id) => { removed.push(id); return { removed: id }; } };
+  const S = createMadeStore({ scope: createScope(), world, api, schedule() {}, announce() {}, notify: (n) => notes.push(n), undoMs: 5 });
+  S.madeOf("demo"); await tick();
+  const kept = S.remove("a");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"]);
+  assert.match(notes[0].sub, /file stays/);
+  notes[0].undo(); await kept;
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["a", "b"], "undone: it's back");
+  await S.remove("b");
+  assert.deepEqual(removed, ["b"], "only the one not undone reaches the Space");
+});
 await t("a deploy row is listed as a link that keeps its source", async () => {
   const { madeFromServer, isDeployed } = await import("../model.js");
   const [m] = madeFromServer([{ id: "d", kind: "link", source: "deploy", name: "Harness book", url: "https://book.example.dev/", updated_at: "2026-12-21T10:00:00Z" }], { project: "demo" });

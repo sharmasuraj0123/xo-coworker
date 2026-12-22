@@ -162,7 +162,8 @@ export function openHtml(PV, m, siblings, { moreOpen, all, now }) {
     `${m.kind === "branch" ? ICON.threadOne : ICON.out}<span>${openWord}</span></button>` +
     `<button type="button" class="stg-pill" data-made-pin="${esc(m.key)}" aria-pressed="${m.pinned}">${ICON.pin}` +
     `<span>${m.pinned ? "Unpin" : "Pin"}</span></button>` +
-    (isGone(m) && m.server ? `<button type="button" class="stg-pill" data-made-remove="${esc(m.key)}">${ICON.close}` +
+    (m.server ? `<button type="button" class="stg-pill" data-made-remove="${esc(m.key)}" ` +
+      `title="Takes it off this list; the file stays">${ICON.close}` +
       `<span>Remove from list</span></button>` : "");
   const rows = all ? others : others.slice(0, CAP.cards);
   const more = others.length ? `<section class="pa-grp" data-key="g:open-more">${headHtml("open-more", "More from this thread",

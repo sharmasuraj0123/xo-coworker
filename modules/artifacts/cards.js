@@ -59,9 +59,10 @@ export function createCards({ PV, PROJ, naming: madeNaming }) {
       `<span class="md-meta"><b>${n.html}</b><span>${esc(meta)}</span></span></button>` +
       (where === true ? "" : m.tid ? `<button type="button" class="md-from" data-made-go="t:${esc(m.tid)}" title="Open the thread that made it">${ICON.threadOne}<span>${esc(n.from)}</span></button>`
         : `<span class="md-from is-none" aria-hidden="true"><span>&nbsp;</span></span>`) + // on the page every card is one height
-      (isGone(m) && m.server ? `<button type="button" class="md-pin md-rm" data-made-remove="${esc(m.key)}" ` +
-        `aria-label="Remove ${esc(n.label)} from Artifacts" title="Remove from Artifacts">${ICON.close}</button></li>` :
-        `<button type="button" class="md-pin" data-made-pin="${esc(m.key)}" aria-pressed="${m.pinned}" aria-label="${m.pinned ? "Unpin" : "Pin"} ${esc(n.label)}" title="${m.pinned ? "Unpin" : "Pin it on top"}">${ICON.pin}</button></li>`);
+      `<button type="button" class="md-pin" data-made-pin="${esc(m.key)}" aria-pressed="${m.pinned}" aria-label="${m.pinned ? "Unpin" : "Pin"} ${esc(n.label)}" title="${m.pinned ? "Unpin" : "Pin it on top"}">${ICON.pin}</button>` +
+      (m.server ? `<button type="button" class="md-rm" data-made-remove="${esc(m.key)}" ` +
+        `aria-label="Remove ${esc(n.label)} from Artifacts" title="Remove from the list (the file stays)">${ICON.close}</button>` : "") +
+      `</li>`;
   }
 
   const tpl = document.createElement("template"), signatures = new WeakMap();
@@ -90,11 +91,11 @@ export function createCards({ PV, PROJ, naming: madeNaming }) {
     setText(el.querySelector(".md-meta > span"), nx.querySelector(".md-meta > span")?.textContent || "");
     const fr = el.querySelector(".md-from span"), fr2 = nx.querySelector(".md-from span");
     if (fr && fr2) setText(fr, fr2.textContent);
-    const pinA = el.querySelector(".md-pin"), pinB = nx.querySelector(".md-pin");
-    if (pinA && pinB && pinA.hasAttribute("data-made-remove") !== pinB.hasAttribute("data-made-remove")) pinA.replaceWith(pinB);
-    for (const sel of [".md-open", ".md-pin"]) {
+    const rmA = el.querySelector(".md-rm"), rmB = nx.querySelector(".md-rm");
+    if (!rmA !== !rmB) { if (rmB) el.append(rmB); else rmA?.remove(); }
+    for (const sel of [".md-open", ".md-pin", ".md-rm"]) {
       const a = el.querySelector(sel), b = nx.querySelector(sel);
-      if (a && b) for (const at of ["title", "aria-label", "aria-pressed", "data-made-file", "data-made-pin"]) { const v = b.getAttribute(at); if (v != null && a.getAttribute(at) !== v) a.setAttribute(at, v); }
+      if (a && b) for (const at of ["title", "aria-label", "aria-pressed", "data-made-file", "data-made-pin", "data-made-remove"]) { const v = b.getAttribute(at); if (v != null && a.getAttribute(at) !== v) a.setAttribute(at, v); }
     }
   };
   /** @param {HTMLElement} ul @param {Made[]} items @param {Where} where */

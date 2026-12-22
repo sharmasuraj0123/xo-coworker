@@ -20,7 +20,7 @@ function placeCards(A, { PV, syncCards, sk }, observed) {
   const want = linesIn(A.lines, top - H, top + 2 * H);
   const keep = new Set(want.map((l) => l.key));
   const ae = document.activeElement && be.contains(document.activeElement) ? document.activeElement : null;
-  const fCard = /** @type {HTMLElement | null} */ (ae && ae.closest(".md-it")), fKey = fCard && fCard.dataset.k, fCtl = ae && (ae.matches(".md-pin") ? ".md-pin" : ae.matches(".md-from") ? ".md-from" : ".md-open");
+  const fCard = /** @type {HTMLElement | null} */ (ae && ae.closest(".md-it")), fKey = fCard && fCard.dataset.k, fCtl = ae && (ae.matches(".md-pin") ? ".md-pin" : ae.matches(".md-rm") ? ".md-rm" : ae.matches(".md-from") ? ".md-from" : ".md-open");
   const focusLine = fKey ? A.lines.find((l) => l.kind === "row" && l.g.items.slice(l.start, l.start + l.n).some((it) => it.key === fKey)) : null;
   const moved = !!focusLine && !A.els.get(focusLine.key)?.contains(fCard);
   if (focusLine && moved && !keep.has(focusLine.key)) { want.push(focusLine); want.sort((a, b) => a.y - b.y); keep.add(focusLine.key); }

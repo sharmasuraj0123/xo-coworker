@@ -82,14 +82,16 @@
   .arts:not(.is-pics) .ar-grid .md-meta > span{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from{grid-column:1;grid-row:3;margin:2px 0 0 54px;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from.is-none{display:none}
-  .arts:not(.is-pics) .ar-grid .md-pin{position:static;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:static;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
   .arts:not(.is-pics) .ar-grid .md-it.is-pin .md-pin{color:var(--accent)}
-  .arts:not(.is-pics) .ar-grid .md-pin svg{width:var(--ic);height:var(--ic)}
+  .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm){grid-template-columns:minmax(0,1fr) var(--h-hit) var(--h-hit)}
+  .arts:not(.is-pics) .ar-grid .md-rm{grid-column:3}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm) svg{width:var(--ic);height:var(--ic)}
   /* a cell of the row (its full height): its press and focus are drawn --cell-in inside it, at --r, never square */
-  .arts:not(.is-pics) .ar-grid .md-pin{position:relative;isolation:isolate;border-radius:var(--r-lg)}
-  .arts:not(.is-pics) .ar-grid .md-pin::before{content:"";position:absolute;inset:var(--cell-in);z-index:-1;border-radius:var(--r);background:transparent}
-  .arts:not(.is-pics) .ar-grid .md-pin:active{background-image:none!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
-  .arts:not(.is-pics) .ar-grid .md-pin:active::before{background:var(--press-fill)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:relative;isolation:isolate;border-radius:var(--r-lg)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm)::before{content:"";position:absolute;inset:var(--cell-in);z-index:-1;border-radius:var(--r);background:transparent}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm):active{background-image:none!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm):active::before{background:var(--press-fill)}
 }
 
 :is(.ar-grid,.md-grid.is-strip) .md-th.has-well{display:block;place-items:normal;padding:var(--cell-in) var(--cell-in) 0;background:transparent}

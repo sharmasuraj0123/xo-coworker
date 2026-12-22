@@ -7,14 +7,16 @@ import { createArtifactsTab } from "./panel-tab.js";
 export const artifactsModule = {
   manifest: {
     id: "xo.artifacts", version: "1.0.0", kernel: "^1.1.0",
-    needs: ["world", "announce", "projectName", "navigation", "homeSkeleton", "placeContext"],
+    needs: ["world", "announce", "projectName", "navigation", "homeSkeleton", "placeContext"], optional: ["notices", "noticeLine"],
     provides: ["artifactCatalog"],
     contributes: ["home.section:hm-made", "page:artifacts", "search.provider:artifacts", "panel.frame:artifacts", "panel.tab:artifacts"],
   },
   activate(ctx) {
     const made = createMade({
       ...ctx.use("homeSkeleton"), scope: ctx, world: ctx.use("world"), PROJ: ctx.use("projectName"),
-      announce: ctx.use("announce"), go: ctx.use("navigation").go, schedule: () => ctx.invalidate("workspace"),
+      announce: ctx.use("announce"), notify: ctx.optional("notices")?.show ?? null,
+      canUndo: () => (ctx.optional("noticeLine")?.heraldBox()?.getClientRects().length ?? 0) > 0,
+      go: ctx.use("navigation").go, schedule: () => ctx.invalidate("workspace"),
       VW: { open: (file, from) => ctx.emit("app:open-file", { file, from }) },
     });
     ctx.contribute("home.section", madeSection(made));

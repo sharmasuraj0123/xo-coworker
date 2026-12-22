@@ -37,19 +37,19 @@ t("a gone file's card says it's no longer available, in place of its kind", () =
   assert.ok(page.querySelector(".md-it").classList.contains("is-gone"));
   assert.match(page.querySelector(".md-meta > span").textContent, /^DEMO · No longer available · /);
 });
-t("a gone Space item's corner removes it from the list; a file of this browser's keeps its pin", () => {
+t("a Space item's card can be taken off the list beside its pin; a file of this browser's only has the pin", () => {
   const page = document.createElement("ul");
   syncCards(page, [card({ exists: false, server: true, key: "made_1" })], "page");
   const rm = page.querySelector("[data-made-remove]");
   assert.equal(rm.dataset.madeRemove, "made_1");
   assert.equal(rm.getAttribute("aria-label"), "Remove a.md from Artifacts");
-  assert.equal(page.querySelector("[data-made-pin]"), null);
-  syncCards(page, [card({ exists: true, server: true, key: "made_1" })], "page");
-  assert.equal(page.querySelector("[data-made-remove]"), null, "back again: the pin returns in place");
   assert.ok(page.querySelector("[data-made-pin]"));
+  syncCards(page, [card({ kind: "link", server: true, key: "made_2", name: "Book", path: "https://book.example.dev" })], "page");
+  assert.equal(page.querySelector("[data-made-remove]").dataset.madeRemove, "made_2", "a link can go too");
   const local = document.createElement("ul");
   syncCards(local, [card({ exists: false })], "page");
   assert.equal(local.querySelector("[data-made-remove]"), null);
+  assert.ok(local.querySelector("[data-made-pin]"));
 });
 t("a deployed app's card says Deployed in place of Link", () => {
   const page = document.createElement("ul");

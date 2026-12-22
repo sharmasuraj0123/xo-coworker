@@ -64,7 +64,7 @@ await t("a thing that's gone says it's no longer available, dimmed, and can't be
   assert.match(open, /data-made-file="old.md" disabled/);
   assert.ok(!/data-made-remove/.test(open), "only a Space item can be removed");
   const fromSpace = openHtml(PV, { ...gone, server: true, goneAt: "2026-12-17T10:00:00Z", exists: true }, [gone], { moreOpen: false, all: false, now: NOW });
-  assert.match(fromSpace, /data-made-remove="old.md">[^]*Remove from list/);
+  assert.match(fromSpace, /data-made-remove="old.md"[^>]*>[^]*Remove from list/);
   assert.match(fromSpace, /<p class="pa-m">No longer available<\/p>/);
 });
 await t("a deployed app is a link that says Deployed, with its address", async () => {

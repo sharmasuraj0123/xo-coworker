@@ -10,6 +10,8 @@ import { requestFailureMessage } from "../../core/services/notices/failures.js";
 /** @import {MadeStoreOptions} from "./read-types.d.ts" */
 
 const PINS = "xo-made-pins";
+/** How long a removal can be undone before it is saved. */
+const UNDO_MS = 6000;
 
 /** @param {string} raw */
 function parsePins(raw) {
@@ -18,7 +20,7 @@ function parsePins(raw) {
 }
 
 /** @param {MadeStoreOptions} options */
-export function createMadeStore({ world, api, scope, schedule, announce }) {
+export function createMadeStore({ world, api, scope, schedule, announce, notify = null, canUndo = () => true, undoMs = UNDO_MS }) {
   const pins = new Set(read(PINS, parsePins, []));
   const reads = createMadeReads(api.made, scope.signal, schedule, schedule);
   const toggleRemotePin = createMadePins(api.pinMade, reads.setPin, scope.signal, (message) => {
@@ -108,23 +110,40 @@ export function createMadeStore({ world, api, scope, schedule, announce }) {
     schedule();
   }
 
-  /** Take a Space item off the list at once; it comes back if the Space refuses. @param {string} key */
-  async function remove(key) {
+  /** Take a Space item off the list (never its file): gone at once, saved once its Undo has passed. @param {string} key */
+  function remove(key) {
     const item = madeOf(null).find((entry) => entry.key === key);
-    if (scope.signal.aborted || !item?.server || !item.chat || !item.id) return;
+    if (scope.signal.aborted || !item?.server || !item.chat || !item.id) return Promise.resolve();
     const { chat, id } = item;
     reads.hide(chat, id, true);
-    announce("Removed from Artifacts");
     schedule();
-    try {
-      await api.removeMade(chat, id);
-    } catch (error) {
-      if (scope.signal.aborted) return;
-      if (error instanceof Error && "code" in error && error.code === "made_not_found") return; // already off the list
-      reads.hide(chat, id, false);
-      announce(`Couldn't remove it: ${requestFailureMessage(error, "Couldn't remove it.")}`);
-      schedule();
-    }
+    const save = async () => {
+      try {
+        await api.removeMade(chat, id);
+      } catch (error) {
+        if (scope.signal.aborted) return;
+        if (error instanceof Error && "code" in error && error.code === "made_not_found") return; // already off the list
+        reads.hide(chat, id, false);
+        announce(`Couldn't remove it: ${requestFailureMessage(error, "Couldn't remove it.")}`);
+        schedule();
+      }
+    };
+    if (!notify || !canUndo()) { announce("Removed from Artifacts"); return save(); }
+    const saved = new Promise((resolve) => {
+      const cancel = scope.timeout(() => resolve(save()), undoMs);
+      notify({
+        kind: "done", text: "Removed from Artifacts", ownFocus: true, undoUntil: Date.now() + undoMs,
+        sub: item.kind === "link" ? "Only the list entry: the link itself still works" : "Only the list entry: the file stays where it is",
+        undo() {
+          cancel();
+          resolve(undefined);
+          reads.hide(chat, id, false);
+          announce("Back in Artifacts");
+          schedule();
+        },
+      }, undoMs);
+    });
+    return saved;
   }
 
   /** @param {"reading" | "retry"} state */
