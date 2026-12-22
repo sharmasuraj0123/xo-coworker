@@ -117,6 +117,7 @@ export function createStage(deps) {
     closing: () => { bar.menu.close(); router.dropPages(); router.blank(); bodies.map.shown(null); } });
   const bar = createBar({ el, scope, actions: {
     select(id, focus) { router.select(id); if (focus) bar.focus(id); },
+    top(id) { if (S.drill[id]) router.back(); },
     close(id) {
       // the last tab closes the panel and stays, so the panel opens on it next time
       if (model.bar().length < 2) { void router.requestClose(); return; }
