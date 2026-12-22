@@ -1,5 +1,5 @@
 import type { Row } from "../../core/services/storm/types.d.ts";
-import type { MediaInput, SharedFile } from "../../core/services/media/types.d.ts";
+import type { MediaInput, SharedFile, SharedLink } from "../../core/services/media/types.d.ts";
 import type { reactionGroups, waitsForTurn } from "../../core/services/world/conversation.js";
 import type { Hop } from "../../core/services/world/hop-types.d.ts";
 import type { Block, Turn } from "./blocks/turn.js";
@@ -31,6 +31,7 @@ type StoredMessage = {
   space?: SpaceNotice | null;
   noOne?: boolean;
   files?: SharedFile[];
+  links?: SharedLink[];
   reactions?: Reactions;
   chatId?: string | null;
 };
@@ -45,6 +46,8 @@ export type Message = {
   text?: string;
   sent?: boolean;
   files?: (MediaInput | SharedFile)[];
+  links?: SharedLink[];
+  carriedLinks?: SharedLink[];
   reactions?: Reactions;
   chatId?: string | null;
   fwd?: Forward | null;
