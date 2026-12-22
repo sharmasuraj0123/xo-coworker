@@ -15,6 +15,8 @@ export interface BarState {
 /** What the bar's controls do. */
 export interface BarActions {
   select(id: string, focus: boolean): void;
+  /** The tab that shows, clicked again: back to its own list from a page open inside it. */
+  top(id: string): void;
   close(id: string): void;
   tool(id: string): void;
 }

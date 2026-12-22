@@ -96,7 +96,8 @@ export function createBar({ el, scope, actions }) {
     const closing = target?.closest("[data-tab-close]")?.getAttribute("data-tab-close");
     if (closing) { actions.close(closing); return; }
     const id = target?.closest("[data-tab]")?.getAttribute("data-tab");
-    if (id) actions.select(id, false);
+    if (id && id === last?.selected) actions.top(id);
+    else if (id) actions.select(id, false);
   });
   scope.listen(bar, "auxclick", (event) => {
     const press = /** @type {MouseEvent} */ (event);
