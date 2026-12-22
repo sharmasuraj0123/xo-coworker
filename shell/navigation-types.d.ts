@@ -30,3 +30,10 @@ export interface NavigationDeps {
   pageEl: (view: string) => HTMLElement | null;
   convThread: (view: string) => { project: string } | null | undefined;
 }
+
+export interface DeletedProjectDeps {
+  world: Pick<import("../core/kernel/types").Services["world"], "project">;
+  view: () => string;
+  convProject: (view: string) => string | null;
+  go: (view: string, options?: NavigationOptions) => void;
+}
