@@ -55,6 +55,9 @@
   "/api/chat/chats/{chat_id}/made": [
    "GET"
   ],
+  "/api/chat/chats/{chat_id}/made/{made_id}": [
+   "DELETE"
+  ],
   "/api/chat/chats/{chat_id}/made/{made_id}/pin": [
    "PUT",
    "DELETE"
