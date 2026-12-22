@@ -54,6 +54,7 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
     // in everyone's bar: missing from a saved bar, it goes in after the place before it
     ARRIVES: ["ws", "inbox"],
     PLACES: [
+      { id: "launchpad", name: "Launchpad", sel: "#nv-lp" },
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
       { set: true, id: "accounts", name: "Connectors", ic: () => ICON.plug },
       { set: true, id: "usage", name: "Usage", ic: () => ICON.chart },

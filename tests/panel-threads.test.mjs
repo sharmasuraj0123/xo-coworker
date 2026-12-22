@@ -42,7 +42,7 @@ assert.deepEqual(panelThreads("p:p").map(({ k, rows }) => [k, rows.map(({ go }) 
 ]);
 
 
-test("the project header counts all thread states and places Threads before the panel toggle", async (t) => {
+test("the project header counts all thread states and places Threads before Deploy and the panel toggle", async (t) => {
   const { panel, document } = await stageFixture();
   const head = document.createElement("header");
   head.innerHTML = '<div id="top"><button id="top-back"></button><div id="top-who"></div><div id="top-end"></div></div>';
@@ -61,12 +61,13 @@ test("the project header counts all thread states and places Threads before the 
     location: { view: () => "p:p", parentOf: () => undefined },
     PROJ, conversationHeaderHtml, places: kernel.places, emit: kernel.bus.emit, convThread: () => null,
     CH: { isChats: () => false }, STAGE: panel, atOf: () => ({}),
+    LP: { button: () => '<button id="deploy">Deploy</button>', ensure() {} }, LW: { isOpen: false },
     checklistRender() {}, tdelRender() {},
   }, scope, () => {});
   render(needs);
   assert.equal(document.querySelector(".tw-t.is-one #conv-title").textContent, "Project");
   assert.deepEqual(Array.from(document.querySelector("#top-end").children, (button) =>
-    button.hasAttribute("data-stage-open") ? "threads" : button.id || "panel"), ["threads", "panel"]);
+    button.hasAttribute("data-stage-open") ? "threads" : button.id || "panel"), ["threads", "deploy", "panel"]);
   assert.ok(!document.querySelector(".all-btn.th-btn"), "the legacy header control is absent");
   const control = document.querySelector("button.tw-act.th-ctl[data-stage-open]");
   assert.ok(control);

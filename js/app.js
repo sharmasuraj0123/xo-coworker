@@ -32,6 +32,7 @@ import { edgeCardsModule } from "../shell/edge-cards.js";
 import { workspaceRendererModule } from "../shell/render.js";
 import { appServicesModule } from "../shell/world.js";
 import { shapeModule } from "../core/services/shape/module.js";
+import { launchpadModule } from "../modules/launchpad/surface.js";
 import { fileSearchModule } from "../modules/search/file-search-module.js";
 import { jumpModule } from "../modules/search/jump-module.js";
 import { changeDataModule } from "../modules/changes/data.js";
@@ -78,6 +79,7 @@ export default await bootShell([
   threadGroupsModule,
   checklistModule,
   conversationPresentationModule,
+  launchpadModule,
   intelModule,
   projectIconsModule,
   threadRuntimeModule,

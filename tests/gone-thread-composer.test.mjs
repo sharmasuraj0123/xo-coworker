@@ -8,7 +8,7 @@ import { flattenStyles } from "../tools/conformance/css-flatten.mjs";
 import { createKernel } from "../core/kernel/index.js";
 import { definePlaces } from "../shell/places.js";
 
-const { document } = await dom('<div id="app"><button id="pb-t"></button><main id="inbox"><div id="home"></div><div id="ib-list"></div></main><main id="arts"></main><main id="auto"></main><div id="ws-head"></div>'
+const { document } = await dom('<div id="app"><button id="pb-t"></button><main id="inbox"><div id="home"></div><div id="ib-list"></div></main><main id="arts"></main><main id="lpp"></main><main id="auto"></main><div id="ws-head"></div>'
   + '<section id="conv" tabindex="-1"><div id="msgs"><div class="calm-act"><button data-go="ws">Go to the Workspace</button></div></div>'
   + '<div class="cbar"><div class="composer"><textarea id="say"></textarea><label for="say"></label></div></div></section></div>');
 const { conversationContentModule } = await import("../modules/conversation/main-viewport.js");

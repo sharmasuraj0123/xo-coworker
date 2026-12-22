@@ -20,7 +20,7 @@ const roles = '[role="button"],[role="tab"],[role="option"],[role="menuitem"],[r
 for (const element of elements) {
   if (element.matches("button,summary,select")) add(element, /^(is|st|k|m|t|r|e)-/);
   if (element.matches(roles)) add(element, /^is-/);
-  if (element.matches("a:not(.lk,.cp-link)")) add(element, /^is-/);
+  if (element.matches("a:not(.lk,.lp-ln,.cp-link)")) add(element, /^is-/);
 }
 
 const SCALE = new Set([24, 32, 40, 48, 56]);
@@ -44,7 +44,7 @@ for (const r of all) {
 
 test("the census includes the controls whose sizes previously regressed", () => {
   const required = [".ev-undo", ".dt-more", ".vw-btn", ".xd-btn", ".vw-tab-b", ".pn-nav", ".pn-all",
-    ".nrow", ".prow", ".chl-row", ".hd", ".tb-h", ".lbx-btn"];
+    ".nrow", ".prow", ".chl-row", ".hd", ".tb-h", ".lp-b", ".lbx-btn"];
   for (const selector of required) assert.ok(controls.has(selector), selector);
   assert.ok(controls.size > 150, String(controls.size));
 });
@@ -165,7 +165,7 @@ test("standalone link buttons have a height floor", () => {
   assert.ok(linkStyle);
   assert.ok(heightRule);
   const subjects = (row) => list.comma(row.context.at(-1).selector.slice(row.context.at(-1).selector.indexOf("(") + 1, -1));
-  assert.deepEqual([...subjects(heightRule), ".cp-link", ".wsh-home"].sort(), subjects(linkStyle).sort());
+  assert.deepEqual([...subjects(heightRule), ".cp-link", ".lp-ln", ".wsh-home"].sort(), subjects(linkStyle).sort());
 });
 
 test("compact density keeps the composer controls at their regular size", () => {

@@ -21,7 +21,7 @@ const SPECS = [
   ["header.title", "keyed", "conversation", "How the header names what is open, keyed by route kind.", false, [], ["render"]],
   ["header.badge", "list", "conversation", "A small mark beside the header's title (runtime, needs you).", false, [], ["render"]],
   ["header.detail", "list", "conversation", "A detail drawn into a named host below the conversation header.", false, [], ["render"]],
-  ["header.action", "list", "conversation", "A button in the header (Threads, Resolve, Map, the panel).", true, ["label", "icon"], ["onPress"]],
+  ["header.action", "list", "conversation", "A button in the header (Threads, Resolve, Deploy, Map, the panel).", true, ["label", "icon"], ["onPress"]],
   ["thread.menu", "list", "conversation", "An item in a thread's ⋯ menu, in a named group.", true, ["label", "group"], ["run"]],
   ["thread.head", "list", "conversation", "A strip under a thread's header (checklist, sub-agents).", false, [], ["render"]],
   ["panel.tab", "list", "app", "A tab the right panel offers: its own (Threads, Changes, Artifacts) or a tool its + opens.",

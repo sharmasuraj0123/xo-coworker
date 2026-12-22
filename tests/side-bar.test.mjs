@@ -27,8 +27,8 @@ let jumps = 0;
 const deps = { shape, keys: { hint: () => "" }, announce() {}, render() {}, toggleJump() { jumps++; } };
 const SIDE = createSide({ ...deps, scope });
 
-const ids = ["ws", "inbox", "arts", "automations", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
-assert.deepEqual(SIDE.bar(), { order: ids, shown: ["ws", "inbox", "arts", "automations"] }, "the default: Workspace, Inbox, Artifacts, Automations; Runtimes and other Settings pages in More");
+const ids = ["ws", "inbox", "arts", "automations", "launchpad", "runtimes", "accounts", "usage", "routing", "rules", "worktrees", "keys"];
+assert.deepEqual(SIDE.bar(), { order: ids, shown: ["ws", "inbox", "arts", "automations"] }, "the default: Workspace, Inbox, Artifacts, Automations; Launchpad, Runtimes and other Settings pages in More");
 assert.ok(SIDE.isDefault());
 
 // More's pins from before carry over
@@ -118,7 +118,8 @@ assert.equal(pop.getAttribute("aria-label"), "Edit the sidebar");
 const grip = pop.querySelector('[data-se-grip="runtimes"]');
 assert.equal(grip.getAttribute("aria-label"), "Move Runtimes: up or down arrow");
 assert.equal(Boolean(grip.querySelector("svg")), true);
-grip.dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
+grip.dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" })); // past Launchpad
+pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
 pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
 pop.querySelector('[data-se-grip="runtimes"]').dispatchEvent(Object.assign(new window.Event("keydown", { bubbles: true }), { key: "ArrowUp" }));
 assert.deepEqual(SIDE.bar().order.slice(0, 5), ["ws", "runtimes", "inbox", "arts", "automations"]);
@@ -141,7 +142,8 @@ click(pop.querySelector("[data-se-reset]"));
 assert.equal(pop.querySelector("[data-se-reset]").hasAttribute("disabled"), true);
 click(pop.querySelector("[data-se-done]"));
 assert.equal(pop.getAttribute("role"), "menu");
-assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Runtimes", "Edit the sidebar…"], "by default More holds Runtimes");
+assert.deepEqual([...pop.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent), ["Launchpad", "Runtimes", "Edit the sidebar…"], "by default More holds Launchpad and Runtimes");
+assert.equal(document.querySelector("#nv-lp").hidden, true, "Launchpad waits in More");
 assert.equal(document.querySelector("#nv-chats"), null, "Chats is no longer a place in the sidebar");
 assert.equal(Boolean(document.querySelector("#nv-pins")), false);
 

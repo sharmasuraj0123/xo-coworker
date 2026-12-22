@@ -11,6 +11,7 @@ import type { ReviewPage, ReviewRecord, Rule, RuleBatch } from "./review-respons
 import type { AccountIntents, Advisory, PaidReceipt } from "./account-response-types.d.ts";
 import type { TerminalApi } from "./terminal-response-types";
 import type { AuthApi } from "./github-auth-types";
+import type { ActionsApi } from "./launchpad-actions-types";
 import type * as RecordWire from "./record-response-types.d.ts";
 
 type Query = Record<string, unknown>;
@@ -20,7 +21,7 @@ interface ReadOptions { signal?: AbortSignal }
 type SignInApi = typeof import("./sign-in-response.js").signInApi;
 type LifecycleApi = typeof import("./lifecycle-response.js").lifecycleApi;
 
-export interface Api extends ProjectApi, ScheduleApi, PersonaApi, TerminalApi, AuthApi, SignInApi, LifecycleApi {
+export interface Api extends ProjectApi, ScheduleApi, PersonaApi, TerminalApi, AuthApi, SignInApi, LifecycleApi, ActionsApi {
   status(options?: ReadOptions): Promise<import("./status-types.d.ts").EngineStatus>;
   runtimes(options?: ReadOptions): Promise<{ runtimes: Runtime[] }>;
   models(runtime: string, options?: ReadOptions): Promise<{ models: RuntimeModel[] }>;
@@ -92,6 +93,10 @@ export interface Api extends ProjectApi, ScheduleApi, PersonaApi, TerminalApi, A
   githubIssue: typeof import("./github-issues-response.js").githubIssue;
   githubPulls: typeof import("./github-issues-response.js").githubPulls;
   githubPull: typeof import("./github-issues-response.js").githubPull;
+  launchpadCheck: typeof import("./launchpad-check-response.js").launchpadCheck;
+  launchpadPreflight: typeof import("./launchpad-check-response.js").launchpadPreflight;
+  launchpadDeploy: typeof import("./launchpad-stream.js").launchpadDeploy;
+  launchpadWatch: typeof import("./launchpad-stream.js").launchpadWatch;
 
   streamUrl(): string;
 }
