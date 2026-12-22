@@ -28,6 +28,31 @@ test("Launchpad check preserves the readiness reason when no port was detected",
   await assert.rejects(api.launchpadCheck("empty"), { code: "bad_answer" });
 });
 
+test("Launchpad projects a failed release with the app's own output and Launchpad's events", async ({ mock }) => {
+  const ts = "2026-12-22T10:00:00Z", run_id = "fixture-run";
+  const frames = [
+    { type: "run", ts, run_id, kind: "deploy", attached: false, started_at: ts },
+    { type: "error", ts, run_id, seq: 1, step: "release", code: "release_failed", message: "The release failed.",
+      data: { release: 4, diagnosis: "The app exited.", app_log: "Starting\nListening on 8080\nTypeError: x is undefined\n    at main.js:3\n",
+        app_log_previous: true, events: [{ created_at: ts, type: "Warning", reason: "BackOff", message: "Back-off restarting", count: 5 }] } },
+  ];
+  mock.method(globalThis, "fetch", async () => new Response(frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join("")));
+  const reports = mock.method(console, "error", () => {});
+  const projected = [];
+  const watch = createLpApi().watch("example", (event) => projected.push(event));
+  try {
+    await setImmediate();
+    const failure = projected.find((event) => event.state === "failed");
+    assert.equal(failure?.error?.code, "release_failed");
+    assert.deepEqual(failure?.error?.appLog, ["Listening on 8080", "TypeError: x is undefined", "    at main.js:3"]);
+    assert.equal(failure?.error?.appLogPrevious, true);
+    assert.deepEqual(failure?.error?.events, ["BackOff: Back-off restarting (5 times)"]);
+    assert.equal(reports.mock.callCount(), 0);
+  } finally {
+    watch.stop();
+  }
+});
+
 test("Launchpad projects a producer build failure and retires the watch", async ({ mock }) => {
   const ts = "2026-11-23T10:00:00Z";
   const run_id = "fixture-run";

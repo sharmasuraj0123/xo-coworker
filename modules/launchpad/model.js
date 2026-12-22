@@ -109,6 +109,24 @@ export function model(c, pre = null) {
   };
 }
 
+/** @typedef {Record<string, string | number | boolean | null>} AppEvent */
+
+/** One of Launchpad's events for the app as a line: its reason (or type), its words, how often. @param {AppEvent} e */
+const eventLine = (e) => {
+  const what = [e.reason || e.type, e.message].filter((v) => typeof v === "string" && v).join(": ");
+  return what && typeof e.count === "number" && e.count > 1 ? `${what} (${e.count} times)` : what;
+};
+
+/** @typedef {{ app_log?: string | string[] | null, app_log_previous?: boolean | null, events?: AppEvent[] | null }} AppOutput */
+
+/** What a failed release says the app printed, and Launchpad's events: the last 3 of each, as the build log's tail.
+ * @param {AppOutput} d */
+function appOutput(d) {
+  const log = Array.isArray(d.app_log) ? d.app_log.filter((line) => line.trim()).slice(-3) : [];
+  const events = Array.isArray(d.events) ? d.events.map(eventLine).filter(Boolean).slice(-3) : [];
+  return { appLog: log.length ? log : null, appLogPrevious: d.app_log_previous === true, events: events.length ? events : null };
+}
+
 /** One stream's events as the card's: a row opens when its first step runs and closes when a later row's starts; progress fills in the build's link and the release's n of m. @param {(e: DeployFrame) => void} on @returns {(ev: RowInput) => void} */
 export function rows(on) {
   const open = new Set(), shut = new Set(), /** @type {Record<string, string>} */ said = {};
@@ -137,7 +155,7 @@ export function rows(on) {
       case "done": close("live"); on({ step: "live", state: "done", text: "Live", host: hostOf(ev.url || ""), url: nn(ev.url), release: nn(ev.release), commit: (ev.commit || "").slice(0, 7), app: ev.app ? { id: ev.app.id || "", name: ev.app.name || "", slug: ev.app.slug || "" } : null }); return;
       case "error": {
         const d = ev.data || {};
-        on({ step: n, state: "failed", text: ev.message, error: { code: ev.code, action: ev.action || "", message: ev.message, fix: nn(ev.fix), source: nn(d.source), app: nn(d.app), step: nn(d.failed_step), log: Array.isArray(d.log_tail) ? d.log_tail.slice(-3) : null, url: nn(d.run_url), port: nn(d.port), declared: (d.exposed_ports || [])[0], kind: nn(d.kind), release: nn(d.release), diagnosis: nn(d.diagnosis) } });
+        on({ step: n, state: "failed", text: ev.message, error: { code: ev.code, action: ev.action || "", message: ev.message, fix: nn(ev.fix), source: nn(d.source), app: nn(d.app), step: nn(d.failed_step), log: Array.isArray(d.log_tail) ? d.log_tail.slice(-3) : null, url: nn(d.run_url), port: nn(d.port), declared: (d.exposed_ports || [])[0], kind: nn(d.kind), release: nn(d.release), diagnosis: nn(d.diagnosis), ...appOutput(d) } });
         return;
       }
       case "needs": on({ type: "needs", step: n, code: ev.code, action: ev.action || "", message: ev.message, fix: nn(ev.fix), options: ev.options || [], data: ev.data || {} }); return;

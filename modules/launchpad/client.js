@@ -15,6 +15,9 @@ export const RETRY = { ms: 3000 };
 
 /** @typedef {(options: StreamOptions) => ReturnType<typeof api.launchpadWatch>} Start */
 
+/** A log Space sends as one string, as its lines. @param {string | string[] | null | undefined} log */
+const lines = (log) => typeof log === "string" ? log.split("\n") : log;
+
 /** @param {string} p @param {Start} start @param {(e: DeployFrame) => void} on */
 function stream(p, start, on) {
   const scope = createScope(), take = rows(on);
@@ -27,8 +30,8 @@ function stream(p, start, on) {
       seq = ev.seq; tries = 0;
     }
     if (END.has(ev.type)) ended = true;
-    if (ev.type === "error" && typeof ev.data?.log_tail === "string") {
-      take({ ...ev, data: { ...ev.data, log_tail: ev.data.log_tail.split("\n") } });
+    if (ev.type === "error" && ev.data && (typeof ev.data.log_tail === "string" || typeof ev.data.app_log === "string")) {
+      take({ ...ev, data: { ...ev.data, log_tail: lines(ev.data.log_tail), app_log: lines(ev.data.app_log) } });
     } else take(ev);
   };
   const fail = (/** @type {string} */ code, /** @type {string} */ message, action = "retry") => { ended = true; take({ type: "error", step: "check", code, message, action }); };

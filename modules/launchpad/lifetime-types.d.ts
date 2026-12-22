@@ -15,7 +15,8 @@ type Disk = { path: string; gb: number };
 type Step = { state?: string; text?: string; url?: string; at?: number; took?: number; ready?: number; of?: number; release?: number };
 type DeployError = { code: string; text?: string; message?: string; node?: string; step?: string; port?: number; declared?: number;
   last?: number; app?: { id: string }; url?: string; action?: string; fix?: string; source?: string;
-  release?: number; log?: string[] | null; kind?: string; diagnosis?: string };
+  release?: number; log?: string[] | null; kind?: string; diagnosis?: string;
+  appLog?: string[] | null; appLogPrevious?: boolean; events?: string[] | null };
 type NoticeOwner = ReturnType<typeof createWindowNotices>;
 
 export interface PrepThread {

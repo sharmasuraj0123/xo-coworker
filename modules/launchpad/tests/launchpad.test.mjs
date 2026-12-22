@@ -254,6 +254,22 @@ t("rows: an error lands on its row with Space's words and data; a decision passe
   const [sc] = play([{ type: "error", step: "credentials", code: "github_workflow_scope", action: "reconnect_github", message: "m", data: { source: "gh" }, ts: ts(0) }]);
   assert.deepEqual([sc.error.action, sc.error.source], ["reconnect_github", "gh"]);
 });
+t("rows: a failed release carries what the app printed and Launchpad's events, the last three of each", () => {
+  const events = [
+    { created_at: "t1", type: "Normal", reason: "Pulled", message: "image pulled", count: 1 },
+    { created_at: "t2", type: "Normal", reason: "Started", message: "container started", count: 1 },
+    { created_at: "t3", type: "Warning", reason: "BackOff", message: "restarting", count: 4 },
+    { created_at: "t4", type: "Warning", reason: "Unhealthy", message: "connection refused", count: 12 },
+  ];
+  const [hc] = play([{ type: "error", step: "release", code: "health_check_failed", message: "m",
+    data: { port: 3000, app_log: ["a", "", "b", "c", "Error: boom"], app_log_previous: true, events }, ts: ts(0) }]);
+  assert.deepEqual(hc.error.appLog, ["b", "c", "Error: boom"], "the log's last three lines, blank ones left out");
+  assert.equal(hc.error.appLogPrevious, true);
+  assert.deepEqual(hc.error.events, ["Started: container started", "BackOff: restarting (4 times)", "Unhealthy: connection refused (12 times)"]);
+  const [none] = play([{ type: "error", step: "release", code: "release_failed", message: "m",
+    data: { app_log: null, app_log_previous: null, events: null }, ts: ts(0) }]);
+  assert.deepEqual([none.error.appLog, none.error.appLogPrevious, none.error.events], [null, false, null], "Launchpad unread: nothing to show");
+});
 t("rows: a watch replaced by a new deploy says so, so the panel can follow the new one", () => {
   const [r] = play([{ type: "replaced", by: { run_id: "r9", kind: "deploy" }, ts: ts(0) }]);
   assert.deepEqual([r.type, r.by.run_id], ["replaced", "r9"]);

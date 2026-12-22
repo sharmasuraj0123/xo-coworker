@@ -24,6 +24,18 @@ test("every Launchpad failure offers Ask an agent, telling it what went wrong", 
   assert.match(issueOf(sick), /aren&#39;t answering \(status: unhealthy\)/);
 });
 
+test("a failed release shows the app's own output and Launchpad's events, as they are", () => {
+  const failed = view("failed", { run: run({ code: "release_failed", message: "The release failed", step: "release",
+    appLog: ["Listening", "<b>Error</b>: boom"], appLogPrevious: true, events: ["BackOff: restarting (5 times)"] }) });
+  assert.match(failed, /<p class="lq-h">The app's own output <span>from before it crashed<\/span><\/p><pre class="lp-log" aria-label="The app's own output, its last lines">Listening\n&lt;b&gt;Error&lt;\/b&gt;: boom<\/pre>/);
+  assert.match(failed, /<pre class="lp-log" aria-label="Launchpad's latest events for the app">BackOff: restarting \(5 times\)<\/pre>/);
+  assert.match(issueOf(failed), /The release failed/, "Ask an agent stays beside it");
+  const port = view("failed", { run: run({ code: "health_check_failed", message: "Nothing answered", port: 3000, declared: 8080, appLog: ["listening on 8080"] }) });
+  assert.match(port, /The app's own output<\/p><pre class="lp-log"[^>]*>listening on 8080<\/pre>/, "the running container's output, with the port fix");
+  assert.match(port, /data-lp="fix-port"/);
+  assert.doesNotMatch(view("failed", { run: run({ code: "release_failed", message: "m" }) }), /lp-log/, "no output, no box");
+});
+
 test("Ask an agent isn't offered twice: not once a thread is asked, not for a deploy you stopped", () => {
   assert.equal(issueOf(view("check-failed", { err: { message: "x" }, asked: { thread: "t1", title: "Fix it", since: 0 } })), null);
   assert.equal(issueOf(view("failed", { run: run({ code: "cancelled", message: "Stopped" }) })), null);

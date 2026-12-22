@@ -18,6 +18,10 @@ const maybeNumber = (value) => value == null || typeof value === "number" && Num
 /** @param {unknown} value */
 const strings = (value) => Array.isArray(value) && value.every(text);
 
+/** One of Launchpad's events for the app: its own scalar fields. @param {unknown} value */
+const isAppEvent = (value) => record(value)
+  && Object.values(value).every((field) => field === null || ["string", "number", "boolean"].includes(typeof field));
+
 /** @param {unknown} value */
 const isOtherApp = (value) => record(value) && text(value.id) && [value.slug, value.workflow].every(maybeText);
 
@@ -30,6 +34,8 @@ function isData(value) {
     && (value.app == null || record(value.app) && text(value.app.id))
     && (value.apps == null || Array.isArray(value.apps) && value.apps.every(isOtherApp))
     && (maybeText(value.log_tail) || strings(value.log_tail))
+    && maybeText(value.app_log) && (value.app_log_previous == null || typeof value.app_log_previous === "boolean")
+    && (value.events == null || Array.isArray(value.events) && value.events.every(isAppEvent))
     && (value.exposed_ports == null || Array.isArray(value.exposed_ports) && value.exposed_ports.every(Number.isInteger));
 }
 

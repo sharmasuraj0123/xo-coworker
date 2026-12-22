@@ -187,6 +187,13 @@ export function installViews(L) {
       askedHtml(p) + track(p, "live") + (tone === "stop" ? fixCard(p, `${nameOf(p)} is on Launchpad but its instances aren't answering (status: ${app?.status}).`) : "") + (s.run?.live ? warnHtml(s) : "") + details(p);
   }
 
+  /** @param {{ appLog?: string[] | null, appLogPrevious?: boolean, events?: string[] | null }} e A failed release's output, as is */
+  const appOutputHtml = (e) =>
+    (e.appLog ? `<p class="lq-h">The app's own output${e.appLogPrevious ? " <span>from before it crashed</span>" : ""}</p>` +
+      `<pre class="lp-log" aria-label="The app's own output, its last lines">${e.appLog.map(esc).join("\n")}</pre>` : "") +
+    (e.events ? `<p class="lq-h">Launchpad's latest events for the app</p>` +
+      `<pre class="lp-log" aria-label="Launchpad's latest events for the app">${e.events.map(esc).join("\n")}</pre>` : "");
+
   /** @param {string} p */
   function failedHtml(p) {
     const s = proj(p), e = s.run?.error, name = appName(p), was = s.check?.app ?? null;
@@ -198,12 +205,13 @@ export function installViews(L) {
       track(p, "run") + (e.log ? `<pre class="lp-log" aria-label="The build log's last lines">${e.log.map(esc).join("\n")}</pre>` : "") +
       fixCard(p, issue, btn("retry", "Try again", ICON.retry)) + details(p);
     if (e.code === "health_check_failed" && e.declared && e.declared !== e.port) return head("stop", "") + track(p, "run") +
+      appOutputHtml(e) +
       rec(`Nothing answered on port ${e.port}`, `The image listens on ${e.declared}.${e.last ? ` Release #${e.last} keeps serving.` : ""}`, "fix-port", `Use port ${e.declared}`, "", null, btn("retry", "Try again", ICON.retry) + askBtn(issue), "stop") + details(p);
     if (NEEDS_YOU.has(e.code)) return top({ tone: "need", words: failWords(e), title: e.code === "github_workflow_scope" ? "GitHub needs one more permission" : "GitHub isn't connected", sub: e.code === "github_workflow_scope" ? "Launchpad adds a build workflow to the repository, which takes GitHub's <code>workflow</code> permission. Nothing else changes." : esc(e.message || "") }) +
       track(p, "run") + (e.source === "gh" && ghCmd(e.fix || "")
         ? `<div class="lq-note lp-rec"><div class="lq-nc"><b>Grant it to this machine's gh login</b><p>Run this, then check again.</p>${cmdHtml(ghCmd(e.fix || ""), s)}${s.ghErr ? `<p class="lp-err" role="status">Couldn't check GitHub: ${esc(s.ghErr)}.</p>` : ""}</div><div class="lq-acts">${btn("reconnect", "Reconnect GitHub here", LP_ICON.github)}${btn("recheck-gh", "I ran it: check again", ICON.retry, true)}</div></div>`
         : rec("Reconnect GitHub", "Grant it once; then deploy again.", "reconnect", e.code === "github_workflow_scope" ? "Reconnect GitHub" : "Connect GitHub", LP_ICON.github));
-    return top({ tone: "stop", words: failWords(e), title: `${name} didn't deploy`, addr: addrHtml(s, was), sub: esc(e.message || e.text || "Something went wrong on the way.") }) + track(p, "run") +
+    return top({ tone: "stop", words: failWords(e), title: `${name} didn't deploy`, addr: addrHtml(s, was), sub: esc(e.message || e.text || "Something went wrong on the way.") }) + track(p, "run") + appOutputHtml(e) +
       fixOf(e) + (e.code === "cancelled" || s.asked ? askedHtml(p) + actionHtml(e) : fixCard(p, issue, stepBtn(e, false))) + details(p);
   }
 

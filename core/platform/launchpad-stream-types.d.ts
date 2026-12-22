@@ -30,6 +30,12 @@ interface Data {
   release?: Count;
   port?: Count;
   log_tail?: string | string[] | null;
+  /** What the app itself printed when its release failed: the last 40 lines (the panel splits it into lines). */
+  app_log?: string | string[] | null;
+  /** true: the container that crashed and restarted; false: the one running; null: no log. */
+  app_log_previous?: boolean | null;
+  /** Launchpad's latest events for the app, oldest first, each its own scalar fields. */
+  events?: Record<string, string | number | boolean | null>[] | null;
   exposed_ports?: number[] | null;
   apps?: {id: string; slug?: Text; workflow?: Text}[] | null;
 }
