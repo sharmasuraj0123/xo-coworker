@@ -355,7 +355,7 @@
  "[\"core/ui/inverse-surfaces.css\",\":root[data-theme=\\\"light\\\"] .lbx\",\"--focus-halo\",\"rgba(var(--accent-rgb),.2)\"]",
  "[\"core/ui/inverse-surfaces.css\",\":root[data-theme=\\\"light\\\"] .lbx\"]",
  "[\"core/ui/inverse-surfaces.css\",\"@media (prefers-contrast: more)\",\":root[data-theme=\\\"light\\\"] .lbx\"]",
- "[\"modules/artifacts/cards.css\",\"@layer tokens\",\":root[data-theme=\\\"light\\\"] :where(.md-pin)\"]",
+ "[\"modules/artifacts/cards.css\",\"@layer tokens\",\":root[data-theme=\\\"light\\\"] :where(.md-pin,.md-rm)\"]",
  "[\"modules/conversation/msgx.css\",\":root\",\"--mx-lift\",\"0 2px 3px -2px rgba(0,0,0,.14)\"]",
  "[\"modules/home/skeleton.css\",\"@layer tokens\",\":root[data-theme=\\\"light\\\"] :where(.hm-sk .sk-card)\"]",
  "[\"modules/map/controls.css\",\"@layer tokens\",\":root[data-theme=\\\"light\\\"] :where(.dg-mode button[aria-pressed=\\\"true\\\"])\"]",
