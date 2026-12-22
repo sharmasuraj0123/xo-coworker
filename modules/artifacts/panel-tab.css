@@ -4,7 +4,7 @@
 .stage .tg-q.pa-q[hidden]{display:none}
 .pa-q .tg-qf{flex-basis:100%}
 .pa-chips{display:flex;flex-wrap:wrap;gap:var(--s-1)}
-.stage .pa-chip{height:var(--tile-sm);padding:0 var(--s-2);border-radius:var(--r);
+.stage .pa-chip{height:var(--h-ctl);padding:0 var(--s-2);border-radius:var(--r);
   font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-3);
   transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .stage .pa-chip:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
@@ -30,7 +30,7 @@
 .pa-img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
 .pa-doc,.pa-code{align-self:start;justify-self:stretch;height:100%;overflow:hidden;padding:var(--s-3);
   font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-3)}
-.pa-doc b{display:block;margin-bottom:var(--s-1);font:var(--fw-strong) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-2)}
+.pa-doc b{display:block;margin-bottom:var(--s-1);font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-2)}
 .pa-code{font-family:var(--mono);white-space:pre}
 .pa-ic{display:grid;place-items:center}
 .pa-ic svg{width:var(--s-6);height:var(--s-6)}
@@ -71,9 +71,10 @@
   border-radius:var(--r);font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2)}
 .pa-i{margin-left:auto;padding-right:var(--s-1);font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);
   font-variant-numeric:tabular-nums;color:var(--ink-4)}
-.pa-nv,.pa-cp{flex:none;display:grid;place-items:center;width:var(--tile-sm);height:var(--tile-sm);border-radius:var(--r);
-  color:var(--ink-3)}
-.pa-nv:last-child{margin-right:calc(-1 * var(--s-1))}
+.pa-nv,.pa-cp{flex:none;display:grid;place-items:center;border-radius:var(--r);color:var(--ink-3)}
+.pa-nv{width:var(--h-ctl);height:var(--h-ctl)}
+.pa-cp{width:var(--h-sm);height:var(--h-sm)}
+.pa-nv:last-child{margin-right:calc(-1 * var(--s-2))}
 .pa-nv:disabled{color:var(--ink-5)}
 .pa-bk svg,.pa-nv svg,.pa-cp svg{width:var(--ic);height:var(--ic)}
 .pa-bk:hover,.pa-nv:not(:disabled):hover,.pa-cp:hover{background:var(--panel-hover);color:var(--ink)}
