@@ -188,6 +188,19 @@ try {
   }
   assert.deepEqual(calls.filter((c) => /removal|worktrees/.test(c.path)), [], "a refusal doesn't start the check either");
 
+  // it fails halfway: the list is read again and the window keeps saying so, also when a retry finds no project
+  assert.equal(refreshed, 0, "a refusal deleted nothing, so there's no list to read again");
+  server.refusal = { status: 500, code: "removal_failed", message: "The project couldn't be fully deleted: the rest is still on disk." };
+  await click('[data-psr="remove"]');
+  assert.equal(refreshed, 1, "some of it may be gone: the list is read again");
+  settings.sync();
+  assert.ok(settings.isOpen, "it doesn't close as if the delete had worked");
+  assert.match(text(), /couldn't be fully deleted: the rest is still on disk/);
+  assert.ok(!remove()?.hasAttribute("disabled"), "it can be tried again");
+  server.refusal = { status: 404, code: "project_not_found", message: "Project not found." };
+  await click('[data-psr="remove"]');
+  assert.match(text(), /some of its files may still be on disk/);
+
   // it goes: one delete with the typed name, the window closes and the list is read again
   calls = [];
   server.refusal = null;
@@ -197,7 +210,7 @@ try {
   await click('[data-psr="remove"]');
   assert.deepEqual(writes("DELETE").map((c) => [c.path, c.body]), [["/xo-projects/work", { confirm_project_id: "work" }]]);
   assert.ok(!settings.isOpen, "the window closes");
-  assert.equal(refreshed, 1, "the project list is read again");
+  assert.equal(refreshed, 2, "the project list is read again");
 } finally {
   settings.dispose();
 }

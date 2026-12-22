@@ -40,7 +40,7 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
   const body = /** @type {HTMLElement} */ (d.querySelector(".ps-body"));
   scope.effect(() => () => { reads.dispose(); if (d.open) d.close(); d.remove(); });
   const M = psModels({ world, cat, PROJ, state: S });
-  const pages = ownPages(scope, d, S, { draw, PROJ, removed: () => { close(); void world.act.refresh?.(); } });
+  const pages = ownPages(scope, d, S, { draw, PROJ, settled: (gone) => { if (gone) close(); void world.act.refresh?.(); } });
   function draw() {
     if (!d.open || !S.project) return;
     for (const b of d.querySelectorAll("[data-ps-page]")) {
@@ -167,15 +167,15 @@ export function createProjectSettings({ world, writes, PROJ, iconOf }) {
 
 /** @typedef {ReturnType<typeof createScope>} Scope */
 
-/** @typedef {{ draw: () => void, PROJ: (project: string) => string, removed: () => void }} PageHooks */
+/** @typedef {{ draw: () => void, PROJ: (project: string) => string, settled: (gone: boolean) => void }} PageHooks */
 
 /** The pages that read for themselves. @param {Scope} scope @param {HTMLDialogElement} d @param {PsState} state @param {PageHooks} hooks */
-function ownPages(scope, d, state, { draw, PROJ, removed }) {
+function ownPages(scope, d, state, { draw, PROJ, settled }) {
   const body = /** @type {HTMLElement} */ (d.querySelector(".ps-body"));
   const usage = createProjectUsage(draw);
   const skills = createProjectSkills(scope, body, draw);
   const sharing = createProjectSharing(scope, body, draw);
-  const removal = createProjectRemoval(scope, body, draw, removed);
+  const removal = createProjectRemoval(scope, body, draw, settled);
   scope.effect(() => usage.stop);
   scope.listen(d, "click", (e) => {
     if (!(e.target instanceof Element) || !state.project || state.page !== "usage") return;
