@@ -46,8 +46,8 @@ export function createTyping({ world, CH, PROJ, convThread, chatOf, isBusy, held
     } else if (view.startsWith("c:")) {
       const sid = view.slice(2), tu = world.state.turns && world.state.turns.running(sid);
       if (CH.working(view) && !(tu && world.state.turns.blocksOf(tu).length)) spec = { key: `c:${sid}`, cls: "av-live", icon: ICON.thread, text: "Working", since: null };
-    } else if (turn && world.state.turns.blocksOf(turn).length) {
-      spec = null;
+    } else if (turn) {
+      spec = null; // the turn draws its own row (messages.js)
     } else if (t && isBusy(t)) {
       const cur = t.checklist.items.find((i) => i.state === "doing");
       spec = { key: `t:${t.id}`, cls: "av-live", icon: ICON.thread, text: `Working${cur ? ` · ${cur.text}` : ""}`, since: t.lastAt };

@@ -152,7 +152,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
         for (const sg of turnSegments(tu, blocks, says)) {
           const turn = segmentTurn(tu, sg);
           const seq = tu.status === "running" && sg.last && sg.k > 0 && !sg.blocks.length ? Math.max(/** @type {number} */ (sg.seq), tail) : sg.seq;
-          out.push({ key: sg.last ? `turn:${tu.id}` : `turn:${tu.id}#${sg.k}`, at: sg.from ?? (Date.parse(/** @type {string} */ (tu.at)) || Date.now()), seq, who: "turn", turn, blocks: sg.blocks, hideAnswer: said, carried, carriedLinks, working: sg.k > 0 });
+          out.push({ key: sg.last ? `turn:${tu.id}` : `turn:${tu.id}#${sg.k}`, at: sg.from ?? (Date.parse(/** @type {string} */ (tu.at)) || Date.now()), seq, who: "turn", turn, blocks: sg.blocks, hideAnswer: said, carried, carriedLinks, working: sg.k > 0 || t.busy });
         }
       }
     }

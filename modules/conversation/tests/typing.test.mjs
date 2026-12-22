@@ -46,6 +46,13 @@ assert.equal(woke, 2, "both waits redraw when they end");
 thread.held = null; thread.busy = true; thread.checklist.items = [{ state: "doing", text: "Tidying" }];
 T.render(B);
 assert.equal(B.typing.querySelector(".typing:not(.is-held) .ty-t").textContent, "Working · Tidying");
+// once the turn is there, before or after its first step, the turn's own row says it
+T.render(B);
+thread.sessionId = "cse_x"; world.state.turns = { running: (sid) => (sid === "cse_x" ? { id: "turn_x" } : null), blocksOf: () => [] };
+assert.equal(T.render(B), true);
+assert.equal(B.typing.innerHTML, "");
+world.state.turns = null; thread.sessionId = null;
+T.render(B);
 // nothing to say: the line goes
 thread.busy = false;
 assert.equal(T.render(B), true);
