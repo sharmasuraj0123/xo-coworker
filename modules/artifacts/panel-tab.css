@@ -40,6 +40,7 @@
 .pa-pin{display:inline-grid;color:var(--ink-3)}
 .pa-pin svg{width:var(--ic-sm);height:var(--ic-sm)}
 .is-gone .pa-n{color:var(--ink-4)}
+.is-gone .pa-pv,.is-gone .pa-t{opacity:var(--opacity-muted)}
 
 /* a row: a tile, then its name over its kind */
 .pa-rb{display:flex;align-items:center;gap:var(--s-2);width:calc(100% + var(--s-4));min-height:var(--h-lg);

@@ -1,4 +1,4 @@
-import type { SharedFile } from "../media/types.d.ts";
+import type { SharedFile, SharedLink } from "../media/types.d.ts";
 
 export type TurnStep = {
   kind: string;
@@ -24,6 +24,7 @@ export type TurnBlock = {
   rows?: TurnStep[];
   items?: { state: string; text?: string }[];
   files?: SharedFile[];
+  links?: SharedLink[];
   caption?: string;
   text?: string;
   seq?: number | null;

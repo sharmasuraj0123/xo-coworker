@@ -23,7 +23,7 @@ import { stepIcon } from "../../../core/services/step-icons.js";
 
 /** @typedef {Record<string, boolean>} Open */
 
-/** @typedef {NonNullable<Parameters<typeof fromSharedFile>[1]> & {view?: string, carried?: File[], changed?: ((target: string) => Change | null) | null}} Media */
+/** @typedef {NonNullable<Parameters<typeof fromSharedFile>[1]> & {view?: string, carried?: File[], carriedLinks?: import("../../../core/services/media/types.d.ts").SharedLink[], changed?: ((target: string) => Change | null) | null}} Media */
 
 /** @typedef {Media & {open?: Open, hideAnswer?: boolean, now?: number, working?: boolean}} RenderOptions */
 
@@ -88,12 +88,16 @@ function blockHtml(b, open, live, now, media = {}, tail = "") {
     case "shared_files": {
       const all = b.files || [];
       const files = dedupeByMade(all, media.carried || []);
-      if (!files.length) return "";
+      // links shared with them (or alone) are cards in the same list, unless a message already carries them
+      const links = dedupeByMade(b.links || [], media.carriedLinks || []);
+      if (!files.length && !links.length) return "";
       const items = files.map((f) => fromSharedFile(f, { route: media.route, by: media.by, at: media.at }));
       const pics = items.some((it) => it.kind === "image");
-      if (pics) return `<div class="tb tb-files">${mediaHtml(items, { side: "them", caption: b.caption || "" })}</div>`;
-      const header = files.length === all.length ? b.header || "Shared files" : `Shared ${files.length} ${files.length === 1 ? "file" : "files"}`;
-      return `<div class="tb tb-files"><p class="tb-fh">${ICON.doc}<span>${esc(header)}${b.caption ? ` · ${esc(b.caption)}` : ""}</span></p>${mediaHtml(items, { side: "them" })}</div>`;
+      if (pics) return `<div class="tb tb-files">${mediaHtml(items, { side: "them", caption: b.caption || "", links })}</div>`;
+      const header = !files.length ? `Shared ${links.length} ${links.length === 1 ? "link" : "links"}`
+        : files.length === all.length && !links.length ? b.header || "Shared files"
+          : `Shared ${files.length} ${files.length === 1 ? "file" : "files"}${links.length ? ` and ${links.length} ${links.length === 1 ? "link" : "links"}` : ""}`;
+      return `<div class="tb tb-files"><p class="tb-fh">${files.length ? ICON.doc : ICON.link}<span>${esc(header)}${b.caption ? ` · ${esc(b.caption)}` : ""}</span></p>${mediaHtml(items, { side: "them", links })}</div>`;
     }
     case "narration":
       return `<div class="tb tb-narr prose" data-b="${esc(b.id)}">${renderMarkdown(b.text || "", media.view)}</div>`;
@@ -221,8 +225,8 @@ function stoppedAt(step) {
 }
 
 /** @param {Turn} turn @param {unknown[]} blocks @param {RenderOptions} [options] */
-export function turnHtml(turn, blocks, { view, open = {}, hideAnswer = false, now = Date.now(), carried = [], route = null, by = "", working = false, changed = null } = {}) {
-  const media = { view, carried, route, by, at: Date.parse(/** @type {string} */ (turn.at)) || null, changed };
+export function turnHtml(turn, blocks, { view, open = {}, hideAnswer = false, now = Date.now(), carried = [], carriedLinks = [], route = null, by = "", working = false, changed = null } = {}) {
+  const media = { view, carried, carriedLinks, route, by, at: Date.parse(/** @type {string} */ (turn.at)) || null, changed };
   const live = turn.status === "running";
   const kept = /** @type {Block[]} */ (afterSilence(/** @type {Block[]} */ (blocks)).filter((b) => !(hideAnswer && b.type === "answer")).map(withoutWireNotices).filter(Boolean));
   const quiet = !live && bookkeeping(kept.filter((b) => WORK.has(b.type)));

@@ -153,7 +153,7 @@ export function createArtifactsPage({ MS, PV, syncCards, PROJ, sk, scope = creat
     redraw(box.querySelector("#arts-sub"), pending ? sk.bar("18em") : all.length ? esc(`${all.length} ${all.length === 1 ? "thing" : "things"} your threads made, newest first`) : "What your threads make shows up here");
     const made = new Set(all.map((m) => m.project));
     const pids = MS.projectsMade().filter((p) => made.has(p.id));
-    const opts = `<option value="">All projects</option>` + pids.map((p) => `<option value="${esc(p.id)}"${A.pid === p.id ? " selected" : ""}>${esc(p.name || p.id)}</option>`).join("");
+    const opts = `<option value="">All projects</option>` + pids.map((p) => `<option value="${esc(p.id)}"${A.pid === p.id ? " selected" : ""}>${esc(PROJ(p.id))}</option>`).join("");
     redraw(box.querySelector("#arts-pj"), opts, { preserve: (node) => node instanceof Element && node.tagName !== "OPTION" });
     const kf = box.querySelector("#arts-f"), kh = KINDS.filter(([k]) => k === "all" || v.counts[k] || k === A.kind).map(([k, w]) => `<button type="button" role="radio" data-arts-kind="${k}" aria-checked="${A.kind === k}"${rovingTab(A.kind === k)}>${w}<span>${pending ? "" : v.counts[k] || 0}</span></button>`).join("");
     redraw(kf, kh);

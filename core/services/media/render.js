@@ -11,6 +11,8 @@ import { webGone } from "./cache.js";
 import { stackAttrs } from "./stack-data.js";
 import { cachedSrc } from "./images.js";
 
+/** @import { MediaOptions, SharedLink } from "./types.d.ts" */
+
 /** @typedef {ReturnType<typeof import("./items.js").mediaItem>} MediaItem */
 
 /** A web picture as the outbound link it would have been: underlined with ↗, its alt as the words, else its host. @param {MediaItem} it */
@@ -82,16 +84,33 @@ function cardHtml(it) {
     (can ? `<span class="tb-fo" aria-hidden="true">Open${ICON.chevron}</span>` : "") + `</button></li>`;
 }
 
-/** @param {readonly (MediaItem | null | undefined)[] | null | undefined} items @param {{side?: keyof typeof LIMITS, caption?: string}} [options] */
-export function mediaHtml(items, { side = "them", caption = "" } = {}) {
+/** @param {string} url */
+function hostOf(url) {
+  try { return new URL(url).host.replace(/^www\./i, ""); } catch (error) { if (error instanceof TypeError) return ""; throw error; }
+}
+
+/** A shared link, drawn as a shared file's card is: its title (else its site) over its site, opening in a new tab. @param {SharedLink} link */
+function linkCardHtml(link) {
+  const host = hostOf(link.url), name = esc(link.title || host || link.url);
+  return `<li class="tb-file"><a class="tb-fb" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" ` +
+    `title="${esc(link.url)}"><span class="tb-fi">${ICON.link}</span><span class="tb-ft"><span class="tb-fn">${name}</span>` +
+    `<span class="tb-fm">${esc(host ? `Link · ${host}` : "Link")}</span></span>` +
+    `<span class="tb-fo" aria-hidden="true">Open${ICON.chevron}</span></a></li>`;
+}
+
+/** @param {readonly (MediaItem | null | undefined)[] | null | undefined} items @param {MediaOptions} [options] */
+export function mediaHtml(items, { side = "them", caption = "", links = [] } = {}) {
   const list = /** @type {MediaItem[]} */ ((items || []).filter(Boolean));
-  if (!list.length) return "";
+  if (!list.length && !links.length) return "";
   const pics = list.filter((it) => it.kind === "image");
   const files = list.filter((it) => it.kind !== "image");
   let html = "";
   if (pics.length === 1) html += oneHtml(pics[0], side);
   else if (pics.length > 1) html += albumHtml(pics, side);
-  if (files.length) html += `<ul class="tb-fl${side === "you" ? " m-files" : ""} mx-files" aria-label="Files">${files.map(cardHtml).join("")}</ul>`;
+  if (files.length || links.length) {
+    html += `<ul class="tb-fl${side === "you" ? " m-files" : ""} mx-files" aria-label="${files.length ? "Files" : "Links"}">` +
+      `${files.map(cardHtml).join("")}${links.map(linkCardHtml).join("")}</ul>`;
+  }
   if (caption) html += `<p class="mx-cap">${esc(caption)}</p>`;
   return `<div class="mx-stack mx-${side === "you" ? "you" : "them"}"${stackAttrs(list, pics)}>${html}</div>`;
 }

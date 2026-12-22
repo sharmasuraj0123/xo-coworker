@@ -52,6 +52,7 @@ export interface Api extends ProjectApi, ScheduleApi, PersonaApi, TerminalApi, A
   memory(chat: Id): Promise<RecordWire.MemoryReply>;
   made(chat: Id, query?: Query, options?: ReadOptions): Promise<RecordWire.MadeReply>;
   pinMade(chat: Id, id: Id, on: boolean): Promise<RecordWire.MadeReceipt>;
+  removeMade(chat: Id, id: Id): Promise<RecordWire.MadeRemoval>;
   markSeen(chat: Id): Promise<{ seen: Seen }>;
   memoryFile(chat: Id, path: string): Promise<RecordWire.MemoryFileReceipt>;
 

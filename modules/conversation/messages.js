@@ -50,7 +50,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
     const turn = t && t.busy && t.sessionId && st.turns ? st.turns.running(t.sessionId) : null;
     for (const m of rows) {
       const alias = localMessages.alias(m.id);
-      const base = { key: alias || m.id, sid: m.id, at: m.at, seq: m.seq, text: m.text, sent: !!alias, files: m.files, chatId: m.chatId, reactions: m.reactions };
+      const base = { key: alias || m.id, sid: m.id, at: m.at, seq: m.seq, text: m.text, sent: !!alias, files: m.files, links: m.links, chatId: m.chatId, reactions: m.reactions };
       if (m.who === "you" && !t && conv !== "ws" && m.fwd) {
         const o = forwardOrigin(m.fwd, (id, cid) => {
           const p = cid && world.act.projectOf ? world.act.projectOf(cid) : null;
@@ -108,7 +108,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
       const who = (r) => (r === "workspace-coordinator" ? "Workspace coordinator" : r === "project-coordinator" ? `${PROJ(t.project)} coordinator` : null);
       for (const m of shown) {
         if (m.who === "you") out.push({ key: `relay:${m.id}`, at: m.hop.at || m.at, seq: m.hop.seq ?? m.seq, who: "you", text: m.text, files: m.files, chatId: m.chatId, wrote: m.at, relay: { project: t.project, id: m.id, fwd: m.fwd, at: m.hop.at || 0 } });
-        else out.push({ key: `relay:${m.id}`, at: m.at, seq: m.seq, who: m.who, text: m.text, files: m.files, chatId: m.chatId, ...(who(m.role) ? { name: who(m.role), role: "passed on", coord: true } : {}) });
+        else out.push({ key: `relay:${m.id}`, at: m.at, seq: m.seq, who: m.who, text: m.text, files: m.files, links: m.links, chatId: m.chatId, ...(who(m.role) ? { name: who(m.role), role: "passed on", coord: true } : {}) });
       }
       if (world.act.findRows) for (const x of missing) world.act.findRows(t.project, x.ids, x.seq);
     }
@@ -144,6 +144,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
       const says = rows.filter((m) => m.seq != null && m.id !== t.id).map((m) => ({ seq: /** @type {number} */ (m.seq), at: m.at, who: /** @type {string} */ (m.who) }))
         .concat(out.filter((x) => x.seq != null && /^(hopn|relay|ctl|hop|back):/.test(x.key)).map((x) => ({ seq: /** @type {number} */ (x.seq), at: x.at, who: x.who })));
       const carried = rows.filter((m) => m.who !== "you").flatMap((m) => m.files || []);
+      const carriedLinks = rows.filter((m) => m.who !== "you").flatMap((m) => m.links || []);
       const tail = says.reduce((a, m) => (m.seq > a ? m.seq : a), 0) + 0.5;
       for (const tu of st.turns.list((x) => x.session === t.sessionId)) {
         const blocks = st.turns.blocksOf(tu);
@@ -151,7 +152,7 @@ export function createConversationMessages({ localMessages, shape, world, D, PRO
         for (const sg of turnSegments(tu, blocks, says)) {
           const turn = segmentTurn(tu, sg);
           const seq = tu.status === "running" && sg.last && sg.k > 0 && !sg.blocks.length ? Math.max(/** @type {number} */ (sg.seq), tail) : sg.seq;
-          out.push({ key: sg.last ? `turn:${tu.id}` : `turn:${tu.id}#${sg.k}`, at: sg.from ?? (Date.parse(/** @type {string} */ (tu.at)) || Date.now()), seq, who: "turn", turn, blocks: sg.blocks, hideAnswer: said, carried, working: sg.k > 0 });
+          out.push({ key: sg.last ? `turn:${tu.id}` : `turn:${tu.id}#${sg.k}`, at: sg.from ?? (Date.parse(/** @type {string} */ (tu.at)) || Date.now()), seq, who: "turn", turn, blocks: sg.blocks, hideAnswer: said, carried, carriedLinks, working: sg.k > 0 });
         }
       }
     }

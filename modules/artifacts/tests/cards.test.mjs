@@ -31,6 +31,32 @@ t("pinning it updates the same node in place: its pin and its class change, noth
   assert.equal(pin.getAttribute("aria-pressed"), "true");
   assert.ok(li.classList.contains("is-pin"));
 });
+t("a gone file's card says it's no longer available, in place of its kind", () => {
+  const page = document.createElement("ul");
+  syncCards(page, [card({ exists: false })], "page");
+  assert.ok(page.querySelector(".md-it").classList.contains("is-gone"));
+  assert.match(page.querySelector(".md-meta > span").textContent, /^DEMO · No longer available · /);
+});
+t("a gone Space item's corner removes it from the list; a file of this browser's keeps its pin", () => {
+  const page = document.createElement("ul");
+  syncCards(page, [card({ exists: false, server: true, key: "made_1" })], "page");
+  const rm = page.querySelector("[data-made-remove]");
+  assert.equal(rm.dataset.madeRemove, "made_1");
+  assert.equal(rm.getAttribute("aria-label"), "Remove a.md from Artifacts");
+  assert.equal(page.querySelector("[data-made-pin]"), null);
+  syncCards(page, [card({ exists: true, server: true, key: "made_1" })], "page");
+  assert.equal(page.querySelector("[data-made-remove]"), null, "back again: the pin returns in place");
+  assert.ok(page.querySelector("[data-made-pin]"));
+  const local = document.createElement("ul");
+  syncCards(local, [card({ exists: false })], "page");
+  assert.equal(local.querySelector("[data-made-remove]"), null);
+});
+t("a deployed app's card says Deployed in place of Link", () => {
+  const page = document.createElement("ul");
+  syncCards(page, [card({ kind: "link", source: "deploy", name: "Harness book", path: "https://book.example.dev", url: "https://book.example.dev" })], "page");
+  assert.match(page.querySelector(".md-meta > span").textContent, /^DEMO · Deployed · /);
+  assert.equal(page.querySelector(".md-ext").textContent, "book.example.dev");
+});
 t("on Home's strip a card names its project instead of its kind; on the page every card keeps a from line", () => {
   const home = document.createElement("ul"), page = document.createElement("ul");
   syncCards(home, [card({ tid: null })], true);

@@ -4,6 +4,7 @@ import { read, write } from "../../core/platform/storage.js";
 import { createMadeReads } from "./made-reads.js";
 import { madeFromServer, madeItems } from "./model.js";
 import { createMadePins } from "./pins.js";
+import { requestFailureMessage } from "../../core/services/notices/failures.js";
 
 /** @import {Made, MadeThread} from "./types" */
 /** @import {MadeStoreOptions} from "./read-types.d.ts" */
@@ -24,7 +25,8 @@ export function createMadeStore({ world, api, scope, schedule, announce }) {
     announce(message);
     schedule();
   });
-  const projectsMade = () => (world.state.projects || []).filter((project) => project && project.id !== "workspace");
+  // every chat's, the Workspace chat's too: its threads can hand things over like a project's
+  const projectsMade = () => (world.state.projects || []).filter(Boolean);
   let settled = false;
   let pinsVersion = 0;
 
@@ -61,13 +63,14 @@ export function createMadeStore({ world, api, scope, schedule, announce }) {
   function madeIn(pid) {
     const chat = world.project(pid)?.chatId;
     const entry = chat ? reads.newest(chat) : null;
-    const rows = entry && !entry.off ? entry.rows : null;
+    const kept = entry && !entry.off ? entry.rows : null;
+    const rows = kept && entry?.hidden.size ? kept.filter((row) => !entry.hidden.has(row.id)) : kept;
     const threads = world.state.threads;
     if (titlesOf !== threads) {
       titlesOf = threads;
       titles = new Map(threads.map((thread) => [thread.id, thread.title || ""]));
     }
-    const key = rows ? `s|${entry?.version}|${rows.length}` : `f|${pinsVersion}`;
+    const key = rows ? `s|${entry?.version}|${kept?.length}` : `f|${pinsVersion}`;
     const previous = memo.get(pid);
     const source = entry?.key;
     if (previous?.key === key && previous.source === source && previous.titles === titles) {
@@ -105,11 +108,30 @@ export function createMadeStore({ world, api, scope, schedule, announce }) {
     schedule();
   }
 
+  /** Take a Space item off the list at once; it comes back if the Space refuses. @param {string} key */
+  async function remove(key) {
+    const item = madeOf(null).find((entry) => entry.key === key);
+    if (scope.signal.aborted || !item?.server || !item.chat || !item.id) return;
+    const { chat, id } = item;
+    reads.hide(chat, id, true);
+    announce("Removed from Artifacts");
+    schedule();
+    try {
+      await api.removeMade(chat, id);
+    } catch (error) {
+      if (scope.signal.aborted) return;
+      if (error instanceof Error && "code" in error && error.code === "made_not_found") return; // already off the list
+      reads.hide(chat, id, false);
+      announce(`Couldn't remove it: ${requestFailureMessage(error, "Couldn't remove it.")}`);
+      schedule();
+    }
+  }
+
   /** @param {"reading" | "retry"} state */
   const hasOlder = (state) => projectsMade().some((project) => project.chatId && reads.olderStatus(project.chatId) === state);
 
   return {
-    madeOf, madePending, olderPages, projectsMade, togglePin,
+    madeOf, madePending, olderPages, projectsMade, togglePin, remove,
     olderLeft: () => hasOlder("reading"),
     olderFailed: () => hasOlder("retry"),
   };

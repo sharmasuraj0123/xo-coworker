@@ -359,6 +359,30 @@ t("turnHtml: a shared set with pictures is drawn as pictures, without the 'Share
   assert.match(turnHtml(turn, [docs], { route: () => ({ project: "p", rel: "b.md" }) }), /Shared 2 files/);
   assert.match(turnHtml(turn, [docs], { carried: [{ made_id: "x" }] }), /Shared 1 file</);
 });
+t("shared links: a share's links are cards in its files' list, open in a new tab, and aren't drawn twice", () => {
+  const turn = { id: "t1", status: "finished", at: "2026-11-04T10:00:00Z", end: { wall_ms: 4000 } };
+  const links = [{ url: "https://book.example.dev/", title: "The book", made_id: "L1" }, { url: "https://www.example.org/a", title: null, made_id: "L2" }];
+  const alone = turnHtml(turn, [{ id: "f", type: "shared_files", done: true, files: [], links }]);
+  assert.match(alone, /Shared 2 links/);
+  const root = mediaRoot(alone);
+  const cards = [...root.querySelectorAll(".tb-fl a.tb-fb")];
+  assert.deepEqual(cards.map((a) => [a.getAttribute("href"), a.getAttribute("target"), a.querySelector(".tb-fn").textContent]),
+    [["https://book.example.dev/", "_blank", "The book"], ["https://www.example.org/a", "_blank", "example.org"]]);
+  assert.equal(cards[0].getAttribute("rel"), "noopener noreferrer");
+  assert.equal(cards[0].querySelector(".tb-fm").textContent, "Link · book.example.dev");
+  const mixed = turnHtml(turn, [{ id: "g", type: "shared_files", done: true, files: [{ path: "a.md", name: "a.md", type: "text/markdown" }], links: links.slice(0, 1) }],
+    { route: () => ({ project: "p", rel: "a.md" }) });
+  assert.match(mixed, /Shared 1 file and 1 link/);
+  assert.equal(mediaRoot(mixed).querySelectorAll(".tb-fl > li").length, 2, "one list: the file, then the link");
+  assert.equal(turnHtml(turn, [{ id: "h", type: "shared_files", done: true, files: [], links }], { carriedLinks: links }), "", "the message carries them");
+});
+t("linksOf and uiMsg: a message's extra.links, http(s) only, its title or null", () => {
+  const row = { id: "m1", chat_id: "c1", author_kind: "agent", text: "", created_at: "2026-11-04T10:00:00Z",
+    extra: { links: [{ url: "https://x.dev", title: "  X  ", made_id: "L1" }, { url: "javascript:alert(1)", title: "no" }, { url: "http://y.dev/p", title: null }, "junk"] } };
+  assert.deepEqual(uiMsg(row).links, [{ url: "https://x.dev", title: "X", made_id: "L1" }, { url: "http://y.dev/p", title: null, made_id: null }]);
+  assert.match(M.mediaHtml([], { links: uiMsg(row).links }), /aria-label="Links"/);
+  assert.equal(M.mediaHtml([], {}), "");
+});
 t("turnHtml: a file the turn only touched stays a chip, unless its message carries it", () => {
   const turn = { id: "t2", status: "finished", at: "2026-11-04T10:00:00Z", end: {} };
   const act = { id: "g0", type: "activity", done: true, rows: [{ call_id: "c0", kind: "create_file", status: "ok", line: "Created chart.png", target: "/w/out/chart.png" }, { call_id: "c1", kind: "edit_file", status: "ok", line: "Edited a.ts", target: "/w/a.ts" }] };

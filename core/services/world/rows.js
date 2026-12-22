@@ -1,6 +1,8 @@
 // @ts-check
 
 /** @import { MessageRow } from "../storm/types.d.ts" */
+
+/** @import { SharedLink as Link } from "../media/types.d.ts" */
 import { isRecord } from "../../platform/util.js";
 
 const COORDINATORS = new Set(["workspace-coordinator", "project-coordinator"]);
@@ -68,6 +70,7 @@ export function uiMsg(row) {
     job: x.job || null,
     noOne: !!row.reply_to, // XO's note that no reply is coming to a message
     files: attachmentsOf(row),
+    links: linksOf(row.extra?.links),
     passedOn: p && typeof p.project === "string" && p.project
       ? { project: p.project, to: Array.isArray(p.forwarded_message_ids) ? textOrNull(p.forwarded_message_ids[0]) : null } : null,
     reactions: Array.isArray(x.reactions) ? x.reactions.filter(isReaction) : [],
@@ -130,6 +133,13 @@ export function canPageOlder(h) {
 
 /** Whether a session's stored frames still stop short of a page's oldest message (read one more page of them). @param {number | null | undefined} framesBefore @param {number | null | undefined} floor */
 export const framesShort = (framesBefore, floor) => framesBefore != null && floor != null && framesBefore > floor;
+
+/** The links a share carried (extra.links, a shared_files block's links): http(s) only. @param {unknown} list @returns {Link[]} */
+export function linksOf(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter((l) => isRecord(l) && typeof l.url === "string" && /^https?:\/\/\S+$/i.test(l.url))
+    .map((l) => ({ url: String(l.url), title: titleOf(l.title) || null, made_id: textOrNull(l.made_id) }));
+}
 
 /** @param {Pick<MessageRow, "extra"> | null | undefined} row */
 export function attachmentsOf(row) {

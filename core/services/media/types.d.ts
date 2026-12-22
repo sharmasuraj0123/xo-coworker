@@ -31,6 +31,20 @@ export interface MediaInput extends FileDetails, FileRoute {
   web?: { url: string; host: string } | null;
 }
 
+/** A link a thread shared (share_files links): where it goes, the agent's title for it, and its Artifacts row. */
+export interface SharedLink {
+  url: string;
+  title: string | null;
+  made_id: string | null;
+}
+
+/** How a stack of media is drawn: on whose side, under which caption, and the links shared with it. */
+export interface MediaOptions {
+  side?: "them" | "you";
+  caption?: string;
+  links?: readonly SharedLink[];
+}
+
 export interface SharedFile extends FileDetails {
   id?: string | null;
   chat?: string | null;

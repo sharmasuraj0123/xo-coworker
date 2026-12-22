@@ -13,9 +13,9 @@ import { DAY_MS, dayOf, formatDate, short, startOfDay } from "../../core/platfor
 /** @typedef {{ tid: string | null, chip?: string, q?: string, now?: number }} TabQuery */
 
 /** @type {[string, string][]} */
-export const CHIPS = [["all", "All"], ["image", "Images"], ["doc", "Docs"], ["code", "Code"], ["link", "Links"], ["branch", "Branches"]];
-/** @type {Record<string, string[]>} */
-const CHIP_KINDS = { image: ["image"], doc: ["doc", "page"], code: ["code", "data"], link: ["link"], branch: ["branch"] };
+export const CHIPS = [["all", "All"], ["image", "Images"], ["doc", "Docs"], ["link", "Links"]];
+/** Code and branches aren't artifacts, so they have no chip; data reads as a document. @type {Record<string, string[]>} */
+const CHIP_KINDS = { image: ["image"], doc: ["doc", "page", "data"], link: ["link"] };
 /** The panel's short word for a kind: it sits under a name in 12 px. @type {Record<string, string>} */
 export const WORD = { image: "Image", page: "Page", doc: "Doc", data: "Data", code: "Code", link: "Link", branch: "Branch" };
 
