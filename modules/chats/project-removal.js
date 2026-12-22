@@ -15,7 +15,15 @@ import { canRemove, removalHtml } from "./project-removal-view.js";
 /** @typedef {ReturnType<typeof createScope>} Scope */
 
 /** @param {string} project @returns {RemovalView} */
-const blank = (project) => ({ project, path: null, repo: null, typed: "", busy: "", note: "", failed: "", code: "" });
+const blank = (project) => ({ project, path: null, repo: null, typed: "", busy: "", note: "", failed: "" });
+
+/** No answer came back: the server finishes a delete it has begun, so whether the project is gone isn't known here. */
+const UNANSWERED = new Set(["timeout", "network", "upstream_unreachable", "http_502", "http_503", "http_504"]);
+const UNKNOWN = "XO didn't answer, so it may still be deleting the project. Once it leaves your projects list, it's gone. "
+  + "If it stays there, try again.";
+
+/** @param {unknown} error */
+const refusal = (error) => (error instanceof ApiError && UNANSWERED.has(error.code) ? UNKNOWN : said(error));
 
 /** @param {Scope} scope @param {HTMLElement} root @param {() => void} changed @param {(project: string) => void} removed */
 export function createProjectRemoval(scope, root, changed, removed) {
@@ -39,13 +47,13 @@ export function createProjectRemoval(scope, root, changed, removed) {
   async function remove() {
     const id = project, { signal } = run;
     if (!id || !canRemove(v)) return;
-    v.busy = "remove"; v.note = ""; v.failed = ""; v.code = ""; changed();
+    v.busy = "remove"; v.note = ""; v.failed = ""; changed();
     try {
       await api.remove(id, v.typed.trim(), signal);
       if (!signal.aborted) removed(id);
     } catch (error) {
       if (signal.aborted) return;
-      v.busy = ""; v.failed = said(error); v.code = error instanceof ApiError ? error.code : "";
+      v.busy = ""; v.failed = refusal(error);
       changed();
     }
   }

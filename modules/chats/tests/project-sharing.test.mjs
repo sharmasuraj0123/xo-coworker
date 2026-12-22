@@ -30,7 +30,7 @@ const server = {
   shared: true,
   behind: 1,
   hang: false,
-  refusal: /** @type {{ code: string, message: string } | null} */ (null),
+  refusal: /** @type {{ status: number, code: string, message: string } | null} */ (null),
 };
 const commit = (/** @type {string} */ subject) => ({ hash: "a".repeat(40), subject, author: "Sample Person", date: "2026-12-01T09:30:00Z" });
 
@@ -60,7 +60,10 @@ g.fetch = async (/** @type {string} */ url, /** @type {RequestInit | undefined} 
       { workspace_id: "space-gone", role: "member", status: "revoked" }] });
   if (path === "/xo-projects/work/share" || path === "/xo-projects/work/revoke") return Response.json({ ok: true, repo });
   if (path === "/xo-projects/work/apply") { server.behind = 0; return Response.json({ project_id: "work", branch: "main", applied: 1, head: "b" }); }
-  if (method === "DELETE" && path === "/xo-projects/work" && server.refusal) return Response.json({ detail: server.refusal }, { status: 409 });
+  if (method === "DELETE" && path === "/xo-projects/work" && server.refusal) {
+    const { status, ...detail } = server.refusal;
+    return Response.json({ detail }, { status });
+  }
   if (method === "DELETE" && path === "/xo-projects/work") return Response.json({ project_id: "work", removed: true });
   return Response.json({ models: [] });
 };
@@ -165,20 +168,25 @@ try {
   assert.ok(!remove()?.hasAttribute("disabled"), "the project's name turns it on while the other reads are still out");
   server.hang = false;
 
-  // the server refuses: its words, the typed name kept, and the way to the worktrees
-  server.refusal = { code: "linked_worktree", message: "Remove this repository's linked worktrees before removing the project." };
+  // the server refuses, or never says how it ended: the window stays with the reason, and it can be tried again
   settings.open("work", "project");
   await settle();
   assert.match(text(), /\/home\/sample\/work/, "About shows the folder");
   assert.match(text(), /github\.com\/example-org\/work/, "and the repository");
   await type("#psr-name", "work");
-  await click('[data-psr="remove"]');
-  assert.ok(settings.isOpen, "nothing was removed, so the window stays");
-  assert.match(text(), /Remove this repository's linked worktrees/);
-  assert.ok(!remove()?.hasAttribute("disabled"), "it can be tried again");
+  for (const [status, code, message, shown] of /** @type {[number, string, string, RegExp][]} */ ([
+    [409, "linked_worktree", "This project has git worktrees XO didn't make (/elsewhere).", /worktrees XO didn't make \(\/elsewhere\)/],
+    [409, "session_busy", "A process couldn't be stopped; nothing was deleted.", /couldn't be stopped; nothing was deleted/],
+    [502, "upstream_unreachable", "Could not reach the XO API.", /may still be deleting the project.*leaves your projects list/],
+  ])) {
+    server.refusal = { status, code, message };
+    await click('[data-psr="remove"]');
+    assert.ok(settings.isOpen, code);
+    assert.match(text(), shown);
+    assert.ok(!remove()?.hasAttribute("disabled"), `${code} can be tried again`);
+    assert.equal(box.querySelector('[data-set-open="worktrees"]'), null, "Settings › Worktrees can't clear any of these");
+  }
   assert.deepEqual(calls.filter((c) => /removal|worktrees/.test(c.path)), [], "a refusal doesn't start the check either");
-  await click('[data-set-open="worktrees"]');
-  assert.ok(!settings.isOpen, "opening Settings › Worktrees steps this window aside");
 
   // it goes: one delete with the typed name, the window closes and the list is read again
   calls = [];

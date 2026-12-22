@@ -226,16 +226,18 @@ test("a refused removal re-reads that tree through Space's check, and a timed-ou
   }
 });
 
-test("a check that finds the tree already removed drops its row", async () => {
+for (const by of ["sweep", "project"]) test(`a check that finds the tree already removed by ${by} drops its row`, async () => {
   const { page } = await mount();
   const what = { summary: "1 untracked file", changed: { count: 0, paths: [] }, untracked: { count: 1, paths: ["a"] }, commits: 0 };
   globalThis.fetch = async (_url, init) => {
     if (init.method === "DELETE") return Response.json({ detail: { code: "would_lose_work", message: "Would lose work", what, confirm: "tok" } }, { status: 409 });
-    if (init.method === "POST") return Response.json({ chat_id: "chat", thread_ts: "thread", path: "/checkout", removed_at: "2026-11-27T10:00:00Z", removed_by: "sweep", git: null });
-    return Response.json({ worktrees: [tree] });
+    if (init.method === "POST") return Response.json({ chat_id: "chat", thread_ts: "thread", path: "/checkout", removed_at: "2026-11-27T10:00:00Z", removed_by: by, git: null });
+    return Response.json({ worktrees: [tree],
+      removed: [{ ...tree, thread_ts: "gone", exists: false, removed_at: "2026-11-27T10:00:00Z", removed_by: by }] });
   };
   try {
     await page.open();
+    assert.equal(document.querySelectorAll(".wt-row").length, 1, "one already removed isn't listed");
     page.click(document.querySelector("[data-wt]"));
     page.click(document.querySelector("[data-wt-yes]"));
     await settle();

@@ -26,9 +26,6 @@ function aboutHtml(v) {
     + (repo ? about("github", "Repository", repo, open) : "") + about("tag", "Project ID", v.project));
 }
 
-const OPEN_WORKTREES = `<div class="set-fa"><button type="button" class="btn" data-set-open="worktrees">${xi("branch")}`
-  + `Open Worktrees</button></div>`;
-
 /** @param {RemovalView} v */
 function removeButton(v) {
   const busy = v.busy === "remove";
@@ -39,7 +36,7 @@ function removeButton(v) {
 
 /** The whole page. @param {RemovalView} v @param {string} name */
 export function removalHtml(v, name) {
-  const note = v.failed ? `<p class="set-err" role="alert">${esc(v.failed)}</p>${v.code === "linked_worktree" ? OPEN_WORKTREES : ""}`
+  const note = v.failed ? `<p class="set-err" role="alert">${esc(v.failed)}</p>`
     : v.note ? `<p class="set-note" role="status">${esc(v.note)}</p>` : "";
   return head("Project", `Where ${esc(name)} lives, and removing it from this Space.`) + aboutHtml(v)
     + section("remove", "Remove from this Space", `<div class="wt-confirm" role="group" aria-labelledby="ps-remove-h">`

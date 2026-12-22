@@ -33,9 +33,8 @@ export interface RemovalView {
   typed: string;
   busy: string;
   note: string;
-  /** The server's words for why it wouldn't remove the project, and their code. */
+  /** The server's words for why it wouldn't remove the project, or that it never answered. */
   failed: string;
-  code: string;
 }
 
 export interface SkillInventoryView {
