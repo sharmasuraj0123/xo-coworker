@@ -42,7 +42,7 @@ export function nextStep(action, data) {
 
 /** Everything the deploy form draws from the model and the panel's own state (`extra`), but not what's typed: the form is redrawn exactly when this changes. @param {LaunchpadCheck} c @param {Record<string, unknown>} [extra] */
 export function formKey(c, extra = {}) {
-  return JSON.stringify([c.state, c.repo, c.github, c.portFrom, c.portSure, c.env, c.blockers, c.warnings, c.app && [c.app.id, c.app.size, c.app.storage], c.sizes, c.size, c.storage, extra]);
+  return JSON.stringify([c.state, c.repo, c.github, c.portFrom, c.portSure, c.env, c.blockers, c.warnings, c.app && [c.app.id, c.app.size, c.app.storage], c.sizes, c.size, c.storage, c.noLaunchpad, extra]);
 }
 
 /** Space's eleven steps onto the card's four rows: everything before the build is the repository's row. @type {Record<string, string>} */
@@ -50,10 +50,10 @@ const NODE = { check: "repo", credentials: "repo", repo: "repo", app: "repo", pr
 const ROWS = ["repo", "build", "release", "live"];
 /** A Launchpad app's status as [tone, words]: what's wrong is read first ("unhealthy" holds "healthy"), then stopped, then moving, then serving. @param {unknown} st @returns {[string, string]} */
 export const appState = (st) => /fail|crash|error|unhealthy|degraded/i.test(String(st)) ? ["stop", "Didn't go live"] : /stop|paus|sleep|suspend/i.test(String(st)) ? ["", "Stopped"] : /progress|deploy|roll|start|build|pending|creat/i.test(String(st)) ? ["work", "Rolling out"] : /^(run|ready|live|healthy|serving|up|active)/i.test(String(st)) ? ["go", "Live"] : ["", String(st || "Unknown").replace(/^./, (x) => x.toUpperCase())];
-/** An app's page in XO's Launchpad: by the app's UUID, never its slug (which 404s); "" while its id isn't known. */
-const XO_ORIGIN = "https://dev.xo.builders";
-/** @param {string | null | undefined} id */
-export const launchpadUrl = (id) => (id ? `${XO_ORIGIN}/launchpad/${encodeURIComponent(id)}` : "");
+/** An app's page on check's launchpad_web_url, by its UUID, never its slug (which 404s); "" without either. */
+/** @param {string | null} [web] @param {string | null} [id] */
+export const launchpadUrl = (web, id) => (web && /^https?:\/\//i.test(web) && id
+  ? `${web.replace(/\/+$/, "")}/launchpad/${encodeURIComponent(id)}` : "");
 
 /** @param {string} url */
 export const hostOf = (url) => { try { return new URL(url).host; } catch { return url || ""; } };
@@ -79,7 +79,7 @@ export function model(c, pre = null) {
   const f = c.fields || {}, cfg = c.config, app = pre?.launchpad?.app;
   const repo = pre?.repo || {};
   return {
-    project: c.project, state: c.state, summary: c.summary || "",
+    project: c.project, state: c.state, summary: c.summary || "", web: c.launchpad_web_url || "",
     name: f.name?.value || c.project, port: f.port?.value ?? null, portFrom: f.port?.source || "", portSure: f.port?.confident !== false,
     env: (f.env || []).map((x) => ({ name: x.name, sensitive: !!x.sensitive, source: x.source || "", default: x.default || "", set: !!pre?.launchpad?.env_set?.[x.name] })),
     repo: {
@@ -100,6 +100,8 @@ export function model(c, pre = null) {
     // a new app's size and disk: deploy.json's (null: the template's default, no disk), and what Launchpad offers
     size: f.size?.value || "", storage: f.storage?.value ? { path: f.storage.value.path || "", gb: gbOf(f.storage.value.size_gb) } : null,
     sizes: sizesOf(pre?.launchpad?.sizes),
+    // the Space names no Launchpad (XO_LAUNCHPAD_URL unset): check's prerequisite, or preflight's error
+    noLaunchpad: c.prerequisites?.launchpad_url === false || pre?.launchpad?.error === "launchpad_url_missing",
     nameFree: pre?.launchpad?.name_free !== false, sameName: pre?.launchpad?.same_name || null,
     missing: (c.reasons || []).map((r) => ({ what: typeof r === "string" ? r : r.what || r.message || "", why: typeof r === "string" ? "" : r.why || "", ok: false })),
     reason: c.summary || "", blockers: c.blockers || [], warnings: c.warnings || [],

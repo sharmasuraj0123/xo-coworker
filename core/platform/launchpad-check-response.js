@@ -68,11 +68,12 @@ const reasons = (value) => Array.isArray(value) && value.every((row) => text(row
 function isCheck(value) {
   if (!record(value) || !text(value.project) || !text(value.state) || !(value.schema === undefined || value.schema === 1)) return false;
   const { git, prerequisites } = value;
-  return optional(value.summary, text) && optional(value.reasons, reasons) && optional(value.warnings, strings)
+  return optional(value.summary, text) && optional(value.launchpad_web_url, maybeText) && optional(value.reasons, reasons)
+    && optional(value.warnings, strings)
     && optional(value.blockers, strings) && optional(value.config, config) && optional(value.fields, fields)
     && (git === undefined || record(git) && [git.branch, git.head, git.deployed_head].every(maybeText))
     && (prerequisites === undefined || record(prerequisites) && bool(prerequisites.github_connected)
-      && maybeText(prerequisites.github_source)) && optional(value.running, running);
+      && maybeText(prerequisites.github_source) && optional(prerequisites.launchpad_url, bool)) && optional(value.running, running);
 }
 
 /** @param {unknown} value */
@@ -99,6 +100,7 @@ function isPreflight(value) {
     && [github.login, github.source, github.error, github.fix].every(maybeText)
     && record(target) && repo(target) && [target.mode, target.reason].every(maybeText) && maybeFlag(target.exists)
     && record(launchpad) && optional(launchpad.app, app) && optional(launchpad.sizes, sizes)
+    && optional(launchpad.url, maybeText) && optional(launchpad.error, maybeText)
     && (launchpad.same_name == null || record(launchpad.same_name) && app(launchpad.same_name)
       && optional(launchpad.same_name.linkable, bool)) && optional(launchpad.name_free, bool)
     && (launchpad.env_set === undefined || record(launchpad.env_set) && Object.values(launchpad.env_set).every(bool));

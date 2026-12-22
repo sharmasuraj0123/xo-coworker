@@ -22,13 +22,14 @@ export interface Check {
   project: string;
   state: string;
   summary?: string;
+  launchpad_web_url?: Text;
   reasons?: (string | { what?: string; why?: string; message?: string })[];
   blockers?: string[];
   warnings?: string[];
   config?: { app_id?: Text; name?: Text; url?: Text; size?: Text; storage?: Disk | null } | null;
   fields?: Fields;
   git?: { branch?: Text; head?: Text; deployed_head?: Text };
-  prerequisites?: { github_connected: boolean; github_source?: Text };
+  prerequisites?: { github_connected: boolean; github_source?: Text; launchpad_url?: boolean };
   running?: Running | null;
 }
 
@@ -61,6 +62,8 @@ export interface Preflight {
   github: { connected?: boolean; workflow_scope?: Flag; login?: Text; source?: Text; error?: Text; fix?: Text };
   repo: Repo & { mode?: Text; reason?: Text; exists?: Flag };
   launchpad: {
+    url?: Text;
+    error?: Text;
     app?: App | null;
     sizes?: Sizes | null;
     name_free?: boolean;

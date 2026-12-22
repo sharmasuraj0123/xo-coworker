@@ -198,7 +198,7 @@ export function installStore({
       case "undo": return { tone: "work", words: "Starting" };
       case "lost": return { tone: "", words: "Lost touch" };
       case "run": { const on = NODES.find((n) => r?.steps[n]?.state === "doing") || "repo"; return { tone: "work", words: WORD[on], at: r?.startedAt }; }
-      case "failed": return { tone: r?.error && NEEDS_YOU.has(r.error.code) ? "need" : "stop", words: r?.error ? failWords(r.error) : "Didn't deploy" };
+      case "failed": return { tone: r?.error && (NEEDS_YOU.has(r.error.code) || r.error.code === "launchpad_url_missing") ? "need" : "stop", words: r?.error ? failWords(r.error) : "Didn't deploy" };
       case "live": {
         const a = r?.live || s.check?.app, st = String(a && "status" in a ? a.status || "" : "");
         if (a && "gone" in a && a.gone) return { tone: "stop", words: "App not on Launchpad" };

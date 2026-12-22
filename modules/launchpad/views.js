@@ -3,7 +3,8 @@ import { ICON } from "../../core/ui/icons/names.js";
 import { ARC } from "../../core/ui/icons/icon.js";
 import { esc } from "../../core/platform/index.js";
 import { appState, formKey, launchpadUrl, nextStep } from "./model.js";
-import { LP_ICON, NEEDS_YOU, since, where, cap, lit, fixOf, ghCmd, cmdHtml, repoFacts, appsFacts, sizeHint, failWords, NODES, ago } from "./words.js";
+import { LP_ICON, NEEDS_YOU, NO_LP_URL, since, where, cap, lit, fixOf, ghCmd, cmdHtml, repoFacts, appsFacts, sizeHint, failWords,
+  NODES, ago } from "./words.js";
 import { createSystem } from "./system.js";
 /** @import { LaunchpadCheck, LaunchpadForm, LaunchpadProject, LaunchpadViewOptions, PrepThread } from "./lifetime-types.d.ts" */
 
@@ -64,6 +65,8 @@ export function installViews(L) {
       : top({ words: "Not on the web yet", title: `Put ${esc(nameOf(p))} on the web`, sub: guessed ? "Found these in the project. Check them, then deploy." : "Launchpad builds it on every push and runs it at an address of its own. Nothing goes out until you press Deploy." })) +
       askedHtml(p) +
       (nd ? `<div class="lq-note lp-rec lp-ask t-need"><div class="lq-nc"><b>${esc(nd.message || "")}</b>${nd.fix ? `<p>${esc(nd.fix)}</p>` : ""}${nd.code === "confirm_repo" ? repoFacts(nd) : nd.code === "other_apps" ? appsFacts(nd) : ""}</div>${decline || ask ? `<div class="lq-acts">${decline}${ask ? btn(ask[1], esc(ask[0]), "", true, ask[1] === "ask-fix" ? ` data-issue="${esc(nd.message || "")}"` : "") : ""}</div>` : ""}</div>` : "") +
+      (c.noLaunchpad ? `<p class="lp-note t-need"><span>This Space doesn't say which Launchpad to use, so a deploy would stop.`
+        + ` ${NO_LP_URL}</span></p>` : "") +
       (c.blockers.length ? `<p class="lp-note t-need">Deploy would stop here: ${esc(c.blockers.join("; "))}.</p>` : "") +
       // what Space warned of before the button is pressed (a repository that isn't the person's own, uncommitted changes, …)
       (c.warnings.length ? c.warnings.map((/** @type {string} */ w) => `<p class="lp-note t-need">${esc(w)}</p>`).join("") : "") +
@@ -175,7 +178,7 @@ export function installViews(L) {
   function liveHtml(p) {
     const s = proj(p), live = s.run?.live, app = s.check?.app, a = live || app, name = appName(p);
     if (!a) throw new Error("Launchpad live screen requires an app");
-    const appUrl = launchpadUrl(s.run?.appId || app?.id);
+    const appUrl = launchpadUrl(s.check?.web, s.run?.appId || app?.id);
     if (!live && app?.gone) return top({ tone: "stop", words: "App not on Launchpad", title: `${name}'s app is gone`, sub: "Launchpad has no such app for you: it was deleted, or it is someone else's. Its repository, port and settings are still here." }) +
       rec("Create it again", "A new app from the same repository, with the same settings.", "recreate", "Create it again", LP_ICON.rocket, null, btn("unlink", "Unlink"));
     const [tone, words] = app?.status && !live ? appState(app.status) : ["go", "Live"];
@@ -211,6 +214,9 @@ export function installViews(L) {
       track(p, "run") + (e.source === "gh" && ghCmd(e.fix || "")
         ? `<div class="lq-note lp-rec"><div class="lq-nc"><b>Grant it to this machine's gh login</b><p>Run this, then check again.</p>${cmdHtml(ghCmd(e.fix || ""), s)}${s.ghErr ? `<p class="lp-err" role="status">Couldn't check GitHub: ${esc(s.ghErr)}.</p>` : ""}</div><div class="lq-acts">${btn("reconnect", "Reconnect GitHub here", LP_ICON.github)}${btn("recheck-gh", "I ran it: check again", ICON.retry, true)}</div></div>`
         : rec("Reconnect GitHub", "Grant it once; then deploy again.", "reconnect", e.code === "github_workflow_scope" ? "Reconnect GitHub" : "Connect GitHub", LP_ICON.github));
+    const noUrl = e.code === "launchpad_url_missing" ? esc(e.message || "This Space doesn't say which Launchpad to use.") : "";
+    if (noUrl) return top({ tone: "need", words: failWords(e), title: `${name} didn't deploy`, addr: addrHtml(s, was), sub: noUrl }) +
+      track(p, "run") + (e.fix ? fixOf(e) : `<p class="lp-note"><span>${NO_LP_URL}</span></p>`) + actionHtml(e) + details(p);
     return top({ tone: "stop", words: failWords(e), title: `${name} didn't deploy`, addr: addrHtml(s, was), sub: esc(e.message || e.text || "Something went wrong on the way.") }) + track(p, "run") + appOutputHtml(e) +
       fixOf(e) + (e.code === "cancelled" || s.asked ? askedHtml(p) + actionHtml(e) : fixCard(p, issue, stepBtn(e, false))) + details(p);
   }

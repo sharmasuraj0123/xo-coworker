@@ -73,6 +73,28 @@ for (const [method, path, call, good, bad] of routes) {
   });
 }
 
+test("a Space without XO_LAUNCHPAD_URL: check says launchpad_url false, preflight an error and no sizes; a wrong type is refused, a null website isn't", async ({ mock }) => {
+  const check = { ...fixture.check, prerequisites: { ...fixture.check.prerequisites, launchpad_url: false } };
+  const { sizes, ...rest } = fixture.preflight.launchpad;
+  assert.ok(sizes);
+  const preflight = { ...fixture.preflight, launchpad: { ...rest, url: null, error: "launchpad_url_missing" } };
+  let payload = check;
+  mock.method(globalThis, "fetch", async () => Response.json(payload));
+  assert.deepEqual(await api.launchpadCheck("demo"), check);
+  payload = { ...check, prerequisites: { ...check.prerequisites, launchpad_url: "no" } };
+  await assert.rejects(api.launchpadCheck("demo"), { code: "bad_answer" });
+  payload = { ...check, launchpad_web_url: null };
+  assert.deepEqual(await api.launchpadCheck("demo"), payload, "no website named: null");
+  payload = { ...check, launchpad_web_url: 5 };
+  await assert.rejects(api.launchpadCheck("demo"), { code: "bad_answer" });
+  payload = preflight;
+  assert.deepEqual(await api.launchpadPreflight("demo"), preflight);
+  payload = { ...preflight, launchpad: { ...preflight.launchpad, url: 5 } };
+  await assert.rejects(api.launchpadPreflight("demo"), { code: "bad_answer" });
+  payload = { ...preflight, launchpad: { ...preflight.launchpad, error: false } };
+  await assert.rejects(api.launchpadPreflight("demo"), { code: "bad_answer" });
+});
+
 const run = { type: "run", ts: "2026-11-23T01:00:00Z", run_id: "fixture", kind: "deploy", attached: true,
   started_at: "2026-11-23T01:00:00Z", after: 2 };
 

@@ -112,10 +112,16 @@ t("formKey: the size catalog, deploy.json's machine and a linked app's are in it
 });
 
 // ── Open in Launchpad ─────────────────────────────────────────────────────
-t("launchpadUrl: xo-swarm's app page by the app's UUID, nothing without one", () => {
-  assert.equal(launchpadUrl("0ffce8a6-0dad-4a2a-88c1-583cf3222328"), "https://dev.xo.builders/launchpad/0ffce8a6-0dad-4a2a-88c1-583cf3222328");
-  assert.equal(launchpadUrl(""), "");
-  assert.equal(launchpadUrl(undefined), "");
+t("launchpadUrl: the app's page on the website check names, by the app's UUID; nothing without either", () => {
+  const id = "0ffce8a6-0dad-4a2a-88c1-583cf3222328";
+  assert.equal(launchpadUrl("https://launchpad.example", id), `https://launchpad.example/launchpad/${id}`);
+  assert.equal(launchpadUrl("https://launchpad.example/", id), `https://launchpad.example/launchpad/${id}`, "one slash");
+  assert.equal(launchpadUrl("https://launchpad.example", ""), "");
+  assert.equal(launchpadUrl("https://launchpad.example", undefined), "");
+  for (const web of [null, undefined, ""]) assert.equal(launchpadUrl(web, id), "", "no website named: no link, no default");
+  assert.equal(launchpadUrl("javascript:alert(1)", id), "", "only a web address");
+  assert.equal(model(check({ launchpad_web_url: "https://launchpad.example" })).web, "https://launchpad.example");
+  assert.equal(model(check()).web, "", "an older Space sends none");
 });
 t("rows: the app's id reaches the panel: from create's progress, and with done (so the link works the moment it's live)", () => {
   const out = play([

@@ -42,10 +42,13 @@ export const sizeText = (c, name, label = "") => sizeWords(c.sizes?.tiers.find((
 export const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "").slice(0, 25).replace(/-+$/, "");
 
 /** @param {{ code?: string }} e */
-export const failWords = (e) => /** @type {Record<string, string>} */ ({ build_failed: "Build failed", build_timeout: "Build is slow", health_check_failed: "Didn't go live", release_failed: "Didn't go live", release_timeout: "Release is slow", github_workflow_scope: "Needs GitHub", github_not_connected: "Needs GitHub", github_token_invalid: "Needs GitHub", push_rejected: "Push refused", remote_ahead: "Push refused", launchpad_unreachable: "Launchpad didn't answer", github_unreachable: "GitHub didn't answer", launchpad_limit: "App limit reached", launchpad_forbidden: "Launchpad said no", cancelled: "Stopped" })[e.code || ""] || "Didn't deploy";
+export const failWords = (e) => /** @type {Record<string, string>} */ ({ build_failed: "Build failed", build_timeout: "Build is slow", health_check_failed: "Didn't go live", release_failed: "Didn't go live", release_timeout: "Release is slow", github_workflow_scope: "Needs GitHub", github_not_connected: "Needs GitHub", github_token_invalid: "Needs GitHub", push_rejected: "Push refused", remote_ahead: "Push refused", launchpad_unreachable: "Launchpad didn't answer", github_unreachable: "GitHub didn't answer", launchpad_limit: "App limit reached", launchpad_forbidden: "Launchpad said no", launchpad_url_missing: "Needs Launchpad's address", cancelled: "Stopped" })[e.code || ""] || "Didn't deploy";
 
 /** A decision's own lit button above the form: not when the form is the answer (settings), nor done outside. @param {DeployFrame} nd @returns {ReturnType<typeof nextStep>} */
 export const lit = (nd) => { const a = nextStep(nd.action || "", nd.data); return a && a[1] !== "settings" && a[1] !== "retry" && a[1] !== "log" ? a : null; };
+/** A Space with no XO_LAUNCHPAD_URL: what to set, before Deploy and on the failed screen */
+export const NO_LP_URL = "Set <code>XO_LAUNCHPAD_URL</code> in the Space's <code>.env</code> to the Launchpad of the XO"
+  + " that issued <code>XO_API_KEY</code>, then restart the Space.";
 /** @param {{ fix?: string }} e */
 export const fixOf = (e) => (e.fix ? `<p class="lp-note">${esc(e.fix)}</p>` : "");
 /** A gh login on this machine without `workflow`: Space's command, to copy. @param {string} fix */

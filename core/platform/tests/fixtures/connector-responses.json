@@ -54,19 +54,19 @@
     },
     "build": { "dockerfile": "Dockerfile", "stack": "docker" },
     "git": { "repo": true, "branch": "main", "head": "fixture-head", "deployed_head": null },
-    "prerequisites": { "github_connected": true, "github_source": "gh", "launchpad_key": true, "launchpad_cli": true },
-    "running": null, "last": null
+    "prerequisites": { "github_connected": true, "github_source": "gh", "launchpad_key": true, "launchpad_url": true, "launchpad_cli": true },
+    "running": null, "last": null, "launchpad_web_url": "https://launchpad.example"
   },
   "preflight": {
     "state": "ready",
     "github": { "connected": true, "source": "gh", "login": "sample-user", "scopes": ["repo", "workflow"], "workflow_scope": true },
     "repo": { "branch": "main", "mode": "origin", "full_name": "example/demo", "remote": "origin" },
     "launchpad": {
-      "key": true, "cli": true, "name_free": true,
+      "key": true, "url": "https://launchpad.example", "cli": true, "name_free": true,
       "sizes": {
-        "template": "github", "default": "xo.small", "allowed": ["xo.small"],
+        "template": "github", "default": null, "allowed": ["xo.small"],
         "tiers": [{ "name": "xo.small", "label": "Small", "cpu": 1, "memory_gb": 2 }], "fixed_after_create": true,
-        "source": "launchpad"
+        "source": "flow.json"
       }
     }
   }
