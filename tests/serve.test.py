@@ -562,6 +562,23 @@ class WriterKey(unittest.TestCase):
         self.assertEqual(ask("GET", "/api/secrets", self.page())[0], 200)
         self.assertIsNone(self.writer())
 
+    def test_launchpad_writes_carry_the_key_and_need_the_page(self):
+        for method, path in [("POST", "/api/deploy/demo"), ("DELETE", "/api/deploy/demo"), ("POST", "/api/deploy/demo/link"),
+                             ("DELETE", "/api/deploy/demo/link"), ("POST", "/api/deploy/demo/agent"), ("POST", "/api/deploy/demo//link/?x=1")]:
+            self.assertEqual(ask(method, path, self.page(), b"{}")[0], 200, path)
+            self.assertEqual(self.writer(), self.KEY, f"{method} {path}")
+            SEEN.clear()
+            self.assertEqual(ask(method, path, local(), b"{}")[0], 403, f"an agent's curl: {method} {path}")
+            self.assertEqual(SEEN, [], path)
+        for path in ("/api/deploy/flow", "/api/deploy/sizes", "/api/deploy/demo/check", "/api/deploy/demo/preflight?name=demo",
+                     "/api/deploy/demo/apps", "/api/deploy/demo/watch", "/api/deploy/demo/watch?run=r_1&after=3"):
+            self.assertEqual(ask("GET", path, self.page())[0], 200, path)
+            self.assertIsNone(self.writer(), path)
+            self.assertEqual(ask("GET", path, local())[0], 200, f"an agent's curl may still read {path}")
+        for method, path in [("POST", "/api/deploy/demo/check"), ("DELETE", "/api/deploy/demo/agent"), ("POST", "/api/deploy/demo/watch")]:
+            ask(method, path, self.page(), b"{}")
+            self.assertIsNone(self.writer(), f"{method} {path}")
+
     def test_sharing_writes_need_the_page(self):
         for path in ("/api/xo-projects/demo/share", "/api/xo-projects/demo/revoke", "/api/xo-projects/demo/apply"):
             self.assertEqual(ask("POST", path, self.page(), b"{}")[0], 200, path)

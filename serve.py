@@ -93,6 +93,9 @@ WRITER_ROUTES = [
     ("DELETE", re.compile(r"^/api/apps/[^/]+(?:/grants)?$")),
     # an app view's calls, made for the person by this page's bridge: every method
     ("*", re.compile(r"^/api/coworker/apps/[^/]+/.+$")),
+    # Launchpad: deploying and stopping a project's app, linking and unlinking it, asking an agent to prepare it; reads stay open
+    ("POST", re.compile(r"^/api/deploy/[^/]+(?:/link|/agent)?$")),
+    ("DELETE", re.compile(r"^/api/deploy/[^/]+(?:/link)?$")),
 ]
 _WRITER = {"stamp": None, "key": None}
 
