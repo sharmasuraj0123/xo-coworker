@@ -82,7 +82,7 @@
   .arts:not(.is-pics) .ar-grid .md-meta > span{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from{grid-column:1;grid-row:3;margin:2px 0 0 54px;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from.is-none{display:none}
-  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:static;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:static;right:auto;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
   .arts:not(.is-pics) .ar-grid .md-it.is-pin .md-pin{color:var(--accent)}
   .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm){grid-template-columns:minmax(0,1fr) var(--h-hit) var(--h-hit)}
   .arts:not(.is-pics) .ar-grid .md-rm{grid-column:3}
