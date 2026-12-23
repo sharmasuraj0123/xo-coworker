@@ -3,19 +3,18 @@ import assert from "node:assert/strict";
 import { dom } from "../../../tests/lib/dom.mjs";
 import { dockAtTop, watchDock } from "../dock-layout.js";
 
-const { document } = await dom('<main id="app"><div id="scroller"><h1 id="cs-hi"></h1></div>'
+const { document } = await dom('<main id="app"><div id="scroller"><div id="column"><div id="ws-head"></div><div id="msgs"></div></div></div>'
   + '<div id="drop-veil"></div><div id="dock"><button class="cbar">Compose</button></div></main>');
 const dock = document.querySelector("#dock"), host = document.querySelector("#app");
 const bar = dock.firstElementChild;
 bar.focus();
 dockAtTop(true);
-assert.ok(dock.previousElementSibling === document.querySelector("#cs-hi"), "the composer follows the greeting");
-assert.ok(!document.querySelector("#cs-hi").hidden);
+assert.ok(dock.previousElementSibling === document.querySelector("#column"), "the composer follows the Workspace's heading");
 assert.ok(document.activeElement === bar);
 assert.ok(dock.classList.contains("is-top"));
 dockAtTop(false);
 assert.ok(dock.previousElementSibling === document.querySelector("#drop-veil"));
-assert.ok(document.querySelector("#cs-hi").hidden);
+assert.ok(!dock.classList.contains("is-top"));
 
 let resize, observed, room = 0;
 globalThis.ResizeObserver = class {

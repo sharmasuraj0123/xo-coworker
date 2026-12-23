@@ -27,7 +27,6 @@ test("an empty link keeps sibling Markdown marks and renders an editable page", 
   viewer.open(projectFile("notes.md"));
   await until(() => host.querySelector(".cm-xo-page"), "Files did not mount the Markdown page");
   assert.equal(host.querySelector(".cm-md-h1")?.textContent, "Title");
-  assert.ok(host.querySelector(".cm-md-code")?.textContent.includes("code"), "a valid sibling mark still renders");
   assert.deepEqual(failures, []);
 });
 

@@ -2,10 +2,14 @@
 import { nameWith } from "../core/services/comms.js";
 import { findHtml } from "../core/platform/dom.js";
 
+/** A page's scroller, by view. @type {Record<string, string>} */
+export const PAGE_OF = { inbox: "#inbox", artifacts: "#arts", launchpad: "#lpp", automations: "#auto" };
+/** Each view's page entries and their hosts: the Inbox opens with your decisions. @type {Record<string, [string, string][]>} */
+const PAGE_PARTS = { inbox: [["home", "#home"], ["inbox", "#ib-list"]] };
+/** @param {string} view @returns {[string, string][]} */
+export const pageParts = (view) => PAGE_PARTS[view] ?? (PAGE_OF[view] ? [[view, PAGE_OF[view]]] : []);
 /** @type {Record<string, string>} */
-export const PAGE_OF = { home: "#home", inbox: "#inbox", artifacts: "#arts", automations: "#auto" };
-/** @type {Record<string, string>} */
-export const PAGE_NAME = { home: "Home", inbox: "Inbox", ws: "Workspace", chats: "Chats", artifacts: "Artifacts",
+export const PAGE_NAME = { inbox: "Inbox", ws: "Workspace", chats: "Chats", artifacts: "Artifacts", launchpad: "Launchpad",
   automations: "Automations" };
 /** @param {string} view */
 export const pageEl = (view) => PAGE_OF[view] ? findHtml(PAGE_OF[view]) : null;

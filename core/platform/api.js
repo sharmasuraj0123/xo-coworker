@@ -7,7 +7,9 @@ import { personaApi } from "./persona-response.js";
 import { checkedResponse, engineStatus, requestChecked } from "./response.js";
 import { isAccountIntents, isAdvisory, isPaidReceipt } from "./account-responses.js";
 import { isReview, isReviewPage, isRule, isRuleBatch } from "./review-responses.js";
-import { isMade, isMadeItem, isMemory, isMemoryFile, isShape, isWorktree, isWorktreeRemoval, isWorktrees } from "./record-responses.js";
+import {
+  isMade, isMadeItem, isMadeRemoval, isMemory, isMemoryFile, isShape, isWorktree, isWorktreeRemoval, isWorktrees,
+} from "./record-responses.js";
 import { isModels, isPolicies, isRouter, isRouterModels, isRuntimes } from "./runtime-responses.js";
 import { isRunDetail, isRunList, isRunTranscript, isStopRunReceipt, isStopRunsReceipt } from "./run-responses.js";
 import {
@@ -20,6 +22,9 @@ import { githubAuthApi } from "./github-auth-response.js";
 import { githubIssue, githubIssues, githubPull, githubPulls } from "./github-issues-response.js";
 import { signInApi } from "./sign-in-response.js";
 import { lifecycleApi } from "./lifecycle-response.js";
+import { launchpadActionsApi } from "./launchpad-actions-response.js";
+import { launchpadCheck, launchpadPreflight } from "./launchpad-check-response.js";
+import { launchpadDeploy, launchpadWatch } from "./launchpad-stream.js";
 export { coderHeaders, ApiError, missingRoute, clientId } from "./http.js";
 
 const enc = encodeURIComponent;
@@ -126,6 +131,8 @@ export const api = {
   made: (chat, query = {}, { signal } = {}) => requestChecked(`/chat/chats/${enc(chat)}/made`, isMade, { query, signal }),
   pinMade: (chat, id, on) =>
     requestChecked(`/chat/chats/${enc(chat)}/made/${enc(id)}/pin`, isMadeItem, { method: on ? "PUT" : "DELETE" }),
+  /** Take an item off a chat's Artifacts list: {removed: id}; 404 made_not_found. Sharing it again brings it back. */
+  removeMade: (chat, id) => requestChecked(`/chat/chats/${enc(chat)}/made/${enc(id)}`, isMadeRemoval, { method: "DELETE" }),
   /** The person looked at a chat (a newer backend keeps it per person, on every device): {seen: {seen_at, seen_seq}}. */
   markSeen: (chat) => chatActivityApi.markSeen(chat),
   memoryFile: (chat, path) => requestChecked(`/chat/chats/${enc(chat)}/memory/${enc(path)}`, isMemoryFile),
@@ -182,6 +189,11 @@ export const api = {
   githubPull,
   ...signInApi,
   ...lifecycleApi,
+  ...launchpadActionsApi,
+  launchpadCheck,
+  launchpadPreflight,
+  launchpadDeploy,
+  launchpadWatch,
 
   ...terminalApi,
 

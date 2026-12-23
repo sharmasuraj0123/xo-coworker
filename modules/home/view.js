@@ -2,7 +2,7 @@
 
 import { $, findHtml, requireHtml } from "../../core/platform/dom.js";
 import { esc } from "../../core/platform/util.js";
-import { ICON, NEXT_GLYPH, XO } from "../../core/ui/icons/names.js";
+import { ICON, XO } from "../../core/ui/icons/names.js";
 import { RM, wait } from "../../core/ui/motion.js";
 import { landed } from "../../core/ui/landing.js";
 import { redraw } from "../../core/ui/redraw.js";
@@ -16,7 +16,7 @@ import { thenHtml } from "./then.js";
 /** @template {HomeViewNeed} N @param {HomeViewDeps<N>} options @param {Lifetime} scope */
 export function createHomeView(options, scope) {
   const { selection, isCurrent, D, world, Kit, EFFORT, homeParts, nextCardHtml, endRender, greeting, today } = options;
-  const { num, noun, plural, isBusy, askTitle, PROJ, places, SV, announce, schedule } = options;
+  const { num, noun, plural, isBusy, askTitle, PROJ, projectIcon, places, SV, announce, schedule } = options;
   const drawSections = createHomeSections(places, scope, schedule);
   const built = new WeakSet(), busy = new WeakSet();
   let nextKey = /** @type {string | null} */ (null), nextSeen = 0;
@@ -33,14 +33,13 @@ export function createHomeView(options, scope) {
     const date = today();
     const act = P0.active.length;
     let sub;
-    if (act) sub = act === 1 ? "One thing is worth your time." : `${num(act)} things are worth your time.`;
+    if (act) sub = act === 1 ? "One thing needs your decision." : `${num(act)} things need your decision.`;
     else sub = P0.held.length ? "Nothing needs you now." : "Nothing needs you.";
     const down = (world.state.error || world.state.statusError) && !world.state.threads.length;
     if (down) sub = "XO can't be reached right now.";
     const hello = greeting();
-    redraw($("#hm-head"), `<header class="hm-top"><div class="hm-hd"><p class="hm-date">${esc(date)}</p><h1 class="hm-h" id="home-h">${hello}.<span> ${sub}</span></h1></div>` +
-      `<button type="button" class="create" data-create data-fid="create"><span class="create-ic">${ICON.plus}</span><span class="cr-l">Create XO Project</span><span class="cr-s">New project</span></button></header>`);
-    landed($("#hm-head"), [$("#home-h span"), $("#hm-head .create")]);
+    redraw($("#hm-head"), `<header class="hm-top"><div class="hm-hd"><p class="hm-date">Inbox · ${esc(date)}</p><h1 class="hm-h" id="home-h">${hello}.<span> ${sub}</span></h1></div></header>`);
+    landed($("#hm-head"), [$("#home-h span")]);
 
     const nb = requireHtml("#hm-next");
     const card0 = findHtml(".next", undefined, nb);
@@ -49,12 +48,12 @@ export function createHomeView(options, scope) {
     if (card0 && (card0.classList.contains("noting") || busy.has(card0)) && P0.next && card0.dataset.key === P0.next.key) { /* Keep the draft in place. */ }
     else if (P0.next && inPanel) {
       nextKey = null;
-      redraw(nb, `<p class="hm-lbl"><span class="nx-glyph">${NEXT_GLYPH}</span>Your next move</p><p class="hm-in-panel">${ICON.arrow}<span>Open in the panel</span></p>`);
+      redraw(nb, `<p class="hm-lbl">Your next move</p><p class="hm-in-panel">${ICON.arrow}<span>Open in the panel</span></p>`);
     } else if (P0.next) {
       const key = P0.next.key;
       const changed = nextKey !== key;
       if (changed) nextSeen = performance.now();
-      const html = `<p class="hm-lbl"><span class="nx-glyph">${NEXT_GLYPH}</span>Your next move</p>` + nextCardHtml(P0.next);
+      const html = `<p class="hm-lbl">Your next move</p>` + nextCardHtml(P0.next);
       if (redraw(nb, html) && changed) {
         const card = findHtml(".next", undefined, nb);
         const undo = selection.takeUndoAnimation();
@@ -73,7 +72,7 @@ export function createHomeView(options, scope) {
     }
     landed(nb);
 
-    redraw($("#hm-then"), thenHtml(P0, { EFFORT, askTitle, PROJ }));
+    redraw($("#hm-then"), thenHtml(P0, { EFFORT, askTitle, PROJ, projectIcon }));
     landed($("#hm-then"));
     drawSections(requireHtml("#hm-body"), { needs, patch: redraw });
 

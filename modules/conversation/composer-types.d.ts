@@ -45,6 +45,7 @@ export type ComposerControlsDeps = {
   filesHere(view: string): { count: number; busy: boolean; failed: boolean };
   running(view: string): Run | null;
   liveBlock(view?: string, text?: string): string | null;
+  hushed?(block: string | null): boolean;
 };
 
 export type ComposerDeps = {

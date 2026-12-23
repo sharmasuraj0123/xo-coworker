@@ -44,20 +44,14 @@ const isReceipt = (v) => isResponseObject(v) && v.ok === true && text(v.repo);
 /** @param {unknown} v @returns {v is Wire.ApplyReceipt} */
 const isApplied = (v) => isResponseObject(v) && text(v.project_id) && text(v.branch) && count(v.applied) && nullable(v.head, text);
 
-/** @param {unknown} v @returns {v is Wire.RemovalWorktree} */
-const isWorktree = (v) => isResponseObject(v) && text(v.path) && nullable(v.branch, text) && flag(v.xo)
-  && [v.chat_id, v.thread_ts].every((id) => id === undefined || nullable(id, text)) && (v.reason === undefined || text(v.reason));
-/** @param {unknown} v @returns {v is Wire.ProjectRemoval} */
-const isRemoval = (v) => isResponseObject(v) && text(v.project_id) && flag(v.can_remove)
-  && listOf(v.blockers, (b) => isResponseObject(b) && text(b.code) && text(b.message))
-  && listOf(v.peers, (p) => isResponseObject(p) && text(p.user_id) && text(p.role) && nullable(p.label, text))
-  && nullable(v.repo, text) && isResponseObject(v.worktrees)
-  && listOf(v.worktrees.removable, isWorktree) && listOf(v.worktrees.blocking, isWorktree);
 /** @param {unknown} v @returns {v is Wire.RemovalReceipt} */
 const isRemoved = (v) => isResponseObject(v) && text(v.project_id) && v.removed === true;
 
 /** What xo-space takes as a Space ID: no spaces, at most 100 characters. */
 export const SPACE_ID = /^\S{1,100}$/;
+
+/** A big project outlasts the usual write deadline; giving up early would call a delete still running failed. */
+const REMOVE_MS = 600000;
 
 const enc = encodeURIComponent;
 /** @param {string} project */
@@ -80,9 +74,7 @@ export const projectSharingApi = {
     requestChecked(`${at(project)}/revoke`, isReceipt, { method: "POST", body: { workspace_id: space }, signal }),
   /** Fast-forwards the project to origin/<branch>; never merges. @param {string} project @param {AbortSignal} [signal] */
   apply: (project, signal) => requestChecked(`${at(project)}/apply`, isApplied, { method: "POST", body: {}, signal }),
-  /** @param {string} project @param {AbortSignal} [signal] */
-  removal: (project, signal) => requestChecked(`${at(project)}/removal`, isRemoval, { signal }),
-  /** The server checks everything again first. @param {string} project @param {string} typed @param {AbortSignal} [signal] */
+  /** The server checks the folder first, then deletes it. @param {string} project @param {string} typed @param {AbortSignal} [signal] */
   remove: (project, typed, signal) =>
-    requestChecked(at(project), isRemoved, { method: "DELETE", body: { confirm_project_id: typed }, signal }),
+    requestChecked(at(project), isRemoved, { method: "DELETE", body: { confirm_project_id: typed }, signal, timeout: REMOVE_MS }),
 };

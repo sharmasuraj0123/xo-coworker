@@ -48,12 +48,12 @@ test("startup keeps project positions while applying live changes to counts and 
   } });
   t.after(() => { scope.dispose(); world.dispose(); threads.resolve(); review.resolve(); history.resolve(); });
   const needItems = () => world.state.threads.flatMap((row) => row.asks.map((ask) => ({ admitted: true, group: "asking", t: row, ask })));
-  const currentView = () => "home";
+  const currentView = () => "inbox";
   const placeContext = createPlaceContext(world);
   const isBusy = (row) => row.busy;
   const rows = createSideRows(scope, {
     world, view: currentView, projects: placeContext.projects, convThread: placeContext.convThread, isBusy,
-    D: { needItems }, CH: { isChats: () => false, live: () => "" }, isHeld: () => false,
+    D: { needItems }, pageCount: () => 0, isHeld: () => false,
     projectIcon: () => "", projectTint: () => 0, folded: () => false, askShort: ({ ask }) => ask.title,
   });
   const decisions = { D: { needItems }, pings() {}, Kit: { titleFor: () => "XO Space" } };
@@ -75,23 +75,26 @@ test("startup keeps project positions while applying live changes to counts and 
   assert.ok(row, "project names paint before any thread list arrives");
   assert.deepEqual(projectOrder(), ["p:other", "p:demo"]);
   assert.equal(row.getAttribute("aria-label"), "demo");
-  assert.equal(document.getElementById("nv-home").getAttribute("aria-label"), null, "the rail does not announce a false zero");
+  assert.equal(document.getElementById("nv-inbox").getAttribute("aria-label"), null, "the rail does not announce a false zero");
   assert.equal(world.state.loaded, false);
   const rowMatches = row.matches.bind(row);
   t.mock.method(row, "matches", (selector) => selector === ":focus-visible" || rowMatches(selector));
   row.focus();
 
-  await until(() => backend.count("GET", project + "/messages") === 1);
   backend.push("thread", { seq: 3, data: { ...oldThread, title: "Live title" } });
   backend.push("review.decided", { seq: 4, data: { id: firstReview.id } });
   backend.push("review.opened", { seq: 5, data: nextReview });
-  backend.push("message.updated", { seq: 6, chat_id: "chat_p", data: { id: copy.id, extra: { label: "Updated copy" } } });
-  await until(() => world.state.lastSeq === 6);
+  await until(() => world.state.lastSeq === 5);
   review.resolve({ items: [firstReview] });
   threads.resolve({ threads: [oldThread] });
-  history.resolve({ messages: [copy] });
 
+  // the "Routed to" receipts' project reads don't hold the connect: they start once it has, and keep what arrives meanwhile
   await until(() => world.state.loaded);
+  await until(() => backend.count("GET", project + "/messages") === 1);
+  backend.push("message.updated", { seq: 6, chat_id: "chat_p", data: { id: copy.id, extra: { label: "Updated copy" } } });
+  await until(() => world.state.lastSeq === 6);
+  history.resolve({ messages: [copy] });
+  await until(() => !!world.state.routed.original);
   assert.deepEqual(projectOrder(), ["p:other", "p:demo"], "counts update without changing the location of project buttons");
   same(projectRow(), row, "hydrate the existing project button");
   same(document.activeElement, row, "preserve focus on the early project button");

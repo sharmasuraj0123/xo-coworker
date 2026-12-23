@@ -43,6 +43,8 @@ export interface MadeDeps {
   PROJ: (id: string) => string;
   schedule: () => void;
   announce: (words: string) => void;
+  notify?: import("./read-types.d.ts").MadeStoreOptions["notify"];
+  canUndo?: import("./read-types.d.ts").MadeStoreOptions["canUndo"];
   skTile: GalleryDeps["sk"]["tile"];
   skBar: GalleryDeps["sk"]["bar"];
   rememberedMade: () => number | null | undefined;

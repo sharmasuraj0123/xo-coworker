@@ -20,7 +20,7 @@ function placeCards(A, { PV, syncCards, sk }, observed) {
   const want = linesIn(A.lines, top - H, top + 2 * H);
   const keep = new Set(want.map((l) => l.key));
   const ae = document.activeElement && be.contains(document.activeElement) ? document.activeElement : null;
-  const fCard = /** @type {HTMLElement | null} */ (ae && ae.closest(".md-it")), fKey = fCard && fCard.dataset.k, fCtl = ae && (ae.matches(".md-pin") ? ".md-pin" : ae.matches(".md-from") ? ".md-from" : ".md-open");
+  const fCard = /** @type {HTMLElement | null} */ (ae && ae.closest(".md-it")), fKey = fCard && fCard.dataset.k, fCtl = ae && (ae.matches(".md-pin") ? ".md-pin" : ae.matches(".md-rm") ? ".md-rm" : ae.matches(".md-from") ? ".md-from" : ".md-open");
   const focusLine = fKey ? A.lines.find((l) => l.kind === "row" && l.g.items.slice(l.start, l.start + l.n).some((it) => it.key === fKey)) : null;
   const moved = !!focusLine && !A.els.get(focusLine.key)?.contains(fCard);
   if (focusLine && moved && !keep.has(focusLine.key)) { want.push(focusLine); want.sort((a, b) => a.y - b.y); keep.add(focusLine.key); }
@@ -153,7 +153,7 @@ export function createArtifactsPage({ MS, PV, syncCards, PROJ, sk, scope = creat
     redraw(box.querySelector("#arts-sub"), pending ? sk.bar("18em") : all.length ? esc(`${all.length} ${all.length === 1 ? "thing" : "things"} your threads made, newest first`) : "What your threads make shows up here");
     const made = new Set(all.map((m) => m.project));
     const pids = MS.projectsMade().filter((p) => made.has(p.id));
-    const opts = `<option value="">All projects</option>` + pids.map((p) => `<option value="${esc(p.id)}"${A.pid === p.id ? " selected" : ""}>${esc(p.name || p.id)}</option>`).join("");
+    const opts = `<option value="">All projects</option>` + pids.map((p) => `<option value="${esc(p.id)}"${A.pid === p.id ? " selected" : ""}>${esc(PROJ(p.id))}</option>`).join("");
     redraw(box.querySelector("#arts-pj"), opts, { preserve: (node) => node instanceof Element && node.tagName !== "OPTION" });
     const kf = box.querySelector("#arts-f"), kh = KINDS.filter(([k]) => k === "all" || v.counts[k] || k === A.kind).map(([k, w]) => `<button type="button" role="radio" data-arts-kind="${k}" aria-checked="${A.kind === k}"${rovingTab(A.kind === k)}>${w}<span>${pending ? "" : v.counts[k] || 0}</span></button>`).join("");
     redraw(kf, kh);

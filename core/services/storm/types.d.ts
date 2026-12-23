@@ -115,7 +115,8 @@ export interface Ctx {
   loadChatPolicy: (chat: string | null | undefined, fresh?: boolean) => Promise<void> | null;
   loadPolicies: () => Promise<void>;
   loadActive: () => Promise<void>;
-  loadAll: () => Promise<void>;
+  loadAll: (opts?: { routed?: boolean }) => Promise<void>;
+  loadRouted: () => Promise<void>;
   refetchThread: (chatId: string | null | undefined, ts: string) => Promise<void>;
   fillSession: (chatId: string | null | undefined, ts: string) => Promise<void>;
   scheduleRecover: () => boolean;

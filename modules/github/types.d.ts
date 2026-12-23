@@ -40,7 +40,8 @@ interface Page {
   onShow: (key: string) => unknown;
   onHide?: () => void;
   backTo?: () => string;
-  over?: boolean;
+  /** The panel tab it opens inside (an issue opens inside GitHub). */
+  in?: string;
 }
 export interface Stage {
   page(name: string, page: Page): void;

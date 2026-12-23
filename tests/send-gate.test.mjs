@@ -39,10 +39,10 @@ const delivery = createDelivery({
   MK: K, say, CH: { isChats: (view) => view.startsWith("c:"), blocked: () => chatBlock, send: (view, text) => requests.push({ view, text }) },
   STAGE: { resumeFollow() {} },
   PROJ: (id) => id === "demo" ? "Demo" : id,
-  chatOf: () => "demo", convOfChat: (id) => "p:" + id,
+  chatOf: (view) => view === "ws" ? "workspace" : "demo", convOfChat: (id) => id === "workspace" ? "ws" : "p:" + id,
   convThread: (view) => view === "t:active" ? thread : null, composerAt: () => K,
   filesHere: () => ({ count: 0 }), tray: {}, dropThumb() {},
-  saveDraft() {}, updateComposer() {}, growSay() {}, announce: (message) => announcements.push(message), schedule() { scheduled++; }, go() {},
+  saveDraft() {}, updateComposer() {}, growSay() {}, announce: (message) => announcements.push(message), schedule() { scheduled++; },
   render: () => rendered.push(localMessages.list(S.view).at(-1)?.text),
   heraldShow: (...args) => { noticeWrites.push("show"); return herald.show(...args); },
   heraldFor: (...args) => { noticeWrites.push("replace"); return herald.forMsg(...args); },
@@ -116,6 +116,25 @@ assert.equal(blocked.status, "failed");
 assert.match(notices.herald.text, /Not sent: Routing is off for this chat/);
 assert.match(announcements.at(-1), /Not sent: Routing is off for this chat/);
 routing.mode = "agent";
+
+// In the Workspace chat a tag names who gets a copy: the message is the Workspace's, whole, and stays in view.
+S.view = "ws";
+state.router.mode = "agent";
+state.projects.push({ id: "shop", name: "Shop", routing: { mode: "off" } });
+const inDemo = localMessages.list("p:demo").length, asked = requests.length;
+fileReferences.set(S.view, { path: "notes.md", a: null, b: null, name: "notes.md" });
+say.value = "@demo and @Shop: list your open work";
+assert.deepEqual(delivery.connDest(), { pid: "workspace", pool: undefined }, "a tagged project's own routing doesn't pause the Workspace");
+delivery.send();
+await settle();
+assert.equal(requests.length, asked + 1, "one message, however many projects it tags");
+assert.equal(requests.at(-1).recipient, "workspace");
+assert.equal(requests.at(-1).text, "File: notes.md\n\n@demo and @Shop: list your open work", "every tag is kept, and what's attached here goes along");
+assert.equal(localMessages.list("ws").at(-1).text, requests.at(-1).text);
+assert.equal(localMessages.list("p:demo").length, inDemo, "nothing is put in the project's chat");
+assert.equal(fileReferences.get("ws"), undefined);
+requests.at(-1).answer.resolve({});
+await settle();
 
 S.view = "c:plain";
 say.value = "Direct chat";

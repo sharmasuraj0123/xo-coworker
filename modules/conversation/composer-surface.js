@@ -9,6 +9,7 @@ import { createMentionList } from "./mention-input.js";
 import { createConversationStarts } from "./start.js";
 import { createComposerControls } from "./composer-controls.js";
 import { createComposer } from "./composer.js";
+import { createConnectWait } from "./connect-wait.js";
 import { createComposerAttachments } from "./composer-attachments.js";
 import { mountMainComposer } from "./main-composer.js";
 import { createTray } from "../../core/services/media/attachment-tray.js";
@@ -18,7 +19,7 @@ import { ICON } from "../../core/ui/icons/names.js";
 /** @param {import("../../core/kernel/types").ModuleContext} scope @param {import("./composer-surface-types").ComposerHost} host */
 export function createComposerSurface(scope, host) {
   const { view, session, localMessages, world, CH, STAGE, PROJ, chatOf, convOfChat, convThread, convProject,
-    announce, heraldShow, heraldFor, schedule, render, go, PHONE, isBusy, sendWhileRunning, noun, IQ, sessionOf, running,
+    announce, heraldShow, heraldFor, schedule, render, PHONE, isBusy, sendWhileRunning, noun, IQ, sessionOf, running,
     projects, projectIcon, stopRun, VW, SHAPE } = host;
   const STOP_ICON = ICON.stop;
   const MK = session.composer;
@@ -47,14 +48,15 @@ export function createComposerSurface(scope, host) {
     view, signal: scope.signal, localMessages, fileReferences, world, MK, say, CH, STAGE, PROJ, chatOf, convOfChat, convThread,
     convProject, composerAt: (node) => composerAt(node),
     filesHere, tray, dropThumb, saveDraft, updateComposer: (K) => updateComposer(K), growSay: (K) => growSay(K),
-    announce, heraldShow, heraldFor, schedule, render, go,
+    announce, heraldShow, heraldFor, schedule, render,
   });
 
+  const { hushed } = createConnectWait({ timeout: (fn, ms) => scope.timeout(fn, ms), onLapse: () => updateComposer() });
   const { targetLineRender, syncPlaceholder } = createComposerTarget({
-    MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, isBusy, sendWhileRunning, noun,
+    MK, world, CH, PHONE, PROJ, convThread, convProject, liveBlock, hushed, isBusy, sendWhileRunning, noun,
   });
   const { chipRender, sendRender, chatTargetRender } = createComposerControls({
-    MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock,
+    MK, CH, IQ, PHONE, STOP_ICON, sessionOf, filesHere, running, liveBlock, hushed,
   });
   const mentions = createMentionList({ MK, world, projects, projectIcon, isBusy, saveDraft, updateComposer: (K) => updateComposer(K) });
   const { wireComposer, growSay, updateComposer } = createComposer({

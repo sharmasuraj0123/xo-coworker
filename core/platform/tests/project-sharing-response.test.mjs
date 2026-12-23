@@ -16,9 +16,6 @@ const commits = { project_id: "sample", branch: "main", source: "origin/main", b
   commits: [{ hash: "a".repeat(40), subject: "Fix the login loop", author: "Sample Person", date: "2026-12-01T09:30:00+00:00" }] };
 const members = { project_id: "sample", repo, own_workspace_id: "space-own",
   members: [{ workspace_id: "space-own", role: "owner", status: "active", bound: true }] };
-const removal = { project_id: "sample", can_remove: false, blockers: [{ code: "linked_worktree", message: "Remove its worktrees." }],
-  members: [], peers: [], repo, worktrees: { removable: [{ path: ".xo/worktrees/t1", branch: "xo/t1", xo: true, chat_id: "c1",
-    thread_ts: "t1" }], blocking: [{ path: "/elsewhere", branch: null, xo: false, reason: "A worktree XO didn't make." }] } };
 
 const routes = [
   ["GET", "api/project-sharing/status", () => api.status(), status, { ...status, recent: [{ at: 1 }] }],
@@ -29,7 +26,6 @@ const routes = [
   ["POST", "api/xo-projects/sample/revoke", () => api.revoke("sample", "space-other"), { ok: true, repo }, { ok: false, repo }],
   ["POST", "api/xo-projects/sample/apply", () => api.apply("sample"), { project_id: "sample", branch: "main", applied: 1, head: "b" },
     { project_id: "sample", branch: "main", applied: "1", head: "b" }],
-  ["GET", "api/xo-projects/sample/removal", () => api.removal("sample"), removal, { ...removal, worktrees: null }],
   ["DELETE", "api/xo-projects/sample", () => api.remove("sample", "sample"), { project_id: "sample", removed: true },
     { project_id: "sample", removed: false }],
 ];
@@ -64,4 +60,17 @@ test("a share and a revoke name the other Space in the body; a removal sends wha
 test("a Space ID is what xo-space accepts: no spaces, at most 100 characters", () => {
   for (const good of ["space-other", "owner:work_a1b2c3", "x".repeat(100)]) assert.ok(SPACE_ID.test(good), good);
   for (const bad of ["", "two words", "x".repeat(101), "tab\there"]) assert.ok(!SPACE_ID.test(bad), bad);
+});
+
+test("a removal outlasts the usual write deadline: a big project takes the server longer than that", async ({ mock }) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  /** @type {(r: Response) => void} */ let answer = () => {};
+  mock.method(globalThis, "fetch", (_url, { signal }) => new Promise((resolve, reject) => {
+    answer = resolve;
+    signal.addEventListener("abort", () => reject(signal.reason));
+  }));
+  const removing = api.remove("sample", "sample");
+  mock.timers.tick(300000);
+  answer(Response.json({ project_id: "sample", removed: true }));
+  assert.deepEqual(await removing, { project_id: "sample", removed: true });
 });

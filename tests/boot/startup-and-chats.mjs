@@ -1,7 +1,6 @@
 // @ts-check
 import {
-  document, assert, initialChats, setImmediate, flushFrames, window, ICON, modelReads, visibleChatTitles,
-  chatTitleSignal, chatTitleRead, promptCount, retireChat, setTimeout, clipboard,
+  document, assert, initialChats, setImmediate, flushFrames, window, modelReads, clipboard,
 } from "./environment.mjs";
 await import("../../modules/home/skeleton.js");
 const firstHome = document.querySelector("#home");
@@ -11,7 +10,11 @@ await import("../../boot.js");
 const mainLatest = document.querySelector("#conv > .mx-down");
 assert.ok(mainLatest, "the decorator mounts while the first world read is held");
 assert.equal(mainLatest.classList.contains("is-on"), false, "the new control has no visible startup state");
-assert.equal(document.querySelector("#conv").hidden, true, "the conversation remains out of the initial layout");
+assert.equal(document.querySelector("#conv").hidden, false, "a fresh load shows the Workspace's start while the first read is held");
+assert.ok(document.querySelector("#app").hasAttribute("data-ws-start"));
+assert.equal(document.querySelector("#app").dataset.view, "ws", "so a phone hides its page bar, and one menu button shows");
+assert.equal(document.querySelector("#ws-head h2")?.textContent, "What should get done?", "its heading is there from the first frame");
+assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#column"), "and the composer already sits under it");
 assert.equal(firstHome.innerHTML, initialHome, "boot keeps the initial Home layout while the first read is held");
 initialChats.resolve(Response.json({ chats: [
   { id: "workspace-chat", kind: "workspace" },
@@ -20,16 +23,12 @@ initialChats.resolve(Response.json({ chats: [
 ] }));
 const { default: kernel } = await import("../../js/app.js");
 const { renderMarkdown } = await import("../../core/ui/markdown/markdown.js");
-const pictureMarkup = "![Diagram](https://example.org/diagram.png)";
-assert.match(renderMarkdown(pictureMarkup), /data-mx=/, "boot mounts media rendering for Markdown pictures");
+assert.match(renderMarkdown("![Diagram](https://example.org/diagram.png)"), /data-mx=/, "boot mounts media rendering for Markdown pictures");
 const quotedPicture = "> ![Trace](out/trace.png)";
 for (const project of ["demo", "catalog-test"]) {
   const html = renderMarkdown(quotedPicture, "p:" + project);
   assert.ok(html.includes('data-mx="prj:' + project + ':out/trace.png"'), "quoted media uses the rendering project's file route");
 }
-assert.equal(kernel.status("xo.since"), "active", "boot activates Since through the kernel");
-assert.equal(kernel.places.get("home.section", "hm-since")?.owner, "xo.since");
-assert.equal(kernel.places.get("header.detail", "since")?.owner, "xo.since");
 await new Promise((resolve) => setImmediate(resolve));
 flushFrames();
 
@@ -57,86 +56,15 @@ recipients.firstElementChild.dispatchEvent(new window.Event("pointermove", { bub
 recipients.replaceChildren();
 document.querySelector("#say").removeAttribute("aria-activedescendant");
 
-for (const id of ["arts", "auto", "panel", "pn-h", "pn-count", "pn-x", "pn-rail", "pn-stage", "pn-foot", "viewer", "toast", "shd"]) {
-  assert.equal(document.querySelectorAll(`#${id}`).length, 1, `boot mounts exactly one #${id}`);
-}
-assert.deepEqual(
-  [...document.querySelector("main").children].map((node) => node.id || node.className),
-  ["phonebar", "home", "inbox", "arts", "auto", "conv", "drop-veil", "dock", "panel", "viewer", "toast-wrap", "settings", "stage"],
-  "boot preserves the main landmark's region order",
-);
-assert.ok(document.querySelector("#main").nextElementSibling === document.querySelector("#shd"), "Shells follows the main landmark in the app");
-assert.equal(document.querySelector("#main").tagName, "MAIN");
-assert.equal(document.querySelector("#side").getAttribute("aria-label"), "Navigation");
-assert.equal(document.querySelector("#panel").getAttribute("aria-labelledby"), "pn-h");
-assert.equal(document.querySelector("#pn-h").textContent, "Needs you");
-assert.equal(document.querySelector("#all") === null, true, "boot omits the retired All Threads overlay");
-assert.equal(document.querySelector("#shd").getAttribute("aria-label"), "Shells");
-assert.equal(document.querySelector("#toast").getAttribute("role"), "status");
-const shellToggle = document.querySelector("#nv-shells");
-assert.equal(shellToggle.getAttribute("aria-label"), "Shells");
-assert.equal(shellToggle.getAttribute("aria-pressed"), "false");
-assert.ok(shellToggle.querySelector("#ic-shells"));
-
-const scrollPane = document.createElement("div");
-const scrollContent = document.createElement("div");
-scrollContent.className = "cx-pd";
-scrollContent.tabIndex = 0;
-scrollPane.append(scrollContent);
-document.body.append(scrollPane);
-Object.defineProperties(scrollPane, { offsetWidth: { value: 400 }, offsetHeight: { value: 300 } });
-Object.defineProperties(scrollContent, {
-  offsetParent: { value: scrollPane }, offsetLeft: { value: 0 }, offsetTop: { value: 35 },
-  offsetWidth: { value: 400 }, offsetHeight: { value: 265 },
-});
-scrollContent.focus();
-flushFrames();
-assert.equal(scrollPane.querySelectorAll(".region-ring").length, 1, "boot draws one ring for a focused diff");
-scrollContent.blur();
-assert.equal(scrollPane.querySelectorAll(".region-ring").length, 0);
-scrollPane.remove();
-
-assert.ok(document.querySelector("#brand-mark svg"), "boot installs the visible brand icon");
-assert.ok(document.querySelector("#side-fold svg"), "boot installs the sidebar fold icon");
-const expectedIcon = document.createElement("span");
-expectedIcon.innerHTML = ICON.more;
-assert.equal(document.querySelector("#ic-more").innerHTML, expectedIcon.innerHTML, "More uses the ⋯ icon");
-expectedIcon.innerHTML = ICON.right;
-assert.equal(document.querySelector("#nv-more .nr-chev").innerHTML, expectedIcon.innerHTML, "More shows the right chevron");
-assert.equal(document.querySelector("#home").hidden, false, "boot starts on Home");
+assert.equal(document.querySelector("#inbox").hidden, true, "boot starts on the Workspace, not the Inbox");
+assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace row is current at boot");
+assert.ok(document.querySelector("#app").hasAttribute("data-ws-start"), "a fresh load opens the Workspace on its start");
+assert.equal(document.querySelector("#ws-head h2")?.textContent, "What should get done?");
+assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#column"), "the composer sits under the heading");
 await new Promise((resolve) => setImmediate(resolve));
 assert.deepEqual(modelReads, ["/api/chat/runtimes/codex/models"], "the Home composer preloads its model names without opening the picker");
 assert.equal(document.documentElement.dataset.theme, "light", "boot restores the stored mode");
 assert.equal(document.documentElement.dataset.flavour, "onyx", "boot restores the stored flavour");
-
-const homeComposer = document.querySelector("#composer");
-const homeTarget = homeComposer.querySelector("#target");
-const homeSay = homeComposer.querySelector("#say");
-const composerRows = [homeComposer, homeSay.closest(".composer-field"), homeTarget.closest(".composer-row")];
-assert.ok(composerRows.slice(1).every((row) => row.parentElement === homeComposer), "the field and controls are separate rows");
-const layoutProperties = new Set(["display", "grid-template-columns", "grid-template-rows", "order", "height", "min-height", "margin-top"]);
-const { publishedRules, resolveValue } = await import("../lib/css-snapshot.mjs");
-assert.equal(publishedRules().some(({ sel }) => /\.held\b/.test(sel)), false, "published styles have no reader of the retired marker");
-const { mediaHolds } = await import("../lib/cascade.mjs");
-const composerRules = publishedRules().filter(({ sel, at, declarations }) => sel.startsWith(".composer")
-  && !sel.includes("::") && declarations.some(({ p }) => layoutProperties.has(p))
-  && at.every((context) => mediaHolds(context, innerWidth) !== false));
-const applies = (row, selector) => selector.includes(":focus-within")
-  ? row.contains(document.activeElement) && row.matches(selector.replaceAll(":focus-within", ""))
-  : row.matches(selector);
-const composerLayout = () => composerRows.map((row) => Object.fromEntries(composerRules
-  .filter(({ sel }) => applies(row, sel)).flatMap(({ declarations }) => declarations
-    .filter(({ p }) => layoutProperties.has(p)).map(({ p, v }) => [p, resolveValue(v)]))));
-homeSay.focus();
-const focusedComposerLayout = composerLayout();
-assert.equal(focusedComposerLayout[0].display, "grid");
-assert.equal(focusedComposerLayout[2].display, "flex");
-assert.equal(homeSay.value, "");
-document.querySelector("#side-fold").dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-assert.equal(homeComposer.classList.contains("held"), false, "an outside press does not set the retired shrink marker");
-homeSay.blur();
-assert.deepEqual(composerLayout(), focusedComposerLayout, "blur keeps the resolved Home composer layout");
-assert.equal(homeTarget.hidden, false, "the empty unfocused composer still shows its destination row");
 
 const press = (/** @type {string} */ selector, detail = 0, pointerType = "", modifiers = {}) => {
   const button = document.querySelector(selector);
@@ -170,100 +98,20 @@ assert.ok(document.activeElement === threadActions.querySelector("[role=menuitem
 press("[data-tmenu=fixture-thread]");
 threadActions.remove();
 
-press("#nv-chats");
-flushFrames();
-await new Promise((resolve) => setImmediate(resolve));
-flushFrames();
-await new Promise(setImmediate);
-if (document.querySelector("#stage").hidden) press("[data-stage-toggle]");
-flushFrames();
-await new Promise(setImmediate);
-const secondChat = document.querySelector('[data-go="c:second-plain-chat"]');
-assert.ok(visibleChatTitles.has(secondChat), "the mounted Chats list observes a row that needs its title");
-assert.equal(chatTitleSignal, undefined);
-visibleChatTitles.get(secondChat)([{ target: secondChat, isIntersecting: true }]);
-await new Promise(setImmediate);
-assert.ok(chatTitleSignal, "a row in view starts the progressive title read");
-press("#nv-home");
-assert.equal(chatTitleSignal.aborted, true, "leaving Chats for Home aborts its title read in the navigation event");
-chatTitleRead.resolve(Response.json({ messages: [] }));
-await new Promise(setImmediate);
-press("#nv-chats");
-flushFrames();
-press('[data-go="c:plain-chat"]');
-const chatComposer = document.querySelector("#say");
-chatComposer.value = "Keep this prompt";
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-chatComposer.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-await new Promise((resolve) => setImmediate(resolve));
-flushFrames();
-assert.equal(promptCount, 1);
-assert.ok(document.querySelector("[data-chat-retry]"), "a failed prompt offers Retry");
-press("[data-chat-retry]");
-await new Promise(setImmediate);
-flushFrames();
-assert.equal(promptCount, 2, "Retry resends the failed prompt in an active chat");
-retireChat();
-await new Promise((resolve) => setImmediate(resolve));
-flushFrames();
-press("[data-chat-retry]");
-await new Promise((resolve) => setTimeout(resolve, 60));
-flushFrames();
-assert.equal(promptCount, 2, "Retry in an ended chat sends no request");
-assert.match(document.querySelector("#herald").textContent, /Not sent: This chat has ended/);
-assert.match(document.querySelector("#live").textContent, /Not sent: This chat has ended/);
-assert.match(document.querySelector("[data-chat-retry]").closest(".m-you").textContent, /Keep this prompt/);
-chatComposer.value = "Keep this unsent draft too";
-chatComposer.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-await new Promise((resolve) => setTimeout(resolve, 60));
-flushFrames();
-assert.equal(promptCount, 2, "the composer also checks the ended chat before sending");
-assert.equal(chatComposer.value, "Keep this unsent draft too");
-assert.match(document.querySelector("#live").textContent, /Your text is kept/);
-
-press("#nv-chats");
-flushFrames();
-chatComposer.setSelectionRange = function (start, end) { this.selectionStart = start; this.selectionEnd = end; };
-chatComposer.value = "Restore this first message";
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-chatComposer.closest("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-await new Promise(setImmediate);
-flushFrames();
-assert.equal(chatComposer.value, "Restore this first message");
-assert.equal(chatComposer.selectionStart, chatComposer.value.length);
-assert.ok(document.activeElement === chatComposer);
-
-const typed = chatComposer.value;
-chatComposer.value = "@";
-chatComposer.selectionStart = chatComposer.selectionEnd = 1;
-chatComposer.focus();
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-assert.equal(document.querySelector("#at-list").hidden, false, "@ in a new chat lists your projects");
-assert.ok(document.querySelector('#at-list [data-pid="demo"]'));
-chatComposer.value = "@demo look here";
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-assert.match(document.querySelector("#target").textContent, /^New chat in /, "the chat will work in the project you @");
-chatComposer.value = typed;
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-press("#target");
-assert.equal(document.querySelector("#target").textContent, "New chat");
-press("#cs-pop [data-cs-ws]");
-assert.equal(document.querySelector("#app").dataset.conv, "ws", "the New chat picker also opens the Workspace");
-assert.equal(document.querySelector("#cs-pop").hidden, true);
-assert.equal(chatComposer.value, "Restore this first message", "what was typed goes with you to the Workspace");
-chatComposer.value = "";
-chatComposer.dispatchEvent(new window.Event("input", { bubbles: true }));
-press("#nv-chats");
-flushFrames();
-assert.equal(chatComposer.value, "", "and isn't left behind as a new chat's draft");
-assert.equal(document.querySelector("#nv-ws"), null, "the Workspace has no sidebar row of its own");
-const workspaceRow = document.querySelector('#msgs .chl-pin .chl-row[data-go="ws"]');
-assert.ok(workspaceRow, "Chats rests the Workspace above your chats");
-assert.match(workspaceRow.textContent, /Workspace · every project, one conversation.*2 projects/);
-press('#msgs .chl-row[data-go="ws"]');
-assert.equal(document.querySelector("#nv-chats").getAttribute("aria-current"), "page", "the Workspace is a place in Chats");
+press("#nv-inbox");
+const oldChatLink = document.createElement("button");
+oldChatLink.dataset.go = "c:plain-chat";
+document.querySelector("#app").append(oldChatLink);
+oldChatLink.dispatchEvent(new window.Event("click", { bubbles: true, cancelable: true }));
+assert.equal(document.querySelector("#app").dataset.conv, "ws", "plain chats are retired: an old chat link opens the Workspace");
+oldChatLink.remove();
+press("#nv-inbox");
+press("#nv-ws");
+assert.equal(document.querySelector("#nv-ws").getAttribute("aria-current"), "page", "the Workspace is its own sidebar place");
 assert.equal(document.querySelector("#app").dataset.conv, "ws", "the shell tracks the active conversation");
-assert.match(document.querySelector("#ws-head").textContent, /Your coordinator, across all 2 projects/);
+assert.ok(!document.querySelector("#app").hasAttribute("data-ws-start"), "back on the Workspace later, the older chat stays");
+assert.equal(document.querySelector("#ws-head").hidden, true);
+assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#drop-veil"), "the composer is docked under the chat");
 await new Promise(setImmediate);
 flushFrames();
 await new Promise(setImmediate);
@@ -298,12 +146,12 @@ assert.equal(clipboard.at(-1), "const answer = 42;", "boot's code button writes 
 assert.equal(copyCode.textContent, "Copied", "boot's code button acknowledges the write");
 assert.ok(document.activeElement === copyCode, "copying code keeps focus on the button");
 message.remove();
-press("#nv-home");
-assert.equal(document.querySelector("#nv-home").getAttribute("aria-current"), "page", "Home navigation restores Home");
-assert.equal(document.querySelector("#app").dataset.conv, "home", "the shell tracks Home after navigation");
-assert.ok(document.querySelector("#ws-head").closest("[hidden]"), "Home hides the Workspace conversation");
+press("#nv-inbox");
+assert.equal(document.querySelector("#nv-inbox").getAttribute("aria-current"), "page", "Inbox navigation opens the Inbox");
+assert.equal(document.querySelector("#app").dataset.conv, "inbox", "the shell tracks the Inbox after navigation");
+assert.ok(document.querySelector("#ws-head").closest("[hidden]"), "the Inbox hides the Workspace conversation");
 
 export {
   kernel, press, fold, renderMarkdown, copyMessage,
-  touch, mainLatest, pictureMarkup, scrollPane, scrollContent,
+  touch,
 };

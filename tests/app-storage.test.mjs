@@ -57,7 +57,7 @@ for (let i = 0; i < 20 && !document.querySelector('#projects [data-go="p:storage
 }
 assert.ok(refusals > 0, "boot encounters storage acquisition failures");
 assert.equal(document.documentElement.dataset.theme, "dark", "the theme follows the default system preference");
-assert.equal(document.querySelector("#home").hidden, false, "Home renders without a stored visit");
+assert.equal(document.querySelector("#app").dataset.conv, "ws", "the Workspace chat opens without a stored visit");
 assert.equal(document.querySelector(".sl-home"), null, "there is no catch-up prompt on a first visit");
 
 const project = document.querySelector('#projects [data-go="p:storage-test"]');
@@ -69,6 +69,7 @@ assert.equal(document.querySelector("#app").dataset.conv, "p:storage-test");
 assert.equal(document.querySelector("#since").hidden, true, "a first project visit does not display stale activity");
 assert.ok(refusals > beforeVisit, "navigation continues when Since cannot acquire storage to save the visit");
 assert.deepEqual(visits, ["PUT"], "Since still records the first visit with the server");
-document.querySelector("#nv-home").click();
-assert.equal(document.querySelector("#home").hidden, false);
+document.querySelector("#nv-inbox").click();
+assert.equal(document.querySelector("#inbox").hidden, false);
+assert.equal(document.querySelector("#home").hidden, false, "the Inbox opens with your decisions");
 window.dispatchEvent(Object.assign(new window.Event("pagehide"), { persisted: false }));

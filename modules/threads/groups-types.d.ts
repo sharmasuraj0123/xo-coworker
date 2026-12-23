@@ -42,6 +42,8 @@ export interface ThreadGroupDeps<N extends ThreadNeed> {
   threadMark: (thread: ThreadInfo) => string;
   isBusy: (thread: ThreadInfo) => boolean;
   isHeld: (thread: ThreadInfo) => boolean;
+  /** A project's name, for a row of another project's thread on the Workspace. */
+  PROJ?: (project: string) => string;
 }
 export type GroupLabels = Record<ThreadGroup, string>;
 

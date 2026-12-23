@@ -58,6 +58,7 @@ const { homeRender, nextDecide } = createHomeView({
   isBusy: () => false,
   askTitle: (need) => need.key,
   PROJ: (project) => project,
+  projectIcon: (project) => `<svg data-p="${project}"></svg>`,
   places,
   SV: { homeOrder() {} },
   announce: (message) => { announcements.push(message); },
@@ -65,7 +66,8 @@ const { homeRender, nextDecide } = createHomeView({
 }, createScope());
 
 homeRender(needs);
-assert.equal(document.querySelector("#home-h").textContent, "Hello. 4 things are worth your time.");
+assert.equal(document.querySelector("#home-h").textContent, "Hello. 4 things need your decision.");
+assert.equal(document.querySelector(".hm-date").textContent, "Inbox · Today");
 assert.deepEqual([...document.querySelectorAll("#hm-then [data-decide]")].map((button) => button.dataset.decide), ["b", "c"]);
 assert.equal(document.querySelector("[data-open-all]").textContent, "+1 more");
 assert.equal(document.querySelector("#hm-next .next").dataset.key, "a");
@@ -103,14 +105,20 @@ while (frames.length) for (const frame of frames.splice(0)) frame(now);
 assert.ok(document.activeElement === document.querySelector("#hm-next .next"), "focus returns to the current card");
 
 const queue = document.createElement("div");
-const options = { EFFORT: { think: { label: "Think" } }, askTitle: (need) => need.key, PROJ: () => "Demo & Tests" };
+const options = { EFFORT: { think: { label: "Think" } }, askTitle: (need) => need.key, PROJ: () => "Demo & Tests",
+  projectIcon: () => '<svg class="pi"></svg>' };
 const next = { ...needs[1], risk: "destructive", t: { ...needs[1].t, asker: true } };
 queue.innerHTML = thenHtml({ then: [next], later: [needs[0]], more: [needs[2]], glances: [needs[2], needs[3]] }, options);
-assert.equal(queue.querySelector(".ti-p .risk").textContent, "Destructive");
-assert.equal(queue.querySelector(".ti-w").textContent, "Demo & Tests coordinator");
+assert.equal(queue.querySelector("#then-h").textContent, "Then1");
+assert.ok(queue.querySelector(".then-i .ti-tile svg.pi"), "a Then row leads with its project's tile, as the Inbox's rows do");
+assert.deepEqual([...queue.querySelectorAll(".ti-n small > span")].map((span) => span.textContent),
+  ["Demo & Tests coordinator", "Think", "Destructive"]);
+assert.equal(queue.querySelector(".ti-go").textContent, "Answer", "a question is answered");
 assert.deepEqual([...queue.querySelectorAll(".then-foot button")].map((button) => button.textContent.trim()), [
   "+1 more", "Clear 2 glances together", "1 later today bring back",
 ]);
 queue.innerHTML = thenHtml({ then: [], later: [needs[0]], more: [], glances: [] }, options);
 assert.equal(queue.querySelector(".then-foot.solo [data-bring]")?.textContent.trim(), "1 later today bring back");
 assert.ok(queue.querySelector("ol") === null);
+queue.innerHTML = thenHtml({ then: [{ ...next, ask: { kind: "approval" } }], later: [], more: [], glances: [] }, options);
+assert.equal(queue.querySelector(".ti-go").textContent, "Review", "anything else is reviewed");

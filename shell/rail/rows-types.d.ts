@@ -22,7 +22,6 @@ export interface SideRowsDeps<N extends SideNeed> {
     state: { loaded: boolean; threads: SideThread[] };
     act: { coordinatorBusy: (project: string) => unknown; coordinatorHeld?: (project: string) => Hold | null };
   };
-  CH: { isChats: (view: string) => boolean; live: () => "waiting" | "working" | "" };
   D: { needItems: () => N[] };
   projects: () => { id: string; name: string }[];
   convThread: (view: string) => { project: string } | null | undefined;
@@ -32,6 +31,8 @@ export interface SideRowsDeps<N extends SideNeed> {
   projectIcon: (project: string) => string;
   projectTint: (project: string) => number;
   folded: () => boolean;
+  /** What a page counts as needing you (the Inbox's own rows), beside the decisions. */
+  pageCount: (page: string) => number;
 }
 
 declare module "../../core/kernel/types" {

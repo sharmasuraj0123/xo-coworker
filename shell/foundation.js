@@ -1,6 +1,7 @@
 // @ts-check
 import { ownLayer } from "./layers.js";
 import { createNavigation } from "./navigation.js";
+import { leaveDeletedProject } from "./deleted-project.js";
 import { pageEl as pageElement } from "./place-context.js";
 import { requireHtml } from "../core/platform/dom.js";
 import { createDrawer } from "./phone.js";
@@ -38,12 +39,17 @@ export const shellFoundationModule = {
 /** @type {import("../core/kernel/types").ModuleDef} */
 export const navigationModule = {
   manifest: { id: "xo.navigation", version: "1.0.0", kernel: "^1.1.0", core: true,
-    needs: ["navigationState", "conversationSession", "placeContext"], provides: ["navigation"] },
+    needs: ["world", "navigationState", "conversationSession", "placeContext"], provides: ["navigation"] },
   activate(ctx) {
-    const session = ctx.use("conversationSession");
-    ctx.provide("navigation", createNavigation({
-      location: ctx.use("navigationState"), bus: { emit: ctx.emit }, pageEl: pageElement,
-      convThread: ctx.use("placeContext").convThread, say: session.composer.say, scroller: session.main.scroller,
-    }));
+    const session = ctx.use("conversationSession"), world = ctx.use("world");
+    const location = ctx.use("navigationState"), { convThread, convProject } = ctx.use("placeContext");
+    const navigation = createNavigation({
+      location, bus: { emit: ctx.emit }, pageEl: pageElement,
+      convThread, say: session.composer.say, scroller: session.main.scroller,
+    });
+    const deleted = leaveDeletedProject({ world, view: location.view, convProject, go: navigation.go });
+    ctx.on("app:view-visited", deleted.note);
+    ctx.effect(() => world.subscribe(deleted.check));
+    ctx.provide("navigation", navigation);
   },
 };

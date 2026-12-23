@@ -17,7 +17,7 @@ export const mapModule = {
   manifest: {
     id: "xo.map", version: "1.0.0", kernel: "^1.1.0",
     needs: ["world", "announce", "navigation", "threadPresentation", "mapAgents", "currentView"], provides: ["mapControls"],
-    contributes: ["panel.frame:map"],
+    contributes: ["panel.frame:map", "panel.tab:map"],
   },
   activate(ctx) {
     const navigation = ctx.use("navigation");
@@ -33,5 +33,6 @@ export const mapModule = {
       id: "map", title: "Map",
       mount(/** @type {HTMLElement} */ host) { api.mount(host); return () => api.unmount(); },
     });
+    ctx.contribute("panel.tab", { id: "map", label: "Map", icon: "map", order: 50, tool: true });
   },
 };

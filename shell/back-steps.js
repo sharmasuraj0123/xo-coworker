@@ -2,7 +2,7 @@
 
 /** @param {import("./back-types.d.ts").BackSteps} options */
 export function createBackSteps({ location, LAYERS, placeOk, go, back }) {
-  const canBack = () => LAYERS.open() || location.view() !== "home" || location.hasTrail();
+  const canBack = () => LAYERS.open() || location.view() !== "ws" || location.hasTrail();
   /** One step back. False when there's nothing left in the app to go back to. */
   function stepBack() {
     if (LAYERS.back()) return true;

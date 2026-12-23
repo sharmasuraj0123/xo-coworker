@@ -8,6 +8,13 @@
  "modules/files/files.js": {
   "observer": 1
  },
+ "modules/launchpad/actions.js": {
+  "setInterval": 2,
+  "setTimeout": 2
+ },
+ "modules/launchpad/notices.js": {
+  "setTimeout": 2
+ },
  "modules/map/drawing.js": {
   "requestAnimationFrame": 3,
   "setTimeout": 1

@@ -5,9 +5,9 @@
 import { PAGE_REGIONS, MAIN_LAYERS, SHELL_DOCK, SETTINGS, OVERLAYS } from "./overlays.js";
 
 const main = /** @type {HTMLElement} */ (document.getElementById("main")), app = /** @type {HTMLElement} */ (document.getElementById("app"));
-const home = /** @type {HTMLElement} */ (document.getElementById("home"));
+const inbox = /** @type {HTMLElement} */ (document.getElementById("inbox"));
 const dock = /** @type {HTMLElement} */ (document.getElementById("dock"));
-home.insertAdjacentHTML("afterend", PAGE_REGIONS);
+inbox.insertAdjacentHTML("afterend", PAGE_REGIONS);
 dock.insertAdjacentHTML("afterend", MAIN_LAYERS);
 main.insertAdjacentHTML("afterend", SHELL_DOCK);
 main.insertAdjacentHTML("beforeend", SETTINGS);

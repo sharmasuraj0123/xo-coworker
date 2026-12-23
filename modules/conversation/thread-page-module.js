@@ -26,7 +26,7 @@ export const threadPageModule = {
     const shown = () => stage.pageShown?.name === "thread";
     ctx.effect(() => session.attachPanel({ session: TP, shown }));
     ctx.contribute("panel.page", {
-      id: "thread", title: (id) => place.convThread("t:" + id)?.title || "Thread",
+      id: "thread", in: "threads", title: (id) => place.convThread("t:" + id)?.title || "Thread",
       mount: tpMount, onShow: tpShow, focusEntry: tpFocus, close: tpClose,
       escape() {
         if (controls.menu()?.location === "page") { ctx.optional("threadActions")?.closeMenu(); return true; }

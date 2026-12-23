@@ -82,6 +82,15 @@ await t("selecting a Jump result goes to its thread and opens the file", () => {
   assert.deepEqual(went, ["t:t2", "t:t1"]);
   assert.deepEqual(opened.map((file) => file.rel), ["plan.md", "plan.md"]);
 });
+await t("the panel's tab on the Workspace lists every project's artifacts; on a project, only its own", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const tab = places.get("panel.frame", "artifacts").mount(host);
+  assert.equal(tab.count("ws"), 2);
+  assert.equal(tab.count("p:demo"), 2);
+  assert.equal(tab.count("p:other"), 0);
+  tab.dispose(); host.remove();
+});
 console.log(`\n${passed} passed`);
 
 const page = places.get("page", "artifacts");

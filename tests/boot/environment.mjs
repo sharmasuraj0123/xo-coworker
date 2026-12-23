@@ -2,59 +2,31 @@
 import assert from "node:assert/strict";
 import { setImmediate, setInterval, setTimeout } from "node:timers";
 import { readFileSync } from "node:fs";
-import { STONE, FLAVOURS } from "../../core/ui/flavours.js";
-import { ICON } from "../../core/ui/icons/names.js";
 import { deferred, dom } from "../lib/dom.mjs";
-import { checkSettingsPreferences } from "../lib/settings-preferences.mjs";
-import { checkFeatureOwnership } from "../lib/feature-ownership.mjs";
 import { checkConversationFileRoutes, projectChanges } from "../lib/conversation-file-routes.mjs";
 
 const connectorReplies = JSON.parse(readFileSync(new URL("../../core/platform/tests/fixtures/connector-responses.json", import.meta.url)));
 const { window, document } = await dom(readFileSync(new URL("../../index.html", import.meta.url), "utf8"));
 const lastHomeVisit = Date.now() - 86_400_000;
 const storage = new Map([
-  ["cv-sound", "on"],
   ["cv-theme", "light"], ["cv-flavour", "onyx"], ["xo-seen", JSON.stringify({ home: lastHomeVisit, "p:demo": lastHomeVisit - 86_400_000 })],
 ]);
 const blockedStorage = new Set();
-const audioAccess = [];
-for (const name of ["Audio", "AudioContext", "webkitAudioContext"]) {
-  Object.defineProperty(globalThis, name, { configurable: true, get() { audioAccess.push(name); return undefined; } });
-}
-const earlyWorktreeReads = [];
-const settingsReads = new Map();
 const runtimeWrites = [];
-let heldRuntimes;
-let heldRuntimeReads = 0;
 const runtimeList = { runtimes: [{ name: "codex", cli: { logged_in: true } }, { name: "claude_code" }] };
 let runtimePolicy = { allowed: ["codex", "claude_code"], preferences: null };
 const chatTitleRead = deferred();
 const initialChats = deferred();
 const initialShape = deferred();
-let shapeReads = 0;
-let shapeWrites = 0;
-/** @type {AbortSignal | undefined} */
-let chatTitleSignal;
 /** @type {Map<Element, (entries: { target: Element; isIntersecting: boolean }[]) => void>} */
 const visibleChatTitles = new Map();
 const githubRead = deferred();
 const createGithubRead = deferred();
 const createCloneWrite = deferred();
-let createGithubSignal;
-let createCloneSignal;
-let createClonePolls = 0;
 
-/** @type {AbortSignal | undefined} */
-let githubSignal;
 const artifactsRead = deferred();
-/** @type {AbortSignal | undefined} */
-let artifactsSignal;
 const shellStatus = deferred();
-/** @type {AbortSignal | undefined} */
-let shellSignal;
-let settingsStarted = false;
 let phone = false;
-let promptCount = 0;
 /** @type {string[]} */
 const modelReads = [];
 const lateCatalog = deferred();
@@ -64,12 +36,9 @@ const threadDeletes = [];
 const threadResolves = [];
 const outgoingPosts = new Map();
 let holdRunRead = false;
-let lateRunRead = deferred();
+const lateRunRead = deferred();
 /** @type {AbortSignal | undefined} */
 let runSignal;
-let stormSignal;
-const lateStatus = deferred();
-let heldStatusSignal;
 /** @type {ReadableStreamDefaultController<Uint8Array>} */
 let stream;
 const encoder = new TextEncoder();
@@ -81,21 +50,10 @@ const streamBody = new ReadableStream({ start(controller) {
   stream = controller;
   stream.enqueue(encoder.encode("event: heartbeat\ndata: {}\n\n"));
 } });
-function retireChat() {
-  const data = { type: "session", seq: 1, session_id: "plain-chat", data: { reason: "retired" } };
-  stream.enqueue(encoder.encode(`id: 1\nevent: session\ndata: ${JSON.stringify(data)}\n\n`));
-}
 /** @type {string[]} */
 const clipboard = [];
 /** @type {Map<number, FrameRequestCallback>} */
 const frames = new Map();
-const shellRelocationObservers = new Set();
-const threadDockObservers = new Set();
-const mainFollowObservers = new Set();
-const mainDecorationObservers = new Set();
-const keyboardLayerObservers = new Set();
-const resizeTargets = new WeakMap();
-const stageLayoutObservers = new Set();
 const historyCalls = [];
 let historyState = null;
 let nextFrame = 0;
@@ -136,35 +94,8 @@ Object.assign(globalThis, {
       storage.set(key, value);
     },
   },
-  MutationObserver: class extends window.MutationObserver {
-    observe(node, options) {
-      if (node.id === "shd" && options.attributeFilter?.includes("hidden")) shellRelocationObservers.add(this);
-      if (node.id === "keys" && options.attributeFilter?.includes("hidden")) keyboardLayerObservers.add(this);
-      if (node.id === "typing" || node.id === "msgs") mainDecorationObservers.add(this);
-      return super.observe(node, options);
-    }
-    disconnect() {
-      shellRelocationObservers.delete(this);
-      mainDecorationObservers.delete(this);
-      keyboardLayerObservers.delete(this);
-      return super.disconnect();
-    }
-  },
-  ResizeObserver: class {
-    constructor() { resizeTargets.set(this, new Set()); }
-    observe(node) {
-      resizeTargets.get(this).add(node.id);
-      if (node.id === "tpdock") threadDockObservers.add(this);
-      if (node.id === "column") mainFollowObservers.add(this);
-      if (node.matches("#side, .stg-frames")) stageLayoutObservers.add(this);
-    }
-    disconnect() {
-      resizeTargets.get(this).clear();
-      threadDockObservers.delete(this);
-      stageLayoutObservers.delete(this);
-      mainFollowObservers.delete(this);
-    }
-  },
+  MutationObserver: window.MutationObserver,
+  ResizeObserver: class { observe() {} disconnect() {} },
   IntersectionObserver: class {
     constructor(callback) { this.callback = callback; this.nodes = new Set(); }
     observe(node) {
@@ -190,35 +121,27 @@ Object.assign(globalThis, {
   fetch: async (input, init) => {
     const { pathname: path, searchParams } = new URL(String(input), location.href);
     if (path === "/api/chat/shape") {
-      if (init?.method === "PUT") { shapeWrites++; return Response.json({}); }
-      shapeReads++;
       return initialShape.promise;
     }
     if (path === "/api/xo-projects/demo/changes") return Response.json(projectChanges);
     if (path === "/api/coworker/xo-projects/demo/paths") return Response.json({ root: "/demo", stamp: "v1", paths: ["notes.md"], dirs: [], truncated: false });
     const resource = path.split("/").at(-1);
-    if (path === "/api/chat/stream") { stormSignal = init?.signal; return new Response(streamBody); }
-    if (path === "/api/chat/status" && heldStatusSignal === null) {
-      heldStatusSignal = init?.signal;
-      return lateStatus.promise;
-    }
+    if (path === "/api/chat/stream") { return new Response(streamBody); }
+    if (path === "/api/deploy/demo/check") return Response.json(connectorReplies.check);
+    if (path === "/api/deploy/demo/preflight") return Response.json(connectorReplies.preflight);
     if (path === "/api/config/workspace") return Response.json({ default: "home", roots: { home: "/home/test" } });
-    if (path === "/api/connectors/github/status") { createGithubSignal = init?.signal; return createGithubRead.promise; }
+    if (path === "/api/connectors/github/status") { return createGithubRead.promise; }
     if (path === "/api/xo-projects" && init?.method === "POST") {
       assert.equal(JSON.parse(init.body).wait, false);
-      createCloneSignal = init.signal;
       return createCloneWrite.promise;
     }
     if (path.startsWith("/api/xo-projects/clones/")) {
-      createClonePolls++;
       return Response.json({ detail: { code: "not_found", message: "Unexpected clone poll" } }, { status: 404 });
     }
     if (path === "/api/terminal/status") {
-      shellSignal = init?.signal;
       return shellStatus.promise;
     }
     if (path === "/api/chat/prompt") {
-      promptCount++;
       return Response.json({ message: "Temporary failure" }, { status: 500 });
     }
     if (path === "/api/chat/chats/project-chat/threads/boot-thread" && init.method === "DELETE") {
@@ -236,7 +159,6 @@ Object.assign(globalThis, {
       return response.promise;
     }
     if (path === "/api/xo-projects/demo/github/issues") {
-      githubSignal = init.signal;
       return githubRead.promise;
     }
     if (path === "/api/xo-projects/catalog-test/github/issues") {
@@ -244,23 +166,15 @@ Object.assign(globalThis, {
         issues: [], tracked: 0, untracked: 0, error: null });
     }
     if (path === "/api/chat/chats/project-chat/made") {
-      artifactsSignal = init?.signal;
       return artifactsRead.promise;
     }
-    if (path === "/api/chat/worktrees" || path === "/api/chat/rules") {
-      const response = deferred();
-      const pending = { response, signal: init.signal };
-      if (resource === "worktrees" && !settingsStarted) earlyWorktreeReads.push(pending);
-      else settingsReads.set(resource, pending);
-      return response.promise;
-    }
+    if (path === "/api/chat/worktrees" || path === "/api/chat/rules") return deferred().promise;
     if (path === "/api/chat/chats") return (await initialChats.promise).clone();
     if (path === "/api/chat/chats/workspace-chat/messages") return Response.json({ messages: [{
       id: "first-workspace-reply", chat_id: "workspace-chat", author_kind: "owner", seq: 1,
       created_at: new Date(lastHomeVisit).toISOString(), text: "The first message in Workspace",
     }] });
     if (path === "/api/chat/runtimes") {
-      if (heldRuntimes) { heldRuntimeReads++; return heldRuntimes.promise; }
       return Response.json(runtimeList);
     }
     if (path.startsWith("/api/chat/runtimes/") && resource === "models") {
@@ -302,7 +216,6 @@ Object.assign(globalThis, {
       { id: "second-plain-chat", role: "plain", agent: "codex", native_id: "title-pending", created_at: new Date(lastHomeVisit).toISOString() },
     ] });
     if (path === "/api/messages/title-pending") {
-      chatTitleSignal = init?.signal;
       return chatTitleRead.promise;
     }
     if (path === "/api/chat/sessions/plain-chat") return Response.json({ id: "plain-chat", role: "plain", agent: "codex" });
@@ -330,26 +243,9 @@ Object.assign(globalThis, {
 Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => { clipboard.push(text); } } });
 function setPhone(value) { phone = value; }
 function setHoldRunRead(value) { holdRunRead = value; }
-function setLateRunRead(value) { lateRunRead = value; }
-function setHeldRuntimes(value) { heldRuntimes = value; }
-function setSettingsStarted(value) { settingsStarted = value; }
-function setHeldStatusSignal(value) { heldStatusSignal = value; }
 
 export {
-  document, assert, initialChats, setImmediate, flushFrames,
-  window, ICON, modelReads, visibleChatTitles,
-  chatTitleSignal, chatTitleRead, promptCount, retireChat, setTimeout,
-  clipboard, checkFeatureOwnership, STONE, FLAVOURS, storage,
-  blockedStorage, phone, lastHomeVisit, artifactsSignal, setPhone,
-  stream, encoder, catalogSignal, lateCatalog, threadDockObservers,
-  resizeTargets, runSignal, lateRunRead, run, deferred,
-  threadDeletes, setHoldRunRead, setLateRunRead, checkSettingsPreferences, checkConversationFileRoutes,
-  runtimeWrites, heldRuntimes, heldRuntimeReads, runtimeList, settingsReads,
-  earlyWorktreeReads, githubSignal, shellSignal, setHeldRuntimes, setSettingsStarted,
-  outgoingPosts, stageLayoutObservers, mainFollowObservers, mainDecorationObservers, keyboardLayerObservers,
-  heldStatusSignal, stormSignal, shellRelocationObservers, threadResolves, frames,
-  shapeReads, createGithubSignal, createCloneSignal, readFileSync, createCloneWrite,
-  createGithubRead, initialShape, createClonePolls, shapeWrites, lateStatus,
-  historyCalls, githubRead, connectorReplies, artifactsRead,
-  shellStatus, audioAccess, setHeldStatusSignal,
+  assert, blockedStorage, catalogSignal, checkConversationFileRoutes, clipboard, connectorReplies, document,
+  encoder, flushFrames, initialChats, lastHomeVisit, lateCatalog, lateRunRead, modelReads, run, runSignal,
+  runtimeWrites, setHoldRunRead, setImmediate, setPhone, setTimeout, storage, stream, threadDeletes, window,
 };

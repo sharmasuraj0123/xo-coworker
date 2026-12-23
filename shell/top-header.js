@@ -15,7 +15,7 @@ import { createSurfaceSlots } from "./surfaces.js";
 /** @template {Thread} T @template {Need} N @param {HeaderDeps<T, N>} deps @param {SurfaceScope} scope @param {() => void} schedule */
 export function createTopHeader(deps, scope, schedule) {
   const { location, convThread, isBusy, CH, STAGE, checklistRender, PROJ, conversationHeaderHtml,
-    places, emit, atOf, tdelRender } = deps;
+    places, emit, atOf, LP, LW, tdelRender } = deps;
   /** @type {ReturnType<typeof createSurfaceSlots<import("./app-service-types").ConversationHeaderPaint>>} */
   const drawDetails = createSurfaceSlots({
     places, place: "header.detail", read: () => places.entries("header.detail"), scope, schedule,
@@ -31,8 +31,7 @@ export function createTopHeader(deps, scope, schedule) {
     const back = requireHtml("#top-back", "button");
     /** @param {string} name */
     const backTo = (name) => { redraw(back, `${ICON.back}<span>${esc(name)}</span>`); back.setAttribute("aria-label", `Back to ${name}`); back.title = "Back (Esc)"; };
-    back.hidden = !t && v !== "ws";
-    if (v === "ws") backTo("Chats");
+    back.hidden = !t;
     if (CH.isChats(v)) {
       top.dataset.kind = v === "chats" ? "project" : "thread";
       back.hidden = v === "chats";
@@ -50,8 +49,9 @@ export function createTopHeader(deps, scope, schedule) {
     const { who, controls } = conversationHeaderHtml(v, t, needs);
     if (who != null) redraw($("#top-who"), who);
     const pv = v.startsWith("p:");
-    const endHtml = t ? "" : (pv ? controls + headerActionsHtml(places, atOf(v)) : "") + STAGE.button(v);
+    const endHtml = t ? "" : (pv ? controls + headerActionsHtml(places, atOf(v)) + LP.button(v, LW.isOpen) : "") + STAGE.button(v);
     redraw($("#top-end"), endHtml);
+    LP.ensure(v);
     checklistRender(needs);
     tdelRender(t);
     const painted = { project: pv ? v.slice(2) : null, needs };

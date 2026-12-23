@@ -28,7 +28,9 @@ try {
     button.dispatchEvent(new window.Event("click", { bubbles: true }));
     await settle();
   }
-  await click("#stage [data-open-gh]");
+  if (document.querySelector("#stage").hidden) await click("[data-stage-toggle]");
+  await click("#stage .stg-add > button");
+  await click('#stage .stg-menu [data-tool="github"]');
   await click('[data-gh-open="i1"]');
   const say = document.querySelector("#say");
   say.value = "Before / after";

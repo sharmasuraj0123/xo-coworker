@@ -13,7 +13,7 @@ export function createHomeSections(places, scope, schedule) {
   /** @type {ReturnType<typeof createSurfaceSlots<SectionContext<N>>>} */
   const draw = createSurfaceSlots({
     places, place: "home.section", read: () => places.entries("home.section"), scope, schedule,
-    fallback: () => document.getElementById("home"),
+    fallback: () => document.getElementById("inbox"),
   });
   /** @param {HTMLElement | null} body @param {SectionContext<N>} context */
   return (body, context) => {

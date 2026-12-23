@@ -45,16 +45,16 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
     // the bar: every place in your order, the kept ones as rows, the rest in More; kept in your shape (layout.side)
     BAR,
     CORE: [
-      { id: "home", name: "Home", sel: "#nv-home" },
+      { id: "ws", name: "Workspace", sel: "#nv-ws" },
       { id: "inbox", name: "Inbox", sel: "#nv-inbox" },
-      { id: "chats", name: "Chats", sel: "#nv-chats" },
       { id: "arts", name: "Artifacts", sel: "#nv-arts" },
       { id: "automations", name: "Automations", sel: "#nv-auto" },
     ],
-    SHOWN: ["home", "inbox", "chats", "arts", "automations"],
+    SHOWN: ["ws", "inbox", "arts", "automations"],
     // in everyone's bar: missing from a saved bar, it goes in after the place before it
-    ARRIVES: ["inbox"],
+    ARRIVES: ["ws", "inbox"],
     PLACES: [
+      { id: "launchpad", name: "Launchpad", sel: "#nv-lp" },
       { id: "runtimes", name: "Runtimes", ic: () => ICON.runtime },
       { set: true, id: "accounts", name: "Connectors", ic: () => ICON.plug },
       { set: true, id: "usage", name: "Usage", ic: () => ICON.chart },

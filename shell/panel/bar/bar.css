@@ -1,0 +1,57 @@
+.stage{container:stage / inline-size;--pe:var(--s-3);--pn:var(--s-9)}
+/* as tall as a page's top bar: its buttons on that bar's control line, its divider on that bar's border */
+.stg-bar{position:relative;z-index:var(--z-raised);flex:none;box-sizing:border-box;display:flex;align-items:center;
+  gap:var(--s-1);height:calc(2 * var(--top-in) + var(--h-ctl) + var(--hair));padding:0 var(--s-2) var(--hair) var(--pe);
+  box-shadow:inset 0 var(--offset-inset-divider) 0 var(--panel-line,var(--line-faint));background:inherit}
+.stg-acts{flex:1 0 auto;display:flex;align-items:center;gap:var(--s-1)}
+.stg-acts [data-stg-full]{margin-left:auto}
+.stg-ic{flex:none;display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);
+  color:var(--ink-4);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
+.stg-ic svg{width:var(--ic);height:var(--ic)}
+.stg-ic:hover,.stg-ic[aria-expanded="true"]{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
+
+/* each tab an icon and a name, always; short of room the row scrolls sideways; the one that shows has the chosen fill and ring */
+.stg-tabs{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-1);overflow:auto hidden;
+  overscroll-behavior-x:contain;scrollbar-width:none;--stg-fade:var(--s-6);--stg-solid:var(--palette-mask-opaque)}
+.stg-tabs::-webkit-scrollbar{display:none}
+/* more tabs past an edge: that edge fades out */
+.stg-tabs.is-more-end{mask-image:linear-gradient(to right,var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tabs.is-more-start{mask-image:linear-gradient(to left,var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tabs.is-more-start.is-more-end{mask-image:linear-gradient(to right,var(--fill-clear),var(--stg-solid) var(--stg-fade),
+  var(--stg-solid) calc(100% - var(--stg-fade)),var(--fill-clear))}
+.stg-tw{position:relative;flex:none;display:flex;align-items:center;height:var(--h-ctl);border-radius:var(--r);
+  color:var(--ink-3);transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
+.stg-tw:hover{background:var(--panel-hover);color:var(--ink);transition-duration:var(--d-hover-in)}
+.stg-tw.is-on{background:var(--panel-on);box-shadow:var(--panel-on-ring);color:var(--ink)}
+/* every tab closes: its × sits close to its name */
+.stg-tab{display:flex;align-items:center;gap:var(--s-2);height:100%;padding:0 var(--s-1) 0 var(--inset-control-inline);
+  border-radius:inherit;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:inherit;white-space:nowrap}
+.stg-ti{position:relative;flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic)}
+.stg-ti svg{width:var(--ic);height:var(--ic)}
+/* something needs you: the one signal a tab carries */
+.stg-dot{position:absolute;top:calc(-1 * var(--hair));right:calc(-1 * var(--hair));width:var(--badge-dot);height:var(--badge-dot);
+  border-radius:50%;background:var(--need);box-shadow:0 0 0 calc(2 * var(--hair)) var(--sunken)}
+.stg-tw.is-on .stg-dot{box-shadow:0 0 0 calc(2 * var(--hair)) var(--panel-on)}
+.stg-tx{flex:none;display:grid;place-items:center;width:var(--s-5);height:var(--s-5);margin-right:var(--inset-row-compact);
+  border-radius:var(--r-tight);color:var(--ink-4)}
+.stg-tx svg{width:var(--ic-sm);height:var(--ic-sm)}
+.stg-tx:hover{background:var(--panel-hover);color:var(--ink)}
+.stg-tw.is-flash{animation:stg-flash var(--d-long) var(--ease)}
+@keyframes stg-flash{from{background:var(--hover-fill)}}
+
+/* + : the tools this place has, under the bar at its right */
+.stg-menu{position:absolute;z-index:var(--z-popover);top:calc(var(--top-in) + var(--h-ctl) + var(--s-1));left:0;
+  display:flex;flex-direction:column;min-width:var(--w-compact-menu);padding:var(--menu-pad);border-radius:var(--r-menu);
+  border:var(--hair) solid var(--line-soft);background:var(--float);box-shadow:var(--e2)}
+.stg-menu[hidden]{display:none}
+.stg-mi{display:flex;align-items:center;gap:var(--s-2);height:var(--menu-row);padding:0 var(--s-2);border-radius:var(--r-pop-row);
+  text-align:left;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2);white-space:nowrap}
+.stg-mi>svg{flex:none;width:var(--ic);height:var(--ic);color:var(--ink-3)}
+.stg-mi>span{flex:1;min-width:0}
+.stg-mi:hover{background:var(--menu-focus);color:var(--ink)}
+.stg-mk{display:grid;place-items:center;color:var(--ink-3)}
+.stg-mk svg{width:var(--ic-sm);height:var(--ic-sm)}
+
+.stage :is(.stg-tab,.stg-tx,.stg-ic,.stg-mi):focus-visible{outline:var(--stroke-focus) solid var(--ring-in,var(--focus));
+  outline-offset:var(--offset-inside-focus-ring)}
+@media (prefers-reduced-motion:reduce){.stage :is(.stg-tw,.stg-ic){transition:none}.stg-tw.is-flash{animation:none}}

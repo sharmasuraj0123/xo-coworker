@@ -55,7 +55,7 @@ await t("a project that goes away leaves the order", () => {
 });
 
 await t("the sidebar waits for the pointer to leave, then moves the urgent row and keeps its identity", async () => {
-  const nav = ["home", "inbox", "ws", "chats", "arts", "auto", "lp", "more"].map((place) => `<button id="nv-${place}"><span id="${place}-n"></span></button>`).join("") + '<span id="chats-live"></span>';
+  const nav = ["ws", "inbox", "arts", "auto", "lp", "more"].map((place) => `<button id="nv-${place}"><span id="${place}-n"></span></button>`).join("") + '<span id="ws-live"></span>';
   const { document, window } = await dom(`<aside id="side"><nav class="nav">${nav}</nav><div id="projects"></div></aside>`);
   const side = document.getElementById("side"), box = document.getElementById("projects");
   const matches = side.matches.bind(side);
@@ -68,10 +68,10 @@ await t("the sidebar waits for the pointer to leave, then moves the urgent row a
     clearTimeout(id) { timers.delete(id); },
     setInterval, clearInterval,
   } });
-  let view = "home";
+  let view = "inbox";
   const sideRender = createSideRows(scope, { view: () => view,
     world: { state: { loaded: true, threads: [{ project: "b", state: "working", busy: true }] }, act: { coordinatorBusy: () => false } },
-    CH: { isChats: () => false, live: () => "" }, D: { needItems: () => needs },
+    D: { needItems: () => needs }, pageCount: () => 0,
     projects: () => [{ id: "a", name: "Alpha" }, { id: "b", name: "Beta" }], convThread: () => null,
     isBusy: (thread) => thread.busy, isHeld: () => false, askShort: () => "Needs review", projectIcon: () => "", projectTint: () => 0, folded: () => false,
   });
@@ -90,11 +90,11 @@ await t("the sidebar waits for the pointer to leave, then moves the urgent row a
   assert.deepEqual(order(), ["a", "b"]);
   assert.ok(box.firstElementChild === alpha);
   assert.equal(alpha.getAttribute("aria-label"), "Alpha. 1 needs you: Needs review");
-  assert.equal(document.getElementById("nv-home").getAttribute("aria-current"), "page");
+  assert.equal(document.getElementById("nv-inbox").getAttribute("aria-current"), "page");
   view = "ws";
   sideRender(needs);
-  assert.equal(document.getElementById("nv-home").hasAttribute("aria-current"), false);
-  assert.equal(document.getElementById("nv-chats").getAttribute("aria-current"), "page", "the Workspace is a place in Chats");
+  assert.equal(document.getElementById("nv-inbox").hasAttribute("aria-current"), false);
+  assert.equal(document.getElementById("nv-ws").getAttribute("aria-current"), "page", "the Workspace is its own place");
   side.dispatchEvent(new window.Event("pointerenter"));
   needs.length = 0;
   sideRender(needs);

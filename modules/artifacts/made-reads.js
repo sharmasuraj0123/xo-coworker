@@ -34,7 +34,7 @@ export function createMadeReads(read, signal, newestLanded, olderLanded) {
     if (!entry) {
       entry = {
         at: -Infinity, rows: null, more: null, end: false, off: false, olderFailed: false, pages: 0, version: 0,
-        key: Symbol(chat), pendingPins: new Map(), readingPins: null,
+        key: Symbol(chat), pendingPins: new Map(), readingPins: null, hidden: new Set(),
       };
       served.set(chat, entry);
     }
@@ -129,10 +129,19 @@ export function createMadeReads(read, signal, newestLanded, olderLanded) {
     }
   }
 
+  /** Hide a row while its removal is saved, or show it again if refused. @param {string} chat @param {string} id @param {boolean} on */
+  function hide(chat, id, on) {
+    const entry = served.get(chat);
+    if (!entry || entry.hidden.has(id) === on) return;
+    if (on) entry.hidden.add(id); else entry.hidden.delete(id);
+    entry.version++;
+  }
+
   return {
     newest,
     older,
     setPin,
+    hide,
     /** @param {string} chat */
     olderStatus(chat) {
       const entry = served.get(chat);

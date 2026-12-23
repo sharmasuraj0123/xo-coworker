@@ -1,4 +1,4 @@
-// The pack's exact icon where a word or a generic mark stood: commands, git state, Shells, panel heads, and the editor's state.
+// The pack's exact icon where a word or a generic mark stood: commands, git state, Shells, panel heads, the editor's state, Launchpad.
 import assert from "node:assert/strict";
 import { sheet } from "./lib/cascade.mjs";
 import { readFileSync, existsSync } from "node:fs";
@@ -65,18 +65,27 @@ await t("Shells is its icon and count, named for a screen reader", () => {
   assert.doesNotMatch(html, /<span class="gear-t">Shells<\/span>/);
   assert.match(read("shell/sidebar.css"), /\.gear\.sh-tog:has\(\.sh-n:not\(:empty\)\)\{width:auto;padding-inline:var\(--s-2\)\}/);
 });
-await t("panel heads lead with their place's icon; Map's switch is its two icons", () => {
+await t("panel tabs lead with their place's icon; Map's switch is its two icons", () => {
   const st = panelSrc;
-  assert.match(st, /const FRAME_IC = \{ agents: "threads", automations: "automation", personas: "agent-doc", changes: "changes", map: "map" \};/);
-  assert.match(st, /\$\{xi\(FRAME_IC\[id\], "fr-ic"\)\}<span class="fr-w">\$\{title\}<\/span>/);
-  assert.match(st, /data-map-mode="tree" title="Diagram" aria-label="Diagram">\$\{ICON\.map\}/);
-  assert.match(st, /data-map-mode="graph" title="Graph" aria-label="Graph">\$\{ICON\.graph\}/);
+  assert.match(st, /<span class="stg-ti">\$\{xi\(tab\.icon\)\}\$\{dot\}<\/span><span class="stg-tl">\$\{esc\(tab\.label\)\}<\/span>/);
+  assert.match(st, /modeButton\("tree", ICON\.map, "Diagram"\) \+ modeButton\("graph", ICON\.graph, "Graph"\)/);
+  const own = { changes: "changes", map: "map", runs: "agent", automations: "automation", personas: "agent-doc", files: "folder" };
+  const mods = ["changes", "map", "runs", "automations", "automations", "files"].map((m) => read(`modules/${m}/module.js`)).join("\n");
+  for (const [id, icon] of Object.entries(own)) assert.match(mods, new RegExp(`id: "${id}", label: "[^"]+", icon: "${icon}"`), id);
+  assert.match(read("modules/artifacts/module.js"), /id: "artifacts", label: "Artifacts", icon: "artifacts"/);
 });
 await t("the editor's state is the working mark, save and its key, or a check", () => {
   const v = ["modules/files/viewer.js", "modules/files/viewer-head.js"].map(read).join("\n");
   assert.match(v, /<span class="spin" aria-hidden="true"><\/span><span class="sr-only">Saving…<\/span>/);
   assert.match(v, /\$\{xi\("save"\)\}<span class="sr-only">Unsaved<\/span>\$\{keyHtml/);
   assert.match(v, /\$\{ICON\.check\}<span class="sr-only">Saved<\/span>/);
+});
+await t("Launchpad's Live and failed marks are the threads' state-done and state-failed", () => {
+  const tok = read("core/ui/tokens.css"), lp = read("modules/launchpad/launchpad.css");
+  assert.match(tok, /--mask-done:url\(\/core\/ui\/icons\/source\/xo\/e-state-marks\/state-done\.svg\)/);
+  assert.match(tok, /--mask-failed:url\(\/core\/ui\/icons\/source\/xo\/e-state-marks\/state-failed\.svg\)/);
+  assert.match(lp, /\.lp-st:is\(\.t-go,\.t-stop\)>i:not\(\.lp-arc\)\{width:var\(--ic-sm\);height:var\(--ic-sm\);mask:var\(--mask-done\)\}/);
+  assert.match(lp, /\.lp-st\.t-stop>i:not\(\.lp-arc\)\{mask:var\(--mask-failed\)\}/);
 });
 await t("an icon's size is a token: no svg rule writes its own px (15, 13, 17 and 18 blurred the pack's 24 grid)", async () => {
   const { readdirSync } = await import("node:fs");
@@ -93,6 +102,7 @@ await t("the exact pack icon for a download, a new tab, an undo, made code, link
   const v = ["modules/files/viewer.js", "modules/files/viewer-head.js"].map(read).join("\n");
   assert.equal(v.match(/\$\{ICON\.download\}<span>Download<\/span>/g).length, 2);
   assert.match(v, /\$\{ICON\.out\}<span>Open in a new tab<\/span>/);
+  assert.match(read("modules/launchpad/views.js"), /btn\("undo", "Undo", ICON\.undo\)/);
   assert.match(read("modules/artifacts/cards.js"), /data: ICON\.table, code: ICON\.code, link: ICON\.link,/);
   assert.match(read("modules/runs/view.js"), /title="What its sub-agents did">\$\{ICON\.agent\}/);
 });

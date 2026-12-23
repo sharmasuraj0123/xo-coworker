@@ -4,12 +4,12 @@ import { esc } from "../core/platform/util.js";
 import { XO } from "../core/ui/icons/names.js";
 import { usable } from "../core/ui/a11y/focus.js";
 import { redraw } from "../core/ui/redraw.js";
-import { PAGE_OF } from "./place-context.js";
+import { PAGE_OF, pageParts } from "./place-context.js";
 import { faviconRender } from "./favicon.js";
 import { createSurfaceSlots } from "./surfaces.js";
 
 /** @type {Record<string, string>} */
-const PAGE_TITLES = { home: "Home", inbox: "Inbox", artifacts: "Artifacts", automations: "Automations" };
+const PAGE_TITLES = { inbox: "Inbox", artifacts: "Artifacts", launchpad: "Launchpad", automations: "Automations" };
 
 /** @type {import("../core/kernel/types").ModuleDef} */
 export const workspaceRendererModule = {
@@ -24,7 +24,7 @@ export const workspaceRendererModule = {
     const drawPages = createSurfaceSlots({
       places, place: "page", read: () => places.entries("page"), scope: ctx, hideOnRetire: true,
       schedule: () => ctx.invalidate("workspace"),
-      fallback: () => [requireHtml("#nv-home", "button"), requireHtml("#pb-menu", "button")].find(usable) ?? null,
+      fallback: () => [requireHtml("#nv-ws", "button"), requireHtml("#pb-menu", "button")].find(usable) ?? null,
     });
     ctx.on("app:render", () => {
       if (!world.state.loaded) {
@@ -46,9 +46,13 @@ export const workspaceRendererModule = {
       redraw($("#pb-t"), title ? esc(title) : XO);
       rail.rows(needs);
       if (page) {
-        const host = requireHtml(page);
-        host.hidden = !places.get("page", v);
-        if (!host.hidden) drawPages(() => host, needs, v);
+        const box = requireHtml(page), parts = pageParts(v);
+        box.hidden = !parts.some(([id]) => places.get("page", id));
+        for (const [id, selector] of parts) {
+          const host = requireHtml(selector);
+          if (host !== box) host.hidden = !places.get("page", id);
+          if (!host.hidden) drawPages(() => host, needs, id);
+        }
         session.main.rendered = v;
       } else content.draw(needs, gone);
       for (const entry of places.entries("workspace.paint")) entry.paint(needs);

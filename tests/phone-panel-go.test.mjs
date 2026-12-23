@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { setImmediate, setInterval, setTimeout } from "node:timers";
 import { dom } from "./lib/dom.mjs";
 globalThis.matchMedia = (query) => ({ matches: query === "(max-width: 760px)", addEventListener() {}, removeEventListener() {} });
-const { createPanelThreadOpener } = await import("../shell/panel/thread-navigation.js");
+const { createPanelThreadOpener } = await import("../shell/panel/threads/thread-navigation.js");
 const { prepareStageNavigation } = await import("../shell/panel/navigation.js");
 const { createNavigation } = await import("../shell/navigation.js");
 const { createNavigationState } = await import("../shell/navigation-state.js");
+const connectorReplies = JSON.parse(readFileSync(new URL("../core/platform/tests/fixtures/connector-responses.json", import.meta.url)));
 
 let passed = 0;
 const t = (name, fn) => { try { fn(); passed++; console.log("  ok  " + name); } catch (e) { console.error("  FAIL " + name + "\n" + e.message); process.exitCode = 1; } };
@@ -20,7 +21,7 @@ for (const focus of [true, false]) {
     const onFocus = () => calls.push("focus");
     target.addEventListener("focus", onFocus, { once: true });
     const { go } = createNavigation({
-      location: createNavigationState(),
+      location: createNavigationState("inbox"),
       bus: { emit(topic, change) {
         if (topic === "app:view-preparing") {
           prepareStageNavigation({ isOpen: true, leave() {}, close: (options) => calls.push(options) }, true, change);
@@ -34,7 +35,7 @@ for (const focus of [true, false]) {
   });
 }
 t("Back uses a thread’s recorded parent and leaves the place trail untouched", () => {
-  const location = createNavigationState();
+  const location = createNavigationState("inbox");
   location.visit("ws", {});
   location.visit("t:thread", {});
   let confirmLeave;
@@ -49,7 +50,7 @@ t("Back uses a thread’s recorded parent and leaves the place trail untouched",
   viewer.editing = false;
   confirmLeave();
   assert.equal(location.view(), "ws");
-  assert.equal(location.previousPlace(() => true), "home", "a deferred Back leaves the place trail untouched");
+  assert.equal(location.previousPlace(() => true), "inbox", "a deferred Back leaves the place trail untouched");
   assert.equal(location.hasTrail(), false);
 });
 t("a panel route opens a thread beside its chat or hands off to global navigation", () => {
@@ -100,6 +101,7 @@ Object.assign(globalThis, {
   async fetch(input) {
     const path = new URL(input, location.href).pathname;
     if (path === "/api/chat/stream") return new Response(body);
+    if (path === "/api/deploy/demo/check") return Response.json({ ...connectorReplies.check, state: "needs-agent" });
     if (path === "/api/terminal/status") return Response.json({
       enabled: false, reason: "off in tests", max_sessions: 0, detached_ttl_seconds: 0, running: 0, attached: 0,
     });
@@ -149,7 +151,7 @@ const stage = app.querySelector("#stage");
 const scroller = app.querySelector("#scroller");
 function handoff(selector, name) {
   assert.equal(stage.hidden, false, `${name} starts with the Stage open`);
-  const cover = scroller.closest("[data-stage-inert]");
+  const cover = app.querySelector("#column").closest("[data-stage-inert]");
   assert.ok(cover?.inert, `${name} starts with the covered conversation inert`);
   const seen = [];
   scroller.addEventListener("focus", () => seen.push([stage.hidden, cover.inert]), { once: true });
@@ -159,13 +161,12 @@ function handoff(selector, name) {
 }
 
 await until("#side [data-go='p:demo']");
-press("#nv-chats");
-await until('#msgs .chl-row[data-go="ws"]');
-press('#msgs .chl-row[data-go="ws"]');
+press("#nv-ws");
 await paint();
 press("[data-stage-toggle]");
+press('#stage .stg-menu [data-tool="map"]');
 press("[data-map-mode='tree']");
-const mapProject = '#fr-body-map [data-node="p:demo"]';
+const mapProject = '#stage-map [data-node="p:demo"]';
 await until(mapProject);
 handoff(mapProject, "the Map project action");
 await paint();
@@ -173,9 +174,9 @@ await paint();
 addThread("first", "First thread");
 addThread("second", "Second thread");
 press("[data-stage-toggle]");
-press("#nv-chats");
-await until('#msgs .chl-row[data-go="ws"]');
-press('#msgs .chl-row[data-go="ws"]');
+assert.equal(stage.querySelector('[data-tab="map"]').getAttribute("aria-selected"), "true", "the panel reopens on the tab it showed");
+press('#stage [data-tab="threads"]');
+press("#nv-ws");
 assert.equal(stage.hidden, false, "navigation from outside the Stage keeps it open");
 press("#side [data-go='p:demo']");
 const first = '#stage .tg-box [data-go="t:first"]';
@@ -190,4 +191,19 @@ press("[data-stage-toggle]");
 await until(second);
 handoff(second, "the Stage row from a thread");
 
+addThread("deploy-thread", "Deploy to Launchpad");
+press("#side [data-go='p:demo']");
+await until("[data-lp-open]");
+press("[data-lp-open]");
+const launchpadThread = '#lq [data-lp="thread"][data-go="t:deploy-thread"]';
+await until(launchpadThread);
+const launchpad = app.querySelector("#lq");
+assert.equal(launchpad.open, true, "the project Launchpad opens");
+const launchpadHandoff = [];
+launchpad.addEventListener("click", () => {
+  launchpadHandoff.push([launchpad.open, app.querySelector("#app").dataset.conv, app.activeElement === scroller]);
+}, { once: true });
+press(launchpadThread);
+assert.deepEqual(launchpadHandoff, [[false, "t:deploy-thread", true]],
+  "the Launchpad thread action closes its dialog, opens the requested conversation, and focuses it synchronously");
 stream.close();

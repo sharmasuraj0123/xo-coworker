@@ -29,7 +29,7 @@ assert.deepEqual(visits, ["thread back"]);
 assert.equal(stepBack(), true);
 assert.deepEqual(visits, ["thread back", "p:open"], "Back skips the current and unavailable places");
 assert.equal(stepBack(), true);
-assert.deepEqual(visits, ["thread back", "p:open", "home"]);
+assert.deepEqual(visits, ["thread back", "p:open", "ws"], "the last step back is the Workspace, where you start");
 assert.equal(canBack(), false);
 assert.equal(stepBack(), false);
 

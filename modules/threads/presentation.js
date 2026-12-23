@@ -28,9 +28,9 @@ export const threadGroupsModule = {
     needs: ["world", "decisionPresentation", "mapAgents", "threadRuntime", "placeContext"],
     provides: ["threadGroups"] },
   activate(ctx) {
-    const { D, askShort } = ctx.use("decisionPresentation");
+    const { D, askShort } = ctx.use("decisionPresentation"), place = ctx.use("placeContext");
     ctx.provide("threadGroups", createThreadGroups({
-      world: ctx.use("world"), D, MAP: ctx.use("mapAgents"), convProject: ctx.use("placeContext").convProject,
+      world: ctx.use("world"), D, MAP: ctx.use("mapAgents"), convProject: place.convProject, PROJ: place.PROJ,
       askShort, threadMark: ctx.use("threadRuntime").threadMark, isBusy, isHeld,
     }));
   },

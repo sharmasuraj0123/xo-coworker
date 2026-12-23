@@ -25,7 +25,7 @@
 .md-ext{font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
 .md-ext.is-word{max-width:90%;text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md-th.k-link .md-ic{color:var(--info)}.md-th.k-branch .md-ic{color:var(--violet)}
-.md-it.is-gone .md-th,.md-it.is-gone .md-meta b{opacity:.55}
+.md-it:is(.is-gone,.is-removing) .md-th,.md-it:is(.is-gone,.is-removing) .md-meta b{opacity:.55}
 .md-meta{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-artifact-meta-top) var(--s-3) var(--s-1);min-width:0}
 .md-meta b{font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink);overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap}
@@ -38,15 +38,23 @@
 .md-from:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill));color:var(--ink)}
 .md-from svg{flex:none;width:var(--ic-xs);height:var(--ic-xs)}
 .md-from span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.md-pin{position:absolute;top:var(--cell-in);right:var(--cell-in);display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);
+.md-pin,.md-rm{position:absolute;top:var(--cell-in);right:var(--cell-in);display:grid;place-items:center;
+  width:var(--h-ctl);height:var(--h-ctl);
   border-radius:calc(var(--nest-r) - var(--nest-in));
   background:var(--fill-artifact-pin,color-mix(in srgb,var(--canvas) 78%,var(--palette-transparent)));
   color:var(--ink-3);opacity:0;
   transition:opacity var(--d-hover) var(--ease),color var(--d-hover) var(--ease),background var(--d-hover) var(--ease)}
-.md-pin svg{width:var(--ic-sm);height:var(--ic-sm)}
-.md-it:hover .md-pin,.md-pin:focus-visible,.md-it.is-pin .md-pin{opacity:1}
+.md-pin svg,.md-rm svg{width:var(--ic-sm);height:var(--ic-sm)}
+/* Remove sits beside Pin, in the same corner, shown with it on hover. */
+.md-rm{right:calc(var(--cell-in) + var(--h-ctl) + var(--s-1))}
+.md-it:hover :is(.md-pin,.md-rm),.md-pin:focus-visible,.md-rm:focus-visible,.md-it.is-pin .md-pin{opacity:1}
+/* Removed, its Undo in ✕'s place, shown until it runs out. */
+.md-it.is-removing .md-pin{display:none}
+.md-rm.is-undo{right:var(--cell-in);display:inline-flex;gap:var(--s-1);width:auto;padding:0 var(--s-2);opacity:1;color:var(--ink);
+  font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans)}
 /* Use the stronger accent surface when a pinned control is hovered. */
-.md-pin:hover{background:var(--fill-artifact-pin-hover,color-mix(in srgb,var(--fill-3) 92%,var(--palette-transparent)));color:var(--ink)}
+.md-pin:hover,.md-rm:hover{
+  background:var(--fill-artifact-pin-hover,color-mix(in srgb,var(--fill-3) 92%,var(--palette-transparent)));color:var(--ink)}
 .md-it.is-pin .md-pin:hover{color:var(--ink-artifact-pin-hover,var(--accent-hover))}
 .md-it.is-pin .md-pin{color:var(--accent)}
 .md-it.is-pin .md-pin svg{fill:currentColor}
@@ -56,7 +64,7 @@
 .md-recent .hm-lbl svg{width:var(--ic-sm);height:var(--ic-sm)}
 
 @layer tokens{
-:root[data-theme="light"] :where(.md-pin){
+:root[data-theme="light"] :where(.md-pin,.md-rm){
   --fill-artifact-pin:color-mix(in srgb,var(--surface) 85%,var(--palette-transparent)); --fill-artifact-pin-hover:var(--surface);
   --ink-artifact-pin-hover:color-mix(in srgb,var(--accent) 75%,var(--ink));
 }

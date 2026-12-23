@@ -22,7 +22,7 @@ export function sharedEntry(status, project) {
 }
 
 /** Other Spaces that can see the repo; this Space's own row stays at the swarm after every revoke. @param {SharingRepo} entry */
-export const othersOf = (entry) => (typeof entry.members === "number" ? Math.max(0, entry.members - 1) : null);
+const othersOf = (entry) => (typeof entry.members === "number" ? Math.max(0, entry.members - 1) : null);
 
 /** shared, solo, parked, waiting (not checked yet) or failed. @param {SharingStatus} status @param {string} project */
 export function sharingState(status, project) {

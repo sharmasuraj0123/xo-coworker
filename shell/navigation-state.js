@@ -7,7 +7,7 @@ import { createStore } from "../core/kernel/store.js";
 const TRAIL_LIMIT = 30;
 
 /** @param {string} [initialView] */
-export function createNavigationState(initialView = "home") {
+export function createNavigationState(initialView = "ws") {
   const state = createStore({ view: initialView });
   /** @type {Map<string, string | undefined>} */
   const parents = new Map();
@@ -45,7 +45,7 @@ export function createNavigationState(initialView = "home") {
       const entry = trail.pop();
       if (entry && entry !== view && placeOk(entry)) return entry;
     }
-    return view === "home" ? null : "home";
+    return view === "ws" ? null : "ws";
   }
 
   /** @param {string} view */

@@ -3,8 +3,8 @@
 // The page's hidden layers: Settings over the main area, then Create a project, the sheets and the popovers.
 
 export const PAGE_REGIONS = `
-      <section class="ib" id="inbox" aria-labelledby="inbox-h" tabindex="-1" hidden></section>
       <section class="arts" id="arts" aria-labelledby="arts-h" tabindex="-1" hidden></section>
+      <section class="lpp" id="lpp" aria-labelledby="lpp-h" tabindex="-1" hidden></section>
       <section class="auto" id="auto" aria-labelledby="auto-h" tabindex="-1" hidden></section>
 `;
 

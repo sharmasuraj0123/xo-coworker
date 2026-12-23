@@ -25,7 +25,7 @@ export interface SurfaceOptions<C> {
 
 declare module "../core/kernel/types" {
   interface PlaceEntries {
-    "page": SurfaceEntry<import("./render-types").FrameNeeds>;
+    "page": SurfaceEntry<import("./render-types").FrameNeeds> & { count?(): number };
     "header.detail": SurfaceEntry<import("./app-service-types").ConversationHeaderPaint>;
     "header.action": import("./header.js").Action;
     "conversation.press": import("./conversation-press-types").PressEntry;

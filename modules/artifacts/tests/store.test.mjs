@@ -16,7 +16,7 @@ const world = { state: { threads, projects: [{ id: "demo", chatId: "c1" }] }, pr
 const make = (api) => {
   const said = [], marks = { scheduled: 0 };
   const scope = createScope();
-  const S = createMadeStore({ scope, world, api, schedule: () => marks.scheduled++, announce: (w) => said.push(w) });
+  const S = createMadeStore({ scope, world, api, schedule: () => marks.scheduled++, announce: (w) => said.push(w), undoMs: 0 });
   return { S, said, marks, scope };
 };
 
@@ -205,5 +205,76 @@ await t("an unexpected refresh failure reports once and leaves the last artifact
     if (descriptor) Object.defineProperty(globalThis, "reportError", descriptor);
     else Reflect.deleteProperty(globalThis, "reportError");
   }
+});
+await t("the Workspace chat's artifacts are listed with every project's", async () => {
+  const two = { state: { threads, projects: [{ id: "demo", chatId: "c1" }, { id: "workspace", chatId: "cw" }] },
+    project: (id) => two.state.projects.find((p) => p.id === id) || null };
+  const scope = createScope();
+  const S = createMadeStore({ scope, world: two, api: { made: async (chat) => ({ made: [row(chat === "cw" ? "w" : "d", "2026-11-19T10:00:00Z")], next_before: null }) },
+    schedule() {}, announce() {} });
+  S.madeOf(null); await tick();
+  assert.deepEqual(S.madeOf(null).map((m) => [m.id, m.project]).sort(), [["d", "demo"], ["w", "workspace"]]);
+  scope.dispose();
+});
+await t("a file handed back with a result shows as a shared one does", async () => {
+  const { madeFromServer } = await import("../model.js");
+  const share = row("a", "2026-11-19T10:00:00Z", { source: "share", thread_ts: "t1", mime: "text/markdown" });
+  const [s, r] = madeFromServer([share, { ...share, source: "result" }], { project: "demo" });
+  assert.deepEqual({ ...r, source: "share" }, s, "only its source differs");
+});
+await t("a file the Space can't find (gone_at) is gone, as one that doesn't exist is", async () => {
+  const { madeFromServer, isGone } = await import("../model.js");
+  const [a, b, c] = madeFromServer([row("a", "2026-11-19T12:00:00Z", { gone_at: "2026-12-20T10:00:00Z" }),
+    row("b", "2026-11-19T11:00:00Z", { exists: false }), row("c", "2026-11-19T10:00:00Z", { gone_at: null })], { project: "demo" });
+  assert.deepEqual([isGone(a), isGone(b), isGone(c)], [true, true, false]);
+});
+await t("Remove takes an item off the list at once, and puts it back if the Space refuses", async () => {
+  const removed = [];
+  let refuse = null;
+  const { S, said } = make({ made: async () => ({ made: [row("a", "2026-11-19T12:00:00Z"), row("b", "2026-11-19T10:00:00Z")], next_before: null }),
+    removeMade: async (chat, id) => { removed.push([chat, id]); if (refuse) throw refuse; return { removed: id }; } });
+  S.madeOf("demo"); await tick();
+  const going = S.remove("a");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"], "gone from the list before the Space answers");
+  await going;
+  assert.deepEqual(removed, [["c1", "a"]]);
+  assert.deepEqual(S.madeOf(null).map((m) => m.id), ["b"]);
+  refuse = Object.assign(new Error("not now"), { status: 500, code: "http_500" });
+  await S.remove("b");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"], "refused: it's back");
+  assert.deepEqual(said, ["Removed from Artifacts", "Removed from Artifacts", "Couldn't remove it: not now"]);
+  refuse = Object.assign(new Error("Not found"), { status: 404, code: "made_not_found" });
+  await S.remove("b");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), [], "already off the Space's list: stays off");
+});
+await t("Remove waits out its Undo, on the notice line or on its own card; Undo puts it back and the Space is never asked", async () => {
+  const removed = [], notes = [];
+  const api = { made: async () => ({ made: [row("a", "2026-11-19T12:00:00Z"), row("b", "2026-11-19T10:00:00Z")], next_before: null }),
+    removeMade: async (chat, id) => { removed.push(id); return { removed: id }; } };
+  const S = createMadeStore({ scope: createScope(), world, api, schedule() {}, announce() {}, notify: (n) => notes.push(n), undoMs: 5 });
+  S.madeOf("demo"); await tick();
+  const kept = S.remove("a");
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["b"]);
+  assert.match(notes[0].sub, /file stays/);
+  notes[0].undo(); await kept;
+  assert.deepEqual(S.madeOf("demo").map((m) => m.id), ["a", "b"], "undone: it's back");
+  await S.remove("b");
+  assert.deepEqual(removed, ["b"], "only the one not undone reaches the Space");
+  // no notice line on screen (the Artifacts page): the card keeps its place, with its own Undo
+  const P = createMadeStore({ scope: createScope(), world, api, schedule() {}, announce() {}, notify: (n) => notes.push(n), canUndo: () => false, undoMs: 5 });
+  P.madeOf("demo"); await tick();
+  const held = P.remove("a");
+  assert.equal(notes.length, 2, "no notice where it can't be seen");
+  assert.ok(P.madeOf("demo").find((m) => m.id === "a")?.removing, "still listed, as removed");
+  P.undoRemove("a"); await held;
+  assert.equal(P.madeOf("demo").find((m) => m.id === "a")?.removing, undefined);
+  await P.remove("a");
+  assert.deepEqual(P.madeOf("demo").map((m) => m.id), ["b"], "its Undo ran out: off the list");
+  assert.deepEqual(removed, ["b", "a"]);
+});
+await t("a deploy row is listed as a link that keeps its source", async () => {
+  const { madeFromServer, isDeployed } = await import("../model.js");
+  const [m] = madeFromServer([{ id: "d", kind: "link", source: "deploy", name: "Harness book", url: "https://book.example.dev/", updated_at: "2026-12-21T10:00:00Z" }], { project: "demo" });
+  assert.deepEqual([m.kind, m.name, m.url, m.source, isDeployed(m)], ["link", "Harness book", "https://book.example.dev/", "deploy", true]);
 });
 console.log(`\n${passed} passed`);

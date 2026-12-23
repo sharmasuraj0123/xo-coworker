@@ -31,6 +31,8 @@ places.define({ id: "home.section", kind: "list", scope: "app", description: "Se
 });
 places.define({ id: "page", kind: "keyed", scope: "app", description: "Main pages" });
 places.define({ id: "search.provider", kind: "list", scope: "app", description: "Jump results" });
+places.define({ id: "panel.frame", kind: "list", scope: "app", description: "Panel tab bodies" });
+places.define({ id: "panel.tab", kind: "list", scope: "app", description: "Panel tabs" });
 kernel.register({
   manifest: { id: "test.surfaces", kernel: "^1.1.0", version: "1.0.0", provides: ["navigation", "homeSkeleton"] },
   activate(ctx) {
@@ -67,6 +69,7 @@ assert.equal(places.entries("home.section").length, 0, "disposing the record rem
 assert.equal(kernel.live("xo.artifacts"), 0);
 assert.equal(places.get("page", "artifacts"), undefined);
 assert.deepEqual(places.entries("search.provider"), []);
+assert.deepEqual([...places.entries("panel.frame"), ...places.entries("panel.tab")], [], "disposing takes the panel's Artifacts tab with it");
 assert.equal(requests[0].signal.aborted, true);
 link.click();
 assert.deepEqual(visits, ["t:made"], "disposal removes the delegated document listener");

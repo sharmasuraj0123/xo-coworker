@@ -1,7 +1,7 @@
 // A running turn splits at a coordinator's note or an ask as it does at a message, so work done after one sits below it.
 import assert from "node:assert/strict";
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-const { turnSegments } = await import("../modules/conversation/blocks/turn.js");
+const { turnHtml, turnSegments } = await import("../modules/conversation/blocks/turn.js");
 const { createConversationMessages } = await import("../modules/conversation/messages.js");
 
 let passed = 0;
@@ -49,5 +49,20 @@ t("the turn is split after the notes, asks, relays and steers are on the list, a
   assert.deepEqual(projected.filter((message) => message.who === "turn").map((message) => message.blocks.length), [1, 1, 0]);
   assert.equal(projected[2].lead, "ctl:12");
   assert.equal(projected.at(-1).turn.status, "running");
+});
+t("a running turn draws one Working row before its first step, with or without a message sent meanwhile", () => {
+  const thread = { id: "thread", project: "demo", sessionId: "session", loaded: true, busy: true, messages: [] };
+  const turn = { id: "turn", session: "session", seq: 10, status: "running", at: "2026-11-21T08:50:36Z" };
+  const messagesOf = createConversationMessages({
+    world: { state: { hist: {}, timeline: {}, controls: {}, turns: { running: () => turn, list: (pick) => [turn].filter(pick), blocksOf: () => [] } }, act: {} },
+    shape: { on: () => false }, PROJ: () => "Demo", convThread: () => thread, chatOf: () => null,
+    localMessages: { alias: () => null, list: () => [], mergeEchoes() {} },
+  });
+  const rows = () => messagesOf("t:thread").filter((m) => m.who === "turn").map((m) => turnHtml(m.turn, m.blocks, m)).filter(Boolean);
+  assert.equal(rows().length, 1);
+  thread.messages = [12, 14].map((seq) => ({ id: `m${seq}`, seq, who: "you", text: "How long?", at: Date.parse(turn.at) + seq }));
+  assert.equal(rows().length, 1);
+  thread.messages = []; thread.busy = false;
+  assert.equal(rows().length, 0, "a thread that isn't working says nothing");
 });
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

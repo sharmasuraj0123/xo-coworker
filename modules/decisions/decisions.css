@@ -307,7 +307,7 @@
 .confirm li code{min-width:0;font-size:var(--fs-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ── the Undo line (3 s), the notice line's pill ───────────────────────────────────── */
-.app[data-view="home"] .toast-wrap{bottom:96px}
+.app[data-view="inbox"] .toast-wrap{bottom:96px}
 .toast-wrap{position:absolute;left:0;right:0;bottom:calc(var(--dock-h) + var(--float-inset));z-index:calc(var(--z-panel) + 10);display:flex;justify-content:center;padding:0 16px;pointer-events:none;transition:right var(--d-in) var(--ease)}
-body.panel-open .app[data-view="home"] .toast-wrap{bottom:96px}
+body.panel-open .app[data-view="inbox"] .toast-wrap{bottom:96px}
 .toast-wrap>.hr.bye{animation:sheet-out var(--dur-base) var(--ease) forwards}

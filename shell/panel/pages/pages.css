@@ -1,0 +1,21 @@
+/* a page in the panel: its row (← back, the lead, its title and actions) over its box */
+.stg-pb{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:var(--s-1);height:var(--h-lg);padding:0 var(--s-2) 0 var(--s-1);
+  box-shadow:inset 0 var(--offset-inset-divider) 0 var(--panel-line,var(--line-faint))}
+.stg-pb[hidden]{display:none}
+.stg-pt{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-1);white-space:nowrap;overflow:hidden}
+.stg-pt:not(:has(.pg-back)){padding-left:var(--s-2)}
+.stg-pa{flex:none;display:flex;align-items:center;gap:var(--s-1)}
+.stg-pa:empty{display:none}
+
+/* the page's title: a long one ends in an ellipsis */
+.stg-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:var(--fw-strong) var(--fs-ui)/var(--lh-ui) var(--sans);
+  color:var(--ink)}
+.stg-name:focus{outline:none}
+
+/* each page's own box, made once and kept (a thread's conversation, a file's editor and caret live on) */
+.stage .stg-pg{min-height:0;display:flex;flex-direction:column;background:var(--sunken)}
+
+/* Files' show/hide the file list, first after ←: on (the list shown) in a stronger ink */
+.stage .pg-lead[aria-pressed="true"]{color:var(--ink-2)}
+.stage .stg-pt :is(button,a[href]):focus-visible{outline:var(--stroke-focus) solid var(--ring-in,var(--focus));
+  outline-offset:var(--offset-inside-focus-ring)}

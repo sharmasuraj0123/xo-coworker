@@ -5,7 +5,7 @@ import { dom, same } from "./lib/dom.mjs";
 import { resolveTokens } from "./lib/tokens.mjs";
 import { createConversationFiles } from "../modules/files/conversation-files.js";
 import { createNoticeLine } from "../modules/conversation/notice-line.js";
-import { createPanelThreadOpener } from "../shell/panel/thread-navigation.js";
+import { createPanelThreadOpener } from "../shell/panel/threads/thread-navigation.js";
 
 test("notices move to the composer in use, with independent space and an Undo focus target", async () => {
   const { document } = await dom(`

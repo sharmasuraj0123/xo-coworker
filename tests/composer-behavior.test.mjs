@@ -5,12 +5,11 @@ import { setTimeout as delay, setInterval as interval } from "node:timers";
 import { dom } from "./lib/dom.mjs";
 
 const { window, document } = await dom(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
-const storage = new Map([["cv-drafts:live", JSON.stringify({ ws: "Workspace draft", home: "Home draft" })]]);
+const storage = new Map([["cv-drafts:live", JSON.stringify({ ws: "Workspace draft" })]]);
 const posts = [];
 const stops = [];
 const uploads = [];
 const thread = { ts: "thread-1", chat_id: "chat-demo", title: "Composer fixture", state: "working" };
-const timers = [];
 let phone = false;
 const frames = new Map();
 let frameId = 0;
@@ -48,10 +47,7 @@ Object.assign(globalThis, {
   requestAnimationFrame: (fn) => { frames.set(++frameId, fn); return frameId; },
   cancelAnimationFrame: (id) => frames.delete(id),
   setInterval: (fn, ms) => interval(fn, ms).unref(),
-  setTimeout: (fn, ms) => {
-    if (ms === 3000) timers.push(fn);
-    return delay(ms === 3000 ? () => {} : fn, ms).unref();
-  },
+  setTimeout: (fn, ms) => delay(fn, ms).unref(),
   fetch: async (input, options) => {
     const path = new URL(String(input), location.href).pathname;
     if (path === "/api/chat/stream") return new Response(stream, { headers: { "content-type": "text/event-stream" } });
@@ -92,9 +88,9 @@ function press(selector, pointerType = "mouse") {
   element(selector).dispatchEvent(Object.assign(event, { detail: 1, pointerType }));
 }
 async function openWorkspace(pointerType = "mouse") {
-  press("#nv-chats", pointerType);
+  press("#nv-inbox", pointerType);
   await draw();
-  press('#msgs .chl-row[data-go="ws"]', pointerType);
+  press("#nv-ws", pointerType);
 }
 function submit() {
   element("#composer").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
@@ -107,14 +103,13 @@ function write(text) {
 await import("../boot.js");
 await draw();
 const say = element("#say");
-assert.equal(say.value, "Home draft");
+assert.equal(say.value, "Workspace draft", "the Workspace is where you start, with its draft");
 await openWorkspace();
 assert.equal(say.value, "Workspace draft");
 assert.ok(document.activeElement === element("#scroller"), "a conversation opens on its landmark");
 write("Keep my Workspace draft");
 assert.equal(JSON.parse(storage.get("cv-drafts:live")).ws, "Keep my Workspace draft");
-press("#nv-home");
-assert.equal(say.value, "Home draft");
+press("#nv-inbox");
 phone = true;
 globalThis.innerWidth = 390;
 await openWorkspace("touch");
@@ -162,11 +157,9 @@ scroller.getBoundingClientRect = () => ({ top: 0 });
 scroller.scrollTop = 1800;
 scroller.dispatchEvent(new window.Event("scroll"));
 await draw();
-assert.ok(element("#top").classList.contains("is-scrolled"), "the viewport updates the header on its next frame");
 scroller.scrollTop = 120;
 scroller.dispatchEvent(new window.Event("scroll"));
 await draw();
-assert.ok(!element("#top").classList.contains("is-scrolled"));
 row.getBoundingClientRect = () => {
   const top = (row.contains(retry) ? 12 : 52) - (scroller.scrollTop - 120);
   return { top, bottom: top + 50, height: 50 };
@@ -182,23 +175,9 @@ assert.equal(say.value, "");
 assert.equal(scroller.scrollTop, 160, "the reading row stays at the same viewport position after redraw");
 
 assert.equal(send.dataset.mode, "stop");
-const beforeStop = timers.length;
 submit();
 await draw();
-assert.deepEqual(stops, [], "Stop waits for its Undo window");
-assert.equal(element("[data-herald-undo]").textContent, "Undo");
-assert.equal(timers.length, beforeStop + 1);
-press("[data-herald-undo]");
-await timers.at(-1)();
-await draw();
-assert.deepEqual(stops, [], "Undo cancels the pending Stop");
-
-submit();
-await draw();
-assert.equal(timers.length, beforeStop + 2);
-await timers.at(-1)();
-await draw();
-assert.deepEqual(stops, [{ session_id: "session-ws" }]);
+assert.deepEqual(stops, [{ session_id: "session-ws" }], "Stop acts on the press");
 
 phone = false;
 globalThis.innerWidth = 1440;
@@ -224,17 +203,7 @@ press('#stage [data-go="t:thread-1"]');
 await draw();
 await draw();
 assert.ok(document.activeElement === element("#tsay"), "desktop panel entry focuses its composer");
-for (const id of ["tphead", "tpthead", "tscroller", "tcolumn", "tmsgs", "ttyping", "tpdock", "tptdock", "tpcomposer",
-  "tsay-label", "tatt-tray", "tsay", "tattach", "tatt-input", "ttarget", "tiq", "tsend", "tatt-note"]) {
-  assert.equal(document.querySelectorAll(`#${id}`).length, 1, `${id} appears once beside the main conversation`);
-  assert.ok(element("#tphead").parentElement.contains(element(`#${id}`)), `${id} belongs to the thread page`);
-}
-assert.match(element("#ttarget").textContent, /Reply in this thread/);
-const threadSay = element("#tsay");
-threadSay.placeholder = "";
-threadSay.dispatchEvent(new window.Event("input", { bubbles: true }));
-assert.equal(threadSay.placeholder, "Reply to the agent…");
-press("[data-stg-sections]");
+press("[data-stg-back]");
 phone = true;
 globalThis.innerWidth = 390;
 press("[data-stage-open]", "touch");

@@ -7,10 +7,10 @@ import { ICON, XO } from "../core/ui/icons/names.js";
 export function drawPlaceIcons() {
   requireHtml("#brand-mark").innerHTML = XO;
   requireHtml("#sc-ic").innerHTML = ICON.plus;
-  requireHtml("#ic-home").innerHTML = ICON.home;
+  requireHtml("#ic-ws").innerHTML = ICON.workspace;
   requireHtml("#ic-inbox").innerHTML = ICON.inbox;
-  requireHtml("#ic-chats").innerHTML = ICON.thread;
   requireHtml("#ic-arts").innerHTML = ICON.stack;
+  requireHtml("#ic-lp").innerHTML = ICON.deploy;
   requireHtml("#ic-auto").innerHTML = ICON.automation;
   requireHtml("#ic-shells").innerHTML = ICON.shell;
 }

@@ -35,7 +35,7 @@ const home = createHomeController({
   announce: (message) => calls.push(["announce", message]), schedule: () => calls.push(["schedule"]),
   SV: { homeOrder() {} },
   heraldShow: (notice) => calls.push(["herald", notice.text]), noun: (word) => word,
-  isBusy: () => false, askTitle: (need) => need.key, PROJ: (project) => project, threadMark: () => "",
+  isBusy: () => false, askTitle: (need) => need.key, PROJ: (project) => project, projectIcon: () => "", threadMark: () => "",
   evidenceFor: () => ({}), convOfChat: (chat) => chat,
 });
 

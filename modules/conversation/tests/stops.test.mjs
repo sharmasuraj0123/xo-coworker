@@ -1,70 +1,73 @@
 // @ts-check
 
 import assert from "node:assert/strict";
-import { mock, test } from "node:test";
+import { test } from "node:test";
 import { deferred } from "../../../tests/lib/dom.mjs";
 import { createConversationStops } from "../stops.js";
 import { createPendingRunStops } from "../../../core/services/run-stops.js";
 
-test("conversation Stop owns its undo window and ignores a write settling after disposal", async () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
-  const commitMs = 100;
-  const result = deferred();
-  const writes = [];
-  const notices = [];
-  const stop = createConversationStops({
-    world: { act: {
-      turnOf: () => "turn",
-      stop: (session) => { writes.push(session); return result.promise; },
-    } },
-    Kit: { COMMIT_MS: commitMs },
-    PROJ: () => "Project",
-    announce() {},
-    schedule() {},
-    chatOf: () => null,
-    pendingStops: createPendingRunStops(),
-    heraldShow: (notice) => notices.push(notice.text),
-    dismissStops() {},
-    inUse: () => () => null,
-    running: (view) => ({ kind: "chat", session: view ?? "a" }),
-    workingRuns: () => 0,
+/** @param {{ stop: (session: string) => Promise<{ stopped?: boolean } | null>, running?: (view?: string) => import("../stop-types.d.ts").Run, notices?: string[] }} o */
+function make({ stop, running = (view) => ({ kind: "chat", session: view ?? "a" }), notices = [] }) {
+  return createConversationStops({
+    world: { act: { turnOf: () => "turn", stop } },
+    Kit: { COMMIT_MS: 3000 }, PROJ: () => "Project", announce() {}, schedule() {}, chatOf: () => null,
+    pendingStops: createPendingRunStops(), heraldShow: (notice) => notices.push(notice.text), dismissStops() {},
+    inUse: () => () => null, running, workingRuns: () => 0,
   });
+}
+
+test("Stop sends the stop on the click, with no undo window to wait out", async () => {
+  const writes = [], notices = [];
+  const stop = make({ notices, stop: (session) => { writes.push(session); return Promise.resolve({ stopped: true }); } });
   try {
     stop.stopRun();
-    assert.equal(stop.isStopping("a"), true);
-    mock.timers.tick(commitMs);
-    assert.deepEqual(writes, ["a"]);
-    stop.stopRun("b");
-    assert.equal(stop.isStopping("b"), true);
-    stop.dispose();
-    assert.equal(stop.isStopping("a") || stop.isStopping("b"), false);
-    mock.timers.tick(commitMs);
-    result.resolve({ stopped: true });
+    assert.deepEqual(writes, ["a"], "the stop goes out at once");
+    assert.equal(stop.isStopping("a"), true, "the Stop button holds while the stop is on its way");
     await new Promise(setImmediate);
-    assert.deepEqual(writes, ["a"], "the second Stop never outlives its undo window's owner");
-    assert.deepEqual(notices, ["Stopping", "Stopping"], "the late write does not publish a receipt");
+    assert.deepEqual(notices, ["Stopped"], "no 'Stopping' countdown with Undo, only the receipt");
+    assert.equal(stop.isStopping("a"), false);
   } finally {
     stop.dispose();
-    mock.timers.reset();
   }
 });
 
-test("Interrupt on a plain chat's waiting message stops its turn, with the same undo window as a thread", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
+test("a second click while the stop is on its way sends nothing more, and a late answer after disposal says nothing", async () => {
+  const result = deferred();
   const writes = [], notices = [];
-  const stop = createConversationStops({
-    world: { act: { turnOf: () => "turn", stop: (session) => { writes.push(session); return Promise.resolve({ stopped: true }); } } },
-    Kit: { COMMIT_MS: 100 }, PROJ: () => "Project", announce() {}, schedule() {}, chatOf: () => null,
-    pendingStops: createPendingRunStops(), heraldShow: (notice) => notices.push(notice.text), dismissStops() {}, inUse: () => () => null,
-    running: (view) => ({ kind: "chat", session: String(view).slice(2) }), workingRuns: () => 0,
-  });
+  const stop = make({ notices, stop: (session) => { writes.push(session); return result.promise; } });
+  stop.stopRun();
+  stop.stopRun();
+  assert.deepEqual(writes, ["a"]);
+  stop.dispose();
+  assert.equal(stop.isStopping("a"), false);
+  result.resolve({ stopped: true });
+  await new Promise(setImmediate);
+  assert.deepEqual(notices, [], "the late write does not publish a receipt");
+});
+
+test("Interrupt on a plain chat's waiting message stops its turn at once, as a thread's does", async () => {
+  const writes = [], notices = [];
+  const stop = make({ notices, running: (view) => ({ kind: "chat", session: String(view).slice(2) }),
+    stop: (session) => { writes.push(session); return Promise.resolve({ stopped: true }); } });
   try {
     stop.interruptRun("c:s1");
-    assert.deepEqual(notices, ["Interrupting"]);
-    mock.timers.tick(100);
     assert.deepEqual(writes, ["s1"]);
+    await new Promise(setImmediate);
+    assert.deepEqual(notices, ["Interrupted"]);
   } finally {
     stop.dispose();
-    mock.timers.reset();
+  }
+});
+
+test("a Stop that fails says so and offers Retry", async () => {
+  const notices = [];
+  const stop = make({ notices, stop: () => Promise.reject(new Error("offline")) });
+  try {
+    stop.stopRun();
+    await new Promise(setImmediate);
+    assert.deepEqual(notices, ["Couldn't stop it"]);
+    assert.equal(stop.isStopping("a"), false);
+  } finally {
+    stop.dispose();
   }
 });

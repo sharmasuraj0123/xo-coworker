@@ -30,6 +30,7 @@ export const ICON = {
   plus: xi("plus"),
   home: xi("home"),
   inbox: xi("inbox"),
+  workspace: xi("grid"),
   right: xi("chevron-right"),
   clock: xi("clock"),
   brain: xi("brain"),
@@ -109,6 +110,7 @@ export const ICON = {
   plug: xi("plug"),
   ask: xi("question"),
   dot: xi("step-dot"),
+  deploy: xi("deploy"),
   github: xi("github"),
   container: xi("container"),
   server: xi("server"),
@@ -118,9 +120,6 @@ export const ICON = {
 export const DOTS = `<i class="dots" aria-hidden="true"><i></i><i></i><i></i></i>`;
 /** @param {string} state */
 export const stepMark = (state) => (state === "done" ? ICON.check : state === "doing" ? ICON.doing : ICON.todo);
-
-/** The "next" glyph: XO's own chevron, from the mark. */
-export const NEXT_GLYPH = xi("next-move", "nx-g");
 
 /** Effort: how much of you an ask takes, Glance, Decide or Think (the pack's three marks). @param {string} effort */
 export function dial(effort) {

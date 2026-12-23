@@ -172,8 +172,14 @@ export function installLoad(ctx) {
     targets.delete("workspace");
     await mapLimit(targets, LOAD_CAP, ctx.loadTimeline, signal);
   }
-  /** Everything, from the server. Returns once the world can render. */
-  ctx.loadAll = async () => {
+  /** @param {(signal: AbortSignal) => Promise<void>} read */
+  const redrawn = (read) => retryRead(ctx.reads, async (readSignal) => {
+    await read(readSignal);
+    if (!readSignal.aborted) ctx.soon();
+  });
+  ctx.loadRouted = () => redrawn(loadRouted);
+  /** Everything, from the server; `routed: false` leaves the receipts for later. Returns once the world can render. */
+  ctx.loadAll = async ({ routed = true } = {}) => {
     const { signal } = ctx.reads;
     await ctx.loadChats();
     if (signal.aborted || !state.projects.length) return;
@@ -181,10 +187,8 @@ export function installLoad(ctx) {
     void Promise.all([ctx.loadRuntimes(), ctx.loadSpacePolicy()]).then(() => { if (!signal.aborted) ctx.soon(); });
     await Promise.all([
       mapLimit(state.projects.filter((p) => p.kind === "project"), LOAD_CAP, ctx.loadThreads, signal),
-      ...[loadSessions, loadReview, loadRouted].map((read) => retryRead(ctx.reads, async (readSignal) => {
-        await read(readSignal);
-        if (!readSignal.aborted) ctx.soon();
-      })),
+      // the sessions and the open asks come before the first draw: arriving after it, each would read as news
+      ...(routed ? [loadSessions, loadReview, loadRouted] : [loadSessions, loadReview]).map(redrawn),
     ]);
   };
 }

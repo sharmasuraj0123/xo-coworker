@@ -82,7 +82,7 @@ export function createMessageItems({
     if (conv.startsWith("t:") && !convThread(conv)) {
       const known = projects().length > 0;
       return [{ key: "gone", html: known
-        ? `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>This thread isn't here.</h2><p>It may have been removed, or the link is older than this Space. Everything else is where you left it.</p><div class="calm-act"><button type="button" class="btn" data-go="home">Go to Home</button></div></div>`
+        ? `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>This thread isn't here.</h2><p>It may have been removed, or the link is older than this Space. Everything else is where you left it.</p><div class="calm-act"><button type="button" class="btn" data-go="ws">Go to the Workspace</button></div></div>`
         : `<div class="calm"><div class="calm-mark">${ICON.thread}</div><h2>Looking for this thread…</h2></div>` }];
     }
     const list = messagesOf(conv);
@@ -137,7 +137,7 @@ export function createMessageItems({
         const joined = cont && !m.fwd;
         const tid = m.thread || m.threadId;
         const iq = m.iq ? `<span class="m-iq" title="${m.iq.src === "pinned" ? "Pinned for this conversation" : `Chosen by the ${esc(m.iq.src)}`}">${esc(m.iq.name)} ${m.iq.pips} · ${esc(m.iq.src)}</span>` : "";
-        const media = m.files && m.files.length ? mediaHtml(m.files.map((f) => fromAttachment(f, { chat: m.chatId, by: name, at: m.at })), { side: "them" }) : "";
+        const media = mediaHtml((m.files || []).map((f) => fromAttachment(f, { chat: m.chatId, by: name, at: m.at })), { side: "them", links: m.links || [] });
         const under = !!(above && ((m.cause && above.who === "asked" && above.hop === m.cause) || (m.lead && above.key === m.lead)));
         const anon = !m.fwd && (!named || spoke === name || under);
         spoke = name;
@@ -146,7 +146,7 @@ export function createMessageItems({
           (joined ? "" : `<div class="mh"><b>${esc(copy && !m.name ? copy.by : name)}</b>${from}${role ? `<span class="role">${esc(role)}</span>` : ""}<time>${clock(m.at)}</time>${iq}</div>`) +
           `${m.text ? proseHtml(m.text, conv) : ""}${media}${reactionsHtml(m.reactions)}${tid ? threadCardHtml(tid, needs) : ""}${(m.threads || []).map((x) => threadCardHtml(x, needs)).join("")}</div></div>`;
       } else if (m.who === "turn") {
-        const inner = turnHtml(/** @type {Turn} */ (m.turn), /** @type {Block[]} */ (m.blocks), { view: conv, open: transcriptOpen(), hideAnswer: m.hideAnswer, carried: m.carried, route: (p) => fileRoute(p, conv), by: nameOf(conv, "agent")[0], working: m.working, changed });
+        const inner = turnHtml(/** @type {Turn} */ (m.turn), /** @type {Block[]} */ (m.blocks), { view: conv, open: transcriptOpen(), hideAnswer: m.hideAnswer, carried: m.carried, carriedLinks: m.carriedLinks, route: (p) => fileRoute(p, conv), by: nameOf(conv, "agent")[0], working: m.working, changed });
         if (!inner) { prev = m; continue; }
         const live = (/** @type {Turn} */ (m.turn)).status === "running", unfolded = inner.includes('aria-expanded="true"') || /class="[^"]*\bis-waiting\b/.test(inner);
         const said = live && !unfolded && /class="turn[^"]*\bis-said\b/.test(inner);
@@ -191,7 +191,7 @@ export function createMessageItems({
         const open = !!transcriptOpen()[m.key];
         html = `<div class="ev ev-sys ev-asked${open ? " is-open" : ""}"><span class="ev-ic">${ICON.arrow}</span><button type="button" class="ev-t" data-tb="${esc(m.key)}" aria-expanded="${open}" title="${open ? "Fold" : "Show all of it"}">Asked the coordinator: ${esc(m.text)}</button><time>${clock(m.at)}</time></div>`;
       } else if (m.who === "system") {
-        html = `<div class="ev ev-sys" title="${esc(m.text)}"><span class="ev-ic">${ICON.router}</span><span class="ev-t">${esc(m.text)}</span><time>${clock(m.at)}</time></div>`;
+        html = `<div class="ev ev-sys${m.noOne ? " ev-whole" : ""}" title="${esc(m.text)}"><span class="ev-ic">${ICON.router}</span><span class="ev-t">${esc(m.text)}</span><time>${clock(m.at)}</time></div>`;
       } else if (m.who === "note") {
         html = m.load ? `<div class="m-load" role="status">${LOADING_SPINNER}<span class="sr-only">${esc(m.load)}</span></div>` : `<p class="m-note">${esc(m.text)}</p>`;
       } else if (m.who === "start") {

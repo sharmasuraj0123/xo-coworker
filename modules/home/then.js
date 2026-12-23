@@ -1,6 +1,7 @@
 // @ts-check
 
 import { esc } from "../../core/platform/util.js";
+import { clock } from "../../core/platform/time.js";
 import { dial, ICON } from "../../core/ui/icons/names.js";
 
 /** @import {HomeViewDeps, HomeViewNeed, ThenFields} from "./view-types.d.ts" */
@@ -12,14 +13,17 @@ function laterButton(count) {
 }
 
 /** @template {HomeViewNeed} N @param {N} need @param {Pick<HomeViewDeps<N>, ThenFields>} options */
-function thenRow(need, { EFFORT, askTitle, PROJ }) {
+function thenRow(need, { EFFORT, askTitle, PROJ, projectIcon }) {
   const risk = need.risk === "destructive" ? '<span class="risk r-destructive">Destructive</span>'
     : need.group === "stopped" ? '<span class="risk r-stopped">Stopped</span>' : "";
   const coordinator = need.t.asker ? " coordinator" : "";
+  const verb = need.ask.replyOnly || need.ask.kind === "question" || Array.isArray(need.ask.options) ? "Answer" : "Review";
+  const when = typeof need.waitSince === "number" && Number.isFinite(need.waitSince) ? clock(need.waitSince) : "";
   return `<li><button type="button" class="then-i r-${need.risk}" data-fid="then-${esc(need.key)}" data-decide="${esc(need.key)}">`
-    + `<span class="eff e-${need.effort}">${dial(need.effort)}<b>${EFFORT[need.effort].label}</b></span>`
-    + `<span class="ti-t">${askTitle(need)}</span>`
-    + `<span class="ti-p">${risk}<span class="ti-w">${esc(PROJ(need.t.project))}${coordinator}</span></span>${ICON.right}</button></li>`;
+    + `<span class="ti-tile" aria-hidden="true">${projectIcon(need.t.project)}<i></i></span>`
+    + `<span class="ti-n"><span class="ti-t">${askTitle(need)}</span>`
+    + `<small><span>${esc(PROJ(need.t.project))}${coordinator}</span><span>${EFFORT[need.effort].label}</span>${risk}</small></span>`
+    + `<span class="ti-when">${esc(when)}</span><span class="btn ti-go">${verb}</span></button></li>`;
 }
 
 /** @template {HomeViewNeed} N @param {ReturnType<HomeViewDeps<N>["homeParts"]>} parts @param {Pick<HomeViewDeps<N>, ThenFields>} options */
@@ -33,6 +37,7 @@ export function thenHtml(parts, options) {
     ? `<button type="button" class="hm-quiet is-glance" data-fid="glances" data-glances>${dial("glance")}`
       + `Clear ${parts.glances.length} glances together</button>` : "";
   const foot = more || glances || later ? `<div class="then-foot">${more}${glances}${later}</div>` : "";
-  return '<section class="then" aria-labelledby="then-h"><h2 class="hm-lbl" id="then-h">Then</h2>'
+  return `<section class="then" aria-labelledby="then-h"><h2 class="hm-lbl" id="then-h">Then<span class="hm-n">${parts.then.length}</span>`
+    + "</h2>"
     + `<ol>${rows}</ol>${foot}</section>`;
 }

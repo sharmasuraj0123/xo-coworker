@@ -93,6 +93,9 @@ WRITER_ROUTES = [
     ("DELETE", re.compile(r"^/api/apps/[^/]+(?:/grants)?$")),
     # an app view's calls, made for the person by this page's bridge: every method
     ("*", re.compile(r"^/api/coworker/apps/[^/]+/.+$")),
+    # Launchpad: deploying and stopping a project's app, linking and unlinking it, asking an agent to prepare it; reads stay open
+    ("POST", re.compile(r"^/api/deploy/[^/]+(?:/link|/agent)?$")),
+    ("DELETE", re.compile(r"^/api/deploy/[^/]+(?:/link)?$")),
 ]
 _WRITER = {"stamp": None, "key": None}
 
@@ -633,6 +636,9 @@ class Handler(SimpleHTTPRequestHandler):
         # MagicPath's set-up runs two installs of up to five minutes each, one after the other.
         timeout = (1800 if p == "/api/skills/install" else 660 if p == "/api/connectors/magicpath/setup"
                    else 330 if p == "/api/skills/sources/preview" else 120) if method == "POST" else 120
+        # xo-space checks and deletes a project's whole folder before it answers; the page waits ten minutes for it.
+        if method == "DELETE" and re.fullmatch(r"/api/xo-projects/[^/]+", p):
+            timeout = 660
         conn_cls = http.client.HTTPSConnection if _UP.scheme == "https" else http.client.HTTPConnection
         conn = conn_cls(_UP.hostname, _UP.port, timeout=None if is_stream else timeout)
         try:

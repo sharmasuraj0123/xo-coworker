@@ -49,11 +49,13 @@ t("withdrawal clears only the owned host and remounts a replacement entry", () =
   const kernel = createKernel();
   definePlaces(kernel);
   const scope = createScope();
-  const home = document.createElement("section");
+  const inbox = document.createElement("section"), home = document.createElement("div");
+  inbox.id = "inbox";
+  inbox.tabIndex = -1;
   home.id = "home";
-  home.tabIndex = -1;
   home.innerHTML = '<div id="hm-x"></div><div id="static">Keep me</div>';
-  document.body.append(home);
+  inbox.append(home);
+  document.body.append(inbox);
   const host = home.querySelector("#hm-x");
   let scheduled = 0, mounts = 0, cleanups = 0;
   const draw = createHomeSections(kernel.places, scope, () => { scheduled++; });
@@ -72,7 +74,7 @@ t("withdrawal clears only the owned host and remounts a replacement entry", () =
   undo();
   assert.equal(host.childElementCount, 0);
   assert.equal(home.querySelector("#static").textContent, "Keep me");
-  assert.ok(document.activeElement === home);
+  assert.ok(document.activeElement === inbox, "focus falls back to the Inbox page");
   assert.deepEqual([mounts, cleanups, scheduled], [1, 1, 2]);
   kernel.places.contribute("home.section", entry, "test");
   draw(home, { needs: [], patch: () => false });

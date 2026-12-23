@@ -17,7 +17,7 @@ export function createDrawer(scope, PHONE, syncInert) {
     requireHtml("#pb-menu", "button").setAttribute("aria-expanded", String(!!open));
     requireHtml("#top-menu", "button").setAttribute("aria-expanded", String(!!open));
     syncInert();
-    if (open) requireHtml("#nv-home", "button").focus();
+    if (open) requireHtml("#nv-ws", "button").focus();
     else if (requireHtml("#side").contains(document.activeElement) || document.activeElement === document.body) {
       const back = [drawerReturn, $("#top-menu"), $("#pb-menu")].find((b) => b instanceof HTMLElement
         && b.isConnected && b.offsetParent && !b.closest("[inert]"));

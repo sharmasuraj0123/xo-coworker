@@ -89,7 +89,7 @@
 .au-r.is-ok svg{color:var(--ok-text)}
 .au-r.is-need{color:var(--ink-2)}
 .au-r.is-need svg{color:var(--need)}
-.au-r.is-err svg{color:var(--err)}
+.au-r.is-err svg{color:var(--danger)}
 .au-more{display:grid;place-items:center;width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r);color:var(--ink-4)}
 .au-more svg{width:var(--ic);height:var(--ic)}
 .au-more:hover,.au-more[aria-expanded="true"]{background:var(--fill-2);color:var(--ink)}
@@ -170,11 +170,11 @@ button.au-run:hover{background:var(--fill-1)}
 .au-run>svg{width:var(--ic);height:var(--ic);margin-top:calc((var(--lh-ui) - var(--ic)) / 2);color:var(--ink-5)}
 .is-need>.au-run>svg{color:var(--need)}
 .is-ok>.au-run>svg{color:var(--ok-text)}
-.is-err>.au-run>svg{color:var(--err)}
+.is-err>.au-run>svg{color:var(--danger)}
 .au-run-tile{background:var(--fill-2);color:var(--ink-4)}
 .is-need .au-run-tile{color:var(--need)}
 .is-ok .au-run-tile{color:var(--ok-text)}
-.is-err .au-run-tile{color:var(--err)}
+.is-err .au-run-tile{color:var(--danger)}
 .au-report{font:var(--fw-read) var(--fs-read)/var(--lh-read) var(--sans-read);color:var(--ink-2)}
 .au-run b{display:block;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink)}
 .au-run small{display:block;font:var(--fw-regular) var(--fs-meta)/var(--lh-meta) var(--sans);color:var(--ink-4)}
@@ -249,9 +249,4 @@ div.au-problem{margin-top:var(--s-4)}
   .au-list.is-plain .au-tile{display:grid}
   .au-row .au-tile,.au-row .au-r{display:none}
 }
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]){border-top:1px solid var(--fill-2)}
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]) .fr-b{
-  max-height:calc(var(--au-rows,1) * (var(--h-row-act) + var(--s-1)) - var(--s-1));margin-bottom:var(--s-2)
-}
-.stage .fr:is([data-fr="automations"],[data-fr="personas"]) .ag-list{padding-bottom:0}
 .au-view,.au-empty{animation:rise-in var(--d-in) var(--ease)}

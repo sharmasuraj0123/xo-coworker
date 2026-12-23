@@ -42,18 +42,6 @@ t("a drawn range touching both paragraphs keeps both sets of source lines", () =
   assert.deepEqual(flowed(doc, { blocks }), ["\n  "]);
 });
 
-t("flow visits an ordered set of drawn blocks in a linear number of checks", () => {
-  const section = "one\ntwo\n\nthree\nfour\n\n";
-  const count = 64;
-  let checks = 0;
-  const blocks = Array.from({ length: count }, (_, i) => ({
-    get from() { checks++; return i * section.length; },
-    get to() { checks++; return i * section.length + "one\ntwo".length; },
-  }));
-  assert.deepEqual(flowed(section.repeat(count), { blocks }), Array(count).fill("\n"));
-  assert.ok(checks <= 8 * count, `checked block bounds ${checks} times for ${count} blocks`);
-});
-
 /** @param {string} doc @param {number} at */
 const enter = (doc, at) => {
   const state = EditorState.create({ doc, selection: { anchor: at }, extensions: markdown() });

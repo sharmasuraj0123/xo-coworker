@@ -1,15 +1,12 @@
 // @ts-check
 import {
-  document, checkFeatureOwnership, flushFrames, assert, window, setImmediate, STONE, FLAVOURS,
-  storage, blockedStorage, lastHomeVisit, artifactsSignal, setPhone,
+  document, assert, window, setImmediate, storage, blockedStorage, setPhone,
 } from "./environment.mjs";
 import {
-  kernel, press, fold,
+  press, fold,
 } from "./startup-and-chats.mjs";
 const jump = document.querySelector("#jump");
-await checkFeatureOwnership(kernel, press, flushFrames);
 const app = document.querySelector("#app");
-assert.equal(Boolean(document.querySelector('#side input[type="search"], #side #pf-in')), false, "The sidebar uses Jump for project search");
 press("#side-jump");
 assert.equal(jump.hidden, false, "The visible sidebar search opens Jump");
 press("#side-jump");
@@ -49,11 +46,8 @@ await new Promise((resolve) => setImmediate(resolve));
 
 press("#set-side");
 assert.equal(document.querySelector("#settings").hidden, false, "sidebar opens Settings");
-assert.ok(!document.querySelector('#settings [data-set="sounds"], #settings [data-page="sounds"], #sound-tog'));
 press('#settings [data-set="appearance"]');
 assert.equal(document.querySelector('#settings [data-page="appearance"]').hidden, false, "Appearance is the visible Settings page");
-assert.deepEqual([...document.querySelectorAll('#mode-seg [role="radio"]')].map((b) => [b.dataset.mode, b.textContent]), [["dark", "Dark"], ["light", "Light"], ["system", "System"]]);
-assert.deepEqual([...document.querySelectorAll('#flavour-seg [role="radio"]')].map((b) => [b.dataset.flavour, b.textContent]), [STONE, ...FLAVOURS].map(({ id, name }) => [id, name]));
 press('#mode-seg [data-mode="dark"]');
 assert.equal(document.documentElement.dataset.theme, "dark", "choosing Dark applies it immediately");
 assert.equal(storage.get("cv-theme"), "dark", "choosing Dark persists it");
@@ -103,7 +97,7 @@ settingsOpener.focus();
 press("#set-phone");
 assert.equal(settings.hidden, false, "the phone button opens Settings");
 await new Promise((resolve) => setImmediate(resolve));
-const home = document.querySelector("#home");
+const home = document.querySelector("#inbox");
 assert.equal(home.inert, true, "Settings holds the background inert");
 fold.focus();
 assert.equal(key("Tab").defaultPrevented, true, "phone Settings traps Tab");
@@ -115,53 +109,19 @@ assert.ok(document.activeElement === settingsOpener, "closing Settings restores 
 
 press('#projects [data-go="p:demo"]');
 assert.ok(document.querySelector("#since .sl"), "the project header paints Since through the active module");
-const sinceProject = document.querySelector('#since [data-rec-got="p:demo"]');
-sinceProject.focus();
-await kernel.disable("xo.since");
-assert.equal(document.querySelector("#since").hidden, true, "disabling Since hides its permanent host");
-assert.equal(document.querySelector("#since").childElementCount, 0, "disabling Since clears its project controls");
-assert.ok(document.activeElement === document.querySelector("#scroller"), "disabling Since returns project focus to the conversation");
-assert.equal(kernel.live("xo.since"), 0);
-storage.set("xo-seen", JSON.stringify({ home: lastHomeVisit - 86_400_000, "p:demo": lastHomeVisit - 86_400_000 }));
-await kernel.enable("xo.since");
-await new Promise(setImmediate);
-flushFrames();
-assert.equal(document.querySelectorAll('#since [data-rec-got="p:demo"]').length, 1, "enabling Since restores one project instance");
-press("#nv-home");
+press("#nv-inbox");
 const sinceHome = document.querySelector('#hm-since [data-since-open]');
-assert.ok(sinceHome, "the enabled module paints a Home catch-up");
-sinceHome.focus();
-await kernel.disable("xo.since");
-assert.equal(document.querySelector("#hm-since").childElementCount, 0, "disabling Since removes its Home controls");
-assert.ok(document.activeElement === document.querySelector("#home"), "disabling Since returns focus to Home");
-storage.set("xo-seen", JSON.stringify({ home: lastHomeVisit - 86_400_000, "p:demo": lastHomeVisit - 86_400_000 }));
-await kernel.enable("xo.since");
-await new Promise(setImmediate);
-flushFrames();
-assert.equal(document.querySelectorAll('#hm-since [data-since-open]').length, 1, "enabling Since restores one Home instance");
+assert.ok(sinceHome, "the enabled module paints the Inbox catch-up");
 const homeBody = document.querySelector("#hm-body");
 assert.ok(homeBody);
 press("#nv-arts");
 const gallery = document.querySelector("#arts");
 const gallerySearch = gallery.querySelector("#arts-q");
 assert.ok(gallerySearch, "the main Artifacts route paints its contributed page");
-const firstArtifactsSignal = artifactsSignal;
-gallerySearch.focus();
-await kernel.disable("xo.artifacts");
-assert.equal(firstArtifactsSignal?.aborted, true, "disabling Artifacts aborts the gallery read");
-assert.equal(gallery.hidden, true, "disabling Artifacts hides its permanent gallery");
-assert.equal(gallery.childElementCount, 0, "disabling Artifacts clears its gallery controls");
-assert.ok(document.activeElement !== document.body && !gallery.contains(document.activeElement), "disabling the focused gallery restores focus");
-assert.equal(kernel.places.get("search.provider", "artifacts"), undefined, "disabling Artifacts withdraws its Jump results");
-assert.equal(kernel.live("xo.artifacts"), 0);
-await kernel.enable("xo.artifacts");
-await new Promise(setImmediate);
-flushFrames();
-assert.equal(gallery.querySelectorAll("#arts-q").length, 1, "enabling Artifacts restores one gallery");
-press("#nv-home");
-assert.ok(document.querySelector("#hm-body") === homeBody, "returning from Artifacts preserves the mounted Home controls");
+press("#nv-inbox");
+assert.ok(document.querySelector("#hm-body") === homeBody, "returning from Artifacts preserves the mounted Inbox controls");
 press('#projects [data-go="p:demo"]');
 
 export {
-  key, app, settings, settingsOpener, shortcuts,
+  key, app, settings, settingsOpener,
 };

@@ -1,3 +1,4 @@
+@import url("./panel-tab.css");
 
 /* the sidebar's row: like Home, Workspace and Chats; its count is a quiet number, never a signal */
 .nr-q{margin-left:auto;font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--mono);color:var(--ink-4);font-variant-numeric:tabular-nums}
@@ -5,15 +6,15 @@
 
 /* the page: a library, so no composer under it */
 .app[data-view="artifacts"] .dock{display:none}
-.arts{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.arts[hidden]{display:none}
+.arts,.lpp{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;outline:none;background:var(--canvas);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.arts[hidden],.lpp[hidden]{display:none}
 .ar-head{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--s-3);min-height:66px;
   padding:14px var(--s-7);border-bottom:1px solid var(--line-faint);background:var(--canvas)}
 .ar-wrap{width:100%;padding:var(--s-3) var(--s-7) 64px}
 .ar-sub{margin:0}
 /* a phone has one header, its bar (it names the place): the page keeps only its count line */
 @media (max-width:760px){
-  .arts{top:var(--h-phonebar)}
+  .arts,.lpp{top:var(--h-phonebar)}
   .ar-head{position:static;min-height:0;padding:var(--s-3) var(--s-4) 0;border:0;background:none}
   .ar-head .tw-ic,.ar-head h1{display:none}
   .ar-wrap{padding:var(--s-2) var(--s-4) var(--s-12)}
@@ -81,14 +82,18 @@
   .arts:not(.is-pics) .ar-grid .md-meta > span{font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from{grid-column:1;grid-row:3;margin:2px 0 0 54px;font:var(--fw-regular) var(--fs-ui)/var(--lh-ui) var(--sans)}
   .arts:not(.is-pics) .ar-grid .md-from.is-none{display:none}
-  .arts:not(.is-pics) .ar-grid .md-pin{position:static;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:static;right:auto;grid-column:2;grid-row:1 / -1;width:var(--h-hit);height:auto;align-self:stretch;border-radius:0;background:none;color:var(--ink-4);opacity:1}
   .arts:not(.is-pics) .ar-grid .md-it.is-pin .md-pin{color:var(--accent)}
-  .arts:not(.is-pics) .ar-grid .md-pin svg{width:var(--ic);height:var(--ic)}
+  .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm){grid-template-columns:minmax(0,1fr) var(--h-hit) var(--h-hit)}
+  .arts:not(.is-pics) .ar-grid .md-rm{grid-column:3}
+  .arts:not(.is-pics) .ar-grid .md-it:has(.md-rm.is-undo){grid-template-columns:minmax(0,1fr) auto}
+  .arts:not(.is-pics) .ar-grid .md-rm.is-undo{grid-column:2;width:auto;color:var(--ink)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm) svg{width:var(--ic);height:var(--ic)}
   /* a cell of the row (its full height): its press and focus are drawn --cell-in inside it, at --r, never square */
-  .arts:not(.is-pics) .ar-grid .md-pin{position:relative;isolation:isolate;border-radius:var(--r-lg)}
-  .arts:not(.is-pics) .ar-grid .md-pin::before{content:"";position:absolute;inset:var(--cell-in);z-index:-1;border-radius:var(--r);background:transparent}
-  .arts:not(.is-pics) .ar-grid .md-pin:active{background-image:none!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
-  .arts:not(.is-pics) .ar-grid .md-pin:active::before{background:var(--press-fill)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm){position:relative;isolation:isolate;border-radius:var(--r-lg)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm)::before{content:"";position:absolute;inset:var(--cell-in);z-index:-1;border-radius:var(--r);background:transparent}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm):active{background-image:none!important;--ink-3:var(--ink-2);--ink-4:var(--ink-2)}
+  .arts:not(.is-pics) .ar-grid :is(.md-pin,.md-rm):active::before{background:var(--press-fill)}
 }
 
 :is(.ar-grid,.md-grid.is-strip) .md-th.has-well{display:block;place-items:normal;padding:var(--cell-in) var(--cell-in) 0;background:transparent}
