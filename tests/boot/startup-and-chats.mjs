@@ -12,6 +12,7 @@ assert.ok(mainLatest, "the decorator mounts while the first world read is held")
 assert.equal(mainLatest.classList.contains("is-on"), false, "the new control has no visible startup state");
 assert.equal(document.querySelector("#conv").hidden, false, "a fresh load shows the Workspace's start while the first read is held");
 assert.ok(document.querySelector("#app").hasAttribute("data-ws-start"));
+assert.equal(document.querySelector("#app").dataset.view, "ws", "so a phone hides its page bar, and one menu button shows");
 assert.equal(document.querySelector("#ws-head h2")?.textContent, "What should get done?", "its heading is there from the first frame");
 assert.ok(document.querySelector("#dock").previousElementSibling === document.querySelector("#column"), "and the composer already sits under it");
 assert.equal(firstHome.innerHTML, initialHome, "boot keeps the initial Home layout while the first read is held");

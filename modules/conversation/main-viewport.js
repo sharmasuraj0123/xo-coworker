@@ -58,7 +58,10 @@ export const mainViewportModule = {
     ctx.on("workspace:layout", (view) => dockAtTop(viewport.wsStart.layout(view)));
     const startNow = viewport.wsStart.layout(ctx.use("currentView")());
     dockAtTop(startNow);
-    if (startNow) requireHtml("#conv").hidden = false;
+    if (startNow) {
+      requireHtml("#app").dataset.view = "ws"; // the conversation brings its own top bar; the phone's page bar goes by this
+      requireHtml("#conv").hidden = false;
+    }
     ctx.on("app:return-target", viewport.returnPill);
     ctx.provide("mainViewport", viewport);
   },
