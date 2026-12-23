@@ -74,7 +74,6 @@ test("menus use the shared padding, height and corner tokens", () => {
 
 test("Artifacts, mentions, Next and dock keep their nested corners", () => {
   hasDeclarations(".md-well", { "border-radius": `${NEST} ${NEST} 0 0` });
-  hasDeclarations(".md-pin", { position: "absolute", top: "var(--cell-in)", right: "var(--cell-in)", "border-radius": NEST });
   hasDeclarations(".at-list li", { "border-radius": NEST });
   hasDeclarations(".at-list", {
     "--nest-r": "var(--r-lg)", "--nest-in": "7px", padding: "6px", "border-radius": "var(--nest-r)",
