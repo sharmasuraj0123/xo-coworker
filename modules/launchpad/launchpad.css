@@ -162,7 +162,8 @@ button.lq-row:not(:disabled):hover{background-image:linear-gradient(var(--hover-
 .lq-acts .lp-mw>.lp-ib:hover{background:var(--btn-fill-hover)}
 .lp-mw{position:relative}
 .lp-mn{position:absolute;z-index:3;right:0;top:calc(100% + var(--s-1));display:flex;flex-direction:column;min-width:var(--menu-w);padding:var(--menu-pad);border-radius:var(--r-menu);background:var(--float);box-shadow:inset 0 0 0 1px var(--line-soft),var(--e2);transform-origin:100% 0;animation:float-in var(--d-pop) var(--ease)}
-.lp-mn :is(button,a){display:flex;align-items:center;height:var(--menu-row);padding:0 var(--s-2);border-radius:var(--r-pop-row);text-align:left;text-decoration:none;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2);white-space:nowrap;transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
+.lp-mn svg{flex:none;color:var(--ink-3)}
+.lp-mn :is(button,a){display:flex;align-items:center;gap:var(--s-2);height:var(--menu-row);padding:0 var(--s-2);border-radius:var(--r-pop-row);text-align:left;text-decoration:none;font:var(--fw-medium) var(--fs-ui)/var(--lh-ui) var(--sans);color:var(--ink-2);white-space:nowrap;transition:background var(--d-hover) var(--ease),color var(--d-hover) var(--ease)}
 .lp-mn :is(button,a):focus{background:var(--fill-2);color:var(--ink);transition-duration:var(--d-hover-in)}
 .lp-mn :is(button,a):focus-visible{outline:2px solid var(--ring-in,var(--focus));outline-offset:-2px}
 

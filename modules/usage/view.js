@@ -2,6 +2,7 @@
 
 import { esc } from "../../core/platform/index.js";
 import { modelWord, rtHue, rtMark, rtName } from "../../core/services/runtimes.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { chartHtml, fmt } from "../../core/ui/markdown/chart.js";
 import { huesStyle } from "./hues.js";
 import { sessionsHtml } from "./sessions-view.js";
@@ -147,7 +148,7 @@ export function usageHtml(state, now) {
     + "XO's threads and anything you ran yourself.</p>";
   const failed = state.failed.map((f) => {
     const message = f.name === "codex" ? esc(f.message) : `Couldn't read ${esc(rtName(f.name))}'s usage. ${esc(f.message)}`;
-    const action = f.action ? ` <button type="button" class="btn" data-us-retry>Try again</button>` : "";
+    const action = f.action ? ` <button type="button" class="btn" data-us-retry>${ICON.retry}Try again</button>` : "";
     return `<p class="set-err">${message}${action}</p>`;
   }).join("");
   const signInNotes = state.signInNotes.map(({ name, signedIn }) => {

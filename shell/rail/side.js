@@ -61,7 +61,7 @@ export function createSide({ shape: SHAPE, keys: K = keys, announce, render, tog
       { set: true, id: "routing", name: "Routing", ic: () => ICON.router },
       { set: true, id: "rules", name: "Rules", ic: () => ICON.rule },
       { set: true, id: "worktrees", name: "Worktrees", ic: () => ICON.branch },
-      { set: true, id: "keys", name: "Keyboard", ic: () => ICON.key },
+      { set: true, id: "keys", name: "Keyboard", ic: () => ICON.keyboard },
     ],
     all() { return [...SIDE.CORE, ...SIDE.PLACES]; },
     byId(id) {

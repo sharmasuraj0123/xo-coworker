@@ -39,13 +39,13 @@ export function installViews(L) {
   const rec = (title, text, act, label, icon = "", s = null, alts = "", tone = "", issue = "") => {
     const asking = s && s.asking && /^ask/.test(act), err = s && !s.asking && s.askErr && /^ask/.test(act) ? s.askErr : "";
     return `<div class="lq-note lp-rec${tone ? ` t-${tone}` : ""}"><div class="lq-nc"><b>${title}</b><p>${text}</p>${err ? `<p class="lp-err" role="status">Couldn't start the thread: ${esc(err)}.</p>` : ""}</div>` +
-      `<div class="lq-acts">${alts}<button type="button" class="btn btn-pri lp-go" data-lp="${act}"${issue ? ` data-issue="${esc(issue)}"` : ""}${asking ? ' aria-disabled="true"' : ""}>${asking ? '<i class="spin lp-arc" aria-hidden="true"></i><span>Starting a thread…</span>' : `${icon}<span>${err ? "Try again" : label}</span>`}</button></div></div>`;
+      `<div class="lq-acts">${alts}<button type="button" class="btn btn-pri lp-go" data-lp="${act}"${issue ? ` data-issue="${esc(issue)}"` : ""}${asking ? ' aria-disabled="true"' : ""}>${asking ? '<i class="spin lp-arc" aria-hidden="true"></i><span>Starting a thread…</span>' : `${err ? ICON.retry : icon}<span>${err ? "Try again" : label}</span>`}</button></div></div>`;
   };
   /** @param {string} p @param {string} issue what went wrong, as the agent is told it */
   const fixCard = (p, issue, alts = "", tone = "stop") => proj(p).asked ? "" :
-    rec("Ask an agent to fix it", "In a new thread it finds the cause and fixes it. Deploy again here once its work is merged.", "ask-fix", "Ask an agent", "", proj(p), alts, tone, issue);
+    rec("Ask an agent to fix it", "In a new thread it finds the cause and fixes it. Deploy again here once its work is merged.", "ask-fix", "Ask an agent", ICON.askAgent, proj(p), alts, tone, issue);
   /** @param {string} issue */
-  const askBtn = (issue) => btn("ask-fix", "Ask an agent", "", false, ` data-issue="${esc(issue)}"`);
+  const askBtn = (issue) => btn("ask-fix", "Ask an agent", ICON.askAgent, false, ` data-issue="${esc(issue)}"`);
   /** @param {string} p */
   function setupHtml(p) {
     const s = proj(p), c = s.check, f = s.form;
@@ -64,7 +64,7 @@ export function installViews(L) {
     return (sm ? top({ tone: sm.tone, words: sm.words, title: `${esc(nameOf(p))}'s settings`, sub: `Change what you need; ${c.behind ? `it deploys again with them, and with ${esc(c.repo.branch || "main")}'s commits since the live release` : "the live commit is built again with them"}. Values left empty stay as they are on Launchpad.` })
       : top({ words: "Not on the web yet", title: `Put ${esc(nameOf(p))} on the web`, sub: guessed ? "Found these in the project. Check them, then deploy." : "Launchpad builds it on every push and runs it at an address of its own. Nothing goes out until you press Deploy." })) +
       askedHtml(p) +
-      (nd ? `<div class="lq-note lp-rec lp-ask t-need"><div class="lq-nc"><b>${esc(nd.message || "")}</b>${nd.fix ? `<p>${esc(nd.fix)}</p>` : ""}${nd.code === "confirm_repo" ? repoFacts(nd) : nd.code === "other_apps" ? appsFacts(nd) : ""}</div>${decline || ask ? `<div class="lq-acts">${decline}${ask ? btn(ask[1], esc(ask[0]), "", true, ask[1] === "ask-fix" ? ` data-issue="${esc(nd.message || "")}"` : "") : ""}</div>` : ""}</div>` : "") +
+      (nd ? `<div class="lq-note lp-rec lp-ask t-need"><div class="lq-nc"><b>${esc(nd.message || "")}</b>${nd.fix ? `<p>${esc(nd.fix)}</p>` : ""}${nd.code === "confirm_repo" ? repoFacts(nd) : nd.code === "other_apps" ? appsFacts(nd) : ""}</div>${decline || ask ? `<div class="lq-acts">${decline}${ask ? btn(ask[1], esc(ask[0]), ask[1] === "ask-fix" ? ICON.askAgent : "", true, ask[1] === "ask-fix" ? ` data-issue="${esc(nd.message || "")}"` : "") : ""}</div>` : ""}</div>` : "") +
       (c.noLaunchpad ? `<p class="lp-note t-need"><span>This Space doesn't say which Launchpad to use, so a deploy would stop.`
         + ` ${NO_LP_URL}</span></p>` : "") +
       (c.blockers.length ? `<p class="lp-note t-need">Deploy would stop here: ${esc(c.blockers.join("; "))}.</p>` : "") +
@@ -180,11 +180,11 @@ export function installViews(L) {
     if (!a) throw new Error("Launchpad live screen requires an app");
     const appUrl = launchpadUrl(s.check?.web, s.run?.appId || app?.id);
     if (!live && app?.gone) return top({ tone: "stop", words: "App not on Launchpad", title: `${name}'s app is gone`, sub: "Launchpad has no such app for you: it was deleted, or it is someone else's. Its repository, port and settings are still here." }) +
-      rec("Create it again", "A new app from the same repository, with the same settings.", "recreate", "Create it again", LP_ICON.rocket, null, btn("unlink", "Unlink"));
+      rec("Create it again", "A new app from the same repository, with the same settings.", "recreate", "Create it again", LP_ICON.rocket, null, btn("unlink", "Unlink", ICON.unlink));
     const [tone, words] = app?.status && !live ? appState(app.status) : ["go", "Live"];
     const rel = a.release || app?.release;
     const sentence = tone === "go" ? "" : tone === "work" ? `A new release is rolling out${rel ? `; release #${rel} keeps serving until it's healthy` : ""}.` : tone === "stop" ? "Its instances aren't answering. Deploying again, or the logs in Launchpad, say why." : `${name} isn't serving.`;
-    const menu = `<span class="lp-mw"><button type="button" class="lp-ib lq-more-b" data-lp="menu" aria-haspopup="menu" aria-expanded="${s.menu}" aria-controls="lp-mn" title="More" aria-label="More">${LP_ICON.more}</button>${s.menu ? `<span class="lp-mn" id="lp-mn" role="menu" aria-label="More" tabindex="-1">${appUrl ? `<a role="menuitem" tabindex="-1" href="${esc(appUrl)}" target="_blank" rel="noopener">Open in Launchpad</a>` : ""}<button type="button" role="menuitem" tabindex="-1" data-lp="unlink">Unlink from Launchpad</button></span>` : ""}</span>`;
+    const menu = `<span class="lp-mw"><button type="button" class="lp-ib lq-more-b" data-lp="menu" aria-haspopup="menu" aria-expanded="${s.menu}" aria-controls="lp-mn" title="More" aria-label="More">${LP_ICON.more}</button>${s.menu ? `<span class="lp-mn" id="lp-mn" role="menu" aria-label="More" tabindex="-1">${appUrl ? `<a role="menuitem" tabindex="-1" href="${esc(appUrl)}" target="_blank" rel="noopener">${ICON.out}<span>Open in Launchpad</span></a>` : ""}<button type="button" role="menuitem" tabindex="-1" data-lp="unlink">${ICON.unlink}<span>Unlink from Launchpad</span></button></span>` : ""}</span>`;
     return top({ tone, words: tone === "go" ? "Live" : words, meta: rel ? `Release #${rel}${a.at ? ` · ${ago(a.at)}` : ""}` : a.at ? ago(a.at) : "", title: name, addr: addrHtml(s, a, tone === "go"), sub: sentence,
       acts: btn("again", "Deploy again", LP_ICON.rocket) + (a.url ? out(a.url, "Open", true) : "") + menu }) +
       askedHtml(p) + track(p, "live") + (tone === "stop" ? fixCard(p, `${nameOf(p)} is on Launchpad but its instances aren't answering (status: ${app?.status}).`) : "") + (s.run?.live ? warnHtml(s) : "") + details(p);

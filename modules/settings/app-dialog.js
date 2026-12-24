@@ -7,6 +7,7 @@ import { composioApi } from "../../core/platform/composio-response.js";
 import { esc } from "../../core/platform/util.js";
 import { count } from "../../core/platform/words.js";
 import { createDialog } from "../../core/ui/components/dialog.js";
+import { xi } from "../../core/ui/icons/icon.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { appMark } from "./app-marks.js";
 import { failureText } from "./connector-row.js";
@@ -21,7 +22,7 @@ function accountItem(a, busy) {
   const state = a.status.toUpperCase() === "ACTIVE" ? (a.pinned ? "Used here" : "Not used here") : "Needs signing in again";
   const unlink = a.pinned
     ? `<button type="button" class="btn" data-app="unlink" data-name="${esc(a.connected_account_id)}"` +
-      `${busy ? ' aria-busy="true" aria-disabled="true"' : ""}>Stop using here</button>`
+      `${busy ? ' aria-busy="true" aria-disabled="true"' : ""}>${xi("unlink")}Stop using here</button>`
     : "";
   return `<li class="app-dlg-row" data-key="acc:${esc(a.connected_account_id)}"><span class="set-l"><b>${esc(label)}</b>` +
     `<span>${state}</span></span>${unlink}</li>`;

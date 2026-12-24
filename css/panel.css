@@ -63,7 +63,7 @@
 .vw-btn:hover{background-image:linear-gradient(var(--hover-fill),var(--hover-fill));border:0;color:var(--ink)}
 .vw-x{width:var(--h-ctl);height:var(--h-ctl);border-radius:var(--r-sm)}
 .vw-seg button svg{display:none;width:var(--ic);height:var(--ic)}
-@container flpv (max-width:520px){.vw-seg button:where(:has(svg)){width:var(--h-sm);padding:0;justify-content:center}.vw-seg button svg{display:block}.vw-seg button:where(:has(svg)) span{display:none}.vw-seg .vw-wide{display:none}.vw-seg .vw-narrow{display:inline}}
+@container flpv (max-width:520px){.vw-seg button:where(:has(svg)){width:var(--h-sm);padding:0;justify-content:center}.vw-seg button svg{display:block}.vw-seg button:where(:has(svg)) span{display:none}}
 /* (a narrow pane no longer hides the file's switch: a narrow head folds it into ⋯ instead, below) */
 .fl-pv{container:flpv / inline-size}
 :root[data-theme="light"] .vw-seg{background:var(--fill-1);border-color:rgba(0,0,0,.08)}

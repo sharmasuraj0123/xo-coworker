@@ -44,7 +44,6 @@
     0 0/var(--tile-viewer-checker) var(--tile-viewer-checker);box-shadow:0 0 0 var(--hair) var(--line-soft)}
 .vw-img.is-actual{height:auto;min-height:100%;width:max-content;min-width:100%}
 .vw-img.is-actual img{max-width:none;max-height:none;cursor:zoom-out}
-.vw-narrow{display:none}
 .vw-cut{display:flex;align-items:center;gap:var(--gap-icon);margin:0;padding:var(--s-viewer-copy-block) var(--s-4);
   border-bottom:var(--hair) solid var(--line-faint);background:var(--warn-subtle);font-size:var(--fs-ui);color:var(--ink-2)}
 .vw-cut svg{flex:none;width:var(--ic-sm);height:var(--ic-sm);color:var(--warn)}
@@ -73,8 +72,6 @@
   .vw-x,.vw-btn{min-height:var(--h-lg)}
   .vw-md{padding:var(--s-4) var(--s-viewer-phone-inline) var(--s-10)}
   .vw-sub code{display:none}
-  .vw-wide{display:none}
-  .vw-narrow{display:inline}
   .vw-img{padding:var(--s-3)}
   .vw-sub span:first-of-type::before{content:none}
 }

@@ -4,7 +4,7 @@ import { createViewerHead } from "../modules/files/viewer-head.js";
 import { publishedRules } from "./lib/css-snapshot.mjs";
 import { dom } from "./lib/dom.mjs";
 
-test("the narrow viewer only hides a full label when an icon or short label remains", async () => {
+test("the narrow viewer only hides a label when its icon remains", async () => {
   const { document, window } = await dom('<section id="viewer"></section>');
   const el = document.querySelector("#viewer");
   const V = { file: { name: "example" }, tabs: [] };
@@ -19,8 +19,6 @@ test("the narrow viewer only hides a full label when an icon or short label rema
   assert.deepEqual(property(".vw-seg button:where(:has(svg))", "padding"), ["0"]);
   assert.deepEqual(property(".vw-seg button:where(:has(svg))", "justify-content"), ["center"]);
   const hidden = rules.filter(({ declarations }) => declarations.some(({ p, v }) => p === "display" && v === "none"));
-  assert.deepEqual(property(".vw-seg .vw-wide", "display"), ["none"]);
-  assert.deepEqual(property(".vw-seg .vw-narrow", "display"), ["inline"]);
   assert.deepEqual(property(".vw-seg button:where(:has(svg)) span", "display"), ["none"]);
   for (const kind of ["markdown", "html", "image"]) {
     V.data = { kind };

@@ -4,6 +4,7 @@ import { coworkerUpdatesApi } from "../../core/platform/coworker-updates-respons
 import { ApiError, coderHeaders } from "../../core/platform/http.js";
 import { requireHtml } from "../../core/platform/dom.js";
 import { reportFailure } from "../../core/platform/util.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { createUpdateConfirm } from "./update-confirm.js";
 
 /** @import { ModuleContext } from "../../core/kernel/types.d.ts" */
@@ -34,9 +35,9 @@ const panel = `
     <p class="set-note" role="status" data-update="status">Check for updates to load branches and versions.</p>
     <div class="set-fa">
       <button type="button" class="btn" data-update="check">
-        <span class="spin" data-update="spinner" aria-hidden="true" hidden></span>Check for updates
+        <span class="spin" data-update="spinner" aria-hidden="true" hidden></span>${ICON.sync}Check for updates
       </button>
-      <button type="button" class="btn btn-danger" data-update="apply">Update</button>
+      <button type="button" class="btn btn-danger" data-update="apply">${ICON.download}Update</button>
     </div>
     <div class="set-err" role="alert" data-update="error" hidden></div>
   </div>`;

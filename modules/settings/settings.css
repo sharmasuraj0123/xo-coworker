@@ -71,6 +71,8 @@ button.kr-r:hover{background-image:linear-gradient(var(--hover-fill),var(--hover
   animation:rise-in var(--dur-base) var(--ease)}
 .kp-f{display:flex;justify-content:flex-end}
 .kp-f .btn svg{width:var(--ic-sm);height:var(--ic-sm)}
+/* checking: its spinner stands in for the icon */
+.set-update-actions .spin:not([hidden])+svg{display:none}
 .kp-f .btn:disabled{opacity:.45;cursor:default}
 .kp-f .btn:disabled:hover{background:none;color:var(--ink-2)}
 .switch{flex:none;display:grid;place-items:center;width:46px;height:var(--h-ctl);border-radius:999px}

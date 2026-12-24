@@ -3,6 +3,7 @@
 // Settings › Workspace drawn from its state: This Space's rows, then the folders and what saving them does.
 
 import { esc } from "../../core/platform/util.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { canRestart } from "./server.js";
 
 /** @import { SpaceSetup } from "../../core/platform/space-setup-response.js" */
@@ -32,7 +33,7 @@ const xoWords = (xo) => (xo.status === "connected" ? ["Signed in. Usage is repor
 export function spaceRows({ space, xo, github }) {
   const id = space.status === "configured" && space.id;
   const idRow = id ? row("Space ID", `<b>${esc(id)}</b> · others paste it to share a project with you`,
-    `<button type="button" class="btn" data-ws="copy">Copy ID</button>`)
+    `<button type="button" class="btn" data-ws="copy">${ICON.copy}Copy ID</button>`)
     : row("Space ID", space.status === "not_configured" ? "Not set up yet." : "Couldn’t read it just now.", "", "warn");
   const [account, tone] = xoWords(xo);
   const from = github.source === "connector" || github.source === "env" ? GITHUB_FROM[github.source] : "";

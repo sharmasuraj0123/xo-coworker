@@ -3,6 +3,7 @@
 // Markdown for chat messages, safe by construction: the input is never HTML; math, charts and diagrams are drawn when the page has them.
 
 import { esc } from "../../platform/index.js";
+import { copyLabel } from "./copy.js";
 import { highlight } from "./highlight.js";
 import { chartHtml } from "./chart.js";
 import { renderInline, mathHtml, diagramHtml, imagesHtml, imageLine } from "./inline.js";
@@ -24,7 +25,7 @@ function codeBlock(lang, code) {
   const hl = highlight(code, lang);
   return (
     `<div class="md-code"><div class="md-code-head"><span>${label}</span>` +
-    `<button type="button" class="md-copy" data-copy aria-label="Copy code">Copy</button></div>` +
+    `<button type="button" class="md-copy" data-copy aria-label="Copy code">${copyLabel(false)}</button></div>` +
     `<pre><code${hl != null ? ' class="hl"' : ""}>${hl ?? esc(code)}</code></pre></div>`
   );
 }

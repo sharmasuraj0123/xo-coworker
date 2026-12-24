@@ -148,7 +148,7 @@ export function createArtifactsPage({ MS, PV, syncCards, PROJ, sk, scope = creat
     if (!pending) MS.olderPages(); // what's older than each chat's newest page, read in the background
     const history = /** @type {HTMLElement} */ (box.querySelector("[data-arts-history]"));
     history.hidden = !MS.olderFailed();
-    redraw(history, history.hidden ? "" : '<button type="button" class="btn" data-arts-retry>Retry older artifacts</button>');
+    redraw(history, history.hidden ? "" : `<button type="button" class="btn" data-arts-retry>${ICON.retry}Retry older artifacts</button>`);
     const v = artsView(all, { pid: A.pid, kind: A.kind, q: A.q });
     redraw(box.querySelector("#arts-sub"), pending ? sk.bar("18em") : all.length ? esc(`${all.length} ${all.length === 1 ? "thing" : "things"} your threads made, newest first`) : "What your threads make shows up here");
     const made = new Set(all.map((m) => m.project));

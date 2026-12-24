@@ -16,11 +16,11 @@ const MORE = [
   { id: "quote", label: "Quote", icon: "quote" },
   "-",
   { id: "code", label: "Code block", icon: "code" },
-  { id: "divider", label: "Divider" },
+  { id: "divider", label: "Divider", icon: "minimize" },
   { id: "callout", label: "Callout", icon: "info" },
-  { id: "formula", label: "Formula" },
-  { id: "footnote", label: "Footnote" },
-  { id: "contents", label: "Table of contents" },
+  { id: "formula", label: "Formula", icon: "formula" },
+  { id: "footnote", label: "Footnote", icon: "note" },
+  { id: "contents", label: "Table of contents", icon: "align-left" },
   { id: "date", label: "Date", icon: "calendar" },
 ];
 

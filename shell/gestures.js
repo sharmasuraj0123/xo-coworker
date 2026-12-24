@@ -3,6 +3,7 @@
 import { requireHtml } from "../core/platform/dom.js";
 import { copyText, COPY_REFUSED } from "../core/platform/index.js";
 import { menuKeys } from "../core/ui/a11y/keynav.js";
+import { ICON } from "../core/ui/icons/names.js";
 import { createScope } from "../core/kernel/scope.js";
 import { drag, glide, follow, unstyle, tick, scrollsX, scrolledY, edgeIsSafari, FLICK } from "../core/platform/gestures.js";
 /** @typedef {{ scroller: HTMLElement, msgs: HTMLElement, say?: HTMLElement, toast?: (message: string) => void }} Conversation */
@@ -308,7 +309,7 @@ function longPress(A, wordsOf, scope) {
     menu.className = "lp-menu";
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", "Message");
-    menu.innerHTML = `<button type="button" role="menuitem" data-lp="copy">Copy</button><button type="button" role="menuitem" data-lp="select">Select text</button>`;
+    menu.innerHTML = `<button type="button" role="menuitem" data-lp="copy">${ICON.copy}<span>Copy</span></button><button type="button" role="menuitem" data-lp="select">${ICON.selectText}<span>Select text</span></button>`;
     menuKeys(menu, { close: () => shut() });
     document.body.appendChild(menu);
     const r = menu.getBoundingClientRect();

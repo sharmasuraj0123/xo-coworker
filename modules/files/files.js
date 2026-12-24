@@ -176,8 +176,8 @@ export function createFiles({ world, viewer, isBusy, PROJ, go, changes = null, o
     M.from = btn; M.dir = btn.dataset.flMore; M.kind = btn.dataset.flKind || "dir";
     const can = ops(F.scope), dir = M.kind === "dir";
     m.innerHTML = (dir ? `<button type="button" role="menuitem" data-fl-mk>${ICON.fileNew}<span>New file</span></button>` : "") +
-      (dir && can ? `<button type="button" role="menuitem" data-fl-mkdir>${ICON.folder}<span>New folder</span></button>` : "") +
-      (can ? `<button type="button" role="menuitem" data-fl-rn><span>Rename or move…</span><kbd>F2</kbd></button><button type="button" role="menuitem" data-fl-del><span>Delete</span></button>` : "") +
+      (dir && can ? `<button type="button" role="menuitem" data-fl-mkdir>${ICON.folderNew}<span>New folder</span></button>` : "") +
+      (can ? `<button type="button" role="menuitem" data-fl-rn>${ICON.edit}<span>Rename or move…</span><kbd>F2</kbd></button><button type="button" role="menuitem" data-fl-del>${ICON.del}<span>Delete</span></button>` : "") +
       `<button type="button" role="menuitem" data-fl-cp>${ICON.copy}<span>Copy path</span></button>`;
     m.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -201,7 +201,7 @@ export function createFiles({ world, viewer, isBusy, PROJ, go, changes = null, o
       if (/** @type {HTMLInputElement} */ (e.target).closest("[data-fl-rn]")) { closeMenu(); startNew(parentOf(/** @type {string} */ (M.dir)), "rename", /** @type {string} */ (M.dir)); return; }
       if (/** @type {HTMLInputElement} */ (e.target).closest("[data-fl-del]")) { closeMenu(); remove(/** @type {string} */ (M.dir), /** @type {string} */ (M.kind)); return; }
       const cp = /** @type {HTMLElement | null} */ (/** @type {HTMLInputElement} */ (e.target).closest("[data-fl-cp]"));
-      if (cp) { copyText(/** @type {string} */ (M.dir)).then((ok) => { if (scope.signal.aborted) return; if (ok) { cp.innerHTML = `${ICON.check}<span>Copied</span>`; scope.timeout(() => closeMenu(true), 600); } else { cp.innerHTML = `<span>Couldn't copy here</span>`; cp.title = COPY_REFUSED; } }); }
+      if (cp) { copyText(/** @type {string} */ (M.dir)).then((ok) => { if (scope.signal.aborted) return; if (ok) { cp.innerHTML = `${ICON.check}<span>Copied</span>`; scope.timeout(() => closeMenu(true), 600); } else { cp.innerHTML = `${ICON.warn}<span>Couldn't copy here</span>`; cp.title = COPY_REFUSED; } }); }
     });
     scope.listen(m, "keydown", (event) => {
       const e = /** @type {KeyboardEvent} */ (event);

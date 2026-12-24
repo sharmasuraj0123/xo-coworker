@@ -98,14 +98,15 @@ export function createDockView(R, { root, side, tabsEl, actsEl, listEl, confirmE
   function noteFor(id, tab) {
     const d = tab.detail || {};
     if (tab.state === "connecting") return "";
-    if (tab.state === "retrying") return `<span class="spin" aria-hidden="true"></span><span>${esc(d.reason || "Reconnecting")} · trying again${tab.until ? ` in <span data-left>${Math.max(1, Math.ceil((tab.until - Date.now()) / 1000))}</span> s` : ""}</span><button type="button" class="btn" data-sh-retry="${esc(id)}">Retry now</button>`;
+    if (tab.state === "retrying") return `<span class="spin" aria-hidden="true"></span><span>${esc(d.reason || "Reconnecting")} · trying again${tab.until ? ` in <span data-left>${Math.max(1, Math.ceil((tab.until - Date.now()) / 1000))}</span> s` : ""}</span><button type="button" class="btn" data-sh-retry="${esc(id)}">${ICON.retry}Retry now</button>`;
     if (tab.state === "ended") {
       const x = tab.exit;
       const what = x ? (x.reason && x.reason !== "exited" ? x.reason : x.code == null ? "ended" : `exited${x.code ? ` with code ${x.code}` : ""}`) : d.reason || "ended";
-      return `<span>This shell ${esc(what)}.</span><button type="button" class="btn" data-sh-detach="${esc(id)}">Close tab</button>`;
+      return `<span>This shell ${esc(what)}.</span><button type="button" class="btn" data-sh-detach="${esc(id)}">` +
+        `${ICON.close}Close tab</button>`;
     }
     if (tab.state === "off") return `<span>Shells are off. ${esc(d.reason || "")}</span>`;
-    if (tab.state === "error") return `<span>${esc(d.reason || "Couldn't attach.")}</span><button type="button" class="btn" data-sh-retry="${esc(id)}">Try again</button>`;
+    if (tab.state === "error") return `<span>${esc(d.reason || "Couldn't attach.")}</span><button type="button" class="btn" data-sh-retry="${esc(id)}">${ICON.retry}Try again</button>`;
     return "";
   }
 
@@ -121,7 +122,8 @@ export function createDockView(R, { root, side, tabsEl, actsEl, listEl, confirmE
       `<div class="shl-head">` +
       (where ? `<span class="shl-f">${esc(where)}<button type="button" class="shl-all" data-sh-filter="">Show every shell</button></span>` : `<span class="shl-f">Every shell</span>`) +
       `<span class="shl-sp"></span>` +
-      (detached ? `<button type="button" class="btn shl-cd" data-sh-closedet>Close all detached<span>${detached}</span></button>` : "") +
+      (detached ? `<button type="button" class="btn shl-cd" data-sh-closedet>` +
+        `${ICON.close}Close all detached<span>${detached}</span></button>` : "") +
       (R.opening ? `<button type="button" class="btn btn-pri" data-sh-new aria-disabled="true"><span class="spin" aria-hidden="true"></span>Opening…</button>`
         : `<button type="button" class="btn btn-pri" data-sh-new>${ICON.plus}New shell${where ? ` in ${esc(where)}` : " in the workspace"}</button>`) +
       `</div>`;

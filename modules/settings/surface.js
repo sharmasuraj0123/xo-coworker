@@ -29,7 +29,7 @@ export function mountSettingsSurface(ctx, host) {
   const announce = ctx.use("announce");
   mountPreferences(ctx, { ...host.preferences, shape: ctx.use("shape") }, announce);
   const runtimes = host.mountRuntimes({ scope: ctx, root: el });
-  const keys = createKeysPage({ box, announce, resetIcon: ICON.retry });
+  const keys = createKeysPage({ box, announce, resetIcon: ICON.undo });
   ctx.effect(() => () => { keys.dispose(); box.replaceChildren(); });
   const accounts = createAccounts({ announce });
   const workspace = createWorkspace({ announce });

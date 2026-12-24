@@ -115,7 +115,7 @@ export function mountServer(root, scope) {
         <div class="set-update-actions">
           <p class="set-note" role="status" data-server="note">${note}</p>
           <div class="set-fa"><button type="button" class="btn" data-server="restart" aria-busy="${restarting}"
-            aria-disabled="${restarting || !restartable()}">Restart</button></div>
+            aria-disabled="${restarting || !restartable()}">${ICON.power}Restart</button></div>
           ${error ? `<div class="set-err" role="alert" data-server="error">${esc(error)}</div>` : ""}
         </div>
       </div>`);

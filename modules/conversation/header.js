@@ -51,7 +51,7 @@ export function createConversationHeader({
         : t.label ? `<span class="tw-label" title="Label">${esc(t.label)}</span>` : "";
       const resolved = t.state === "resolved";
       const menu = threadControls.menuOpen(t.id, "main");
-      const acts = world.act.storm ? `<span class="tw-acts"><button type="button" class="tw-act" data-key="tw-resolve" data-resolve="${esc(t.id)}" data-to="${resolved ? "open" : "resolve"}"${busyAttrs(`resolve:${t.id}`)} title="${resolved ? "Reopen it: its agent can pick it up again" : "Mark it resolved: nothing more is owed"}">${resolved ? ICON.retry : ICON.check}<span>${resolved ? "Reopen" : "Resolve"}</span></button>` +
+      const acts = world.act.storm ? `<span class="tw-acts"><button type="button" class="tw-act" data-key="tw-resolve" data-resolve="${esc(t.id)}" data-to="${resolved ? "open" : "resolve"}"${busyAttrs(`resolve:${t.id}`)} title="${resolved ? "Reopen it: its agent can pick it up again" : "Mark it resolved: nothing more is owed"}">${resolved ? ICON.undo : ICON.check}<span>${resolved ? "Reopen" : "Resolve"}</span></button>` +
         `<button type="button" class="tw-act tw-more" data-tmenu="${esc(t.id)}" aria-haspopup="menu" aria-expanded="${menu}" title="Everything this thread can do" aria-label="Thread actions">${ICON.more}</button>` +
         (menu ? threadMenuHtml(t) : "") + `</span>` : "";
       const ext = headerActionsHtml(places, atOf(v)), allActs = acts ? acts.replace(/<\/span>$/, `${ext}${LP.button(v, LW.isOpen)}${STAGE.button(v)}</span>`) : `<span class="tw-acts">${ext}${LP.button(v, LW.isOpen)}${STAGE.button(v)}</span>`;

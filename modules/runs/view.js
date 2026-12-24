@@ -116,7 +116,7 @@ export function runsListHtml(tree, counts, { canStop, stops = [], state = "ok", 
     : !all.length ? `<p class="rn-none">No sub-agents yet.</p>` : "";
   const stopAll = canStop && top.length > 1 ? (out.includes(`all:${session}`)
     ? `<button type="button" class="rn-stopall" data-runs-stop title="Sending the stop…" aria-busy="true" aria-disabled="true">Stopping…</button>`
-    : `<button type="button" class="rn-stopall" data-runs-stop title="Stop every sub-agent; the thread's own agent keeps working">Stop all ${top.length}</button>`) : "";
+    : `<button type="button" class="rn-stopall" data-runs-stop title="Stop every sub-agent; the thread's own agent keeps working">${ICON.stop}Stop all ${top.length}</button>`) : "";
   const pills = all.length ? `<div class="rn-stats">${[live.length && `<span class="is-live"><b>${live.length}</b> working</span>`, `<span><b>${nAgents}</b> agent${nAgents === 1 ? "" : "s"}</span>`,
     cmds.length && `<span><b>${cmds.length}</b> ${plural(cmds.length, "command")}</span>`, tokens && `<span><b>${num(tokens)}</b> tokens</span>`, failed && `<span class="is-err"><b>${failed}</b> failed</span>`].filter(Boolean).join("")}${stopAll}</div>` : "";
   return `<div class="rn-body">` + stopsHtml(stops) + saidHtml(saidFor, `all:${session}`) + pills + said +

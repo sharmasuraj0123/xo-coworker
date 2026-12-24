@@ -5,6 +5,7 @@ import { ruleApi } from "../../core/platform/api.js";
 import { isPending, busyAttrs, esc } from "../../core/platform/index.js";
 import { latest } from "../../core/platform/latest.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { renderInline } from "../../core/ui/markdown/markdown.js";
 
 /** @import {Rule, RulesHost, RulesOptions, RulesState} from "./types" */
@@ -55,7 +56,7 @@ function ruleRow(rule, isDefault, state, host, options) {
   const controls = state.confirmation === rule.id
     ? `<span class="rl-c"><span>${question}</span><button type="button" class="btn" data-rule-no${host.waits(key)}>Keep</button>`
       + `<button type="button" class="btn btn-danger" data-rule-yes="${esc(rule.id)}"${busyAttrs(key)}>Revoke</button></span>`
-    : `<button type="button" class="btn" data-rule-off="${esc(rule.id)}">Revoke</button>`;
+    : `<button type="button" class="btn" data-rule-off="${esc(rule.id)}">${ICON.del}Revoke</button>`;
   return `<li class="rl-row${rule.effect === "deny" ? " is-deny" : ""}" data-key="${esc(key)}"><div class="rl-main">`
     + `<q class="rl-s">${renderInline(rule.sentence || "", true)}</q><span class="rl-m">${scope}</span>${error}</div>${controls}</li>`;
 }

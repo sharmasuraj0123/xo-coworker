@@ -61,7 +61,7 @@ function treeRow(tree, title, view, host) {
   const threadState = tree.thread_state ? ` · thread ${esc(tree.thread_state.replace("_", " "))}` : "";
   const error = view.removalError?.key === key ? host.errHtml(view.removalError.text) : "";
   const remove = !choice && (canRemove || busy)
-    ? `<button type="button" class="btn" data-wt="${esc(key)}"${busy ? " disabled" : busyAttrs(pending)}>Remove</button>` : "";
+    ? `<button type="button" class="btn" data-wt="${esc(key)}"${busy ? " disabled" : busyAttrs(pending)}>${ICON.del}Remove</button>` : "";
   return `<li class="wt-row" data-key="wt:${esc(key)}"><div class="wt-main"><b>${esc(title)}</b>`
     + `<code>${esc(tree.branch || tree.path)}</code><span class="wt-s${tree.would_lose ? " is-warn" : ""}">${esc(state)}`
     + `${threadState}</span>${choice ? "" : error}</div>${remove}`

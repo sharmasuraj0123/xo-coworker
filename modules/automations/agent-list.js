@@ -36,7 +36,7 @@ export function createAgentList(deps) {
     const groups = agentGroupHtml("Every project", space.agents, on, menu) + own.map(({ id, list }) =>
       agentGroupHtml(deps.projectName(id), (list?.agents ?? []).filter((a) => a.level === "project"), on, menu)).join("");
     const failed = space.failed ? `<div class="au-empty"><b>Couldn't read your agents.</b>` +
-      `<button type="button" class="btn" data-ag-act="reload">Try again</button></div>` : "";
+      `<button type="button" class="btn" data-ag-act="reload">${xi("retry")}Try again</button></div>` : "";
     return bring + (groups || failed || emptyHtml("No agents yet", EMPTY));
   }
 

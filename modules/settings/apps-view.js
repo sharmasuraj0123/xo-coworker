@@ -50,7 +50,7 @@ function keyRow(state, data) {
       { id: "keep", label: "Keep it" }, { id: "remove-yes", label: "Remove", busy: state.busy === "remove" })
     : "";
   return connectorRow({ ...base, tone: "ok", line: "Saved on this machine.", more,
-    actions: state.confirm ? [] : [{ id: "add", label: "Replace" }, { id: "remove", label: "Remove" }] });
+    actions: state.confirm ? [] : [{ id: "add", label: "Replace", icon: "replace" }, { id: "remove", label: "Remove" }] });
 }
 
 /** @param {AppsState} state @param {ComposioToolkit} t @param {boolean} keyed */

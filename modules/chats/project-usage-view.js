@@ -2,6 +2,7 @@
 import { esc } from "../../core/platform/index.js";
 import { DAY_MS } from "../../core/platform/time.js";
 import { rtHue, rtMark, rtName } from "../../core/services/runtimes.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { chartHtml, fmt } from "../../core/ui/markdown/chart.js";
 import { head } from "./project-settings-view.js";
 
@@ -50,7 +51,7 @@ const INTRO = "What this project's threads used, read from each runtime's own re
 
 /** @param {{data: Usage | null, days: number, loading: boolean, failed: boolean}} state */
 export function projectUsageHtml({ data, days, loading, failed }) {
-  const retry = ` <button type="button" class="btn" data-ps-usage-retry>Try again</button>`;
+  const retry = ` <button type="button" class="btn" data-ps-usage-retry>${ICON.retry}Try again</button>`;
   /** @param {string} note */
   const top = (note) => `<section class="pu">${head("Usage", INTRO)}<div class="pu-top"><div class="pu-note">${note}</div>`
     + `${periods(days)}</div>`;

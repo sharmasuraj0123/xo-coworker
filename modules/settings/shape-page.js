@@ -133,7 +133,7 @@ function mountShapePage(scope, { shape, announce = () => {} }) {
       (diff.length ? list(diff) : `<p class="set-lead">Nothing: every part of XO, as it is today.</p>`) +
       (own.length ? `<p class="set-lead shp-own">Your own changes on top</p>${list(own)}` : "") +
       (V.err ? `<p class="set-err" role="alert">${esc(V.err)}</p>` : "") +
-      `<div class="set-fa shp-acts"><button type="button" class="btn" data-shp-reset${own.length ? "" : " disabled"}>Reset to preset</button><button type="button" class="btn" data-shp-all>Show everything</button></div>` + unkeptAt("acts") + heldAt("acts") + `</section>` +
+      `<div class="set-fa shp-acts"><button type="button" class="btn" data-shp-reset${own.length ? "" : " disabled"}>${ICON.undo}Reset to preset</button><button type="button" class="btn" data-shp-all>${ICON.eye}Show everything</button></div>` + unkeptAt("acts") + heldAt("acts") + `</section>` +
       `<section class="set-sec" aria-labelledby="shp-h-v"><h3 id="shp-h-v">On this device</h3>` +
       `<div class="set-row"><div class="set-l"><b id="shp-dense-l">Compact</b><span>Tighter rows and controls, and 14 px reading text. Only here: your other devices keep their own.</span></div>` +
       `<button type="button" class="switch" role="switch" aria-checked="${dense}" aria-labelledby="shp-dense-l" data-shp-dense><span class="th-track" aria-hidden="true"><span class="th-knob">${ICON.list}</span></span></button></div>` + unkeptAt("device") + `</section>`;

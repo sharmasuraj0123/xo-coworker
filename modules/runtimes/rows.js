@@ -1,5 +1,6 @@
 // @ts-check
 import { esc } from "../../core/platform/util.js";
+import { xi } from "../../core/ui/icons/icon.js";
 import { clockWords } from "../../core/platform/time.js";
 import { accountIdHtml } from "../../core/ui/account-id.js";
 import { rtName, rtMark, healthOf, windowsOf, resetWords } from "../../core/services/runtimes.js";
@@ -130,7 +131,7 @@ function rowView(rt, { flow = null, job = null, settling = "", now = Date.now() 
   return view("in", [hl.word, hl.tone], "Signed in.", { next: upd ? [update] : [], menu: menuOf(rt, upd ? ["update"] : []) });
 }
 
-/** The ··· menu: what it offers minus what shows as buttons. @param {Runtime} rt @param {string[]} shown */
+/** The ⋯ menu: what it offers minus what shows as buttons. @param {Runtime} rt @param {string[]} shown */
 function menuOf(rt, shown) {
   const lc = rt.lifecycle;
   if (!lc) return [];
@@ -143,12 +144,21 @@ function menuOf(rt, shown) {
   ].filter((a) => a !== null);
 }
 
+/** What each action draws, as a button or in the menu; Cancel stays a word. @type {Record<string, string>} */
+const ACTION_ICON = {
+  install: "download", update: "download", uninstall: "delete", sign_in: "sign-in", sign_out: "sign-out",
+  retry: "retry", rc_retry: "retry", rc_on: "play", rc_off: "stop", log: "logs", "model-servers": "gear",
+};
+/** @param {string} id */
+const actionIcon = (id) => (ACTION_ICON[id] ? xi(ACTION_ICON[id]) : "");
+
 /** @param {string} name @param {RowAction} a */
 function buttonHtml(name, a) {
   const cls = `btn btn-lg${a.pri ? " btn-pri" : ""}`, hooks = `data-rt-act="${a.id}" data-rt="${esc(name)}"`;
-  if (a.id === "open") return `<a class="${cls}" href="${esc(a.href || "")}" target="_blank" rel="noopener" ${hooks}>${esc(a.label)}</a>`;
+  if (a.id === "open") return `<a class="${cls}" href="${esc(a.href || "")}" target="_blank" rel="noopener" ${hooks}>` +
+    `${esc(a.label)}${xi("external-link")}</a>`;
   const expanded = a.id === "log" ? ` aria-expanded="${a.label === "Hide log"}"` : "";
-  return `<button type="button" class="${cls}" ${hooks}${expanded}>${esc(a.label)}</button>`;
+  return `<button type="button" class="${cls}" ${hooks}${expanded}>${actionIcon(a.id)}${esc(a.label)}</button>`;
 }
 
 /** @param {string} name @param {RowAction[]} menu @param {boolean} open */
@@ -156,10 +166,10 @@ function moreHtml(name, menu, open) {
   if (!menu.length) return "";
   const label = esc(`More for ${rtName(name)}`), hooks = `data-rt="${esc(name)}"`;
   const item = (/** @type {RowAction} */ a) => `<button type="button" role="menuitem" data-rt-act="${a.id}" ${hooks}` +
-    `${a.danger ? ' class="is-danger"' : ""}>${esc(a.label)}</button>`;
+    `${a.danger ? ' class="is-danger"' : ""}>${actionIcon(a.id)}<span>${esc(a.label)}</span></button>`;
   const list = open ? `<span class="rt-menu" role="menu" tabindex="-1">${menu.map(item).join("")}</span>` : "";
   return `<span class="rt-more"><button type="button" class="btn btn-lg rt-mb" data-rt-act="menu" ${hooks} aria-haspopup="menu" ` +
-    `aria-expanded="${open}" aria-label="${label}" title="More">···</button>${list}</span>`;
+    `aria-expanded="${open}" aria-label="${label}" title="More">${xi("more")}</button>${list}</span>`;
 }
 
 /** @param {Runtime} rt @param {Remote | null} rc */
@@ -175,7 +185,7 @@ function remoteHtml(rt, rc) {
   const link = on && rc.url ? ` <a href="${esc(rc.url)}" target="_blank" rel="noopener">Open its session</a>` : "";
   const hooks = `data-rt-act="${on ? "rc_off" : "rc_on"}" data-rt="${esc(rt.name)}"`;
   return `${head}<span class="rt-rcs">${on ? "On." : "Off."}${link}</span>` +
-    `<button type="button" class="btn btn-lg" ${hooks}${busy}>${on ? "Stop" : "Start"}</button></p>`;
+    `<button type="button" class="btn btn-lg" ${hooks}${busy}>${actionIcon(on ? "rc_off" : "rc_on")}${on ? "Stop" : "Start"}</button></p>`;
 }
 
 /** An optional extra, not a sign-in: local model servers the runtime can also use. @param {string} name */

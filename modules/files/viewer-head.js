@@ -133,7 +133,7 @@ export function createViewerHead({ V, TX, el, doc, canSave, chg, showsDiff, show
       : d && d.kind === "html"
         ? `<div class="vw-seg" role="group" aria-label="Show"><button type="button" data-vw-mode="preview" aria-pressed="${V.mode === "preview"}" title="Preview" aria-label="Preview">${ICON.eye}<span>Preview</span></button><button type="button" data-vw-mode="source" aria-pressed="${V.mode === "source"}" title="Source" aria-label="Source">${SRC_IC}<span>Source</span></button></div>`
         : d && d.kind === "image"
-          ? `<div class="vw-seg" role="group" aria-label="Size"><button type="button" data-vw-mode="preview" aria-pressed="${V.imgMode !== "actual"}">Fit</button><button type="button" data-vw-mode="actual" aria-pressed="${V.imgMode === "actual"}" aria-label="Actual size"><span class="vw-wide">Actual size</span><span class="vw-narrow" aria-hidden="true">1:1</span></button></div>`
+          ? `<div class="vw-seg" role="group" aria-label="Size"><button type="button" data-vw-mode="preview" aria-pressed="${V.imgMode !== "actual"}" title="Fit" aria-label="Fit">${ICON.fit}<span>Fit</span></button><button type="button" data-vw-mode="actual" aria-pressed="${V.imgMode === "actual"}" title="Actual size" aria-label="Actual size">${ICON.actualSize}<span>Actual size</span></button></div>`
           : "";
     const state = !diffing ? stateHtml(D) : "";
     const name = `<span class="vw-ic" aria-hidden="true">${fileIcon(f.name || f.path || "")}</span>` +
@@ -142,17 +142,17 @@ export function createViewerHead({ V, TX, el, doc, canSave, chg, showsDiff, show
     const why = !diffing && d && typeof d.content === "string" && (d.editable === false || (D && D.state === "readonly")) ? NOT_EDITABLE[/** @type {string} */ (d.not_editable_reason || (D && D.err))] || "Read only" : "";
     const ro = why ? `<span class="xd-ro" title="${/** @type {ViewerData} */ (d).not_editable_reason === "read_only_place" ? "XO keeps this file: change it from its own screen" : esc(why)}">${/** @type {ViewerData} */ (d).not_editable_reason === "read_only_place" ? LOCK_IC : ""}<span>${esc(why)}</span></span>` : "";
     const askT = ask && ask.file && f.project && f.rel && ask.target(f);
-    const askB = askT && !diffing ? `<button type="button" class="xd-btn vw-ask" data-vw-askfile title="Ask ${esc(askT)} about this file">Ask about this</button>` : "";
-    /** @param {string} cls @param {string} attrs @param {string} label */
-    const fold = (cls, attrs, label, role = "menuitem") => `<button type="button" role="${role}" class="vw-fold ${cls}" ${attrs}><span>${label}</span></button>`;
+    const askB = askT && !diffing ? `<button type="button" class="xd-btn vw-ask" data-vw-askfile title="Ask ${esc(askT)} about this file">${ICON.askAgent}<span>Ask about this</span></button>` : "";
+    /** @param {string} cls @param {string} attrs @param {string} icon @param {string} label */
+    const fold = (cls, attrs, icon, label, role = "menuitem") => `<button type="button" role="${role}" class="vw-fold ${cls}" ${attrs}>${icon}<span>${label}</span></button>`;
     const folds = [
-      askB && fold("f-wide", `data-vw-askfile title="Ask ${esc(askT)} about this file"`, "Ask about this"),
-      runs && fold("f-wide", `aria-disabled="true" title="Git or an agent runs what this file says"`, "Runs code"),
+      askB && fold("f-wide", `data-vw-askfile title="Ask ${esc(askT)} about this file"`, ICON.askAgent, "Ask about this"),
+      runs && fold("f-wide", `aria-disabled="true" title="Git or an agent runs what this file says"`, ICON.runsCode, "Runs code"),
       show && toggle && (/** @type {ViewerData} */ (d).kind === "image"
-        ? fold("f-narrow", `data-vw-mode="preview" aria-checked="${V.imgMode !== "actual"}"`, "Fit", "menuitemradio") + fold("f-narrow", `data-vw-mode="actual" aria-checked="${V.imgMode === "actual"}"`, "Actual size", "menuitemradio")
+        ? fold("f-narrow", `data-vw-mode="preview" aria-checked="${V.imgMode !== "actual"}"`, ICON.fit, "Fit", "menuitemradio") + fold("f-narrow", `data-vw-mode="actual" aria-checked="${V.imgMode === "actual"}"`, ICON.actualSize, "Actual size", "menuitemradio")
         : /** @type {ViewerData} */ (d).kind === "markdown"
-          ? fold("f-narrow", `data-vw-mode="page" aria-checked="${V.textMode !== "source"}"`, "Page", "menuitemradio") + fold("f-narrow", `data-vw-mode="source" aria-checked="${V.textMode === "source"}"`, "Source", "menuitemradio")
-          : fold("f-narrow", `data-vw-mode="preview" aria-checked="${V.mode === "preview"}"`, "Preview", "menuitemradio") + fold("f-narrow", `data-vw-mode="source" aria-checked="${V.mode === "source"}"`, "Source", "menuitemradio")),
+          ? fold("f-narrow", `data-vw-mode="page" aria-checked="${V.textMode !== "source"}"`, PAGE_IC, "Page", "menuitemradio") + fold("f-narrow", `data-vw-mode="source" aria-checked="${V.textMode === "source"}"`, SRC_IC, "Source", "menuitemradio")
+          : fold("f-narrow", `data-vw-mode="preview" aria-checked="${V.mode === "preview"}"`, ICON.eye, "Preview", "menuitemradio") + fold("f-narrow", `data-vw-mode="source" aria-checked="${V.mode === "source"}"`, SRC_IC, "Source", "menuitemradio")),
     ].filter(Boolean);
     const more = moreHtml(f, canCopy, folds);
     return `<header class="vw-top">${name}` +

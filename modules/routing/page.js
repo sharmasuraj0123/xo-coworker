@@ -4,6 +4,7 @@ import { createScope } from "../../core/kernel/scope.js";
 import { esc } from "../../core/platform/util.js";
 import { isPending, busyAttrs } from "../../core/platform/index.js";
 import { rovingTab } from "../../core/ui/a11y/keynav.js";
+import { ICON } from "../../core/ui/icons/names.js";
 import { createRoutingActions } from "./actions.js";
 import { DEFAULT_ABSTAIN, PAGE, ROUTER } from "./constants.js";
 import { createRoutingData } from "./data.js";
@@ -63,14 +64,15 @@ function routingHtml(R, world, { errHtml, waits }, PROJ) {
     const text = mode === "decision" ? `Routed by ${esc(label)}` : mode === "agent" ? "Routed by its coordinator" : "Routing off";
     const error = R.err.ov?.chat === chatId ? errHtml(R.err.ov.text) : "";
     return `<div class="set-row" data-key="ov:${esc(chatId)}"><div class="set-l"><b>${esc(name)}</b><span>${text}</span>${error}</div>`
-      + `<button type="button" class="btn" data-ov-clear="${esc(chatId)}"${busyAttrs(`ov:${chatId}`)}>Use the Space's</button></div>`;
+      + `<button type="button" class="btn" data-ov-clear="${esc(chatId)}"${busyAttrs(`ov:${chatId}`)}>`
+      + `${ICON.undo}Use the Space's</button></div>`;
   }
   /** @param {DecisionModel} m */
   function modelHtml(m) {
     const f = R.form === m.id, c = R.confirm && R.confirm.dm === m.id ? R.confirm : null;
     const n = c ? c.chats.length : 0;
     return `<div class="set-row dm${m.connected ? " is-on" : ""}" data-key="dm:${esc(m.id)}"><div class="set-l"><b>${esc(m.label)}</b><span>${m.connected ? `Connected · model ${esc(m.model)}` : "Not connected"}${m.docs_url ? ` · <a href="${esc(m.docs_url)}" target="_blank" rel="noopener noreferrer">about it</a>` : ""}</span></div>` +
-      (m.connected ? (c ? "" : `<button type="button" class="btn" data-dm-off="${esc(m.id)}">Disconnect</button>`) : f ? "" : `<button type="button" class="btn btn-pri" data-dm-on="${esc(m.id)}">Connect</button>`) + `</div>` +
+      (m.connected ? (c ? "" : `<button type="button" class="btn" data-dm-off="${esc(m.id)}">${ICON.unlink}Disconnect</button>`) : f ? "" : `<button type="button" class="btn btn-pri" data-dm-on="${esc(m.id)}">${ICON.plug}Connect</button>`) + `</div>` +
       (f ? `<form class="set-form" data-dm-form="${esc(m.id)}" autocomplete="off"><label class="field"><span>API key</span><input type="password" name="key" required autocomplete="new-password" spellcheck="false" placeholder="Paste the key"></label>` +
         `<label class="field"><span>Model <em>optional</em></span><input name="model" placeholder="${esc(m.model || "")}" spellcheck="false"></label>` +
         errHtml(R.err.dm) +

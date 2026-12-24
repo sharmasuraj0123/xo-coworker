@@ -9,10 +9,14 @@ import { rovingTab } from "../../core/ui/a11y/keynav.js";
 const SPIN = '<i class="spin" aria-hidden="true"></i>';
 export const TESTING = "Testing tool calling…";
 
+/** @type {Record<string, string>} */
+const ICON_OF = { found: ICON.plug, connect: ICON.plug, "ask-remove": ICON.del, retry: ICON.retry, check: ICON.sync, try: ICON.play };
+
 /** @param {string} action @param {string} label @param {{id?: string, cls?: string, disabled?: boolean, busy?: boolean}} [options] */
 const button = (action, label, { id = "", cls = "", disabled = false, busy = false } = {}) =>
   `<button type="button" class="btn${cls ? ` ${cls}` : ""}" data-ms-action="${action}" data-ms-id="${esc(id)}"` +
-  `${disabled || busy ? ' aria-disabled="true"' : ""}${busy ? ' aria-busy="true"' : ""}>${busy ? SPIN : ""}${label}</button>`;
+  `${disabled || busy ? ' aria-disabled="true"' : ""}${busy ? ' aria-busy="true"' : ""}>` +
+  `${busy ? SPIN : ICON_OF[action] || ""}${label}</button>`;
 
 /** A fix, word for word as the server wrote it. @param {string} value */
 const fixHtml = (value) => `<p class="rt-why ms-fix" role="status">${esc(value)}</p>`;
