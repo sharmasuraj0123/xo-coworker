@@ -22,9 +22,13 @@ function whenOf(ms, now) {
   return now - ms < 6 * DAY_MS ? formatDate(ms, "weekday") : formatDate(ms, "monthDay");
 }
 
+/** @type {Record<string, string>} */
+const ICON_OF = { apply: "check", add: "plus", check: "sync", thread: "thread" };
+
 /** @param {string} words @param {string} what @param {boolean} wait @param {string} [cls] */
 const button = (words, what, wait, cls = "") =>
-  `<button type="button" class="btn${cls}" data-ib="${what}"${wait ? ' aria-busy="true" disabled' : ""}>${esc(words)}</button>`;
+  `<button type="button" class="btn${cls}" data-ib="${what}"${wait ? ' aria-busy="true" disabled' : ""}>` +
+  `${ICON_OF[what] ? xi(ICON_OF[what]) : ""}${esc(words)}</button>`;
 
 /** @param {Action} a @param {boolean} wait */
 function actionHtml(a, wait) {
@@ -33,8 +37,8 @@ function actionHtml(a, wait) {
     case "add": return button("Add to this Space", "add", wait);
     case "check": return button("Check again", "check", wait);
     case "thread": return button("Start a thread", "thread", wait);
-    case "reconnect": return `<button type="button" class="btn" data-set-open="accounts">Reconnect</button>`;
-    case "open": return `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Open</a>`;
+    case "reconnect": return `<button type="button" class="btn" data-set-open="accounts">${xi("plug")}Reconnect</button>`;
+    case "open": return `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Open${xi("external-link")}</a>`;
   }
 }
 

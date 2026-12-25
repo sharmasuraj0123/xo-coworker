@@ -42,6 +42,7 @@
 .rn-stats .is-err{background:var(--err-subtle)}
 .rn-stats .is-err b{color:var(--err-ink)}
 .rn-stopall{
+  display:inline-flex; align-items:center; gap:var(--s-1);
   margin-left:auto; flex:none; height:var(--h-sm); padding:0 var(--s-3); border-radius:var(--r-pill);
   border:var(--hair) solid var(--line); font:var(--fw-medium) var(--fs-meta)/var(--lh-meta) var(--sans); color:var(--ink-2)
 }

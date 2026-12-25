@@ -83,7 +83,8 @@ export function mountHealth(root, scope) {
   function draw() {
     const busy = checking || moving !== null;
     const [title, text] = summary();
-    const run = `<button type="button" class="btn" data-health="run" aria-busy="${checking}" aria-disabled="${busy}">Run checks</button>`;
+    const run = `<button type="button" class="btn" data-health="run" aria-busy="${checking}" aria-disabled="${busy}">`
+      + `${xi("play")}Run checks</button>`;
     const checks = report?.checks ?? [];
     /** @param {DoctorCheck} check */
     const rowsOf = (check) => [
@@ -91,7 +92,7 @@ export function mountHealth(root, scope) {
       ...check.findings.filter(movable).map((finding) => row(`leftover:${finding.subject}`, finding.level, headline(finding),
         finding.consequence || finding.observed,
         `<button type="button" class="btn" data-move="${esc(finding.subject)}" aria-busy="${moving === finding.subject}"
-          aria-disabled="${busy}">Move aside</button>`)),
+          aria-disabled="${busy}">${xi("archive")}Move aside</button>`)),
     ].join("");
     const look = NEEDS_LOOK.flatMap((level) => checks.filter((check) => check.level === level)).map(rowsOf).join("");
     const fine = checks.filter((check) => check.level === "OK");

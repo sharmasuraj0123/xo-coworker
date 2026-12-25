@@ -9,10 +9,13 @@ import { rtMark } from "../../core/services/runtimes.js";
 
 /** @import { SkillInventoryView } from "./project-settings-types.js" */
 
+/** @type {Record<string, string>} */
+const ICON_OF = { add: "plus", install: "download", replace: "download", catalog: "retry", back: "chevron-left" };
+
 /** @param {string} action @param {string} label @param {{ primary?: boolean, disabled?: boolean }} [options] */
 export function skillButton(action, label, { primary = false, disabled = false } = {}) {
   return `<button type="button" class="btn${primary ? " btn-pri" : ""}" data-skill-action="${action}"` +
-    `${disabled ? " disabled" : ""}>${label}</button>`;
+    `${disabled ? " disabled" : ""}>${ICON_OF[action] ? xi(ICON_OF[action]) : ""}${label}</button>`;
 }
 
 /** @param {string} action @param {string} label @param {string} icon @param {boolean} [disabled] */

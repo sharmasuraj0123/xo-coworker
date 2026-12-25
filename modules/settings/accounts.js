@@ -7,6 +7,7 @@ import { esc } from "../../core/platform/util.js";
 import { xi } from "../../core/ui/icons/icon.js";
 import { redraw } from "../../core/ui/redraw.js";
 import { busyAttrs } from "../../core/platform/pending.js";
+import { ACTION_ICON } from "./connector-row.js";
 import { createGithubAccount } from "./github-account.js";
 import { wireAccounts } from "./account-controls.js";
 import { wireConnectors } from "./connector-controls.js";
@@ -54,8 +55,8 @@ const OUT = { id: "out", label: "Sign out" };
 function rowHtml(state) {
   const v = ghView(state.gh, state.flow);
   const btn = (/** @type {Action} */ a) => a.id === "open"
-    ? `<a class="btn btn-pri" href="${esc(/** @type {GitHubFlow} */ (state.flow).uri)}" target="_blank" rel="noopener" data-acct="open">${esc(a.label)}</a>`
-    : `<button type="button" class="btn${a.pri ? " btn-pri" : ""}" data-acct="${a.id}"${a.busy ? ' aria-busy="true" aria-disabled="true"' : busyAttrs(`acct:${a.id}`)}>${esc(a.label)}</button>`;
+    ? `<a class="btn btn-pri" href="${esc(/** @type {GitHubFlow} */ (state.flow).uri)}" target="_blank" rel="noopener" data-acct="open">${esc(a.label)}${xi("external-link")}</a>`
+    : `<button type="button" class="btn${a.pri ? " btn-pri" : ""}" data-acct="${a.id}"${a.busy ? ' aria-busy="true" aria-disabled="true"' : busyAttrs(`acct:${a.id}`)}>${ACTION_ICON[a.id] ? xi(ACTION_ICON[a.id]) : ""}${esc(a.label)}</button>`;
   const ask = state.confirm
     ? `<p class="acct-q">Sign out of GitHub? XO stops cloning private repositories and deploying until you sign in again.</p><div class="set-fa"><button type="button" class="btn" data-acct="keep">Stay signed in</button><button type="button" class="btn btn-danger" data-acct="out-yes"${busyAttrs("acct:out")}>Sign out</button></div>`
     : "";

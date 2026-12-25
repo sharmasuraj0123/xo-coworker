@@ -70,7 +70,7 @@ test("Open in Launchpad goes to the website check names, and isn't offered when 
     const m = model(check({ state: "linked", config: { app_id: "a1", name: "p", url: "https://p.example" }, ...o }));
     return view("live", { ...m, app: { ...m.app, status: "running" } }, { menu: true });
   };
-  assert.match(linked({ launchpad_web_url: "https://launchpad.example" }), /<a role="menuitem" tabindex="-1" href="https:\/\/launchpad\.example\/launchpad\/a1"[^>]*>Open in Launchpad<\/a>/);
+  assert.match(linked({ launchpad_web_url: "https://launchpad.example" }), /<a role="menuitem" tabindex="-1" href="https:\/\/launchpad\.example\/launchpad\/a1"[^>]*>(?:(?!<\/a>).)*Open in Launchpad/);
   for (const launchpad_web_url of [null, undefined]) {
     const menu = linked({ launchpad_web_url });
     assert.doesNotMatch(menu, /Open in Launchpad/, "no default address");

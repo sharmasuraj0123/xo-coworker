@@ -16,10 +16,13 @@
   background:var(--float);box-shadow:var(--lift-3)
 }
 .tw-menu button{
+  display:flex;align-items:center;gap:var(--s-2);
   height:var(--menu-row);padding:0 var(--s-2);border-radius:var(--r-pop-row);text-align:left;
   font-size:var(--fs-ui);line-height:var(--lh-ui);color:var(--ink-2)
 }
 /* one line each, the menu as wide as its longest (it wrapped "Open a shell in its worktree" onto two) */
+.tw-menu svg{flex:none;color:var(--ink-3)}
+.tw-menu .tw-danger svg,.tw-menu button[aria-disabled="true"] svg{color:inherit}
 .tw-menu{min-width:var(--menu-w)}
 .tw-menu button{white-space:nowrap}
 /* Keep the title field aligned with the other header controls. */

@@ -3,6 +3,8 @@ type ConnectorScope = ReturnType<typeof import("../../core/kernel/scope.js").cre
 export interface RowAction {
   id: string;
   label: string;
+  /** another action's icon, when this one's id isn't what it does (Replace opens the add form) */
+  icon?: string;
   pri?: boolean;
   danger?: boolean;
   busy?: boolean;

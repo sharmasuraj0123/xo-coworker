@@ -145,7 +145,7 @@ function trendsTabHtml(report, st, days, now) {
 export function sessionsHtml(tab, st, days, now) {
   if (st.error) {
     return `<p class="set-err" role="alert">Couldn't read the sessions. ${esc(st.error)} `
-      + `<button type="button" class="btn" data-us-reread>Try again</button></p>`;
+      + `<button type="button" class="btn" data-us-reread>${ICON.retry}Try again</button></p>`;
   }
   if (!st.report) return `<p class="set-note" role="status"><i class="spin" aria-hidden="true"></i> Reading the sessions…</p>`;
   return tab === "sessions" ? sessionsTabHtml(st.report, st, days, now) : trendsTabHtml(st.report, st, days, now);

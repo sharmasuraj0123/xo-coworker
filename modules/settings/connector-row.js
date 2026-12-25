@@ -4,21 +4,30 @@
 
 import { ApiError } from "../../core/platform/http.js";
 import { esc } from "../../core/platform/util.js";
+import { xi } from "../../core/ui/icons/icon.js";
 import { requestFailureMessage } from "../../core/services/notices/failures.js";
 
 /** @import { ConnectorRow, PasteForm, RowAction } from "./connectors-types" */
+
+/** What a row's own actions draw; the answers to a question (Keep it, Remove) stay words. @type {Record<string, string>} */
+export const ACTION_ICON = {
+  check: "sync", in: "sign-in", again: "sign-in", out: "sign-out", token: "key", setup: "download",
+  add: "plus", replace: "edit", remove: "delete", manage: "settings-general", connect: "plug", on: "plug",
+};
 
 /** @param {string} who @param {RowAction} a */
 export function connButton(who, a) {
   const tone = a.danger ? " btn-danger" : a.pri ? " btn-pri" : "";
   const off = a.busy ? ' aria-busy="true" aria-disabled="true"' : a.off ? ' disabled aria-disabled="true"' : "";
   const name = a.name ? ` data-name="${esc(a.name)}"` : "";
-  return `<button type="button" class="btn${tone}" data-conn="${who}:${a.id}"${name}${off}>${esc(a.label)}</button>`;
+  const icon = ACTION_ICON[a.icon || a.id];
+  return `<button type="button" class="btn${tone}" data-conn="${who}:${a.id}"${name}${off}>${icon ? xi(icon) : ""}${esc(a.label)}</button>`;
 }
 
 /** A link that opens a sign-in page in a new tab. @param {string} who @param {string} url @param {string} label */
 export const openLink = (who, url, label) =>
-  `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-conn-link="${who}">${esc(label)}</a>`;
+  `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-conn-link="${who}">` +
+  `${esc(label)}${xi("external-link")}</a>`;
 
 /** @param {ConnectorRow} row */
 export function connectorRow(row) {

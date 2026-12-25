@@ -37,12 +37,12 @@ function createJumpActions(actions) {
     const light = document.documentElement.dataset.theme === "light";
     return [
       { name: "New project…", sub: "Action", icon: ICON.plus, run: actions.create },
-      { name: "Settings", sub: "Action", icon: ICON.sliders, run: actions.settings },
-      { name: "Keyboard shortcuts", sub: "Action", icon: ICON.sliders, run: actions.keys },
+      { name: "Settings", sub: "Action", icon: ICON.gear, run: actions.settings },
+      { name: "Keyboard shortcuts", sub: "Action", icon: ICON.keyboard, run: actions.keys },
       { name: light ? "Dark mode" : "Light mode", sub: "Action", icon: light ? ICON.moon : ICON.sun, run: actions.theme },
       ...(actions.intelligence()
-        ? [{ name: "Intelligence: model and thinking", sub: "Action", icon: ICON.sliders, run: actions.openIntelligence }] : []),
-      ...(actions.stage() ? [{ name: "Threads, Changes and Map", sub: "Action", icon: ICON.sliders, run: actions.toggleStage }] : []),
+        ? [{ name: "Intelligence: model and thinking", sub: "Action", icon: ICON.brain, run: actions.openIntelligence }] : []),
+      ...(actions.stage() ? [{ name: "Threads, Changes and Map", sub: "Action", icon: ICON.panel, run: actions.toggleStage }] : []),
     ];
   };
 }

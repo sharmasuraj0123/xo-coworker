@@ -43,7 +43,7 @@ function bodyHtml({ list, loaded, failed }, tab, s, t) {
   if (!loaded) return `<p class="au-none">Reading your automations…</p>`;
   if (failed && !list.length) {
     return `<div class="au-empty"><b>Couldn't read your automations.</b>` +
-      `<button type="button" class="btn" data-au-act="reload">Try again</button></div>`;
+      `<button type="button" class="btn" data-au-act="reload">${xi("retry")}Try again</button></div>`;
   }
   if (!list.length) return emptyHtml("No automations yet", EMPTY);
   if (tab === "found") {

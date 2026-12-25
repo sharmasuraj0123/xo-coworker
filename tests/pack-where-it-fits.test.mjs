@@ -97,7 +97,6 @@ await t("an icon's size is a token: no svg rule writes its own px (15, 13, 17 an
 await t("the exact pack icon for a download, a new tab, an undo, made code, links and data, and sub-agents", () => {
   const ui = read("core/ui/icons/names.js");
   for (const [k, n] of [["download", "download"], ["undo", "undo"], ["table", "table"], ["code", "code"], ["link", "link"], ["agent", "agent"], ["out", "external-link"]]) assert.match(ui, new RegExp(`  ${k}: xi\\("${n}"\\),`), k);
-  assert.doesNotMatch(ui, /down: xi\("arrow-down"\)/);
   assert.match(read("core/ui/lightbox.js"), /title="Download">\$\{ICON\.download\}/);
   const v = ["modules/files/viewer.js", "modules/files/viewer-head.js"].map(read).join("\n");
   assert.equal(v.match(/\$\{ICON\.download\}<span>Download<\/span>/g).length, 2);

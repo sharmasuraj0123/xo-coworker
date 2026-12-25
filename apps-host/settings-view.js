@@ -1,12 +1,17 @@
 // @ts-check
 import { esc } from "../core/platform/util.js";
+import { xi } from "../core/ui/icons/icon.js";
 import { checkRow, permissionWords, capabilityWords } from "./manifest.js";
 
 /** @typedef {import("./manifest.js").Permission} Permission @typedef {import("./manifest.js").App} App @typedef {{ state?: string, permissions?: Array<{ cap: string }>, routes?: string[], manifest_sha?: string }} ProjectGrant @typedef {{ id: string, slug?: string, name?: string, version?: string, sha256?: string, state?: string, runtime?: unknown, development?: boolean, previous?: { version?: string } | null, error?: string, manifest?: unknown, projects?: Record<string, ProjectGrant>, pending?: Array<{ approval_id: string, action?: string, title?: string, project?: string | null }> }} Row @typedef {{ kind?: string, url?: string | null, ref?: string | null, commit?: string | null, path?: string | null }} Source @typedef {{ staging_id: string, sha256: string, id: string, name?: string, version?: string, summary?: string, publisher?: string, source?: Source, development?: boolean, permissions?: { required?: Permission[], optional?: Permission[] }, capabilities?: Array<{ capability: string, routes?: string[] }>, uses_internet?: boolean, secrets?: string[], tools?: Array<{ name: string, title?: string, risk?: string }>, warnings?: string[] }} Staged @typedef {{ mode: "list" | "install" | "sheet" | "app", rows: Row[], loading: boolean, error: string, busy: string, source: "git" | "path", staged: Staged | null, appId: string, grantFor: string, activity: Array<{ at?: string, what?: string, outcome?: string }> | null, values: Record<string, Record<string, unknown>>, off: string, waiting: string }} State @typedef {{ projects: Array<{ id: string, name: string }>, project?: string }} Ctx */
 
+/** @type {Record<string, string>} */
+const ICON_OF = {
+  install: "plus", confirm: "download", update: "download", rollback: "undo", start: "power", activity: "history", remove: "delete",
+};
 /** @param {string} label @param {string} act @param {Record<string, string>} [data] @param {string} [extra] */
 const btn = (label, act, data = {}, extra = "") =>
-  `<button type="button" class="btn${act === "remove" ? " btn-danger" : ""}" data-act="${esc(act)}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${extra}>${esc(label)}</button>`;
+  `<button type="button" class="btn${act === "remove" ? " btn-danger" : ""}" data-act="${esc(act)}"${Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${extra}>${ICON_OF[act] ? xi(ICON_OF[act]) : ""}${esc(label)}</button>`;
 const note = (/** @type {State} */ s) => (s.error ? `<p class="set-err" role="alert">${esc(s.error)}</p>` : s.busy || s.waiting ? `<p class="set-note" role="status">${esc(s.busy || s.waiting)}</p>` : "");
 /** @param {Permission[] | undefined} list @param {string} title @param {{ pick?: boolean }} [o] */
 const perms = (list, title, o = {}) => (list && list.length ? `<section class="set-sec"><h3>${esc(title)}</h3>${list.map((p, i) => {
@@ -15,7 +20,7 @@ const perms = (list, title, o = {}) => (list && list.length ? `<section class="s
   return `<div class="set-row" data-key="${esc(key)}">${o.pick ? `<label class="xa-pick"><input type="checkbox" data-optional="${esc(key)}"> ${words}</label>` : words}</div>`;
 }).join("")}</section>` : "");
 
-const failed = (/** @type {Row} */ r) => (r.runtime && typeof r.runtime === "object" ? /** @type {any} */ (r.runtime).state : r.runtime) === "failed";
+const failed = (/** @type {Row} */ r) => (r.runtime && typeof r.runtime === "object" ? /** @type {{ state?: string }} */ (r.runtime).state : r.runtime) === "failed";
 /** @param {Row} r */
 const rowState = (r) => {
   return [r.version ? `v${r.version}` : "", r.development ? "Development" : "", failed(r) ? "Stopped after crashes" : "", (r.pending || []).some((w) => !w.project) ? "Waiting for your approval in Needs you" : ""].filter(Boolean).join(" · ");

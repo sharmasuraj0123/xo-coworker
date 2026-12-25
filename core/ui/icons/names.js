@@ -53,6 +53,8 @@ export const ICON = {
   gear: xi("gear"),
   sliders: xi("settings-general"),
   pause: xi("pause"),
+  play: xi("play"),
+  power: xi("power"),
   hourglass: xi("hourglass"),
   sun: xi("sun"),
   contrast: xi("contrast"),
@@ -115,6 +117,23 @@ export const ICON = {
   container: xi("container"),
   server: xi("server"),
   grid: xi("grid"),
+  up: xi("arrow-up"),
+  down: xi("arrow-down"),
+  folderNew: xi("folder-add"),
+  tag: xi("tag"),
+  tagRemove: xi("tag-remove"),
+  // carry on somewhere else: another runtime
+  swap: xi("swap"),
+  signIn: xi("sign-in"),
+  signOut: xi("sign-out"),
+  unlink: xi("unlink"),
+  actualSize: xi("actual-size"),
+  selectText: xi("text-cursor"),
+  keyboard: xi("keyboard"),
+  // ask an agent about this
+  askAgent: xi("chat-ai"),
+  // look again at something outside (Try again is `retry`)
+  sync: xi("sync"),
 };
 
 export const DOTS = `<i class="dots" aria-hidden="true"><i></i><i></i><i></i></i>`;

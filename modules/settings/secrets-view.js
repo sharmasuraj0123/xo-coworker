@@ -3,6 +3,7 @@
 // Settings › Secrets drawn from its state. A value is only ever typed into a password field; nothing here draws one back.
 
 import { esc } from "../../core/platform/util.js";
+import { xi } from "../../core/ui/icons/icon.js";
 
 /** @import { Secret } from "../../core/platform/secrets-response.js" */
 
@@ -28,11 +29,15 @@ const READS = {
 
 /** @typedef {{ name?: string, pri?: boolean, danger?: boolean, busy?: boolean, off?: boolean }} ButtonLook */
 
+/** @type {Record<string, string>} */
+const ICON_OF = { add: "plus", replace: "edit", remove: "delete" };
+
 /** @param {string} act @param {string} label @param {ButtonLook} [look] */
 function button(act, label, { name, pri, danger, busy, off } = {}) {
   const state = busy ? ' aria-busy="true" aria-disabled="true"' : off ? ' disabled aria-disabled="true"' : "";
   const tone = danger ? " btn-danger" : pri ? " btn-pri" : "";
-  return `<button type="button" class="btn${tone}" data-sec="${act}"${name ? ` data-name="${esc(name)}"` : ""}${state}>${label}</button>`;
+  return `<button type="button" class="btn${tone}" data-sec="${act}"${name ? ` data-name="${esc(name)}"` : ""}${state}>`
+    + `${ICON_OF[act] ? xi(ICON_OF[act]) : ""}${label}</button>`;
 }
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
